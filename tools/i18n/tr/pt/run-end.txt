@@ -17,3 +17,4 @@ d557d7e6	Sua criatura, com letras libertadas girando ao redor
 f80a4f9b	Toque para tirar
 b85e30a9	Toque para colocar
 3db96558	{0} Uma batalha e seus cartões, os dois feitos hoje: +{1} XP · {2} {3}
+91effe46	O que mais te machucou: a lava, as armadilhas e outros perigos da área.

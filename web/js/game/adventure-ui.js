@@ -62,7 +62,8 @@ import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
 import { railTask } from "./railtask.js";
 import { openBag, openBagPage } from "./advbag-ui.js";
-import { GUARDIANS } from "./advfoes.js";
+import { FOES, GUARDIANS } from "./advfoes.js";
+import { whoHurt, worstOf } from "./whohurt.js";
 import { fighters, wildTeam } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { topBox } from "../gamepad.js";
@@ -435,7 +436,9 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
   // what the run did, for the village's Muffles to talk about (advlore.js flags, game save `advFlags`)
   const flag = (event, id) => { const fl = L.flagsFor(event, id); if (!fl.length) return; const game = getGame(); for (const f of fl) L.setFlag(game, f); saveGame(); };
   let hints = null; // (prototype boss_hints: bosshints-ui.js)
+  const hurtBy = new Map(); // (who took how much health in this area: a run that ends says it, whohurt.js)
   const onEvents = (events) => {
+    whoHurt(hurtBy, events, a && a.foes);
     for (const e of events || []) {
       if (e.kind === "waystone") flag("waystone", area);
       if (e.kind === "say" && e.taught) flag("met", e.taught); // (prototype adv_boss_ideas: this guardian's hint has been said; next time it is shorter)
@@ -539,7 +542,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       record();
       if (hud) hud.stop();
       if (lines && won && run && run.won && run.area === "archive" && feature("run_end")) cleared(a, lines, run, seeds);
-      else if (lines) summary(a, lines, !won && hints ? hints.lost() : "");
+      else if (lines) summary(a, lines, won ? "" : (hints && hints.lost()) || worstSaid(hurtBy));
     },
     /** (prototype boss_hints) What the pause box says more here. */
     pauseMore: (body) => { if (hints) hints.pause(body); },
@@ -618,6 +621,11 @@ export function endFacts(cards, foes, letters) {
   return many.length === 3 ? many.map((x, i) => (n[i] === 1 ? one[i] : x)) : many;
 }
 
+/** After a defeat away from the bosses: what took the most health, by name. */
+function worstSaid(by) {
+  const k = worstOf(by);
+  return !k ? "" : k === "ground" ? t("Lava, traps and other dangers of the area hurt you most.") : (FOES[k] || GUARDIANS[k] || {}).name ? t("What hurt most: {0}.", t((FOES[k] || GUARDIANS[k]).name)) : "";
+}
 /** The creatures of a team by their seeds, in its order. */
 const teamHere = (seeds) => (seeds || []).map((s) => getGame().roster.find((c) => c.seed === s)).filter(Boolean);
 /** The Word Collector beaten: the clear screen in place of the end card's lines (clearscreen.js). The one that was out at the end stands

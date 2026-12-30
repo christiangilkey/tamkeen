@@ -23300,6 +23300,16 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "91effe46",
+  "k": "Lava, traps and other dangers of the area hurt you most.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "2f5638fc",
+  "k": "What hurt most: {0}.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "e1faa7c9",
   "k": "{0} is clear.",
   "f": "web/js/game/adventure-ui.js"
@@ -31185,11 +31195,6 @@
   "f": "web/js/game/bosshints-ui.js"
  },
  {
-  "id": "2f5638fc",
-  "k": "What hurt most: {0}.",
-  "f": "web/js/game/bosshints-ui.js"
- },
- {
   "id": "406c52d3",
   "k": "A plainer hint",
   "f": "web/js/game/bosshints-ui.js"
@@ -31218,6 +31223,16 @@
   "id": "b6679536",
   "k": "Want the plain answer? Pause, and press Hint.",
   "f": "web/js/game/bosshints.js"
+ },
+ {
+  "id": "2127fa4f",
+  "k": "Walk in when you're ready.",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "3f6bf2c6",
+  "k": "Walk in",
+  "f": "web/js/game/bossplace-grand.js"
  },
  {
   "id": "870749a3",
@@ -32297,16 +32312,6 @@
  {
   "id": "179f00d0",
   "k": "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in: open your chests first.",
-  "f": "web/js/game/bossplaces.js"
- },
- {
-  "id": "2127fa4f",
-  "k": "Walk in when you're ready.",
-  "f": "web/js/game/bossplaces.js"
- },
- {
-  "id": "3f6bf2c6",
-  "k": "Walk in",
   "f": "web/js/game/bossplaces.js"
  },
  {

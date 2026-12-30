@@ -17,3 +17,4 @@ d557d7e6	Tu criatura, con letras liberadas girando a su alrededor
 f80a4f9b	Toca para quitárselas
 b85e30a9	Toca para ponérselas
 3db96558	{0} Una batalla y tus tarjetas, las dos hechas hoy: +{1} XP · {2} {3}
+91effe46	Lo que más daño te hizo: la lava, las trampas y otros peligros de la zona.

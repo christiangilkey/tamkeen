@@ -17,3 +17,4 @@ d557d7e6	Dein Wesen, umkreist von befreiten Buchstaben
 f80a4f9b	Zum Ablegen antippen
 b85e30a9	Zum Anlegen antippen
 3db96558	{0} Ein Kampf und deine Karteikarten, beides heute erledigt: +{1} EP · {2} {3}
+91effe46	Am meisten taten dir Lava, Fallen und andere Gefahren des Gebiets weh.

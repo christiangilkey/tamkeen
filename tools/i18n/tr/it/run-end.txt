@@ -17,3 +17,4 @@ d557d7e6	La tua creatura, con le lettere liberate che le girano intorno
 f80a4f9b	Tocca per toglierle
 b85e30a9	Tocca per metterle
 3db96558	{0} Una battaglia e le tue carte, entrambe fatte oggi: +{1} XP · {2} {3}
+91effe46	A farti più male sono stati la lava, le trappole e gli altri pericoli della zona.

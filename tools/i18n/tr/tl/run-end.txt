@@ -17,3 +17,4 @@ d557d7e6	Ang nilalang mo, na iniikutan ng mga pinalayang titik
 f80a4f9b	I-tap para alisin
 b85e30a9	I-tap para isuot
 3db96558	{0} Laban at mga flashcard mo, parehong tapos ngayong araw: +{1} XP · {2} {3}
+91effe46	Pinakanakasakit sa iyo ang lava, mga bitag at iba pang panganib sa lugar.

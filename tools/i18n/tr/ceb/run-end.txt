@@ -17,3 +17,4 @@ d557d7e6	Imong linalang nga gilibotan sa mga letrang nakalingkawas
 f80a4f9b	I-tap aron kuhaon
 b85e30a9	I-tap aron isul-ob
 3db96558	{0} Sangka ug ang imong mga flashcard, parehong nahuman karon: +{1} XP · {2} {3}
+91effe46	Ang lava, mga lit-ag ug ubang kuyaw sa dapit ang labing nakapasakit kanimo.

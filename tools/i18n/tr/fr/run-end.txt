@@ -17,3 +17,4 @@ d557d7e6	Ta créature, entourée de lettres libérées
 f80a4f9b	Touche pour les enlever
 b85e30a9	Touche pour les mettre
 3db96558	{0} Un combat et vos cartes, tous deux faits aujourd'hui : +{1} XP · {2} {3}
+91effe46	Ce qui t'a fait le plus mal : la lave, les pièges et les autres dangers de la zone.

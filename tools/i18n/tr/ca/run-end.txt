@@ -17,3 +17,4 @@ d557d7e6	La teva criatura, amb lletres alliberades que li donen voltes
 f80a4f9b	Toca per treure-les
 b85e30a9	Toca per posar-les
 3db96558	{0} Una batalla i les teves targetes, totes dues fetes avui: +{1} XP · {2} {3}
+91effe46	El que més mal t'ha fet: la lava, les trampes i altres perills de la zona.
