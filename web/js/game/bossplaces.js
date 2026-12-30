@@ -39,6 +39,7 @@
 // changing ("ebb": the room lies in the area's own sea, past the map's old edge, under water until the tide draws back; one
 // runs down to it in plain sight, and the sea closes behind). "crater", "stair" and "gate" are walked in plain sight too
 // (`line`), then the dark, then the room.
+import * as WR from "./wagonride.js";
 import { registerGround, registerProps, AREA_PROPS, GROUND } from "./advareas.js";
 import { inKeep } from "./advstairs.js";
 import { BAND, WALL } from "./advfloors.js";
@@ -670,45 +671,48 @@ export const ROOMS = {
     return { p, land: px(cx - 3, shore(cx - 3) + 4), rise: px(cx + 1, shore(cx + 1) - 1), boss: px(cx, cy - 1), out: px(cx + 13, cy + 2), mid: px(cx, cy + 2), half: { x: rx * T, y: ry * T } };
   },
   /** Over the top: snow between frosted trees. */
-  pass_road: (cols, rows, rand) => road(cols, rows, rand, { fill: WALL, ground: "snow", path: "bare_ground", under: null, stands: ["snow_rock", "frost_sapling", "snow_cairn", "frost_pine", "snow_boulder", "frost_brush", "pass_post"], most: 14 }),
+  pass_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: WALL, ground: "snow", path: "bare_ground", under: null, stands: ["snow_rock", "frost_sapling", "snow_cairn", "frost_pine", "snow_boulder", "frost_brush", "pass_post"], most: 14 }),
   /** The canyon beyond: red earth between its walls. */
-  canyon_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "dungeon_wall", ground: "red_earth", path: "court_flags", under: null, stands: ["red_boulder", "sage_brush", "hoodoo", "red_rock_low", "dry_brush", "carved_post", "red_rock_big"], most: 10, even: 4 }),
+  canyon_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "dungeon_wall", ground: "red_earth", path: "court_flags", under: null, stands: ["red_boulder", "sage_brush", "hoodoo", "red_rock_low", "dry_brush", "carved_post", "red_rock_big"], most: 10, even: 4 }),
   /** Along the brook under the falls: moss and willows, water on every side. */
-  brook_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "deep_water", rim: "shallows", ground: "moss_grass", path: "dirt", under: null, stands: ["tree_willow", "stump_mossy", "bush_flower", "tree_round", "boulder_mossy", "bush", "tree_willow"], most: 14 }),
+  brook_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "deep_water", rim: "shallows", ground: "moss_grass", path: "dirt", under: null, stands: ["tree_willow", "stump_mossy", "bush_flower", "tree_round", "boulder_mossy", "bush", "tree_willow"], most: 14 }),
   /** Outside the mine: the bank its carts are tipped on. */
-  tip_road: (cols, rows, rand) => road(cols, rows, rand, { fill: WALL, ground: "grass", path: "timber_floor", under: ["grass"], stands: ["ore_heap", "mine_cart", "crag", "winch", "ore_heap", "hook_lantern", "bent_pine"], most: 16 }),
+  tip_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: WALL, ground: "grass", path: "timber_floor", under: ["grass"], stands: ["ore_heap", "mine_cart", "crag", "winch", "ore_heap", "hook_lantern", "bent_pine"], most: 16 }),
   /** Down the crater's outside in the evening: ash between black rocks. */
-  ash_road: (cols, rows, rand) => road(cols, rows, rand, { fill: WALL, ground: "ash", path: "cooled_crust", under: ["ash"], stands: ["crag", "charred_shrub", "basin_rim", "jar_stack", "charred_shrub", "crag", "kiln"], most: 18 }),
+  ash_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: WALL, ground: "ash", path: "cooled_crust", under: ["ash"], stands: ["crag", "charred_shrub", "basin_rim", "jar_stack", "charred_shrub", "crag", "kiln"], most: 18 }),
   /** Where the drain comes out: a green bank with the river on every side. */
-  river_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "deep_water", rim: "shallows", ground: "grass", path: "cobbles", under: ["grass"], stands: ["bent_pine", "crag", "cairn", "bent_pine", "blue_caps"], most: 14 }),
+  river_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "deep_water", rim: "shallows", ground: "grass", path: "cobbles", under: ["grass"], stands: ["bent_pine", "crag", "cairn", "bent_pine", "blue_caps"], most: 14 }),
   /** Behind the fort: what is left of its outer yard, the wall on both sides. */
-  signal_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "fort_wall", ground: "grass", path: "broken_flags", under: null, stands: ["collector_banner", "straw_target", "signal_horn", "jar_cart", "broken_gate", "straw_target"], most: 14 }),
+  signal_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "fort_wall", ground: "grass", path: "broken_flags", under: null, stands: ["collector_banner", "straw_target", "signal_horn", "jar_cart", "broken_gate", "straw_target"], most: 14 }),
   /** The road over the hill: a green shelf between rocks, out of a hole in the ground. */
-  hill_road: (cols, rows, rand) => road(cols, rows, rand, { fill: WALL, ground: "grass", path: "dirt", under: ["grass"], stands: ["crag", "bent_pine", "blue_caps", "bent_pine", "cairn", "crag", "blue_caps"] }),
+  hill_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: WALL, ground: "grass", path: "dirt", under: ["grass"], stands: ["crag", "bent_pine", "blue_caps", "bent_pine", "cairn", "crag", "blue_caps"] }),
   /** Round the tarn after the storm: heather, cairns and bent pines, the water on every side. */
-  tarn_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "deep_water", rim: "tarn_shallows", ground: "heather", path: "dirt", under: ["heather"], stands: ["cairn", "bent_pine", "watchtower_ruin", "bent_pine", "cairn", "crag"], most: 14 }),
+  tarn_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "deep_water", rim: "tarn_shallows", ground: "heather", path: "dirt", under: ["heather"], stands: ["cairn", "bent_pine", "watchtower_ruin", "bent_pine", "cairn", "crag"], most: 14 }),
   /** The causeway out of the marsh: boards over wet ground, black water on every side. */
-  marsh_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "black_water", rim: "black_shallows", ground: "marsh", path: "boardwalk", under: null, stands: ["blue_caps", "standing_stone", "blue_caps", "broken_arch", "blue_caps", "standing_stone"], most: 14 }),
+  marsh_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "black_water", rim: "black_shallows", ground: "marsh", path: "boardwalk", under: null, stands: ["blue_caps", "standing_stone", "blue_caps", "broken_arch", "blue_caps", "standing_stone"], most: 14 }),
   /** The long spit: sand between two seas, what the tide left lying on it. */
-  spit_road: (cols, rows, rand) => road(cols, rows, rand, { fill: "deep_water", rim: "shallows", ground: "sand", path: "shingle", under: ["sand"], stands: ["driftwood_arch", "wreck_rock", "mooring_post", "rowboat", "net_pole", "gull_nest", "lobster_pot"], most: 14 }),
+  spit_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "deep_water", rim: "shallows", ground: "sand", path: "shingle", under: ["sand"], stands: ["driftwood_arch", "wreck_rock", "mooring_post", "rowboat", "net_pole", "gull_nest", "lobster_pot"], most: 14 }),
 };
 /** A road out: a shelf of `ground` in the middle of `fill`, a way of `path` from where one arrives, past a fire and a flat place
  * kept for a shop, to a fork. `rim`: the ground's outermost tiles; `stands`: what stands about on it, `most` of them. */
-function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands, most = 20, even = 1 }) { // (`even`: its edges run straight for so many tiles)
-  const p = paper(cols, rows, fill), cx = Math.floor(cols / 2), my = 12, x0 = cx - 20, x1 = cx + 22;
+function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands, most = 20, even = 1, on = false }) { // (`even`: its edges run straight for so many tiles)
+  const p = paper(cols, rows, fill), cx = Math.floor(cols / 2), my = 12, x0 = cx - 20, x1 = cx + (on ? 19 : 22), bx = cx + WR.LANE.col; // (`on`: one wagon waits, and the road goes on past it: wagonride.js)
   const w1 = rand() * 6.28, w2 = rand() * 6.28;
   for (let x1st = x0; x1st <= x1; x1st++) {
     const x = x0 + Math.floor((x1st - x0) / even) * even, wide = Math.min(1, (x - x0 + 1) / 5, (x1 - x + 1) / 4), up = my - Math.round((9.4 + Math.sin(x * 0.45 + w1)) * Math.sqrt(wide)), down = my + Math.round((8.6 + Math.sin(x * 0.4 + w2)) * Math.sqrt(wide));
-    for (let y = Math.max(1, up); y <= Math.min(rows - 2, down); y++) p.set(x1st, y, ground);
+    for (let y = Math.max(1, up, on ? WR.shoreAt(x1st, bx) : 0); y <= Math.min(rows - 2, down); y++) p.set(x1st, y, ground);
   }
   const spots = { one: [[cx + 16, my]], two: [[cx + 14, 6], [cx + 14, 17]], three: [[cx + 11, 5], [cx + 11, 18], [cx + 18, my]], four: [[cx + 11, 5], [cx + 11, 18], [cx + 18, my], [cx, 19]] };
-  const ways = [[x0 + 2, my, cx + 5, my], [cx + 5, my, cx + 18, my], [cx + 5, my, cx + 14, 6], [cx + 5, my, cx + 14, 17]];
+  if (on) spots.one = [[bx - 0.5, WR.LANE.row]];
+  const ways = on ? [[x0 + 2, my, bx - 0.5, my], [bx - 0.5, my, bx - 0.5, WR.LANE.row]] : [[x0 + 2, my, cx + 5, my], [cx + 5, my, cx + 18, my], [cx + 5, my, cx + 14, 6], [cx + 5, my, cx + 14, 17]];
   const near = (x, y, list) => Math.min(...list.map(([ax, ay, bx, by]) => { const L = (bx - ax) ** 2 + (by - ay) ** 2, k = L ? Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L)) : 0; return Math.hypot(x - ax - k * (bx - ax), y - ay - k * (by - ay)); }));
+  const deck = fill === "deep_water" ? "bridge" : fill === "black_water" ? "boardwalk" : null; // (over water the road is planks)
   const fire = [cx - 9, my - 4], shop = [cx - 1, my - 4], chests = [[cx - 14, my + 4], [cx - 11, my + 5], [cx - 8, my + 4], [cx - 5, my + 5], [cx - 14, my - 4]];
   p.ways = ways;
   p.road = (forks) => { // (laid once it is known how many roads there are)
-    const lines = [ways[0], ...forks.map(([fx, fy]) => [cx + 5, my, fx, fy])];
+    const lines = on ? [ways[0]] : [ways[0], ...forks.map(([fx, fy]) => [cx + 5, my, fx, fy])];
     for (let y = 1; y < rows - 1; y++) for (let x = x0; x <= x1; x++) if (p.at(x, y) !== fill && near(x, y, lines) < 1.35) p.set(x, y, path, under);
+    if (on) for (const x of WR.laneCols(bx)) for (let y = 0; y <= my; y++) p.set(x, y, deck && y <= WR.LANE.mouth ? deck : path, deck && y <= WR.LANE.mouth ? null : under);
   };
   if (fill === WALL) for (let i = 0; i < p.adv.length; i++) if (p.adv[i] === fill) p.under[i] = under; // (the ground runs on under the rocks' ragged edge)
   const keep = [...spots.four, ...spots.two, ...spots.one, fire, shop, ...chests];
@@ -723,7 +727,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   close(p, x0 + 4, my);
   if (rim) for (const i of p.adv.map((g, k) => (g === ground && [1, -1, cols, -cols].some((d) => p.adv[k + d] === fill) ? k : -1)).filter((k) => k >= 0)) if (!p.taken.has(i)) p.adv[i] = rim;
   const P = ([x, y]) => px(x, y);
-  return { p, land: px(x0 + 5, my), fire: P(fire), shop: P(shop), chests: chests.map(P), hole: px(x0 + 2, my),
+  return { p, ...(on ? { beyond: WR.beyond({ bx, cols, ground, path, under, deck, rim }), shut: WR.tilesOf(bx) } : {}), land: px(x0 + 5, my), fire: P(fire), shop: P(shop), chests: chests.map(P), hole: px(x0 + 2, my),
     forks: [spots.one, spots.two, spots.three, spots.four].map((l) => l.map(P)), lay: (n) => p.road(n === 4 ? spots.four : n === 3 ? spots.three : n === 2 ? spots.two : spots.one) };
 }
 
@@ -784,6 +788,9 @@ function pave(map, room, y0, n, ground) {
   room.lay(n);
   const show = (g) => ((ground.TERRAIN && ground.TERRAIN[g]) || !GROUND[g] ? g : GROUND[g].stand), at = y0 * map.cols;
   room.p.adv.forEach((g, i) => { map.tiles[at + i] = show(g); if (map.advTiles) map.advTiles[at + i] = g; if (Array.isArray(map.under)) map.under[at + i] = room.p.under[i]; });
+  if (!room.beyond) return;
+  for (const [x, y, g, u] of room.beyond) { const i = (y0 + y) * map.cols + x; map.tiles[i] = show(g); if (map.advTiles) map.advTiles[i] = g; if (Array.isArray(map.under)) map.under[i] = u; }
+  map.propTiles = map.propTiles.slice(); for (const [x, y] of [...room.shut, ...room.beyond]) map.propTiles[(y0 + y) * map.cols + x] = "pillar"; // (the wagon stands in it, and nobody swims to the other shore: nothing is drawn for these)
 }
 /** What stops the way out is gone: smoke or bars out of the way (`gate`), and ground that turned into other ground (`dry`). */
 export function openGate(a) {
@@ -943,7 +950,7 @@ export function begin(a, boss, api) {
   const map = a.map, h0 = a.height, floor0 = map.floors ? map.floors.length : 1, rand = seeded((Number(a.seedNo) || map.seedNum || 1) ^ 0x9e0de);
   const from = { map, dir: spot ? spot.dir : 1, rows: floorEnd(map), start: { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, x: spot ? spot.tx : Math.floor(way.x / T), y: Math.floor((way.y + 18) / T) };
   if (spot) Object.assign(way, { x: spot.x, y: spot.y });
-  const arena = ROOMS[row.arena.room](map.cols, row.arena.rows, rand, from), road = ROOMS[row.road.room](map.cols, row.road.rows, rand);
+  const arena = ROOMS[row.arena.room](map.cols, row.arena.rows, rand, from), road = ROOMS[row.road.room](map.cols, row.road.rows, rand, a.wagonOn);
   if (row.road.hole) road.hole = { x: road.hole.x + row.road.hole[0] * T, y: road.hole.y + row.road.hole[1] * T };
   road.posts = (row.road.solid || []).map(([dx, dy]) => [Math.floor(road.hole.x / T) + dx, Math.floor(road.hole.y / T) + dy]); // (what one came out of has pillars of its own)
   if (row.way.clear) { // (the landmark is the way in now: never two of it)
@@ -957,6 +964,7 @@ export function begin(a, boss, api) {
   }
   const joined = !!row.arena.join && !!spot && spot.dir > 0 && !map.floors; // (the sea to the south, and nothing under the map yet: the seabed is the map itself going on)
   const ya = lay(map, arena, a.ground, { join: joined, hidden: joined, foot: joined ? PAD : 0 }), yr = lay(map, road, a.ground, { foot: PAD, above: arena.p.fill });
+  if (a.wagonOn) pave(map, road, yr, 1, a.ground); // (one wagon, one road: known from the start)
   map.rooms = [{ id: row.arena.room, y0: ya, y1: ya + arena.p.rows }, { id: row.road.room, y0: yr, y1: yr + road.p.rows }]; // (softground.js: the room's own look; drawing only)
   Object.assign(map.floors[map.floors.length - 1], { noMini: true }); // (the road is seen whole, and the small map lay over the roads' words)
   a.height = a.inst.height = map.height;
@@ -1005,10 +1013,38 @@ function calmBegin(a, way, row) {
     map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < q.w; k++) map.propTiles[q.y * map.cols + q.x + k] = null;
     map.props = map.props.filter((q) => !gone.includes(q)); if (map.advProps) map.advProps = map.advProps.filter((q) => !gone.includes(q));
   }
+  if (row.enter === "ride" && a.wagonOn) { roadOut(a, way); here.x = way.x; here.y = way.y; }
   way.way = row.way.look; if (row.way.sort) way.sortY = way.y - row.way.sort; // (behind it one is covered by it)
   a.place = { row, boss: a.area, state: "way", t: 0, h0: a.height, floor0: map.floors ? map.floors.length : 1, arena: { p: {}, land: here, boss: here }, road: {}, ya: 0, yr: 0, told: false, seen: false, later: [], healed: null, rested: false, crossed: false, joined: false, slim: true };
   block(a, way, row.way.solid);
   return a.place;
+}
+/** Hollin's wagon drives off to the right: a cobbled road from it to the map's edge, three tiles wide (Chris, 2026-12-30: no wagon where
+ * no road leads on). Where a house, a well or a chest stands in the way the wagon waits at the nearest spot whose road is
+ * clear; a fence gives way only when there is no better one. */
+function roadOut(a, way) {
+  const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), end = Math.floor(a.height / T);
+  const got = reachable(cols, end, T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me), others = [...a.things.filter((t) => t !== way), ...a.foes, a.inst.starts.me], marks = (map.props || []).filter((q) => q.landmark);
+  const cost = (tx, ty) => {
+    let n = 0;
+    for (let y = ty - 1; y <= ty + 1; y++) for (let x = tx + 3; x < cols; x++) { const g = G[y * cols + x]; if (/wall|floor|carpet|fountain|water/.test(g)) return Infinity; if (/fence/.test(g)) n += 3; else if (/farmland|wheat/.test(g)) n += 1; }
+    if (others.some((t) => t.x > tx * T + 32 && Math.abs(t.y - ty * T - 8) < 34)) return Infinity;
+    if (ty !== y0 || tx !== x0) {
+      if (!got[(ty + 2) * cols + tx]) return Infinity;
+      for (let y = ty - 2; y <= ty + 2; y++) for (let x = tx - 3; x <= tx + 3; x++) { const i = y * cols + x; if (!/earth|grass|cobbles|flowers|dirt/.test(G[i]) || others.some((t) => dist(t, { x: x * T + 8, y: y * T + 8 }) < 20) || marks.some((q) => i >= q.y * cols + q.x && i < q.y * cols + q.x + (q.w || 1))) return Infinity; if (map.propTiles[i]) n += 1; }
+    }
+    return n + (Math.abs(ty - y0) + Math.abs(tx - x0)) * 0.5;
+  };
+  let best = null; for (let ty = 4; ty < end - 3; ty++) for (let tx = 4; tx < cols - 4; tx++) { const c = cost(tx, ty); if (c < Infinity && (!best || c < best.c)) best = { tx, ty, c }; }
+  if (!best) return;
+  const { tx, ty } = best, on = new Set(), list = []; way.x += (tx - x0) * T; way.y += (ty - y0) * T;
+  for (let y = ty - 1; y <= ty + 1; y++) for (let x = tx - 1; x < cols; x++) { on.add(y * cols + x); list.push([y * cols + x, "cobbles"]); }
+  for (let y = ty - 2; y <= ty + 2; y++) for (let x = tx - 3; x <= tx + 3; x++) on.add(y * cols + x); // (and room round it)
+  if (Array.isArray(map.under)) map.under = map.under.slice();
+  change(a, list);
+  const gone = (map.props || []).filter((q) => Array.from({ length: q.w || 1 }, (_, k) => q.y * cols + q.x + k).some((i) => on.has(i)));
+  for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * cols + q.x + k] = null;
+  map.props = (map.props || []).filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
 }
 /** A wide way in on the nearest clear ground to the Waystone's own spot that one can walk to from there: `half` tiles each side
  * and `up` rows behind it with nothing on them, and room to stand before it. No such ground near: the same with smaller props

@@ -22,6 +22,7 @@
 // advfoemoves.js (ROLES, CHOOSE, AFTER, BEATEN, ELITES, each given a ctx with `api`); areas through their row in
 // advareas.js, SECRET_KINDS in advsecrets.js and the hazard in advhazards.js.
 
+import * as WR from "./wagonride.js";
 import * as RF from "./roadfork-run.js"; // (prototype road_fork)
 import { DOORS as FOG_ROAD } from "./advareas.js";
 import * as LB from "./livebattle.js";
@@ -290,8 +291,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   applyItems(a);
   const hp = run && Array.isArray(run.hp) ? run.hp : null; // (health carried from the area before: a share of each one's)
   if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
-  if (places && !map && (!laid || bossesNew)) PL.begin(a, a.calm ? null : GUARDIANS[guardianIdOf(a)].boss); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
   a.wagonOn = !!wagon; // (prototype road_fork: after a guardian one wagon waits, and the road is chosen on it)
+  if (places && !map && (!laid || bossesNew)) PL.begin(a, a.calm ? null : GUARDIANS[guardianIdOf(a)].boss); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
   if (fork) { a.jumpOn = false; RF.beginFork(a, fork); return a; } // (the choice itself: a small ground of its own, nothing on it)
   if (a.jumpOn && !auto && ground.findPath === battlemap.findPath) routesOn(a);
   return a;
@@ -1802,7 +1803,7 @@ export function takeRoad(a, thingId) {
   if (!near || near.thing !== thingId || near.kind !== "road") return [];
   const t = a.things.find((x) => x.id === thingId);
   t.open = true;
-  if (t.wagon) { a.wagonTaken = true; a.roadsLeft = a.roadsStanding; a.endAt = a.inst.time + ROAD_ENTER_S; return [{ kind: "road-taken", wagon: true, thing: t.id, x: t.x, y: t.y }]; } // (prototype road_fork: onto the wagon, and the choice comes on the way)
+  if (t.wagon) { a.wagonTaken = true; a.roadsLeft = a.roadsStanding; a.endAt = a.inst.time + (a.place && a.place.road.beyond ? WR.climbOn(a, t) : ROAD_ENTER_S); return [{ kind: "road-taken", wagon: true, thing: t.id, x: t.x, y: t.y }]; } // (prototype road_fork: onto the wagon, and the choice comes on the way)
   a.roadTaken = { area: t.door.area, portal: !!t.door.portal, fogged: !!t.door.fogged };
   a.endAt = a.inst.time + ROAD_ENTER_S;
   return [{ kind: "road-taken", area: t.door.area, thing: t.id, x: t.x, y: t.y }];
@@ -2691,6 +2692,7 @@ export function step(a, dt) {
     return events;
   }
   if (a.endAt && inst.time >= a.endAt) { a.seal = null; end(a, true, events); LB.step(inst, h); return events; } // (through the sealed door)
+  if (a.ride) { LB.step(inst, h); WR.drive(a, h); return events; } // (prototype road_fork: up the road on the wagon, nothing else moves)
   if (inst.quiz && inst.quiz.card) return events; // (the card fights: while a card is open the clock, foes, hazards and marks all stand still)
   if (a.place && PL.tick(a, h, events, placeApi(a))) return events; // (prototype adv_boss_places: on the way in, or climbing out, the world stands still)
   a.time += h;
@@ -3024,6 +3026,7 @@ export function view(a) {
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
   if (a.place) v.adv.place = PL.view(a); // (prototype adv_boss_places)
+  if (a.ride) v.adv.ride = { ...a.ride }; // (prototype road_fork)
   if (a.fork) { v.adv.fork = { ...a.fork, now: a.inst.time }; if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; } // (prototype road_fork)
   if (a.floors && !PL.away(a)) v.adv.floors = { at: a.floors.at, n: a.place ? a.place.floor0 : a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian" && !PL.waiting(a), links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
     ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };
