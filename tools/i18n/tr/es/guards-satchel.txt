@@ -11,3 +11,4 @@ a5636dcf	Cofre grande: responde una tarjeta
 b6add0b9	Responde una tarjeta para romper los sellos.
 582a7adb	El puesto: responde una tarjeta
 8fdbe743	Responde una tarjeta para devolver las palabras.
+2404c4bd	Ningún enemigo a la vista
