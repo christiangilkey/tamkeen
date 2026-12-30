@@ -32,12 +32,13 @@ function opened(area) {
   if (p.state !== "open" || p.walks || p.breach) return null; p.away = true; if (p.row.enter === "fall") p.broke = true; return { a, p, m, w };
 }
 test("open: walking roughly at it leads in from twelve sides, by stick, keys and tap, small and wide; walking along beside it never does", () => {
-  let n = 0;
+  let n = 0, shut = 0;
   for (const area of ZONES) {
     const base = opened(area); if (!base) continue; n++; const f = WAYS.faceOf(base.p.row.enter, base.w, base.p.mouth, null), mid = { x: (f.x0 + f.x1) / 2, y: Math.min(base.p.mouth.y1 ?? base.p.mouth.y, f.y1 - 24) }, foot = f.y1;
     const at = (o, x, y) => { const s = o.a.ground.safeSpotNear(o.a.map, x, y, { type: o.m.type, species: o.m.species }, { from: { x: mid.x, y: foot + 20 } }); Object.assign(o.m, { x: s.x, y: s.y, vx: 0, vy: 0 }); AB.input(o.a, { goTo: null }); };
     for (let i = 0; i < 12; i++) { // (by turns: each side with one way to steer and one size)
       const how = ["stick", "keys", "tap"][i % 3], o = opened(area), an = ((8 + (i * 164) / 11) * Math.PI) / 180; if (i % 2) o.m.species = "leviathan"; at(o, mid.x + Math.cos(an) * 90, foot + Math.sin(an) * 90);
+      const walled = [0.2, 0.35, 0.5].some((k) => !o.a.ground.canStand(o.a.map, o.m.x + (mid.x - o.m.x) * k, o.m.y + (foot + 6 - o.m.y) * k, W)); if (walled) { shut++; continue; } // (a house or a fence of the village stands between: nobody walks straight there)
       for (let k = 0; k < 240 && o.p.state === "open"; k++) {
         const dx = mid.x - o.m.x, dy = mid.y - o.m.y, d = Math.hypot(dx, dy) || 1; o.a.foes = [];
         if (how === "tap") { if (!k) AB.input(o.a, { goTo: { ...mid } }); } else AB.input(o.a, { move: how === "stick" ? { x: dx / d, y: dy / d } : { x: Math.abs(dx) > 10 ? Math.sign(dx) * 0.7 : 0, y: Math.abs(dy) > 6 ? Math.sign(dy) * 0.7 : 0 } }); AB.step(o.a, DT);
@@ -46,7 +47,7 @@ test("open: walking roughly at it leads in from twelve sides, by stick, keys and
     }
     for (const dy of [4, 24]) { const o = opened(area); at(o, mid.x - 90, foot + dy); for (let k = 0; k < 120 && o.m.x < mid.x + 80; k++) { o.a.foes = []; AB.input(o.a, { move: { x: 1, y: 0 } }); AB.step(o.a, DT); } if (base.p.row.enter !== "fall") assert.equal(o.p.state, "open", `${area}: along, ${dy} px before it`); }
   }
-  assert.ok(n >= 10, `${n}`);
+  assert.ok(n >= 10 && shut <= 6, `${n} ${shut}`);
 });
 test("shut: the button in a wide half circle before it", () => {
   for (const id of ZONES) { const a = AB.newArea({ area: id, team: fighters(null, wildTeam(rng(7), 3)), cards: 400, ask: null, rand: rng(7), seed: 7, v2: true, roads: () => [], ...RULES }), w = way(a); a.foes = []; a.things = [w]; Object.assign(me(a), a.ground.safeSpotNear(a.map, w.x + 12, w.y + 50, W, { from: { x: w.x, y: w.y + 24 } })); if (PL.reachOf(a, w, me(a)) < PL.REACH.front) assert.equal((AB.nearThing(a) || {}).kind, "waystone", id); }

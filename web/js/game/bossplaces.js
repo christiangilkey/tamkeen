@@ -1164,7 +1164,7 @@ function roadOut(a, way, sol = null) {
     let n = 0;
     for (let y = ty - 1; y <= ty + 1; y++) for (let x = tx + 3; x < cols; x++) { const g = G[y * cols + x]; if (/wall|floor|carpet|fountain|water/.test(g)) return Infinity; if (/fence/.test(g)) n += 3; else if (/farmland|wheat/.test(g)) n += 1; }
     if (others.some((t) => t.x > tx * T + 32 && Math.abs(t.y - ty * T - 8) < 34)) return Infinity;
-    for (let y = ty + 1; y <= ty + ROOM; y++) for (let x = tx - 3; x <= tx + 3; x++) if (!a.ground.canStand(map, x * T + 8, y * T + 8, walker) && !(map.propTiles && map.propTiles[y * cols + x])) n += 6; // (room before it: ROOM)
+    for (let y = ty + 1; y <= ty + ROOM; y++) for (let x = tx - 5; x <= tx + 5; x++) if (!a.ground.canStand(map, x * T + 8, y * T + 8, walker) && !(map.propTiles && map.propTiles[y * cols + x])) n += Math.abs(x - tx) < 4 ? 6 : 3; // (room before it: ROOM)
     if (ty !== y0 || tx !== x0) {
       if (!got[(ty + 2) * cols + tx]) return Infinity;
       for (let y = ty - 2; y <= ty + 2; y++) for (let x = tx - 3; x <= tx + 3; x++) { const i = y * cols + x; if (!/earth|grass|cobbles|flowers|dirt/.test(G[i]) || others.some((t) => dist(t, { x: x * T + 8, y: y * T + 8 }) < 20) || marks.some((q) => i >= q.y * cols + q.x && i < q.y * cols + q.x + (q.w || 1))) return Infinity; if (map.propTiles[i]) n += 1; }
