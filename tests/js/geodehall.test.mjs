@@ -33,12 +33,12 @@ test("the floor he is fought on is the very same with the wall and without it", 
 test("shut all through the fight and nobody passes; beaten, it opens over the steps, one walks up and out, by tap, button or stick", () => {
   for (const how of ["tap", "button", "stick"]) {
     const a = make(4); toFight(a); const h = AB.view(a).adv.place.hall; assert.ok(h); assert.equal(AB.view(a).adv.place.stair, null);
-    for (const dx of [-24, 0, 24]) assert.ok(!a.ground.canStand(a.map, h.x + dx, h.y - 12, { type: "grove", species: null }), "a wall");
+    for (const q of a.map.props) if (/stalactite|glow_thread|singing/.test(q.adv || q.id)) assert.ok(Math.abs(q.x * T + 8 - h.x) > 104 || Math.abs(q.y * T - h.y) > 200, "nothing before the steps"); for (const dx of [-24, 0, 24]) assert.ok(!a.ground.canStand(a.map, h.x + dx, h.y - 12, { type: "grove", species: null }), "a wall");
     beat(a); run(a, ST.RISES.quiet + ST.RISES.ends + 0.3); const s = a.place.stair, m = me(a); assert.equal(s.st, "up"); assert.deepEqual([s.x, s.y], [h.x, h.y]);
-    Object.assign(m, { x: s.x + 20, y: s.y + 24 }); run(a, 0.2); let least = 1;
+    Object.assign(m, { x: s.x + 20, y: s.y + 24 }); run(a, 0.2); let least = 1; const walked = new Set();
     if (how === "tap") AB.input(a, { goTo: { x: s.x, y: s.top - 30 } }); else if (how === "stick") AB.input(a, { move: { x: 0, y: -1 } }); else { const near = AB.view(a).adv.near; assert.equal(near && near.kind, "climb"); AB.usePlaceThing(a, near.thing); }
-    for (let k = 0; k < 400 && a.place.state === "won"; k++) { AB.step(a, DT); const v = AB.view(a).me; if (v.shrink) { assert.ok(v.shrink.k <= least + 1e-9, "only ever smaller on the way up"); least = v.shrink.k; } }
-    run(a, 3); assert.equal(a.place.state, "road", how); assert.equal(least, 0.55);
+    for (let k = 0; k < 400 && a.place.state === "won"; k++) { AB.step(a, DT); const v = AB.view(a).me; if (a.place.state === "won") { const up = s.y - m.y; if (up > 4 && v.shrink) walked.add(v.shrink.k.toFixed(2)); } if (v.shrink) { assert.ok(v.shrink.k <= least + 1e-9, "only ever smaller on the way up"); least = v.shrink.k; } }
+    run(a, 3); assert.equal(a.place.state, "road", how); assert.equal(least, 0.55); assert.ok(walked.size >= 5, `it gets smaller step by step as it walks, not at the end: ${[...walked]}`);
   }
 });
 test("less movement: open at once; left while it opens: open when one comes back; the switch off: the heap of crystal steps", () => {

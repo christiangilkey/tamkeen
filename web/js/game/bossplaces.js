@@ -456,7 +456,7 @@ export const ROOMS = {
     const grown = []; let edgeAt = 1; while (edgeAt < rows && p.at(cx, edgeAt) === WALL) edgeAt++; // (the floor's first row, in the middle: there the wall stands)
     for (let x = 2; x < cols - 2; x++) for (let y = 1 + up; y < rows - 2; y++) { // what grows on the wall over the floor: on the wall's own tiles, so it takes no ground
       if (p.at(x, y) !== WALL || p.at(x, y + 1) === WALL || Math.abs(x - cx) < 3) continue;
-      const r = rand(); if (up && y < edgeAt) continue; // (not before the wall)
+      const r = rand(); if (up && (y < edgeAt || Math.abs(x - cx) < 10)) continue; // (not before the wall, nor on its steps and what grows beside them)
       if (r >= 0.62) continue;
       if (grown.some(([gx, gy]) => Math.abs(gx - x) < 3 && Math.abs(gy - y) < 3)) continue; grown.push([x, y]); // (the new ones are wider than their tile: never one in another)
       p.put(r < 0.24 ? "stalactite" : r < 0.46 ? "glow_thread" : "singing_crystal", x, y, { solid: true });
@@ -1650,10 +1650,11 @@ export const stairWay = (a, id) => { const s = a.place && a.place.stair, t = a.t
 /** A tap on the staircase walks up it. */
 export const tapStair = (a, to) => { const s = a.place && a.place.state === "won" && a.place.stair; return s && s.st === "up" ? ICE.tapped(s, to) : null; };
 /** Whether the creature is on its steps (a little slower there), and how high it is shown. */
-export const onStair = (a, m) => { const s = a.place && a.place.stair; return !!s && s.st === "up" && !a.place.down && ICE.stepOf(s, m) >= 0; };
+const outside = (p) => p.state === "road" || (p.state === "climb" && p.down); // (`down` alone is no answer: it is true from the landing in his room on)
+export const onStair = (a, m) => { const s = a.place && a.place.stair; return !!s && s.st === "up" && !outside(a.place) && ICE.stepOf(s, m) >= 0; };
 export const stairLift = (a, q) => (onStair(a, q) ? ICE.liftAt(a.place.stair, q) * ICE.sizeOn(a.place.stair, q) : 0);
 /** How large it is shown on a staircase that narrows into the picture (way-depth.js); 1 anywhere else. */
-export const stairSize = (a, q) => { const s = a.place && a.place.stair; return s && s.st === "up" && !a.place.down ? ICE.sizeOn(s, q) : 1; };
+export const stairSize = (a, q) => { const s = a.place && a.place.stair; return s && s.st === "up" && !outside(a.place) ? ICE.sizeOn(s, q) : 1; };
 
 function comeOut(a, api, events) {
   const p = a.place, doors = p.doors, sealed = p.sealed, n = a.wagonOn ? 1 : doors.length + (sealed ? 1 : 0), at = p.road.forks[n - 1].map((q) => down(q, p.yr));
