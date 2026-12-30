@@ -1,0 +1,52 @@
+// The openings of the ways in and on, as they are SEEN (Chris, 2026-12-30: "I'm standing in this portal and it does absolutely
+// nothing. There's not a button"; "you can walk straight through the rest of the portal"). A tap anywhere on an opening or its
+// steps, or the button beside it, means "in": the creature walks to its foot by itself and goes in. Rules only, no drawing.
+// Switch walk_in_ways; used by bossplaces.js, drawn by bossplace-looks.js.
+const T = 16;
+
+/** Each opening by its entrance: px from the way in's own spot (its picture's foot): half its width, how far up, how far down; `dx`: its
+ * middle. A little generous: a finger is wide. (The hole in the floor and the cleft in Cibola's wall: from their own ground, faceOf.) */
+const FACE = {
+  upsteps: { dx: -8, hw: 30, up: 78, down: 10 }, ride: { dx: 0, hw: 34, up: 60, down: 10 }, crater: { dx: 0, hw: 34, up: 92, down: 8 },
+  gate: { dx: 0, hw: 36, up: 68, down: 10 }, icefall: { dx: 0, hw: 26, up: 100, down: 10 }, shelf: { dx: 0, hw: 28, up: 76, down: 12 },
+  cart: { dx: 0, hw: 30, up: 82, down: 8 }, stair: { dx: 0, hw: 42, up: 68, down: 10 }, voice: { dx: 0, hw: 28, up: 60, down: 10 },
+};
+/** The opening as a box in world px. `z`: its own ground (bossplaces.js mouthOf). */
+export function faceOf(enter, way, z, breach = null) {
+  if (z.r) return { x0: z.x - z.r * 1.5, x1: z.x + z.r * 1.5, y0: z.y - z.r * 1.4, y1: z.y + z.r * 1.4 };
+  if (breach) { const far = z.x + breach.side * (z.hw + 8), near = breach.edge - breach.side * 6; return { x0: Math.min(far, near), x1: Math.max(far, near), y0: z.y1 - 3 * T, y1: z.y2 + 6 }; }
+  const f = FACE[enter] || { dx: 0, hw: z.hw + 6, up: 60, down: 10 };
+  return { x0: way.x + f.dx - f.hw, x1: way.x + f.dx + f.hw, y0: way.y - f.up, y1: way.y + f.down };
+}
+export const inFace = (f, q) => q.x >= f.x0 && q.x <= f.x1 && q.y >= f.y0 && q.y <= f.y1;
+
+/** The Lost Steps' arch: every measure of it in one place, so that a new picture only changes numbers.
+ *   w, h, foot   its picture and the pixel that stands on the spot; dx: that spot from the way in's own
+ *   solid        the tiles of its foot ([dx, dy] from the way in's own tile): two rows deep, so it is as thick as it looks
+ *   open         the opening in the picture: x0..x1, its foot, and its round top (`top`, the arc `round` px high)
+ *   steps        n steps, each `rise` px, the lowest `first` px over the ground
+ *   sort         px over the spot where its front stands: who is lower is before it, who is higher is behind it
+ *   go           s: the walk to the foot (px a second, at most `walk` s), each step, the mist, the light
+ *   parts        { back, mist, steps, front }: pictures of its own for each layer, once they are drawn (null: cut from the one) */
+export const ARCH = {
+  w: 96, h: 96, foot: [48, 92], dx: -8,
+  solid: [-1, 0].flatMap((dy) => [-3, -2, -1, 0, 1, 2].map((dx) => [dx, dy])),
+  open: { x0: 21, x1: 75, foot: 75, top: 17, round: 27 },
+  steps: { n: 5, rise: 5, first: 3, before: 6 },
+  sort: 14,
+  go: { pace: 105, walk: 0.55, step: 0.17, mist: 0.5, light: 0.32 },
+};
+/** The way into the arch from `from`: {foot, walk, up, ends} (s). `way`: its own spot. */
+export function planArch(way, from) {
+  const S = ARCH.steps, G = ARCH.go, foot = { x: way.x + ARCH.dx, y: way.y + S.before }, walk = Math.min(G.walk, Math.hypot(foot.x - from.x, foot.y - from.y) / G.pace);
+  return { from: { x: from.x, y: from.y }, foot, walk, up: S.n * G.step, ends: walk + S.n * G.step + G.mist + G.light };
+}
+/** Where the creature is `t` s in: {x, y, step (steps up so far), k (how far into the mist, 0..1), light (0..1)}. Each step is one stride
+ * with the feet set down on it. */
+export function archAt(m, t) {
+  const S = ARCH.steps, G = ARCH.go, c = (v) => Math.max(0, Math.min(1, v));
+  if (t < m.walk) { const u = c(t / (m.walk || 1)); return { x: m.from.x + (m.foot.x - m.from.x) * u, y: m.from.y + (m.foot.y - m.from.y) * u, step: 0, k: 0, light: 0 }; }
+  const q = Math.min(S.n, (t - m.walk) / G.step), i = Math.floor(q), u = c((q - i) / 0.7), at = i >= S.n ? S.n : i + u * u * (3 - 2 * u), base = m.foot.y - S.before, y = at < 1 ? m.foot.y + (base - S.first - m.foot.y) * at : base - S.first - (at - 1) * S.rise;
+  const k = c((t - m.walk - m.up) / G.mist);
+  return { x: m.foot.x, y: y - 5 * k, step: Math.min(S.n, i), k, light: c((t - m.walk - m.up - G.mist * 0.55) / (G.mist * 0.45 + G.light)) };
+}

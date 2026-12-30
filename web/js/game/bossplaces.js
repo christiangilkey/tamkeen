@@ -46,6 +46,7 @@ import { inKeep } from "./advstairs.js";
 import { BAND, WALL } from "./advfloors.js";
 import { reachable } from "./advsealed.js";
 import { WATERY } from "./battlemap.js";
+import * as WAYS from "./bossplace-ways.js"; // (what of each opening is seen and can be tapped; the Lost Steps' arch)
 import * as ICE from "./bossplace-stair.js"; // (prototype ice_stairs)
 import * as SEA from "./bossplace-tide.js"; // (prototype tide_walk)
 import * as CW from "./advcrew.js";
@@ -375,7 +376,7 @@ export const CALM = {
   steps: {
     area: "steps", ends: 2.6, enter: "upsteps", climbs: 34, walks: 1.5, arena: {}, road: {}, out: { dark: "#ffffff" },
     way: {
-      look: "last_steps", room: [3, 4], solid: [[-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]], clear: "fog_view",
+      look: "last_steps", room: [3, 4], solid: WAYS.ARCH.solid, sort: WAYS.ARCH.sort, clear: "fog_view",
       title: "Lifting the fog", wake: "Lift the fog · {0} cards", wake1: "Lift the fog · 1 card", shield: "The shield is up: answer {0} flashcards to lift the fog.", shield1: "The shield is up: answer a flashcard to lift the fog.", count: "The fog: {0} of {1} flashcards",
       line: "The fog {0}/{1}", open: "The fog has lifted off the last steps.", find: "Find the last steps",
       tell: "The last steps lie deep in fog. Your words lift it.", tellChests: "The last steps lie deep in fog. Your words lift it.",
@@ -945,7 +946,7 @@ export function begin(a, boss, api) {
   if (row.way.at === "sea" && !spot) return null; // (no such spot: the Waystone, as ever)
   const statue = row.way.at === "statue" ? a.things.find((t) => t.kind === "sleeping_boss") : null;
   if (row.way.at === "statue" && (!statue || !a.map.canyon)) return null;
-  if (!spot && !statue) siteFor(a, way, row.way.room || [4, 3], row.way.solid || []); // (every way in, far from the start)
+  if (!spot && !statue) siteFor(a, way, row.way.room || [4, 3], Array.isArray(row.way.solid) ? row.way.solid : []); // (every way in, far from the start)
   if (a.calm) return calmBegin(a, way, row);
   const map = a.map, h0 = a.height, floor0 = map.floors ? map.floors.length : 1, rand = seeded((Number(a.seedNo) || map.seedNum || 1) ^ 0x9e0de);
   const from = { map, dir: spot ? spot.dir : 1, rows: floorEnd(map), start: { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, x: spot ? spot.tx : Math.floor(way.x / T), y: Math.floor((way.y + 18) / T) };
@@ -1014,7 +1015,7 @@ function calmBegin(a, way, row) {
     map.props = map.props.filter((q) => !gone.includes(q)); if (map.advProps) map.advProps = map.advProps.filter((q) => !gone.includes(q));
   }
   if (row.enter === "ride" && a.wagonOn) { roadOut(a, way); here.x = way.x; here.y = way.y; }
-  way.way = row.way.look;
+  way.way = row.way.look; if (row.way.sort) way.sortY = way.y - row.way.sort; // (behind it one is covered by it)
   a.place = { row, boss: a.area, state: "way", t: 0, h0: a.height, floor0: map.floors ? map.floors.length : 1, arena: { p: {}, land: here, boss: here }, road: {}, ya: 0, yr: 0, told: false, seen: false, later: [], healed: null, rested: false, crossed: false, joined: false, slim: true };
   block(a, way, row.way.solid);
   return a.place;
@@ -1050,10 +1051,10 @@ function roadOut(a, way) {
  * and `up` rows behind it with nothing on them, and room to stand before it. No such ground near: the same with smaller props
  * cleared away for it (never a landmark). None of that either: it stays where it was. */
 function siteFor(a, way, [half, up], solid) {
-  const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, high = a.high && a.high.level, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), marks = (map.props || []).filter((q) => q.landmark), REACH = 20; let over = false, reach = REACH, wide = 1, shove = false; // (shove: foes and lying satchels are moved out of its way)
+  const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, high = a.high && a.high.level, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), marks = (map.props || []).filter((q) => q.landmark), REACH = 20; let goal = 0, over = false, reach = REACH, wide = 1, shove = false; // (shove: foes and lying satchels are moved out of its way)
   // (over: small props don't count; wide: how much air round it)
   const steps = a.floors && a.floors.flights; // (prototype walk_stairs: nothing stands before a stairway, advstairs.js)
-  const free = (x, y) => !(steps && inKeep(steps, x, y)) && x > 0 && y > 0 && x < cols - 1 && y < map.rows - 1 && (a.ground.canStand(map, x * T + 8, y * T + 8, walker) || (over && map.propTiles[y * cols + x])) && (over || !map.propTiles[y * cols + x]) && !/water|shallows|pool|lava|current/.test(G[y * cols + x]) && (!high || high[y * cols + x] === high[y0 * cols + x0]);
+  const free = (x, y) => !(steps && inKeep(steps, x, y)) && x > 0 && y > 0 && x < cols - 1 && y < map.rows - 1 && (a.ground.canStand(map, x * T + 8, y * T + 8, walker) || (over && map.propTiles[y * cols + x])) && (over || !map.propTiles[y * cols + x]) && !/water|shallows|pool|lava|current/.test(G[y * cols + x]) && (!high || high[y * cols + x] === (goal ? 0 : high[y0 * cols + x0]));
   const light = [...a.foes, ...a.things.filter((t) => t.kind === "satchel")], heavy = [...a.things.filter((t) => t !== way && t.kind !== "satchel"), me(a)];
   const fits = (x, y) => {
     for (let v = y - up; v <= y + 2; v++) for (let u = x - half; u <= x + half; u++) if (!free(u, v)) return false;
@@ -1063,7 +1064,7 @@ function siteFor(a, way, [half, up], solid) {
   const flood = () => reachable(cols, Math.floor(a.height / T), T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me), count = (r) => r.reduce((k, v) => k + v, 0), first = flood(), before = count(first), near = [-1, 0, 1, 2].some((v) => first[(y0 + v) * cols + x0]);
   const parts = (x, y) => { const was = map.propTiles; map.propTiles = was.slice(); for (const [dx, dy] of solid) map.propTiles[(y + dy) * cols + x + dx] = "geode_chamber"; const r = flood(); map.propTiles = was; return before - count(r) > solid.length * 3 + 6 || (near && !r[(y + 1) * cols + x]); }; // (it would cut something off, or itself)
   const rest = (seen, line, x, y) => { const out = []; for (let v = y - up - 6; v <= y + 8; v++) for (let u = x - half - 6; u <= x + half + 6; u++) if (u > 0 && v > 0 && u < cols && v < map.rows && !seen.has(v * cols + u) && first[v * cols + u]) out.push([u, v]); return out; };
-  const W = walks(a, Math.floor(a.height / T), walker), tries = FARAWAY.steps.flatMap((k) => (k ? [[false, 99, 1], [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]] : [[false, REACH, 1], [true, REACH, 1], [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]]).map((q) => [k * W.goal, ...q])); let goal = 0; // (never near the start: bossplace-far.js)
+  const W = walks(a, Math.floor(a.height / T), walker), tries = FARAWAY.steps.flatMap((k) => (k ? [[false, 99, 1], [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]] : [[false, REACH, 1], [true, REACH, 1], [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]]).map((q) => [k * W.goal, ...q])); // (never near the start: bossplace-far.js)
   for ([goal, over, reach, wide, shove = false] of tries) { // (in the end anywhere on its floor)
     const seen = new Set([y0 * cols + x0]), line = [[x0, y0]]; // (walking out from where it stood: the first that fits is the nearest)
     for (let i = 0; i < line.length; i++) {
@@ -1204,9 +1205,10 @@ function opens(a, events) {
   p.state = "open"; p.o = 0; p.ready = false; p.away = false; p.broke = false;
   a.zones = a.zones.filter((z) => z.landed);
   if (free) { const map = a.map, x = Math.floor(way.x / T), y = Math.floor((way.y - 6) / T); map.propTiles = map.propTiles.slice(); for (const [dx, dy] of free) map.propTiles[(y + dy) * map.cols + x + dx] = null; }
-  p.mouth = mouthOf(a);
+  p.mouth = mouthOf(a); p.wants = false;
   if (p.walks) { p.sea = SEA.plan(p.line, isleAt(p)); p.shuts = null; }
   if (p.guide) { Object.assign(way, { x: p.mouth.x, y: p.mouth.y + 14 }); p.line = p.breach ? [{ x: p.mouth.x, y: BR.CLEFT.foot - 10 }, { x: p.mouth.x + p.breach.side * 30, y: BR.CLEFT.foot - 10 }] : [{ x: p.mouth.x, y: p.mouth.y }, { x: p.mouth.x, y: p.mouth.y - 44 }]; } // (the way in is where it went)
+  if (p.breach) way.wide = 92; // (from before the cleft on)
   if (p.row.enter === "fall") way.wide = 60; // (its hole lies before it: the button is there all round the hole)
   events.push({ kind: "place-open", boss: p.boss });
 }
@@ -1264,6 +1266,25 @@ function breaks(a) {
   const G = map.advTiles || map.tiles; BR.kindsAfter(map.canyon.kind, (i) => G[i] !== "dungeon_wall" && G[i] !== WALL, cols, p.breach); map.canyon.cut = 1; // (its pictures are made anew)
   return true;
 }
+/** The opening as it is seen, or null when none stands open (prototype walk_in_ways). */
+const faceNow = (a) => (a.walkIn && a.place && !a.place.walks && a.place.state === "open" && a.place.ready ? WAYS.faceOf(a.place.row.enter, a.things.find((t) => t.kind === "waystone"), a.place.mouth, a.place.breach) : null);
+/** Where one walks to, to go in. */
+const inAt = (p) => (p.row.enter === "upsteps" ? { x: p.mouth.x, y: p.mouth.y2 } : { x: p.mouth.x, y: p.mouth.r ? p.mouth.y : (p.mouth.y1 + p.mouth.y2) / 2 });
+/** A walk asked for: a tap anywhere on the opening or its steps means "in" (Chris, 2026-12-30: they tapped the mountains in the arch, and
+ * nothing happened). Returns where to walk, or null for any other walk, which forgets an "in" from before. */
+export function tapWay(a, cmd) {
+  const p = a.place; if (!p || (!cmd.goTo && !(cmd.move && (cmd.move.x || cmd.move.y)))) return null;
+  p.wants = false;
+  const f = cmd.goTo && faceNow(a); if (!f || !WAYS.inFace(f, cmd.goTo)) return null;
+  p.wants = true; p.wantAt = a.inst.time;
+  return inAt(p);
+}
+/** The button beside it: the same. */
+export function wantIn(a) { const p = a.place; if (!faceNow(a) || a.seal || a.over) return null; p.wants = true; p.wantAt = a.inst.time; return inAt(p); }
+/** Whether the button is there: an open way in, or the start of the path through the parted sea. */
+export const offersIn = (a) => openNow(a) || (!!a.walkIn && !!a.place && a.place.state === "open" && !!a.place.ready && (!a.place.walks || a.place.shuts == null));
+/** Out along the path through the sea: where to walk. */
+export const seaEnd = (a) => (a.place && a.place.walks ? isleAt(a.place) : null);
 /** It opens, then it waits. True: the world stands still this step (while it opens). */
 function standsOpen(a, h, events, api) {
   if (a.place.walks) return walksOut(a, h, events, api);
@@ -1288,13 +1309,24 @@ function standsOpen(a, h, events, api) {
   if (near !== !!p.nearIt) { p.nearIt = near; if (near && p.leftIt) events.push({ kind: "place-ready", boss: p.boss, again: true, x: z.x, y: z.y }); if (!near) p.leftIt = true; } // (back beside it: said again)
   if (a.walkIn && (a.seal || a.picking)) p.busyAt = a.inst.time;
   if (a.jump || a.seal || a.picking || (a.inst.quiz && a.inst.quiz.card)) return false;
-  if (a.walkIn && a.inst.time - (p.busyAt ?? -9) < AFTER_S) { p.away = false; return false; } // (prototype walk_in_ways: a chest beside it has just been opened; the next step toward it counts)
+  if (a.walkIn && a.inst.time - (p.busyAt ?? -9) < AFTER_S) { p.away = false; p.wantAt = a.inst.time; return false; } // (prototype walk_in_ways: a chest beside it has just been opened; the next step toward it counts)
+  if (a.walkIn && p.wants) { // (asked for: it walks to the foot by itself, and in)
+    const cw = a.inst.ctl && a.inst.ctl.me, foot = inAt(p), d = dist(foot, m), there = (fall ? inMouth(z, m) < 1 : d < 14 || inMouth(z, m) < 0.8), stuck = !(cw && cw.dest) || a.inst.time - p.wantAt > 6;
+    if (there || (stuck && d < 64)) { p.wants = false; stepIn(a, events, api); return true; }
+    if (stuck) p.wants = false;
+    return false;
+  }
   const c = a.inst.ctl && a.inst.ctl.me, q = inMouth(z, m), past = !!(c && c.dest && inMouth(z, c.dest) >= 1.15);
   if (past && z.r) round(a, z, m, c);
   if (past && q < 1.12) { besideIt(a, z, m, c.dest); return false; } // (on its way somewhere else: round it, never in)
-  if (q >= 1) { p.away = true; return false; }
   const push = !!(c && c.move && z.to && c.move.x * z.to.x + c.move.y * z.to.y > 0.35);
-  if (!fall && !p.away && !push && !(c && c.dest)) return false; // (it stood here already as it opened: its next step in counts)
+  if (q >= 1) { // (held against the opening's own foot, a little beside the way in: in as well)
+    p.away = true; const f = push && !fall ? faceNow(a) : null;
+    if (f && c.move.x * z.to.x + c.move.y * z.to.y > 0.7 && WAYS.inFace(f, { x: m.x + z.to.x * 12, y: m.y + z.to.y * 12 }) && dist(inAt(p), m) < 44) { stepIn(a, events, api); return true; }
+    return false;
+  }
+  if (a.walkIn && !fall && !push) return false; // (only on purpose: never underfoot)
+  if (!a.walkIn && !fall && !p.away && !push && !(c && c.dest)) return false; // (it stood here already as it opened: its next step in counts)
   stepIn(a, events, api);
   return true;
 }
@@ -1361,6 +1393,14 @@ export function tick(a, h, events, api) {
     return true;
   }
   if (p.state === "open") return standsOpen(a, h, events, api);
+  if (p.state === "enter" && p.slim && p.row.enter === "upsteps") { // (to the foot of the steps, up them, and into the mist: bossplace-ways.js)
+    if (!p.march) { p.march = WAYS.planArch(a.things.find((t) => t.kind === "waystone"), m); p.t = 0; }
+    p.t = p.skip ? p.march.ends : p.t + h;
+    const q = WAYS.archAt(p.march, p.t); if (Math.abs(q.x - m.x) > 0.5) m.face = q.x < m.x ? -1 : 1;
+    m.x = q.x; m.y = q.y;
+    if (p.t >= p.march.ends && !p.done) { p.done = true; events.push({ kind: "place-fight", boss: p.boss }); api.finish(events); }
+    return true;
+  }
   if (p.state === "enter" && p.slim) { // (nobody to meet: on the way on, and the area ends)
     if (!p.from) p.from = { x: m.x, y: m.y };
     p.t = p.skip ? p.row.ends : p.t + h;
@@ -1574,7 +1614,7 @@ export const nearOf = (a, t) => ({ thing: t.id, kind: t.way ? "enter" : KINDS[t.
 /** The button pressed there: up the way out, or a rest at the fire. */
 export function use(a, id, api) {
   const t = a.things.find((x) => x.id === id), p = a.place;
-  if (p && t && t.way && openNow(a) && !a.over && !a.seal && !a.jump) { const ev = []; stepIn(a, ev, api); return ev; }
+  if (p && t && t.way && openNow(a) && !a.walkIn && !a.over && !a.seal && !a.jump) { const ev = []; stepIn(a, ev, api); return ev; }
   if (!p || !isOurs(t) || !usable(a, t) || a.over || a.seal) return [];
   if (t.kind === "way_out") { p.state = "climb"; p.t = 0; p.down = false; api.halt(); return [{ kind: "place-climb", boss: p.boss }]; }
   p.rested = true;
@@ -1589,7 +1629,7 @@ export function view(a) {
   const p = a.place, r = p.row, way = a.things.find((t) => t.kind === "waystone"), g = p.crossed ? a.foes.find((f) => f.id === a.guardian) : null;
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
   const off = room && r.out.look === "raft" ? a.things.find((t) => t.kind === "way_out") : null;
-  return { boss: p.boss, state: p.state, t: p.t, o: p.o || 0, arrow: arrowOf(a), lit: !!a.walkIn, open: p.state === "open", ready: openNow(a), broke: !!p.broke, mouth: p.mouth && !p.crossed ? p.mouth : null, hop: p.hop || null, enter: r.enter, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })).filter((q) => !p.arena.isle || !drowned(a, q)) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
+  return { boss: p.boss, state: p.state, t: p.t, o: p.o || 0, arrow: arrowOf(a), lit: !!a.walkIn, open: p.state === "open", ready: openNow(a), broke: !!p.broke, mouth: p.mouth && !p.crossed ? p.mouth : null, hop: p.hop || null, enter: r.enter, march: p.march && p.state === "enter" ? { ...WAYS.archAt(p.march, p.t), walk: p.march.walk, t: p.t } : null, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })).filter((q) => !p.arena.isle || !drowned(a, q)) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
     stair: room && p.stair && p.stair.st !== "waits" ? { ...p.stair, now: a.inst.time, high: ICE.climbed(p.stair, me(a)) } : null, stairSoon: !!room && !!a.iceStairs && !!r.out.stair, mid: p.stair && p.stair.go ? ICE.climbS(p.stair) : null, dark: p.stair ? "#ffffff" : r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), walk: p.walks && p.sea && p.ebbed ? { line: p.line, sea: p.sea, t: p.ready ? p.sea.ends : p.o, shuts: p.state === "open" ? p.shuts : p.sea.shore, isle: isleAt(p), tiles: a.map.advTiles || a.map.tiles, still: !!a.stillPicture } : null, run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
     breach: p.breach && !p.crossed ? { ...p.breach, broken: !!p.broken } : null, guide: p.guide && !p.crossed ? p.guide : null, climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,

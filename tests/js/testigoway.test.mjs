@@ -32,8 +32,7 @@ test("he goes through at his full size, then there is ground; the arrow and the 
 });
 test("walking past it, even close along the wall, takes nobody in; walking into its dark does", () => {
   const a = wells(5); opened(a); const b = a.place.breach, m = me(a); m.x = b.edge - b.side * 20; m.y = 31 * T;
-  walk(a, { x: m.x, y: 19.6 * T }, 5); assert.equal(a.place.state, "open"); walk(a, { x: b.edge + b.side * 24, y: 24 * T }, 4); assert.equal(a.place.state, "open", "two steps in one still looks");
-  walk(a, { x: a.place.mouth.x + b.side * 10, y: 25 * T }, 6); assert.notEqual(a.place.state, "open"); for (let k = 0; k < 300 && a.place.state !== "arena"; k++) AB.step(a, DT); assert.equal(a.place.state, "arena"); assert.ok(a.foes.some((f) => f.id === a.guardian));
+  walk(a, { x: m.x, y: 19.6 * T }, 5); assert.equal(a.place.state, "open"); walk(a, { x: b.edge + b.side * 24, y: 24 * T }, 9); assert.notEqual(a.place.state, "open", "a tap anywhere in the cleft is in (Chris, 2026-12-30)"); for (let k = 0; k < 300 && a.place.state !== "arena"; k++) AB.step(a, DT); assert.equal(a.place.state, "arena"); assert.ok(a.foes.some((f) => f.id === a.guardian));
 });
 test("a press skips it; with less movement it is simply there", () => {
   const a = wells(6); opened(a, { till: () => a.place.o > 0.5 }); assert.ok(!a.place.ready); assert.ok(PL.skip(a)); AB.step(a, DT); AB.step(a, DT); assert.ok(a.place.ready && a.place.broken);
