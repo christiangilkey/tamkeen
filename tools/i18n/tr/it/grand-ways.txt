@@ -1,0 +1,4 @@
+e5bce55c	Trova la porta sommersa
+4307cb8b	La porta sommersa è al piano di sopra.
+40c27963	Trova il mastio
+c05319bf	Il mastio è al piano di sopra.
