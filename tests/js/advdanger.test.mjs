@@ -40,3 +40,10 @@ test("no blow takes more than its share of the health, so none ends a creature f
   for (const n of [1, 3]) for (const cleared of [0, 3]) assert.ok(blow({ cleared, n, atk: 9000 }) <= AB.DANGER.most + 0.01, `${n} creatures, ${cleared} areas done`);
   assert.ok(AB.DANGER.most <= 0.4);
 });
+
+test("a guardian hits a creature that is all alone half as hard again at most; teams and ordinary foes as before", () => {
+  for (const cleared of [0, 1, 2, 4]) {
+    assert.equal(AB.dangerOf({ cleared }, 1, true), Math.min(1.5, AB.dangerOf({ cleared })), `${cleared} areas done`);
+    for (const n of [2, 3]) assert.equal(AB.dangerOf({ cleared }, n, true), AB.dangerOf({ cleared }, n));
+  }
+});
