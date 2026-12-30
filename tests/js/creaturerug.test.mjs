@@ -4,27 +4,29 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { CLOSE_MS, OPEN_MS, RUG_ART, SMALL, drawRug, footOf, kindOf, onRug, openness, placeRug, rugThings, slide, stepAside, tapBox, thingArt, underRug, wordEnd } from "../../web/js/game/creaturerug.js";
+import { CLOSE_MS, OPEN_MS, RUG_ART, drawRug, footOf, openness, placeRug, rugThings, slide, tapBox, thingArt, underRug, wordEnd } from "../../web/js/game/creaturerug.js";
 import { FOODS } from "../../web/js/game/data.js";
 
 const url = (p) => new URL(`../../${p}`, import.meta.url);
 const read = (p) => readFileSync(url(p), "utf8");
 const habitat = read("web/js/game/habitat.js");
-const view = { x: 0, y: 2, w: 320, h: 141 };
-const inside = (r, v = view) => r.x >= v.x && r.x + r.w <= v.x + v.w && r.y >= v.y && r.y + r.h <= v.y + v.h;
+const W = 320, FIELD = { x: 0, w: 1200 }, FLOOR = { y: 2, h: 141 };
 const meet = (a, b) => a.x < b.x + b.w - 2 && a.x + a.w > b.x + 2 && a.y < b.y + b.h - 2 && a.y + a.h > b.y + 2;
-const ask = (more = {}) => placeRug({ at: { x: 160, y: 90 }, count: 3, wide: 66, view, ...more });
-/** All that must hold wherever it lies. */
-function sound(p, why, v = view) {
-  assert.ok(p.rect && !p.rects, `one rug: ${why}`);
-  assert.ok(inside(p.rect, v), `in the window: ${why}`);
-  const mids = [...p.things.map((g) => g.x), ...(p.form === "row" && p.pet ? [p.pet] : [])].sort((a, b) => a - b);
+const ask = (more = {}) => placeRug({ at: { x: 600, y: 90 }, count: 3, wide: 66, field: FIELD, floor: FLOOR, cam: 440, W, ...more });
+/** All that must hold wherever it lies, `at` the creature's feet. */
+function sound(p, at, why, field = FIELD, floor = FLOOR) {
+  const r = p.rect, mids = [...p.things.map((g) => g.x), p.mid].sort((a, b) => a - b);
+  assert.ok(!("to" in p), `the creature isn't sent anywhere: ${why}`);
+  assert.ok(r.x >= field.x && r.x + r.w <= field.x + field.w && r.y >= floor.y && r.y + r.h <= floor.y + floor.h, `on the field: ${why}`);
+  assert.ok(p.cam >= field.x && p.cam + W <= field.x + field.w, `the camera stays on the field: ${why}`);
+  assert.ok(r.x >= p.cam && r.x + r.w <= p.cam + W && at.x >= p.cam && at.x <= p.cam + W, `all of it in view, the creature too: ${why}`);
   for (let i = 1; i < mids.length; i++) assert.ok(Math.abs(mids[i] - mids[i - 1] - p.wide) < 0.01, `equally far apart: ${why} ${mids}`);
-  assert.ok(Math.abs(mids[0] - p.rect.x - (p.rect.x + p.rect.w - mids[mids.length - 1])) < 0.01, `the same margin at both ends: ${why}`);
+  assert.ok(Math.abs(mids[0] - r.x - (r.x + r.w - mids[mids.length - 1])) < 0.01, `the same margin at both ends: ${why}`);
   assert.equal(new Set(p.things.map((g) => g.y)).size, 1, `one line for the feet: ${why}`);
+  assert.ok(p.things.every((g) => Math.abs(g.x - at.x) >= p.wide / 2), `no thing on the creature: ${why}`);
   const taps = p.things.map((g) => tapBox(g, p.word));
   taps.forEach((a, i) => {
-    assert.ok(a.w >= 46 && a.h >= 44 && a.x >= v.x && a.x + a.w <= v.x + v.w && a.y + a.h <= v.y + v.h, `a finger's place: ${why}`);
+    assert.ok(a.w >= 46 && a.h >= 44 && a.x >= p.cam && a.x + a.w <= p.cam + W && a.y + a.h <= floor.y + floor.h, `a finger's place: ${why}`);
     taps.forEach((b, k) => assert.ok(i === k || a.x + a.w <= b.x + 0.01 || b.x + b.w <= a.x + 0.01, `none over another: ${why}`));
   });
 }
@@ -36,137 +38,98 @@ test("a prototype, off for everyone until the owner says so; with it off the thr
   assert.match(habitat, /if \(rugOn\(\)\) \{ openRug\(byKey\); return; \}\n\s*acts\.classList\.remove\("rug"\);\n\s*acts\.replaceChildren\(\);\n\s*for \(const a of actionsFor/);
 });
 
-test("on open ground: one wide rug, the creature among its things and hardly moving", () => {
-  const p = ask();
-  assert.equal(p.form, "row");
-  assert.equal(p.rect.h, 48);
-  sound({ ...p, pet: p.to.x }, "open");
-  assert.ok(Math.hypot(p.to.x - 160, p.to.y - 90) <= 33, "half a place at most");
-  assert.equal(p.things.length, 3);
-  assert.equal(p.to.y, p.things[0].y, "the creature on the same line");
-});
-
-test("equal places: four with a creature, three with an egg, three beside it, both ways round, whatever the words need", () => {
-  for (const wide of [46, 50, 58, 66, 72]) for (const rtl of [false, true]) for (const y of [40, 90, 127, 140]) for (const x of [10, 60, 160, 250, 310]) {
-    const why = JSON.stringify({ wide, rtl, x, y });
-    const p = ask({ at: { x, y }, wide, rtl, words: () => 17 }), egg = ask({ at: { x: 160, y }, count: 2, still: true, body: 40, tallBody: 36, wide, rtl });
-    assert.equal(p.form, "row", why);
-    sound({ ...p, pet: p.to.x }, why);
-    sound({ ...egg, pet: 160 }, `egg ${why}`);
-    if (egg.form === "row") assert.equal(egg.things[0].y, y, `the egg on the things' line: ${why}`);
+test("the rug comes to the creature: anywhere on the field, both ways round, whatever the words need", () => {
+  for (const wide of [46, 50, 58, 66, 72]) for (const rtl of [false, true]) for (const y of [24, 60, 90, 127, 142]) for (const x of [3, 30, 90, 160, 600, 1100, 1197]) for (const cam of [Math.max(0, Math.min(880, x - 160)), Math.max(0, Math.min(880, x - 40))]) {
+    const at = { x, y }, why = JSON.stringify({ wide, rtl, x, y, cam }), p = ask({ at, wide, rtl, cam, words: () => 17 });
+    sound(p, at, why);
+    if (x > 160 && x < 1040) assert.ok(Math.abs(p.mid - x) < 0.01, `its own place is right where it stands: ${why}`);
+    if (y > 26 && y < 116) assert.ok(Math.abs(p.things[0].y - y) <= 12, `on the things' line, or a few steps off: ${why}`);
     const xs = p.things.map((g) => g.x);
     assert.deepEqual(xs, [...xs].sort((a, b) => (rtl ? b - a : a - b)), why);
   }
 });
 
-test("one width for every place, and a diamond of the weave under each middle", () => {
-  assert.match(habitat, /count: list\.length, wide, words: deep,/);
-  const p = ask(), rug = { ...p, at: p.to, opened: 0, closing: 0, from: 1, lit: null }, dia = [];
+test("where the ground is all one window (the cottage, the hall, the cave) the camera has nowhere to go and the rug shifts", () => {
+  const field = { x: 0, w: W }, floor = { y: 70, h: 73 };
+  for (let x = 6; x < 316; x += 5) for (const y of [84, 100, 127, 140]) { const p = ask({ at: { x, y }, field, floor, cam: 0 }); sound(p, { x, y }, `${x},${y}`, field, floor); assert.equal(p.cam, 0); }
+});
+
+test("the camera goes no further than it must, and not at all when all is in view", () => {
+  assert.equal(ask({ wide: 46 }).cam, 440);
+  const p = ask({ at: { x: 450, y: 90 } }); // (near the window's left side)
+  assert.ok(p.cam < 440 && Math.abs(p.cam - (p.rect.x - 2)) < 0.01 || Math.abs(p.cam + W - (p.rect.x + p.rect.w + 2)) < 0.01, `${p.cam}`);
+});
+
+test("of the creature's places among the things, the one on the best ground, with no face behind them", () => {
+  const cells = []; for (let x = 610; x < 760; x += 6) for (let y = 20; y < 140; y += 6) cells.push({ x, y });
+  assert.ok(ask({ cells }).rect.x < ask().rect.x, "away from the water");
+  const clear = ask(), g = clear.things[2], face = { x: g.x - 9, y: g.y - 30, w: 18, h: 17 }, p = ask({ faces: [face] });
+  assert.ok(!p.things.some((t) => meet({ x: t.x - 19, y: t.y - 42, w: 38, h: 42 }, face)));
+});
+
+test("an egg keeps its exact spot, with two things", () => {
+  for (const y of [104, 127]) {
+    const p = ask({ at: { x: 160, y }, body: 40, count: 2, field: { x: 0, w: W }, cam: 0 });
+    assert.equal(p.things.length, 2); assert.equal(p.mid, 160); sound(p, { x: 160, y }, `${y}`, { x: 0, w: W });
+  }
+});
+
+test("a diamond of the weave under each middle", () => {
+  const p = ask(), rug = { ...p, at: { x: 600, y: 90 }, opened: 0, closing: 0, from: 1, lit: null }, dia = [];
   const ctx = new Proxy({}, { get: (_, k) => (k === "drawImage" ? (pic, ...a) => { if (pic.file === "rug/diamond.png") dia.push(a[4] + 20); } : () => {}), set: () => true });
   drawRug(ctx, (file) => ({ file, height: 54, width: 10 }), rug, 1);
-  assert.deepEqual(dia.sort((a, b) => a - b), [...p.things.map((g) => g.x), p.to.x].sort((a, b) => a - b));
+  assert.deepEqual(dia.sort((a, b) => a - b), [...p.things.map((g) => g.x), p.mid].sort((a, b) => a - b));
 });
 
-test("at every edge and corner it stays inside the window and the creature keeps a place on it", () => {
-  for (const x of [8, 40, 160, 280, 312]) for (const y of [20, 70, 140]) {
-    const p = ask({ at: { x, y } });
-    assert.equal(p.form, "row", `${x},${y}`);
-    sound({ ...p, pet: p.to.x }, `${x},${y}`);
-  }
-});
-
-test("clear ground first: never on a solid thing, water or a wall while there is any", () => {
-  const boxes = [{ x: 150, y: 40, w: 20, h: 34 }];
-  const spots = []; for (let x = 230; x < 320; x += 6) for (let y = 2; y < 60; y += 6) spots.push({ x, y });
-  for (let x = 14; x < 310; x += 12) for (let y = 48; y < 140; y += 12) {
-    const p = ask({ at: { x, y }, boxes, spots });
-    assert.ok(!p.over, `${x},${y}`);
-    sound({ ...p, pet: p.to && p.to.x }, `${x},${y}`);
-    for (const b of boxes) assert.ok(!meet(p.rect, b), `${p.form} at ${x},${y}`);
-    assert.ok(!spots.some((s) => s.x > p.rect.x + 3 && s.x < p.rect.x + p.rect.w - 3 && s.y > p.rect.y + 2 && s.y < p.rect.y + p.rect.h - 2), "off the water");
-  }
-});
-
-test("what is low or thin doesn't stop it: the yard with the lantern road's lamp posts has the wide rug", () => {
-  assert.equal(kindOf({ w: 14, h: 48 }), "thin", "a lamp post");
-  assert.equal(kindOf({ w: 20, h: 16 }), "low", "a bush, flowers, a small stone");
-  assert.equal(kindOf({ w: 40, h: 34 }), "solid"); assert.equal(kindOf({ w: 48, h: 60 }), "solid");
-  const posts = [[88, 112], [152, 80], [200, 128]].map(([x, foot]) => ({ x: x - 7, y: foot - 48, w: 14, h: 48 }));
-  const low = [{ x: 60, y: 100, w: 20, h: 12 }];
-  for (let x = 20; x < 300; x += 14) for (const y of [84, 100, 116, 132]) {
-    const p = ask({ at: { x, y }, posts, low, spots: [{ x: 88, y: 110 }, { x: 70, y: 106 }] });
-    assert.equal(p.form, "row", `${x},${y}`); assert.equal(p.rect.h, 48); assert.ok(!p.over);
-  }
+test("it lies on the ground: who stands on it stands on it, flowers and what is beyond lie under it, its own things are over all", () => {
   const p = ask();
-  assert.ok(underRug(p, p.rect.y + 10), "a post whose foot is under the cloth stands behind it");
-  assert.ok(!underRug(p, p.rect.y + p.rect.h + 4), "one nearer stands before it");
+  assert.ok(underRug(p, p.rect.y - 5)); assert.ok(!underRug(p, p.rect.y + 20), "a Muffle, a lamp post");
+  assert.ok(underRug(p, p.rect.y + 20, true), "flowers"); assert.ok(!underRug(p, p.rect.y + p.rect.h + 4, true));
+  const at = habitat.indexOf("for (const it of onRug) it.draw();"), field = habitat.indexOf("if (it.y > feet && !(rugOpen && under(it))) it.draw();");
+  assert.ok(field > 0 && at > field, "drawn after everyone");
 });
 
-test("anywhere, however full: always one rug with everything on it, and never over the creature it lies beside", () => {
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let n = 0; n < 400; n++) {
-    const boxes = Array.from({ length: Math.floor(rnd() * 14) }, () => ({ x: rnd() * 300, y: rnd() * 120, w: 10 + rnd() * 60, h: 10 + rnd() * 60 }));
-    const faces = Array.from({ length: Math.floor(rnd() * 3) }, () => ({ x: rnd() * 300, y: 10 + rnd() * 60, w: 18, h: 17 }));
-    const at = { x: 8 + rnd() * 304, y: 30 + rnd() * 110 }, rtl = n % 2 === 0, wide = 46 + 2 * Math.floor(rnd() * 14);
-    const p = ask({ at, boxes, faces, rtl, wide, reach: () => n % 3 !== 0 }), why = `${n} ${p.form} ${p.rect.h} ${p.over || ""}`;
-    sound({ ...p, pet: p.to ? p.to.x : null }, why);
-    assert.equal(p.things.length, 3);
-    const hides = faces.some((f) => [p.rect, ...p.things.map((g) => ({ x: g.x - 19, y: g.y - 42, w: 38, h: 42 }))].some((b) => meet(b, f)));
-    assert.ok(!hides || p.over, `a face: ${why}`);
-    if (p.form === "short" && !p.to && n % 3) assert.ok(!meet(p.rect, { x: at.x - 20, y: at.y - 40, w: 40, h: 42 }), `not over the creature: ${why}`);
+test("nobody moves because of the menu: the creature isn't walked anywhere, no Muffle makes way or walks on (the owner, 2026-12-29)", () => {
+  const open = habitat.slice(habitat.indexOf("function openRug("), habitat.indexOf("function followRug("));
+  assert.match(open, /pet\.path = \[\]; pet\.after = null; pet\.wait = Math\.max\(pet\.wait, 2\);/, "it stops where it is");
+  assert.ok(!/walkTo|pet\.(x|y) = /.test(open));
+  assert.ok(!/stepAside|asideStep|\.aside\b/.test(habitat));
+  assert.match(habitat, /if \(!f\.walk\) continue;\n\s*if \(rug\) \{ f\.mv = null; continue; \}/);
+});
+
+test("the camera glides there and back, jumps with reduce motion, and is the creature's again the moment it closes", () => {
+  assert.match(habitat, /out = rug && !rug\.closing, want = out \? rug\.cam : cameraAt\(pet\.x\);/);
+  assert.match(habitat, /camX = camReady && !\(out \? calm\(\) : camCut\) \?/);
+  assert.match(habitat, /style\.left = `\$\{\(\(tapBox\(g, rug\.word\)\.x - rug\.shown\) \/ W\) \* 100\}%`;/, "the buttons go with it");
+});
+
+test("the lantern road's light goes out while it is out", () => {
+  assert.match(habitat, /wispShown = Math\.max\(0, Math\.min\(1, wispShown \+ \(rug \? -dt : dt\) \/ 0\.2\)\);/);
+  assert.match(read("web/js/game/lanternpath.js"), /const pic = wisp && shown > 0 &&/);
+});
+
+test("rug, things and words together: all are there from its first picture to its last, inside the cloth", () => {
+  for (const at of [{ x: 600, y: 90 }, { x: 4, y: 90 }, { x: 1196, y: 140 }]) {
+    const p = ask({ at, cam: Math.max(0, Math.min(880, at.x - 160)) }), rug = { ...p, at, opened: 0, closing: 0, from: 1, lit: null }, r = rug.rect;
+    rug.things.forEach((g, i) => { g.art = thingArt(["feed", "dress", "pat"][i], "tide"); });
+    for (let ms = 0; ms <= 200; ms += 10) {
+      const open = openness(rug, ms), drawn = [], ctx = { fillRect() {}, drawImage(pic, x) { drawn.push([pic.file, x]); } };
+      for (const it of rugThings(ctx, (file) => ({ file, width: 38, height: 34 }), rug, open)) it.draw();
+      assert.equal(drawn.length, rug.things.length, `${ms} ms`);
+      const from = Math.max(r.x + 8, Math.min(r.x + r.w - 8, at.x)), left = from - (from - r.x) * open, right = from + (r.x + r.w - from) * open;
+      for (const g of rug.things) { const x = g.x + slide(rug, g, open); assert.ok(x > left + 10 && x < right - 10, `${ms} ms: ${x} in ${left}-${right}`); }
+    }
   }
-  const none = ask({ boxes: [{ x: 0, y: 0, w: 320, h: 143 }] });
-  assert.ok(none.over); assert.equal(none.things.length, 3, "Feed, Dress up and Pat can always be reached");
-  assert.ok(underRug(none, 999), "laid over everything there");
+  assert.match(habitat, /style\.transform = open < 1 \? `translateX\(\$\{slide\(rug, g, open\) \* px\}px\)` : "";/, "each word goes with its thing");
 });
 
-test("on full ground a face is left clear while there is a place without one", () => {
-  const boxes = [{ x: 0, y: 0, w: 320, h: 143 }], face = { x: 150, y: 40, w: 18, h: 17 };
-  const p = ask({ boxes, faces: [face] });
-  assert.ok(p.over);
-  assert.ok(![p.rect, ...p.things.map((g) => ({ x: g.x - 19, y: g.y - 42, w: 38, h: 42 }))].some((b) => meet(b, face)));
+test("the words lie on the weave, clear of the things' feet", () => {
+  for (const [h, word] of [[48, 16], [56, 30]]) { assert.ok(wordEnd(h, word) - word >= footOf(h, word) - 5, `${h}`); assert.ok(wordEnd(h, word) <= h, `${h}`); }
 });
 
 test("no separate cloths any more, in the code or its style", () => {
   for (const f of ["web/js/game/creaturerug.js", "web/js/game/habitat.js"]) assert.ok(!/\bmats\b|\.rects\b/.test(read(f)), f);
   assert.ok(!/hab-acts\.mats/.test(read("web/css/app.css")));
-});
-
-test("it doesn't stroll off while the rug is out", () => {
-  assert.match(habitat, /pet\.path = \[\]; pet\.after = null; pet\.wait = Math\.max\(pet\.wait, 2\);[^\n]*\n\s*if \(rug\.to && !egg/);
-});
-
-test("an egg can't walk: it keeps its exact spot, in the middle place, with two things", () => {
-  for (const y of [104, 127]) { // (the yard's, the cottage's)
-    const p = ask({ at: { x: 160, y }, body: 40, tallBody: 36, count: 2, still: true });
-    assert.equal(p.form, "row"); assert.equal(p.to, null); assert.equal(p.things.length, 2);
-    assert.deepEqual(p.things.map((g) => g.x), [160 - p.wide, 160 + p.wide]);
-    assert.equal(p.things[0].y, y);
-  }
-});
-
-test("a place the creature can't walk to isn't chosen", () => {
-  const p = ask({ at: { x: 60, y: 90 }, reach: (q) => q.x < 100 });
-  assert.ok(!p.to || p.to.x < 100);
-});
-
-test("a villager in the way steps off, one clear of it stays", () => {
-  const r = { x: 100, y: 60, w: 100, h: 48 };
-  const to = stepAside({ x: 110, y: 90 }, r, view);
-  assert.ok(to.x <= 100 - 9); assert.ok(!onRug(to, r));
-  assert.equal(stepAside({ x: 40, y: 90 }, r, view), null);
-  assert.ok(stepAside({ x: 150, y: 56 }, r, view).y < 48, "one half hidden behind the things too");
-  assert.ok(stepAside({ x: 110, y: 90 }, r, view, (p) => p.x > 150).x > 150, "only to where somebody can stand");
-});
-
-test("the elder, who has no walking pictures, is still drawn as he steps aside", () => {
-  assert.match(habitat, /f\.mv = f\.frames \? null : \{ dx, dy \};/);
-});
-
-test("nobody walks through it while it is out, and the lantern road's light goes out", () => {
-  assert.match(habitat, /if \(rug && standsOnRug\([^;]*rug\.rect\)\) \{ f\.to = null; f\.mv = null; f\.rest = 1; continue; \}/);
-  assert.match(habitat, /wispShown = Math\.max\(0, Math\.min\(1, wispShown \+ \(rug \? -dt : dt\) \/ 0\.2\)\);/);
-  assert.match(read("web/js/game/lanternpath.js"), /const pic = wisp && shown > 0 &&/);
 });
 
 test("open in 200 ms, away in 150 ms; at once with reduce motion; nothing before its pictures are here", () => {
@@ -181,25 +144,6 @@ test("open in 200 ms, away in 150 ms; at once with reduce motion; nothing before
   assert.match(read("web/css/app.css"), /\.hab-acts\.waiting \.hab-thing \{ opacity: 0; \}/, "nor any word");
 });
 
-test("rug, things and words together: all are there from its first picture to its last, inside the cloth", () => {
-  for (const form of [ask(), ask({ boxes: [{ x: 0, y: 0, w: 320, h: 143 }] }), ask({ count: 2, still: true, body: 40 })]) {
-    const rug = { ...form, at: form.to || { x: 160, y: 90 }, opened: 0, closing: 0, from: 1, lit: null }, r = rug.rect;
-    rug.things.forEach((g, i) => { g.art = thingArt(["feed", "dress", "pat"][i], "tide"); });
-    for (let ms = 0; ms <= 200; ms += 10) {
-      const open = openness(rug, ms), drawn = [], ctx = { fillRect() {}, drawImage(pic, x) { drawn.push([pic.file, x]); } };
-      for (const it of rugThings(ctx, (file) => ({ file, width: 38, height: 34 }), rug, open)) it.draw();
-      assert.equal(drawn.length, rug.things.length, `${ms} ms`);
-      const from = rug.form === "row" ? rug.at.x : r.x + r.w / 2, left = from - (from - r.x) * open, right = from + (r.x + r.w - from) * open;
-      for (const g of rug.things) { const x = g.x + slide(rug, g, open); assert.ok(x > left + 10 && x < right - 10, `${ms} ms: ${x} in ${left}-${right}`); }
-    }
-  }
-  assert.match(habitat, /style\.transform = open < 1 \? `translateX\(\$\{slide\(rug, g, open\) \* px\}px\)` : "";/, "each word goes with its thing");
-});
-
-test("the words lie on the weave, clear of the things' feet", () => {
-  for (const [h, word] of [[48, 16], [56, 30], [36, 16], [SMALL, 16]]) { assert.ok(wordEnd(h, word) - word >= footOf(h, word) - 5, `${h}`); assert.ok(wordEnd(h, word) <= h, `${h}`); }
-});
-
 test("each element's favourite food has its own bowl, and every picture is there", () => {
   for (const f of FOODS) assert.ok(RUG_ART.includes(thingArt("feed", f.loves)), f.name);
   for (const f of RUG_ART) assert.ok(existsSync(url(`web/game-art/${f}`)), f);
@@ -209,17 +153,8 @@ test("real buttons with the words, reached by keys, a controller and a screen re
   assert.match(habitat, /<button type="button" class="hab-thing" role="menuitem"><span><\/span><\/button>/);
   assert.match(habitat, /firstElementChild\.textContent = t\(a\.word\);/);
   assert.match(habitat, /finger = 45 \* px, [^\n]*Math\.max\(50, finger,/, "never narrower than a fingertip");
-const pad = read("web/js/gamepad.js");
+  const pad = read("web/js/gamepad.js");
   assert.match(pad, /const rug = rugOut\(\);\n\s*if \(rug\) \{ rug\.dispatchEvent\(new Event\("rugclose"\)\); return; \}/, "B rolls it up");
   assert.match(pad, /\|\| rv : rugOut\(\) \|\| document;/, "the highlight stays among its things");
 });
 
-test("the creature always stands on its rug or right beside it, and it never lies up behind it (the hub, 2026-12-29: one lay over the pond, away from the creature)", () => {
-  const pond = []; for (let y = 4; y < 62; y += 6) for (let x = 120; x < 200; x += 6) pond.push({ x, y });
-  const stalls = [{ x: 210, y: 20, w: 40, h: 50 }, { x: 255, y: 20, w: 40, h: 50 }, { x: 10, y: 0, w: 90, h: 60 }];
-  for (const still of [false, true]) for (const x of [40, 100, 160, 220, 280]) for (const y of [62, 76, 90, 104, 126]) {
-    const p = ask({ at: { x, y }, boxes: stalls, spots: pond, still, faces: [{ x: 230, y: 88, w: 14, h: 13 }] }), to = p.to || { x, y }, r = p.rect, why = JSON.stringify([x, y, still, p.form, r, p.to]);
-    const front = r.y + footOf(r.h, p.word) - 42; // (where the things on it begin)
-    assert.ok(r.y + r.h >= to.y - 6, `not up behind it: ${why}`); if (!still) assert.ok(Math.max(0, r.x - to.x - 24, to.x - 24 - r.x - r.w) <= 17 && front - to.y <= 17, `right beside it: ${why}`);
-  }
-});
