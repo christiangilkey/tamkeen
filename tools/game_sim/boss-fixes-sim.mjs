@@ -2,6 +2,7 @@
 // the real engine with the real rules: is using the idea quicker and safer than guessing, does standing still cost clearly
 // more, and does the idea show at all?   (as ideas-sim.mjs for the guardians; no person)
 //   node tools/game_sim/boss-fixes-sim.mjs [witness,alicanto,... | all] [fights 16] --real [--levels] [--in fort] [--each]
+//   --miniart: as they stand and lie in their drawn pictures (adv_mini_art)
 //   --real: the rules everyone plays;  --levels: with the levels as they will be (hills, second floors, the new ground: the
 //   switches these bosses come with);  --in: another area it lives in. Cíbola is always its own map (area id "wells"; until
 //   2026-12-25 this file said "canyon", which is no area's id, so El Testigo and the Alicanto were measured in a wood)
@@ -26,11 +27,11 @@ const PLAN = { // {spot, hold}
   karkadann: (a, f, m, s) => { const t = a.things.filter((q) => q.kind === "horn_stone" && q.of === f.id && q.hits < 2).sort((p, q) => far(p, m) - far(q, m))[0]; if (!t) return {}; const n = far(t, f) || 1; return { spot: { x: t.x + ((f.x - t.x) / n) * 26, y: t.y + ((f.y - t.y) / n) * 26 } }; },
   bluecap: () => ({}),
   berberoka: (a, f, m, s) => { const l = a.things.filter((t) => t.kind === "bait_fish" && t.of === f.id && !t.fed).sort((p, q) => far(p, m) - far(q, m)); if (l.length) return { spot: { x: l[0].x, y: l[0].y } }; const z = a.zones.find((q) => q.foe === f.id && q.move === "berberoka_flood" && !q.landed), n = far(m, f) || 1; return z && n < z.r + 14 ? { spot: { x: f.x + ((m.x - f.x) / n) * (z.r + 22), y: f.y + ((m.y - f.y) / n) * (z.r + 22) } } : {}; },
-  amphisbaena: (a, f, m, s) => { if (!s.c) return {}; const across = (m.x - s.c.x) * Math.cos(s.ang) + (m.y - s.c.y) * Math.sin(s.ang) > 0; const u = { x: Math.cos(s.ang), y: Math.sin(s.ang) }; if (across) { const side = (m.x - s.c.x) * -u.y + (m.y - s.c.y) * u.x >= 0 ? 1 : -1; return { hold: true, spot: { x: s.c.x - u.y * side * 58 - u.x * 20, y: s.c.y + u.x * side * 58 - u.y * 20 } }; } return { hold: s.on === 1, spot: { x: s.c.x - u.x * 84, y: s.c.y - u.y * 74 } }; },
+  amphisbaena: (a, f, m, s) => { if (!s.c) return {}; const w = s.flat ?? s.ang, across = (m.x - s.c.x) * Math.cos(w) + (m.y - s.c.y) * Math.sin(w) > (a.miniArt ? -14 : 0); const u = { x: Math.cos(w), y: Math.sin(w) }; if (across) { const near = (m.x - s.c.x) * -u.y + (m.y - s.c.y) * u.x >= 0 ? 1 : -1, open = (p) => a.ground.canStand(a.map, p.x, p.y, { type: m.type, species: m.species }) && !!(a.ground.findPath(a.map, { x: m.x, y: m.y }, p, { type: m.type, species: m.species }) || []).length, by = (side) => ({ x: s.c.x - u.y * side * 58 - u.x * 20, y: s.c.y + u.x * side * 58 - u.y * 20 }); if (s.wayAt == null || a.inst.time > s.wayAt + 3) { s.wayAt = a.inst.time; s.way = [near, -near].find((q) => open(by(q))) || 0; } const wide = { x: s.c.x - u.y * s.way * 46 + u.x * 6, y: s.c.y + u.x * s.way * 46 + u.y * 6 }, past = (m.x - s.c.x) * u.x + (m.y - s.c.y) * u.y < 12; if (s.way && !past && open(wide)) return { hold: true, spot: wide }; /* (round the coils, not into them) */ return { hold: true, spot: s.way ? by(s.way) : { x: s.c.x - u.x * 70, y: s.c.y - u.y * 62 } }; } return { hold: s.on === 1, spot: { x: s.c.x - u.x * 84, y: s.c.y - u.y * 74 } }; },
 };
 const rules = (id) => startRules(REAL, { jump: LEVELS, high: LEVELS, floors: LEVELS, levelArt: LEVELS, bossesNew: id === "witness", minibosses: id !== "witness" });
 export function fight(id, seed, { one, uses, dodge = 0.7 }) {
-  const rand = rng(seed * 31 + 7), a = AB.newArea({ area: IN || AREAS[id], team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(id) });
+  const rand = rng(seed * 31 + 7), a = AB.newArea({ area: IN || AREAS[id], team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(id) }); if (process.argv.includes("--miniart")) a.miniArt = true;
   const f = id === "witness" ? guardian(a) : a.foes.find((q) => q.kind === id); if (!f) return null;
   if (a.floors) a.floors.links = []; // (the script would back down a staircase and stand there for good; a person comes up again)
   const me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set();

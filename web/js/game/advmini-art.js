@@ -44,6 +44,8 @@ export function bluecapEnd(k) {
 export const lampFile = (t, home = true) => (!t.lit || (t.blue && !home) ? "lamp_dark" : t.blue ? "lamp_blue" : "lamp");
 
 // ---------- bodies drawn whole, one strip for each thing they do ----------
+/** What the Amphisbaena does with both its heads. */
+const COILS = { rest: ["rest", 5, 0.22, "loop"], dizzy: ["dizzy", 8, 0.14, "loop"], fall: ["fall", 8, 0.12, "once"], coil: { warn: ["coil", 0, 3], go: ["coil", 3, 5, 0.1] }, hoop: { warn: ["hoop_in", 0, 4], go: ["hoop", 0, 8, 0.07] } };
 /** For each pose of a fight (advboss-draw.js) its strip: [file, frames, s a frame, "loop" or "once" (its last frame stays), the frame its loop
  * goes back to, its first frame in the file]. An attack: `warn` [file, first frame, frames], spread over its whole warning, and `go` [file, first,
  * frames, s], from the hit on; it plays out though the fight has gone on (`opens`: from this share of the warning on, for one whose
@@ -62,6 +64,11 @@ export const STRIP_BODY = {
   // (it only hops; its light in four steps. In the air it is lifted off its shadow by the code)
   kui: { faces: 1, sets: ["glow0/", "glow1/", "", "glow3/"], shade: [24, 6], stand: ["stand", 6, 0.18, "loop"], walk: ["hop", 6, 0.09, "loop"], rest: ["rest", 6, 0.22, "loop"], wobble: ["wobble", 8, 0.11, "loop"], fall: ["fall", 6, 0.13, "once"],
     hop: { warn: ["crouch", 0, 4], go: ["leap", 0, 5, 0.05] }, land: { warn: ["land", 0, 2], go: ["land", 2, 3, 0.11] }, bellow: { warn: ["bellow", 0, 4], go: ["bellow", 4, 4, 0.11] }, call: { warn: ["call", 0, 4], go: ["call", 4, 2, 0.25] } },
+  // (`faces`: the side its WAKING head is drawn on. The crested one wakes here, the scarred one in `amphisbaena_b`)
+  amphisbaena: { faces: -1, shade: [48, 9], stand: ["stand_a", 4, 0.2, "loop"], turn: ["hoop_in", 3, 0.07, "once"], bite: ["bite", 6, 0.11, "once"], ...COILS,
+    lunge: { warn: ["lunge_a", 0, 4], go: ["lunge_a", 4, 3, 0.1], opens: 0.88 }, spit: { warn: ["spit_a", 0, 4], go: ["spit_a", 4, 4, 0.12], opens: 0.6 } },
+  amphisbaena_b: { faces: 1, shade: [48, 9], stand: ["stand_b", 7, 0.18, "loop"], turn: ["hoop_in", 3, 0.07, "once"], bite: ["bite_b", 6, 0.11, "once"], ...COILS,
+    lunge: { warn: ["lunge_b", 0, 4], go: ["lunge_b", 4, 3, 0.1], opens: 0.88 }, spit: { warn: ["spit_b", 0, 3], go: ["spit_b", 3, 5, 0.12], opens: 0.6 } },
   // (drawn with its bad leg on the screen's right; its right leg is the bad one, so it is mirrored as it faces you: `show.side`)
   dokkaebi: { faces: 0, bad: 1, shade: [34, 8], stand: ["stand", 3, 0.26, "loop"], walk: ["walk", 8, 0.12, "loop"], rest: ["rest", 7, 0.15, "loop", 3], down: ["tumble", 8, 0.08, "once"], crawl: ["crawl", 7, 0.1, "loop", 3], laugh: ["laugh", 8, 0.1, "loop", 4], fall: ["laugh", 8, 0.12, "once"],
     slam: { warn: ["slam", 0, 5], go: ["slam", 5, 4, 0.1] }, grab: { warn: ["grab", 0, 5], go: ["grab", 5, 3, 0.07] } },
@@ -75,10 +82,13 @@ MINI_ART.karkadann = { dir: "boss/mini_karkadann/", cell: 160, at: [80, 151], ta
 MINI_ART.berberoka = { dir: "boss/mini_berberoka/", cell: 160, h: 128, at: [80, 122], tall: 104, files: ["stand", "stand_empty", "rest", "slap", "sling", "drink", "pour", "flow", "choke", "fall", "bait_fish", "mud_ball", "mud_splat", "dry_pool_sign"] };
 MINI_ART.kui = { dir: "boss/mini_kui/", cell: 192, h: 160, at: [96, 151], tall: 118, files: [...STRIP_BODY.kui.sets.flatMap((g) => ["stand", "rest", "hop", "crouch", "leap", "land", "bellow", "call", "wobble", "fall"].map((n) => g + n)), "hoof_print"] };
 MINI_ART.dokkaebi = { dir: "boss/mini_dokkaebi/", cell: 160, at: [80, 151], tall: 104, files: ["stand", "walk", "rest", "slam", "grab", "tumble", "crawl", "laugh", "hat", "hat_roll", "jelly_sign"] };
+MINI_ART.amphisbaena = { dir: "boss/mini_amphisbaena/", cell: 160, h: 128, at: [80, 118], tall: 78, files: ["stand_a", "stand_b", "rest", "lunge_a", "lunge_b", "spit_a", "spit_b", "coil", "bite", "bite_b", "hoop_in", "hoop", "dizzy", "fall"] };
+/** Its open mouths, from its middle: the crested head's, the scarred one's (px, as drawn). */
+export const MOUTHS = { a: [-66, -72], b: [40, -73] };
 /** How high the Kui is in each picture of its small hop (px), and where the crown of the Dokkaebi's head is while it still wears its hat. */
 export const HOPS = [0, 0, 3, 9, 0, 0], CROWN = { rest: [[85, 54], [85, 67], [85, 60], [83, 56], [82, 54], [82, 54], [82, 56]], grab: [[87, 60], [85, 57], [83, 54], [83, 55], [82, 57], [81, 60], [82, 57], [81, 53]] };
 /** What is seen of a fight that its pose doesn't say: the Dokkaebi laughing, or on its knees after its hat. */
-const SEEN = { dokkaebi: (pose, f, v) => (pose !== "stand" ? pose : f.show.laugh ? "laugh" : v && v.adv && (v.adv.things || []).some((t) => t.kind === "magic_hat" && t.of === f.id) ? "crawl" : pose) };
+const SEEN = { amphisbaena: (pose, f) => (pose === "stand" && f.show.turnK != null ? "turn" : pose), dokkaebi: (pose, f, v) => (pose !== "stand" ? pose : f.show.laugh ? "laugh" : v && v.adv && (v.adv.things || []).some((t) => t.kind === "magic_hat" && t.of === f.id) ? "crawl" : pose) };
 /** What a fight goes into while its blow still plays out: the pose, and the blow. */
 const LATE = { shake: "charge", empty: "pour" };
 /** The standing stones in stones.png (32 x 64, the foot on the bottom row), and how high up the Karkadann's back is (px). */
@@ -155,9 +165,10 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
   function wholeBody(id, f, now, inp, v) {
     if (SEEN[id] && !f.leaving) inp = { ...inp, pose: SEEN[id](inp.pose, f, v) };
     let m = strips.get(f.id); if (!m) { strips.set(f.id, (m = { face: f.face || 1 })); if (strips.size > 12) strips.delete(strips.keys().next().value); }
-    const row = STRIP_BODY[id], fights = !Array.isArray(row[inp.pose] || []); m.face = row.bad ? -row.bad * (f.show.side || -1) : row.turns ? (row.turns.includes(inp.pose) ? inp.dir || 1 : m.go && row.turns.includes(m.go.pose) ? m.face : 0) : f.leaving ? m.face : fights ? inp.dir || 1 : m.go ? m.face : f.face || m.face;
+    const row = (f.show.end < 0 && STRIP_BODY[`${id}_b`]) || STRIP_BODY[id], fights = !Array.isArray(row[inp.pose] || []); m.face = f.show.ang != null && id === "amphisbaena" ? (Math.cos((f.show.ang * Math.PI) / 180) > 0 ? 1 : -1) : row.bad ? -row.bad * (f.show.side || -1) : row.turns ? (row.turns.includes(inp.pose) ? inp.dir || 1 : m.go && row.turns.includes(m.go.pose) ? m.face : 0) : f.leaving ? m.face : fights ? inp.dir || 1 : m.go ? m.face : f.face || m.face;
     if (LATE[inp.pose] && !m.late) { m.late = now; if (m.pose === LATE[inp.pose] && !m.go) m.go = { pose: m.pose, at: now }; } else if (!LATE[inp.pose]) m.late = null; // (a stone stopped its run: it still arrives at a gallop; and the flood still pours)
     const fr = stripFrame(row, m, { pose: inp.pose === "eat" && f.show.dozes ? "doze" : inp.pose === "drink" && f.show.choke && f.show.now - f.show.choke < 0.56 ? "choke" : inp.pose, u: fights && inp.at ? (inp.t || 0) / inp.at : null, moving: !!f.moving, now, leaveT: f.leaving ? f.leaveT || 0 : null, calm: wantsCalm(), hurt: !!f.hurt });
+    if (inp.pose === "turn") fr.i = Math.max(0, Math.min(2, Math.floor((f.show.turnK < 0.5 ? f.show.turnK : 1 - f.show.turnK) * 6))); // (curled up, and out the other way round)
     const up = f.show.air >= 0 ? f.hop || 0 : fr.file === "hop" && !wantsCalm() ? HOPS[fr.i] : 0; if (id === "kui" && f.show.air >= 0) Object.assign(fr, { file: "leap", i: wantsCalm() ? 2 : Math.min(4, Math.floor(f.show.air * 5)) }); // (off the ground)
     if (row.sets) { const g = Math.max(0, Math.min(3, f.show.glow | 0)), has = (k) => MINI_ART[id].files.includes(row.sets[k] + fr.file), k = [g, g + 1, g + 2, g - 1, g - 2, g - 3, g + 3].find((q) => row.sets[q] != null && has(q)); fr.file = row.sets[k] + fr.file; } // (the nearest colour that has it)
     ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(f.x) + 1, R(f.y), ...(row.shade || [26, 7]), 0, 0, Math.PI * 2); ctx.fill();
@@ -242,6 +253,11 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
       if (left <= 0) { const img = pic("berberoka", "mud_splat"); if (img && k < 1) { ctx.globalAlpha = 1 - k * k; ctx.drawImage(img, R(z.x) - 17, R(z.y) - 4); ctx.globalAlpha = 1; } return true; }
       const f = ((v && v.adv && v.adv.foes) || []).find((o) => o.id === z.foe), u = 1 - left / (z.warn * (1 - STRIP_BODY.berberoka.sling.opens)), img = pic("berberoka", "mud_ball"); if (!f || u < 0 || !img || calm) return false;
       const m = strips.get(f.id), x0 = f.x + 45 * (m && m.face > 0 ? -1 : 1), y0 = f.y - 92; ctx.drawImage(img, (z.id & 1) * 16, 0, 16, 16, R(x0 + (z.x - x0) * u) - 8, R(y0 + (z.y + 4 - y0) * u - Math.sin(Math.PI * u) * 24) - 10, 16, 16); return false;
+    }],
+    amphisbaena_spit: ["amphisbaena", (z, k, left, calm, v) => { // its venom, out of the open mouth onto each mark
+      const f = ((v && v.adv && v.adv.foes) || []).find((o) => o.id === z.foe), u = 1 - left / (z.warn * (1 - STRIP_BODY.amphisbaena.spit.opens)); if (left <= 0) return true; if (u < 0 || !f || calm) return false;
+      const S = f.show, b = S.end < 0, right = Math.cos(((S.ang || 0) * Math.PI) / 180) > 0, [mx, my] = MOUTHS[b ? "b" : "a"], at = S.mid || f, x0 = at.x + mx * (right === b ? 1 : -1), y0 = at.y + my, x = R(x0 + (z.x - x0) * u), y = R(y0 + (z.y + 4 - y0) * u - Math.sin(Math.PI * u) * 20);
+      ctx.fillStyle = "#2e222f"; ctx.fillRect(x - 4, y - 5, 8, 9); ctx.fillStyle = "#a884f3"; ctx.fillRect(x - 3, y - 4, 6, 7); ctx.fillStyle = "#eaaded"; ctx.fillRect(x - 2, y - 3, 2, 3); return false;
     }],
     karkadann_rake: ["karkadann", (z, k, left) => { // clods of earth, over the whole of what it rips up
       const img = pic("karkadann", "fx_earth"); if (left > 0 || k >= 1 || !img) return; const a0 = Math.atan2(z.dy, z.dx), i = Math.min(4, Math.floor(k * 5));

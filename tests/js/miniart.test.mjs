@@ -118,3 +118,28 @@ test("the Kui and the Dokkaebi: strips of as many frames as their rows say; the 
   v.adv.things = [{ kind: "magic_hat", of: 2, x: 240, y: 200, from: { x: 200, y: 200, at: 2.8 } }]; M.foe(d, 2200, { pose: "stand" }, v); assert.equal(name(), "crawl.png"); M.thing("magic_hat", v.adv.things[0], v, 100); assert.ok(last()[1] > 0); assert.equal(rings.length, 0); M.over(v.adv.things[0], 100, false, 9); assert.equal(last()[1], 0); assert.equal(rings.length, 1);
   v.adv.things = []; M.foe({ ...d, show: { ...d.show, laugh: true } }, 3000, { pose: "stand" }, v); assert.equal(name(), "laugh.png"); assert.ok(M.thing("jelly_bowl", { x: 1, y: 1 }, v)); assert.equal(name(), "jelly_sign.png");
 });
+test("the Amphisbaena: its waking head drawn on the side it is on, whichever of the two it is; it turns over curled up; in the real fight it lies left or right, both heads where they are drawn, and the trick still works", async () => {
+  const D = MINI_ART.amphisbaena.dir, n = (f) => read(`${D}${f}.png`).w / 160; for (const id of ["amphisbaena", "amphisbaena_b"]) for (const [pose, r] of Object.entries(STRIP_BODY[id])) if (Array.isArray(r) && pose !== "shade") assert.ok(n(r[0]) >= r[1], `${id} ${pose}`); else if (r.go) assert.equal(n(r.go[0]), r.go[1] + r.go[2], `${id} ${pose}`);
+  const drawn = [], scales = [], ctx = new Proxy({ drawImage: (img, ...q) => drawn.push([img.f.split("/").pop(), ...q]), scale: (x) => scales.push(x) }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) }), M = miniArt({ ctx, want: (f) => ({ f }) }), v = { adv: { foes: [], shine: [] } };
+  for (const [end, ang, file, flips] of [[1, 180, "stand_a.png", 0], [1, 0, "stand_a.png", 1], [-1, 0, "stand_b.png", 0], [-1, 180, "stand_b.png", 1]]) { scales.length = 0; M.foe({ id: `${end}${ang}`, x: 100, y: 100, show: { rig: "amphisbaena", end, ang } }, 1000, { pose: "stand" }, v); assert.equal(drawn[drawn.length - 1][0], file); assert.equal(scales.length, flips, `${end} ${ang}`); }
+  const seen = [0, 0.2, 0.45, 0.55, 0.8, 0.95].map((turnK) => { M.foe({ id: 9, x: 100, y: 100, show: { rig: "amphisbaena", end: 1, ang: 0, turnK } }, 1000, { pose: "stand" }, v); const d = drawn[drawn.length - 1]; return [d[0], d[1] / 160]; }); assert.ok(seen.every((q) => q[0] === "hoop_in.png")); assert.deepEqual(seen.map((q) => q[1]), [0, 1, 2, 2, 1, 0]);
+  const { open, play, place, stands } = await import("./bosshints-kit.mjs"), AB = await import("../../web/js/game/advbattle.js"); let bites = 0, turns = 0;
+  for (let seed = 1; seed <= 8; seed++) {
+    const G = open("amphisbaena", seed), f = G.f; G.a.miniArt = true; f.adv = null; f.show = null; const near = (x, y) => { const p = [[0, 0], [0, 8], [0, -8], [8, 0], [-8, 0]].map(([u, w]) => ({ x: x + u, y: y + w })).find((q) => stands(G, q.x, q.y)); if (p) place(G, p.x, p.y); return !!p; };
+    play(G, 1, () => {}); const s0 = f.adv; if (!s0 || !s0.c) continue; near(s0.c.x + 70, s0.c.y) || near(s0.c.x - 70, s0.c.y); let end = null, flat = null, turning = false;
+    play(G, 60, () => { const s = f.adv; if (!s || s.mode === "rest" || !s.c) return false; assert.ok(s.flat === 0 || s.flat === Math.PI, "left or right"); assert.ok(Math.abs(f.y - s.c.y) < 9, "level with its middle");
+      if (end != null && s.end !== end) { bites++; } else if (flat != null && s.flat !== flat && s.mode === "up" && f.show.turnK != null) { turns++; assert.ok(!f.act, "never as it strikes"); } end = s.end; flat = s.flat; turning = f.show.turnK != null;
+      f.hp = f.max; if (Math.floor(G.a.inst.time / 20) % 2) { near(s.c.x - Math.cos(s.flat) * 60, s.c.y + 4); if (s.mode === "up" && s.on === -1 && !turning) AB.hurtFoe(G.a, f, 5, []); } else near(s.c.x - Math.cos(s.flat) * 66, s.c.y - 6); return bites > 12 && turns > 2; });
+  }
+  assert.ok(bites > 4, `bites ${bites}`); assert.ok(turns > 1, `turns ${turns}`);
+});
+test("the Amphisbaena, drawn: it lies down where it fits, never in a wall; lean on its coils and you climb over, so it can't shut you in", async () => {
+  const { open, play, place, stands } = await import("./bosshints-kit.mjs"); let fits = 0, n = 0, over = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const G = open("amphisbaena", seed), f = G.f; G.a.miniArt = true; f.adv = null; f.show = null; play(G, 0.1, () => {}); const s = f.adv; if (!s || !s.c) continue; n++;
+    assert.ok(stands(G, s.c.x, s.c.y), `seed ${seed}: its middle in a wall`); if (stands(G, s.c.x + 46, s.c.y) && stands(G, s.c.x - 46, s.c.y)) fits++;
+    if (!over && stands(G, s.c.x, s.c.y + 30)) { place(G, s.c.x, s.c.y + 30); play(G, 0.4, () => {}); let near = 99; play(G, 2, () => { const m = G.a.inst.mine[G.a.inst.me]; near = Math.min(near, Math.hypot(m.x - s.c.x, m.y - s.c.y)); if (T(G) < (s.climb || 0)) { over = 1; return true; } place(G, s.c.x, s.c.y + 12); return false; }); }
+  }
+  assert.ok(n > 10 && fits >= n - 1, `${fits} of ${n}`); assert.ok(over, "climbs over");
+});
+const T = (G) => G.a.inst.time;
