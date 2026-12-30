@@ -15,6 +15,7 @@ import { feature } from "../prototype.js";
 import { shownFile } from "./artgate.js";
 import { askLess } from "./askless.js";
 import { KEYS } from "./advminiboss.js";
+import { zoneFiles } from "./zonethings.js";
 import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
 import * as FLOORS from "./advfloors.js";
@@ -222,6 +223,16 @@ function itemIcon(id, big = false) {
   if (!big) { img.alt = name; img.title = name; } // (the big one sits beside its name: no second reading)
   img.addEventListener("error", () => (big ? img.remove() : img.replaceWith(document.createTextNode(name))), { once: true });
   img.src = `game-art/${shownFile(`adventure/items/${iconOf(id)}${big ? "_big" : ""}.png`)}`; // (its own picture, or the one standing in until it is drawn)
+  return img;
+}
+
+/** The key's own picture beside its line, where there is one (prototype zone_things: the double key). */
+function keyIcon(id) {
+  const file = `adventure/things/zone/${id}.png`;
+  if (!zoneFiles().includes(file)) return null;
+  const img = h(`<img class="adv-ico big" alt="" width="32" height="32">`);
+  img.addEventListener("error", () => img.remove(), { once: true });
+  img.src = `game-art/${file}`;
   return img;
 }
 
@@ -1118,7 +1129,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "secret-near": if (LINES[e.what]) { speak(t(LINES[e.what].near), 2600); break; } speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
         case "secret": if (LINES[e.what]) { speak(t(said(LINES[e.what].open)), 2600); sfx("surprise"); break; } speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
         case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area, a.bossesNew)]; speak(g && g.means ? t("{0}, “{1}”, has come!", g.name, t(g.means)) : g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); if (PUI.sayLow(a, e)) { say.classList.add("low"); place(); } break; } // (`means`: a name that stays as it is, with its meaning)
-        case "key": if (KEYS[e.key]) speak(t(KEYS[e.key].got), 3400); sfx("lucky"); break; // (prototype adv_minibosses: a mini boss's key item)
+        case "key": if (KEYS[e.key]) speak(t(KEYS[e.key].got), 3400, keyIcon(e.key)); sfx("lucky"); break; // (prototype adv_minibosses: a mini boss's key item)
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "secret-look": { const l = SBUI.lookText(e, LINES); if (l) { secretUp.said = performance.now() + SBUI.LOOK_MS; speak(l, SBUI.LOOK_MS); } sfx("tick"); break; } // (prototype secret_buttons)
         case "secret-step": if (LINES[e.what] && LINES[e.what].step) speak(t(LINES[e.what].step), 1600); sfx("tick"); break;

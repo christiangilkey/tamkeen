@@ -13,7 +13,7 @@
 import { STONE } from "./stonesheet.js";
 import { ART, handStep, inArt, isWide, layoutOf, mirrored, stepOf } from "./stonelayout.js";
 
-const FILE = "battle/ui/stone.png";
+export const FILE = "battle/ui/stone.png";
 let sheet = null, asked = null;
 const urls = new Map();
 export const stoneLoaded = () => !!sheet;
