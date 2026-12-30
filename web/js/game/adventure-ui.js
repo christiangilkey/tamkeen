@@ -999,6 +999,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (!near || dock || opening || a.over) return;
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
+    if (near.kind === "trick") { AB.useTrick(a); return; } // (advtrickuse.js: no flashcard, nothing to wait for)
     if (near.kind === "secret") { if (performance.now() - secretUp.at >= SBUI.GRACE_MS) tell2(AB.pressSecret(a, near.key)); return; } // (prototype secret_buttons)
     if (near.kind === "walkon") { events(AB.walkOn(a)); return; } // (past the sealed door, on to the doors)
     if (near.kind === "climb" || near.kind === "rest" || near.kind === "enter") { tell2(AB.usePlaceThing(a, near.thing)); return; } // (prototype adv_boss_places)
@@ -1241,8 +1242,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (SLOT) { const on = near && !dock && !aside ? "use" : ""; if ((wrap.dataset.slot || "") !== on) { if (on) wrap.dataset.slot = on; else delete wrap.dataset.slot; } }
     if (near) {
       btn.classList.toggle("cant", !near.can);
-      btn.textContent = (at && SBUI.actText(near)) || (feature("card_words") && findWords(near, near.who ? CWUI.nameOf(near.who) : "")) || (near.kind === "guarded" ? CWUI.guardedText() : near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters));
-      if (feature("card_words")) btn.textContent = asksWords(btn.textContent, near);
+      btn.textContent = near.kind === "trick" ? t(near.act) : (at && SBUI.actText(near)) || (feature("card_words") && findWords(near, near.who ? CWUI.nameOf(near.who) : "")) || (near.kind === "guarded" ? CWUI.guardedText() : near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters));
+      if (feature("card_words") && near.kind !== "trick") btn.textContent = asksWords(btn.textContent, near);
       const said = btn.textContent, cut = said.indexOf(" · ");
       if (SLOT) {
         const what = document.createElement("span"), price = document.createElement("span");

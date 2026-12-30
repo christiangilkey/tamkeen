@@ -123,6 +123,11 @@ export const JUNK_TICK = {
       const side = sideOf(f, me.x, me.y); if (!s.loose || (s.loose.id !== side && T > s.loose.at + 0.6)) s.loose = { id: side, at: T };
     } else s.loose = null;
     if (f.leave) return false;
+    // one piece is looser than the others, on the side away from you: only from there a blow gets it past its mark (advtrick.js)
+    if (s.mode === "whole" && me && s.on.length && (!s.on.some((p) => p.id === s.lit) || s.litFor !== (f.rose || 0))) {
+      const g = Math.atan2(me.y - f.y, me.x - f.x), off = (p) => { const q = PIECES.find((o) => o.id === p.id).at - g; return Math.abs(Math.atan2(Math.sin(q), Math.cos(q))); };
+      s.lit = s.on.slice().sort((p, q) => off(q) - off(p))[0].id; s.litFor = f.rose || 0;
+    }
     if (s.mode === "whole" && !s.on.length) { s.mode = "falls"; s.at = T; v.heap = { x: f.x, y: f.y }; f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); f.nextAt = T + JUNK.fallS + 1.2; }
     if (s.mode === "falls" && T > s.at + JUNK.fallS) { s.mode = "spark"; s.last = null; s.move = null; s.runs = null; s.hid = null; s.flees = true; }
     if (s.runs && (f.act || api.shielded())) { s.runs.until += h; if (s.runs.rest) s.runs.rest += h; } // (it stands still for an attack of its own, and while a shield is up: that isn't running time)

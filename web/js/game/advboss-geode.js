@@ -80,7 +80,9 @@ export const GEODE_ROLES = {
     if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
     if (d > 58) api.follow({ x: me.x, y: me.y }, 1);
     if (d > GEODE_ROW.reach || !api.canAttack() || pending(a, f)) return;
-    const dark = s.last !== "geode_dark" && reachable(ctx, s), others = ["geode_slam", "geode_sprout"];
+    const shut = s.atMark != null; // (worn down to the mark: the dark comes again and again, and there is always a light to stand in)
+    if (shut && !reachable(ctx, s)) shed(ctx, s);
+    const dark = (shut || s.last !== "geode_dark") && reachable(ctx, s), others = ["geode_slam", "geode_sprout"];
     s.last = dark ? "geode_dark" : others[(s.k = (s.k || 0) + 1) % 2];
     api.attack(s.last);
     if (!dark) return;
@@ -105,6 +107,7 @@ export const GEODE_TICK = {
     if (s.sent && T > s.sentAt + 0.1) { // did the dark find you?
       const hit = s.sent.hit; s.sent = null;
       if (!hit) {
+        if (ctx.me && toLight(s, ctx.me.x, ctx.me.y) <= 9) s.darks = (s.darks || 0) + 1; // (you stood in a light as it came: advtrick.js)
         crack(ctx, s, GEODE.cracks);
         once(s, "toldLight", () => { if (!a.met.has("geode_warden")) api.event({ kind: "say", text: "Safe in the light, and its shell cracks!", taught: "geode_warden" }); });
       }
@@ -125,7 +128,7 @@ export const GEODE_TICK = {
     }
     v.geode = "stands"; v.t = 0;
     v.opens = a.zones.some((z) => z.foe === f.id && z.move === "geode_dark" && !z.landed); // (its shell stands open while the dark comes out)
-    if (s.act2 && T > (s.curlAt || 0) && !f.act && !pending(a, f) && !api.shielded()) {
+    if (s.act2 && s.atMark == null && T > (s.curlAt || 0) && !f.act && !pending(a, f) && !api.shielded()) {
       const l = litSpots(s).sort((p, q) => away(p, f) - away(q, f))[0];
       if (l && away(l, f) < 130 && !api.blocked(f.x, f.y - HIT_UP, l.x, l.y - HIT_UP)) { l.going = true; s.after = l; s.mode = "goes"; s.at = T; return true; }
       s.curlAt = T + 2;

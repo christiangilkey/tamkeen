@@ -60,7 +60,7 @@ export default {
       v.pose = "drink"; v.drink = true; v.full = Math.min(4, Math.floor(k * 5)); level(Math.max(0, 1 - k));
       if (d > 26 && d < 170 && !(a.jump && a.jump.who === me) && !incoming(a, me)) { const n = (BERBEROKA.pull * h) / d, x = me.x + (f.x - me.x) * n, y = me.y + (f.y - me.y) * n; if (api.canStand(x, y)) { me.x = x; me.y = y; } }
       for (const t of fishOf(a, f)) {
-        if (!t.fed && k > 0.12 && Math.hypot(t.x - me.x, t.y - me.y) < BERBEROKA.kickR) t.fed = { at: T, x: f.x, y: f.y - 26 };
+        if (!t.fed && k > 0.12 && (t.kick || Math.hypot(t.x - me.x, t.y - me.y) < BERBEROKA.kickR)) t.fed = { at: T, x: f.x, y: f.y - 26 };
         if (!t.fed || T < t.fed.at + BERBEROKA.flyS) continue;
         a.things = a.things.filter((q) => q !== t); s.took++; v.choke = T;
         api.pass(f, f.max * BERBEROKA.fish);

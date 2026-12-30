@@ -74,6 +74,9 @@ import * as LOST from "./advlost.js";
 import * as CW from "./advcrew.js";
 import * as PL from "./bossplaces.js";
 import * as NR from "./advnear.js";
+import * as TK from "./advtrick.js";
+import { trickNear, trickUse } from "./advtrickuse.js";
+import { tidyFight } from "./advtidy.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -238,7 +241,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.combos = combos ? CO.newCombos((f, dmg, ev) => hurtFoe(a, f, dmg, ev)) : null; // (prototype adv_combos: one move leaves something on a foe or the ground, another sets it off; advcombo.js)
   a.finishing = null;
   a.chosen = cardMoments && a.finish ? CM.newMoments() : null; // (prototype adv_card_moments: a held attack asks a card and hits harder, only with the finishing moves; advcardmoments.js)
-  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen);
+  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen && !shutTarget(a, id)); // (one that would bounce off a boss asks no flashcard)
   if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events, statsOf);
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
   a.jump = null; a.jumpAt = 0; a.downAt = null; a.jumpSpots = jumpSpots || [];
@@ -1711,9 +1714,12 @@ function hurtMe(a, dmg, { element = "plain", foe = null, move = "foe" } = {}) {
 }
 
 // ---------- the foes being hit ----------
+/** Is the foe aimed at a boss that a blow would bounce off now? */
+function shutTarget(a, move = null) { const f = a.foes.find((o) => o.id === a.engaged && !o.leave); return !!f && TK.stops(a, f, statsOf(f), me(a), move); }
 /** A foe takes `dmg` (beaten at 0 health: letters, what it leaves, a secret it guards opened). Exported for the tests. */
 export function hurtFoe(a, f, dmg, events, extra = {}) {
   if (f.leave || dmg <= 0 || ((f.hidden || f.under) && !extra.self) || f.worn) return; // (worn: prototype adv_finishers, nothing more hurts it)
+  const row = statsOf(f), stops = TK.stops(a, f, row, me(a)), shut = stops && !!a.finish && f.hp <= CB.lineOf(f, row) + 1; // (a boss struck without its trick: advtrick.js)
   const hook = !extra.self && hookOf(f, "HURT", "hurt"); // (advfoemoves.js HURT: a front shield, a banner's cut; ctx.dmg may be changed)
   if (hook) {
     const m = me(a);
@@ -1722,7 +1728,9 @@ export function hurtFoe(a, f, dmg, events, extra = {}) {
     dmg = Math.max(0, Number(ctx.dmg) || 0);
     if (dmg <= 0) { if (!extra.burn) events.push({ kind: "foe-block", foe: f.id, x: f.x, y: f.y }); return; }
   }
-  if (a.finish && CB.take(a, f, statsOf(f), dmg, events, { quiet: !!extra.burn, hurtS: HURT_S })) return; // (prototype adv_finishers: no foe falls to this, it is worn down)
+  if (stops && !extra.burn && (shut || TK.softNow(a, f, row, me(a)))) events.push({ kind: "foe-weak", foe: f.id, boss: row.boss || f.kind, mark: shut, x: f.x, y: f.y });
+  if (shut && f.adv) f.adv.atMark ??= a.inst.time; // (some bosses then offer their trick more readily)
+  if (a.finish && CB.take(a, f, statsOf(f), dmg, events, { quiet: !!extra.burn, hurtS: HURT_S, weak: stops && !extra.self })) { if (f.worn) TK.newMark(f, row); return; } // (prototype adv_finishers: no foe falls to this, it is worn down)
   f.hp = Math.max(0, f.hp - dmg);
   f.hurt = HURT_S;
   if (f.hp <= 0) beaten(a, f, events);
@@ -1733,7 +1741,7 @@ function beaten(a, f, events) {
   f.act = null;
   if (f.show && f.guardian) BM.restSleeper(a, f); // (the Stone witness: a pillar again)
   a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed);
-  const info = statsOf(f);
+  const info = statsOf(f), gone = hookOf(f, "GONE", "hurt"); if (gone) gone(foeCtx(a, f)); // (what it brought along goes with it)
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
   a.run.beaten[f.kind] = (a.run.beaten[f.kind] || 0) + 1; // (the guardian by its own name: "silat")
   const el = f.elite ? FM.ELITES[f.elite] : null;
@@ -1749,6 +1757,7 @@ function beaten(a, f, events) {
   // when beaten, each one leaves something in its place (the plan, 6.6 "When beaten"; advfoemoves.js BEATEN)
   const left = FOES[f.kind] && FM.BEATEN[FOES[f.kind].beaten || f.kind]; // (a row's `beaten`, else the entry named after the foe)
   if (left) left(foeCtx(a, f));
+  if (f.guardian || f.adv) tidyFight(a, f); // (nothing a boss's fight laid out outlasts it)
   if (f.guard) guardDown(a, f, events);
   if (a.engaged === f.id) a.engaged = null;
   events.push({ kind: "foe-down", foe: f.id, what: f.guardian || f.kind, making, x: f.x, y: f.y, letters: free ? 0 : n, guardian: !!f.guardian });
@@ -2431,7 +2440,7 @@ export function cardAnswer(a, ans = {}) {
   const ev = noted(a, LB.cardAnswer(a.inst, ans));
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
-  if (held) { CM.power(a, held); return ev; } // (a held attack the player paid for: no foe answers it)
+  if (held) { a.paid = { foe: a.engaged, till: a.inst.time + 1.6 }; CM.power(a, held); return ev; } // (a held attack the player paid for: no foe answers it)
   const f = a.foes.find((x) => x.id === a.engaged && !x.leave && x.hp > 0);
   if (f && !a.over) {
     if (COUNTER.mode === "sure") {
@@ -2484,6 +2493,9 @@ export function foeKinds(a) {
   const pool = a.foePool || [...(AREA_FOES[a.area] || AREA_FOES.willow).makings, ...(AREA_FOES[a.area] || AREA_FOES.willow).locals];
   return [...new Set([...pool, ...a.foes.map((f) => f.kind)])].filter((k) => FOES[k] && !FOES[k].rig); // (one built from parts has no strips to ask for)
 }
+const bossIdOf = (f) => statsOf(f).boss || f.kind;
+/** The button at something of a boss's fight, pressed. */
+export const useTrick = (a) => trickUse(a, me(a), bossIdOf);
 export function nearThing(a) {
   const m = me(a);
   if (!m || m.fainted || a.over || PL.holding(a)) { if (a) a.nearKeep = null; return null; }
@@ -2508,6 +2520,7 @@ export function nearThing(a) {
   const kept = !best && a.nearKeep != null ? a.things.find((t) => t.id === a.nearKeep) : null;
   if (kept && usable(kept) && close(kept, KEEP_REACH)) best = kept;
   a.nearKeep = best ? best.id : null;
+  const hand = best ? null : trickNear(a, m, bossIdOf); if (hand) return hand; // (something of a boss's fight to be used: advtrickuse.js)
   const cleared = a.phase === "cleared" && a.sealedShown && !a.roadsUp && !a.endAt; // (only the sealed door stands: walk on from anywhere else)
   if (!best) return cleared ? { thing: 0, kind: "walkon", letters: 0, cards: 0, can: true, why: null } : null;
   if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null, label: best.label || null };
@@ -2561,7 +2574,7 @@ export function openSeal(a, thingId) {
   const near = nearThing(a);
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
   if (!near.can || near.kind === "enter") return { ok: false, why: near.why };
-  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall" || near.kind === "climb" || near.kind === "rest" || near.kind === "secret") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
+  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall" || near.kind === "climb" || near.kind === "rest" || near.kind === "secret" || near.kind === "trick") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
   if (a.inst.time < (a.awayUntil || 0)) return { ok: false, why: "away" }; // (just stepped away, stepAway: not again yet)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
@@ -3009,7 +3022,7 @@ function foeView(a, f) {
   const info = g || FOES[f.kind];
   const k = f.slide ? clamp(f.slide.t / SLIDE_S, 0, 1) : 1, e = k * (2 - k); // eased: fast, then settling
   const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
-  const w = CB.wornView(a, f, statsOf(f)); // (prototype adv_finishers)
+  const row0 = statsOf(f), w = CB.wornView(a, f, row0); if (w && f.id === a.engaged && TK.shutNow(a, f, row0, me(a), CB.lineOf(f, row0))) w.shut = true; // (prototype adv_finishers)
   const coat = a.combos ? CO.coatNow(a, f) : null; // (prototype adv_combos)
   const act = f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null; if (act && a.drawn) act.durS = f.act.dur;
   const out = { id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
@@ -3052,7 +3065,7 @@ export function view(a) {
     clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };
   if (a.moveUps) { const m = me(a); v.moves = v.moves.map((x) => { const ups = MU.upsOn(a, m, x.id); return ups.length ? { ...x, ups } : x; }); } // (prototype adv_move_ups: the small pictures on its button)
-  if (a.chosen) v.adv.chosen = CM.view(); // (prototype adv_card_moments)
+  if (a.chosen && !shutTarget(a)) v.adv.chosen = CM.view(); // (prototype adv_card_moments)
   if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
     const w = CB.target(a);

@@ -1,0 +1,19 @@
+cc7f6548	Son feu est éteint. Frappe !
+233e0864	Son feu arrête le coup
+7ecbbb71	Son feu est trop chaud. Attire-le sur une bouche de vapeur.
+9312568e	Il te suit. Passe près d'une bouche de vapeur, il marchera dessus.
+e5095a9c	Frapper le poisson
+f55e0de3	Prendre le chapeau
+d7a1f867	Éteindre la lampe
+747c3c55	Secouer la chaîne
+50e1fc90	Prendre la plume
+8d88357d	Frapper seul ne suffit pas
+8842ce64	Frappe maintenant !
+d8525b05	L'eau amortit le coup
+870cfd30	Dans l'eau, il est trop fort. Attire-le sur le sable sec.
+a8cd90a8	Échoué ! Frappe maintenant !
+3a8806b3	Elle connaît cette attaque
+b170981c	Son vrai visage apparaît. Frappe !
+2cd60d47	Pas l'attaque qu'elle a copiée. Prends-en une autre !
+190fc9ba	Place-toi dans une lumière quand le noir arrive !
+b771b694	Fais le tour et frappe le côté éclairé !

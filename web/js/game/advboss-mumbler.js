@@ -131,7 +131,7 @@ export const HEAR_TICK = {
         if (g && (g.watery || /flooded|shallows|water/.test(g.id || ""))) { s.splashAt = T + HEAR.splashS; if (sound(ctx, s, me.x, me.y, "splash")) v.splash = { x: me.x, y: me.y, at: T }; }
       }
       for (const c of s.chains) {
-        if (c.state !== "hangs" || T < c.at + HEAR.restS || Math.hypot(c.x - me.x, c.y - me.y) > HEAR.touch || moved < 0.2) continue;
+        if (c.state !== "hangs" || T < c.at + HEAR.restS || (!(s.pull && Math.hypot(c.x - s.pull.x, c.y - s.pull.y) < 2) && (Math.hypot(c.x - me.x, c.y - me.y) > HEAR.touch || moved < 0.2))) continue; // (`pull`: by its button, advtrickuse.js)
         c.at = T;
         if (s.two && away(c, f) <= HEAR.ears) { // right in its ears
           c.state = "falls"; v.ache = { x: c.x, y: c.y, at: T }; f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); f.nextAt = Math.max(f.nextAt, T + 1);
@@ -140,6 +140,7 @@ export const HEAR_TICK = {
           api.pass(f, f.max * HEAR.hurt);
         } else { s.loud = { until: T + HEAR.rattleS }; sound(ctx, s, c.x, c.y, "chain"); }
       }
+      s.pull = null;
     }
     // a gate of the level clanks somewhere near
     for (const c of (a.hazard && a.hazard.cues) || []) if (c.part === "gates" && c.acted && c.id !== s.gate && Math.hypot(c.shape.x - f.x, c.shape.y - f.y) < HEAR.clank) { s.gate = c.id; if (!s.two) sound(ctx, s, c.shape.x, c.shape.y, "gate"); }

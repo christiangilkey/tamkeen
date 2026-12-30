@@ -55,6 +55,12 @@ function comesUp({ a, api }, s, f, x, y) {
   return { x: f.x, y: f.y };
 }
 
+/** Worn down to the mark, where only the sand helps: a leap at somebody at the water's edge comes down on the dry sand beside
+ * them (every attack of theirs carries them a step into the water, and it would never strand). */
+function toDry({ a, api }, s, z) {
+  const dry = (x, y) => !wetAt(a, s, x, y) && !wetAt(a, s, x, y - 8) && api.canStand(x, y), y0 = z.y + HIT_UP; if (dry(z.x, y0)) return;
+  for (let r = 8; r <= 72; r += 8) for (let k = 0; k < 16; k++) { const x = z.x + Math.cos(k * 0.3927) * r, y = y0 + Math.sin(k * 0.3927) * r; if (dry(x, y) && dry(x + 10, y) && dry(x - 10, y)) { z.x = Math.round(x); z.y = Math.round(y - HIT_UP); return; } }
+}
 const mem = (f) => f.adv || (f.adv = { mode: null, at: 0, set: null, washed: [], last: null });
 const show = (f) => f.show || (f.show = { tide: "gone", t: 0 });
 const tileOf = (a, x, y) => Math.floor(y / TILE) * a.map.cols + Math.floor(x / TILE);
@@ -294,6 +300,7 @@ export const TIDE_TICK = {
     v.dive = f.act && f.act.move === "lev_leap" ? Math.min(1, f.act.t / 0.5) : 0;
     const z = a.zones.find((q) => q.foe === f.id && !q.landed && q.move === "lev_leap"), left = z ? z.warn - z.t : null, flyS = a.drawn ? LEAP.fly : TIDE.flyS;
     if (s.isle) { if (z || s.fly) v.isle = null; else if (round(ctx, s, v)) return true; }
+    if (z && s.atMark != null && !z.eased) { z.eased = true; toDry(ctx, s, z); }
     if (z && a.drawn) { // seen whole: under the water to where it will come up, its body where its shape is
       if (!v.leap || v.leap.z !== z.id) {
         z.warn += LONGER; if (f.act) { f.act.warn += LONGER; f.act.dur += LONGER; } f.nextAt += LONGER;
