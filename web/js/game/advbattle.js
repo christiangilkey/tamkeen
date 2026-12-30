@@ -73,6 +73,15 @@ import * as PL from "./bossplaces.js";
 import * as NR from "./advnear.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
+/** How much harder a run's foes, mini bosses and bosses hit than they were tuned for (Chris, 2026-12-30: "during this entire run,
+ * I didn't feel threatened at all. Like maybe attack should do like twice as much damage"): the first area milder, for a new player,
+ * twice from the second on. That is for one creature. A team stands up again and again, two or three healths for one, so every
+ * further creature in it makes foes hit `team` harder still: at twice the damage a team of three never lost a run in the sim.
+ * `most`: no single blow takes more than this share of the creature's health, so none ends it from full. Pits, steam, logs and
+ * the like stay as they are. Tuned by tools/game_sim/adventure-run-sim.mjs (--danger, --team). */
+export const DANGER = { first: 1.4, then: 2, team: 0.5, most: 0.4 };
+export const dangerOf = (run, team = 1) => (run && run.cleared > 0 ? DANGER.then : DANGER.first) * (1 + DANGER.team * (Math.max(1, team) - 1));
+const danger = (a) => dangerOf(a.run, a.inst.mine.length);
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
 export const START_FOES = 7;
 export const AGGRO = 170;          // px: a foe notices the player's creature this close
@@ -1632,11 +1641,11 @@ function hitMe(a, f, z) {
     return [{ kind: "shielded", x: m.x, y: m.y }];
   }
   const mv = moveOf(z.move);
-  const raw = Math.max(1, mv.power * FOE_HIT * (f.atk / Math.max(1, m.def)) * matchup(mv.element, m.type));
+  const raw = Math.min(m.max * DANGER.most, Math.max(1, mv.power * FOE_HIT * danger(a) * (f.atk / Math.max(1, m.def)) * matchup(mv.element, m.type)));
   const r = IT.onHurt(a.ist, a.run.items, { dmg: raw, hp: m.hp, max: m.max, time: a.inst.time, rand: a.rand });
   const out = doFx(a, r.fx, f);
   if (r.dodged) return [...out, { kind: "dodged", x: m.x, y: m.y }];
-  let dmg = Math.max(0, r.dmg);
+  let dmg = Math.min(m.max * DANGER.most, Math.max(0, r.dmg)); // (an item that makes blows harder doesn't lift the most one may take)
   a.lastHurt = a.inst.time;
   if (dmg <= 0) return [...out, { kind: r.shrugged ? "shrugged" : "shielded", x: m.x, y: m.y }];
   if (a.shell && a.inst.time < a.shell.until && a.shell.hp > 0) { // the Tide shell's shield takes it first
@@ -1649,7 +1658,7 @@ function hitMe(a, f, z) {
   const then = mv.then === "burn" ? null : mv.then || null;
   const out2 = LB.hurtFrom(a.inst, "me", dmg, { then, move: mv.id, element: mv.element, dir }).map((e) => ({ ...e, foe: f.id }));
   if (mv.push) pushMe(a, dir, mv.push); // (`push` px: thrown back along the blow)
-  if (mv.then === "burn" || mv.burn) a.meBurn = { until: a.inst.time + (mv.burn && mv.burn.s || 3), dps: (mv.burn && mv.burn.dps) || Math.max(1, dmg * 0.15) };
+  if (mv.then === "burn" || mv.burn) a.meBurn = { until: a.inst.time + (mv.burn && mv.burn.s || 3), dps: (mv.burn && mv.burn.dps * danger(a)) || Math.max(1, dmg * 0.15) };
   return out2;
 }
 /** The player's creature thrown `px` along `dir`, as far as it can stand. */
@@ -2789,7 +2798,7 @@ export function step(a, dt) {
     // a foe's cloud slows the moves' cooldowns; its fire on the ground, and a burn from a hit, hurt a little each moment
     const cloud = a.clouds.find((c) => inst.time < c.until && Math.hypot(m.x - c.x, m.y - HIT_UP - c.y) < c.r);
     if (cloud && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0) m.cd[id] = Math.min(cdBefore[id] ?? m.cd[id], m.cd[id] + h * (1 - cloud.cdSlow));
-    for (const fi of a.fires) if (!up && inst.time < fi.until && Math.hypot(m.x - fi.x, m.y - HIT_UP - fi.y) < fi.r) events.push(...hurtMe(a, fi.dps * h, { element: "ember", foe: fi.foe, move: "fire" }));
+    for (const fi of a.fires) if (!up && inst.time < fi.until && Math.hypot(m.x - fi.x, m.y - HIT_UP - fi.y) < fi.r) events.push(...hurtMe(a, fi.dps * danger(a) * h, { element: "ember", foe: fi.foe, move: "fire" }));
     if (a.meBurn) { if (inst.time >= a.meBurn.until) a.meBurn = null; else events.push(...hurtMe(a, a.meBurn.dps * h, { element: "ember", move: "burn" })); }
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }

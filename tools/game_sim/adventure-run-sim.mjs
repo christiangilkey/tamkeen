@@ -59,6 +59,8 @@
 //        [--tune jump.tired=0.4,light.rest=3] [--starts] [--first wells] (for this run only, a number of the jump's own rule, advjump.js JUMP, or
 //                    of the Lamplighter's wick's light, advitems.js LIGHT: to try a change before making it)
 //
+//        [--team 1]  (one creature, as a new player has; 3 by default)
+//        [--danger 1.4,2,0.5,0.4] (this run only: how much harder foes hit in the first area, after it, more for each further creature in the team, and the most one blow may take: advbattle.js DANGER)
 //        [--finishers] (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
 //        [--combos]  (prototype adv_combos: chain effects; with --study, how often each went off)
 //        [--fin group=0,breakCards=4] (for this run only, numbers of advcombat.js FIN: to try one option against another)
@@ -97,6 +99,8 @@ const bool = (name) => { const i = args.indexOf(name); if (i < 0) return false; 
 const EXPLORE = Number(flag("--explore", 240)), LEVEL = Number(flag("--level", 1)), RIGHT = Number(flag("--right", 0.9));
 const SETS = flag("--set", "");
 const GIVE = flag("--give", ""), GIVE_RELIC = flag("--relic", ""); // (the run begins with these: --give thunder_clog=1,skipping_stone=1 --relic wayfarers_whistle)
+for (const [i, x] of String(flag("--danger", "")).split(",").filter(Boolean).entries()) AB.DANGER[["first", "then", "team", "most"][i]] = Number(x); // (this run only: --danger 1,1,0,9 is the game before 2026-12-30)
+const TEAM = Math.max(1, Math.min(3, Number(flag("--team", 3)) || 3)); // (how many creatures walk the run: a new player has one)
 const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
 const SKIP_CHESTS = String(flag("--skip-chest", "")).split(",").filter(Boolean); // (chest kinds the player leaves shut: big, vault, cart, cloaked)
 const SATCHELS_ONLY = bool("--satchels-only"); // (the old player: walks to satchels only, never the big chest, vault, cart or a found cloaked chest)
@@ -321,8 +325,9 @@ function vitalsOf(stats, area) {
   const here = (stats.v.areas[area] = stats.v.areas[area] || blank());
   return new Proxy({}, { get: (_, k) => here[k], set: (_, k, x) => { const d = x - here[k]; here[k] = x; stats.v.all[k] += d; return true; } });
 }
+const BLOWS = []; // (every blow the creature took, as a share of its health)
 function vital(e, v, a) {
-  if (e.kind === "hit" && e.target === "me") { v.dmg += (e.dmg || 0) / Math.max(1, me(a).max) / a.inst.mine.length; v.hits++; } // (as adventure-foes-sim.mjs counts it: a share of the team's health)
+  if (e.kind === "hit" && e.target === "me") { v.dmg += (e.dmg || 0) / Math.max(1, me(a).max) / a.inst.mine.length; v.hits++; BLOWS.push((e.dmg || 0) / Math.max(1, me(a).max)); } // (as adventure-foes-sim.mjs counts it: a share of the team's health)
   else if (e.kind === "faint" && e.side === "me") v.faints++;
   else if (e.kind === "foe-down") { v.letters += e.letters || 0; v.beaten++; }
   else if (e.kind === "jump-dodge") v.dodged++;
@@ -351,7 +356,7 @@ function note(e, stats) {
  *  Archive and the Word Collector. endedAt: the stop the run ended at (0-2 the tiers, 3 the Archive, 4 = won). */
 function playRun(k) {
   const rand = rng(5000 + k);
-  const team = fighters(null, wildTeam(rand, 3));
+  const team = fighters(null, wildTeam(rand, TEAM));
   const base = team.map((f) => ({ max: f.max, atk: f.atk, def: f.def, spd: f.spd }));
   const pick = (t) => { const ids = inTier(t); return ids[Math.floor(rand() * ids.length)]; };
   const start = pick(1); // (rolled either way, so --first changes nothing else about a run)
@@ -416,6 +421,8 @@ if (VITALS) {
   const runsN = Math.max(1, runs.length);
   // ("creature faints" and "minutes": for each run in the first line, for each visit to the area in the second)
   console.log("vitals:", JSON.stringify(line({ ...all, n: runsN }, runs.reduce((s, r) => s + (r.readS || 0), 0))));
+  BLOWS.sort((p, q) => p - q);
+  console.log("a blow takes (middle, 9 in 10, 99 in 100, hardest):", [0.5, 0.9, 0.99, 1].map((q) => `${Math.round(100 * (BLOWS[Math.min(BLOWS.length - 1, Math.floor(BLOWS.length * q))] || 0))}%`).join(" / "));
   if (UNSTICK) console.log("jumps made to get unstuck, a run:", (runs.reduce((s, r) => s + (r.unstuck || 0), 0) / runsN).toFixed(1));
   console.log("vitals by area:", JSON.stringify(Object.fromEntries(Object.entries(areas).map(([id, x]) => [`${id} x${x.n}`, line(x)]))));
 }

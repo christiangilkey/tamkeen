@@ -1,0 +1,43 @@
+// How hard Adventure's foes hit (Chris, 2026-12-30: "during this entire run, I didn't feel threatened at all. Like maybe
+// attack should do like twice as much damage"): advbattle.js DANGER. The whole runs it was tuned by: tools/game_sim/adventure-run-sim.mjs.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as AB from "../../web/js/game/advbattle.js";
+import { HIT_UP } from "../../web/js/game/crowdbattle.js";
+import { fighters, wildTeam } from "../../web/js/game/battle.js";
+import { rng } from "../../web/js/game/genome.js";
+
+const DT = 1 / 30, ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
+/** What one blow of `atk` takes, as a share of the creature's health, after `cleared` areas with `n` creatures. */
+function blow({ cleared = 0, n = 1, atk = 20, items = {} } = {}) {
+  const a = AB.newArea({ area: "willow", team: fighters(null, wildTeam(rng(4), n)), cards: 400, ask, rand: rng(5), seed: 977, auto: false, foes: ["inkling"],
+    run: { v: 1, seed: 4, level: 1, area: "willow", seen: ["willow"], cleared, minutes: 0, letters: 0, items, relic: null, cards: 0, beaten: {}, hp: [], loop: 0 } });
+  for (let i = 0; i < 90; i++) AB.step(a, DT);
+  const m = a.inst.mine[a.inst.me], f = a.foes[0];
+  for (const o of a.foes) { o.x = 40; o.y = 40; o.nextAt = 1e9; o.state = "wander"; }
+  a.zones = []; m.hp = m.max; f.atk = atk; m.def = 20;
+  a.zones.push({ id: ++a.seq, kind: "circle", x: m.x, y: m.y - HIT_UP, r: 30, move: "ink_nip", element: "dusk", foe: f.id, t: 0, warn: 0.1, landed: false, hit: false, look: null, after: null, high: true });
+  for (let i = 0; i < 6; i++) AB.step(a, DT);
+  assert.ok(m.hp < m.max, "it landed");
+  return (m.max - m.hp) / m.max;
+}
+const near = (x, y, msg) => assert.ok(Math.abs(x - y) < 0.12 * y, `${msg}: ${x.toFixed(3)}, not ${y.toFixed(3)}`);
+
+test("the first area is milder, every later one twice what it was tuned for", () => {
+  const { first, then } = AB.DANGER;
+  assert.ok(first < then);
+  assert.equal(AB.dangerOf({ cleared: 0 }), first);
+  for (const cleared of [1, 2, 5]) assert.equal(AB.dangerOf({ cleared }), then);
+  assert.equal(AB.dangerOf(null), first);
+  near(blow({ cleared: 1, atk: 60 }) / blow({ cleared: 0, atk: 60 }), then / first, "the blows themselves");
+});
+
+test("a bigger team is hit harder, since it stands up again", () => {
+  assert.equal(AB.dangerOf({ cleared: 1 }, 3), AB.DANGER.then * (1 + 2 * AB.DANGER.team));
+  assert.ok(AB.dangerOf({ cleared: 1 }, 3) / 3 < AB.DANGER.then, "but a team is still worth having: three healths, never three times the blow");
+});
+
+test("no blow takes more than its share of the health, so none ends a creature from full", () => {
+  for (const n of [1, 3]) for (const cleared of [0, 3]) assert.ok(blow({ cleared, n, atk: 9000 }) <= AB.DANGER.most + 0.01, `${n} creatures, ${cleared} areas done`);
+  assert.ok(AB.DANGER.most <= 0.4);
+});
