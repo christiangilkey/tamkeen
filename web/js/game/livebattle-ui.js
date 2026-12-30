@@ -70,7 +70,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { windowWatch } from "./safewindow.js";
-import { mapTap } from "./bigmap.js";
+import { mapTap, mapUnder } from "./bigmap.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight, cardsInFights } from "./battlecard.js";
 import { artPx, clearSpot, sealsOf, newCardShow, wordSpot } from "./papyruscard.js";
@@ -1507,7 +1507,7 @@ export function runLiveBattle(setup, vocab) {
   // ----- the minimap: the whole arena, a pixel or two per tile, both creatures and the camera's window -----
   const mini = $(".lb-mini");
   const miniCtx = mini.getContext("2d");
-  const bigMap = feature("map_tap") ? mapTap({ arena: $(".lb-arena"), mini, card: () => !!(b.quiz || (NET && NET.sealed && NET.sealed())) }) : null;
+  const bigMap = feature("map_tap") ? mapTap({ arena: $(".lb-arena"), mini, picture: canvas, card: () => !!(b.quiz || (NET && NET.sealed && NET.sealed())) }) : null;
   const MINI = 2; // canvas px per tile
   // Adventure's floors (prototype adv_floors, advfloors.js): an area with floors is one tall sheet, floor under floor
   // with a band of wall between. The window and the minimap keep to the floor the creature is on (`floorNow`: its rows,
@@ -1517,10 +1517,17 @@ export function runLiveBattle(setup, vocab) {
   mini.width = map.cols * MINI;
   mini.height = (floorNow ? floorNow.rows : map.rows) * MINI;
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
+  /** Something under the small map that the player must see or press: their creature, or a thing to use (bigmap.js). */
+  let mapGives = false;
+  function underMap() {
+    const box = bigMap && bigMap.box(); if (!box || !ADV || !v.adv) return false;
+    const view = { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, on = (q) => mapUnder(q, box, view, mapGives ? 6 : 0);
+    return on(v.me) || (v.adv.things || []).some((q) => !q.secret && !q.hidden && !q.open && !q.gone && on(q));
+  }
   function paintMini() {
     // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner
-    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini) && !(v.adv && v.adv.place && v.adv.place.room && v.adv.place.room.id === "isle"); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
-    if (bigMap) bigMap.frame(show); else mini.hidden = !show;
+    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini) && !(v.adv && ((v.adv.place && v.adv.place.room && (bigMap || v.adv.place.room.id === "isle")) || (bigMap && v.adv.guardian != null && (v.adv.foes || []).some((f) => f.id === v.adv.guardian && !f.leaving)))); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
+    if (bigMap) { mapGives = underMap(); bigMap.frame(show, { fight: !!v.adv && v.adv.engaged != null, gives: mapGives }); } else mini.hidden = !show;
     if (!show) return;
     if (!miniBase) {
       miniBase = document.createElement("canvas");
