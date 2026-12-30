@@ -1,0 +1,7 @@
+b2224806	Sali sul carro
+d292b32c	Cambia parole
+6e34d2da	La strada
+bdb69b2d	Quale strada?
+8f0d5558	Nessuno sa dove porta. Un boss più difficile.
+9a87d044	1 carta la apre
+34d4de7d	{0} carte la aprono

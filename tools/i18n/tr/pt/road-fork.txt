@@ -1,0 +1,7 @@
+b2224806	Subir na carroça
+d292b32c	Trocar palavras
+6e34d2da	A estrada
+bdb69b2d	Qual caminho?
+8f0d5558	Ninguém sabe aonde leva. Um chefe mais difícil.
+9a87d044	1 cartão a abre
+34d4de7d	{0} cartões a abrem

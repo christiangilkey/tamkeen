@@ -1,0 +1,7 @@
+b2224806	Subir al carro
+d292b32c	Cambiar palabras
+6e34d2da	El camino
+bdb69b2d	¿Qué camino?
+8f0d5558	Nadie sabe adónde lleva. Un jefe más difícil.
+9a87d044	1 tarjeta la abre
+34d4de7d	{0} tarjetas la abren

@@ -22410,6 +22410,11 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "b2224806",
+  "k": "Climb onto the wagon",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "1057eb3b",
   "k": "Walk into the fog",
   "f": "web/js/game/advchests-ui.js"
@@ -23157,6 +23162,11 @@
  {
   "id": "5214aff1",
   "k": "The roads on are still deep in fog: open more fishing spots to walk them.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "6e34d2da",
+  "k": "The road",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -43558,6 +43568,26 @@
   "id": "e2734b00",
   "k": "Jump over the ring!",
   "f": "web/js/game/ringcue.js"
+ },
+ {
+  "id": "bdb69b2d",
+  "k": "Which road?",
+  "f": "web/js/game/roadfork-ui.js"
+ },
+ {
+  "id": "8f0d5558",
+  "k": "Nobody knows where it goes. A harder boss.",
+  "f": "web/js/game/roadfork-ui.js"
+ },
+ {
+  "id": "9a87d044",
+  "k": "1 flashcard opens it",
+  "f": "web/js/game/roadfork-ui.js"
+ },
+ {
+  "id": "34d4de7d",
+  "k": "{0} flashcards open it",
+  "f": "web/js/game/roadfork-ui.js"
  },
  {
   "id": "d43b3e43",

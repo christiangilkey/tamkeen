@@ -1,0 +1,7 @@
+b2224806	Auf den Wagen steigen
+d292b32c	Wörter ändern
+6e34d2da	Die Straße
+bdb69b2d	Welcher Weg?
+8f0d5558	Niemand weiß, wohin er führt. Ein schwererer Boss.
+9a87d044	1 Karteikarte öffnet sie
+34d4de7d	{0} Karteikarten öffnen sie
