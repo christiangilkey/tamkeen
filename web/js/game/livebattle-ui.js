@@ -987,7 +987,7 @@ export function runLiveBattle(setup, vocab) {
     if (OWN_FX && ADV) crests(now);
     if (BELOW && v.adv) v.adv.shine = v.adv.glows ? [...shineNow(), ...v.adv.glows] : shineNow(); // (`glows`: what the ground itself lights, bossplace-stair-draw.js)
     if (FORG) FORG.under(v, zoneView(), dimGround());
-    if (ADVDRAW && ADVDRAW.marks) { if (v.adv) v.adv.viewTop = drawn.y; ADVDRAW.marks(v, now); }
+    if (ADVDRAW && ADVDRAW.marks) { if (v.adv) { v.adv.viewTop = drawn.y; v.adv.cam = cam; } ADVDRAW.marks(v, now); }
     if ((FOE_ART_ON || BOSS_ART_ON) && ADVDRAW && v.adv) { v.adv.darkBoss = darkHereNow(); v.adv.darkHere = CLEAR && CLEAR.on ? null : v.adv.darkBoss; } // (clearview.js puts its line on the foes itself, never on a boss: those still ask how dark it is)
     if (!litNow) drawMarks(now);
 
