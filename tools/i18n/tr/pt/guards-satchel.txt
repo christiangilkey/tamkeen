@@ -11,3 +11,4 @@ a5636dcf	Baú grande: responda um cartão
 b6add0b9	Responda um cartão para quebrar os selos.
 582a7adb	A barraca: responda um cartão
 8fdbe743	Responda um cartão para devolver as palavras.
+2404c4bd	Nenhum inimigo à vista

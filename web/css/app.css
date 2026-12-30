@@ -6586,6 +6586,9 @@ html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visibl
 .cards-hand .lh-card strong, .cards-hand .lh-card .lb-cd { text-shadow: none; color: var(--papyrus-ink); }
 .cards-hand .lh-card strong { position: absolute; left: calc(4.5 * var(--lh-px)); top: calc(22 * var(--lh-px)); width: calc(24 * var(--lh-px)); height: calc(28 / 3 * var(--lh-px)); max-height: none; display: grid; align-content: center; text-align: center; line-height: 1.1; white-space: nowrap; overflow: visible; }
 .cards-hand .lh-card strong.wrap { white-space: normal; overflow-wrap: normal; }
+/* (pressed when it can't go: why, for a moment, over its picture, livebattle-ui.js cannot) */
+.cards-hand .lh-card .lh-why { position: absolute; z-index: 5; left: 0; width: 100%; box-sizing: border-box; top: calc(9 * var(--lh-px)); min-height: calc(12 * var(--lh-px)); padding: var(--s-4); display: grid; place-content: center; background: var(--papyrus-ink); color: var(--game-on); font: 700 var(--fs-12)/1.1 var(--fun-font); text-align: center; white-space: normal; pointer-events: none; }
+.cards-hand .lb-move:dir(ltr):has(~ .lb-move:not(.empty)) .lh-why, .cards-hand .lb-move:not(.empty) ~ .lb-move:dir(rtl) .lh-why { width: min(100%, var(--st-fan, 100%)); } /* (up to where the next card lies over it) */
 .cards-hand .lh-card strong.slim { font-family: var(--ui-font); font-weight: 600; letter-spacing: -.02em; }
 .cards-hand .lh-card .lb-pill { display: none; } /* (its seal and its border say it; its title too) */
 .cards-hand .lh-card .lb-sub { position: absolute; left: calc(4.5 * var(--lh-px)); right: calc(5 * var(--lh-px)); top: calc(33 * var(--lh-px)); height: calc(9 * var(--lh-px)); max-width: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--lh-px); }

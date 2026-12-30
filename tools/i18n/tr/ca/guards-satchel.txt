@@ -11,3 +11,4 @@ a5636dcf	Cofre gran: respon una targeta
 b6add0b9	Respon una targeta per trencar els segells.
 582a7adb	La parada: respon una targeta
 8fdbe743	Respon una targeta per tornar les paraules.
+2404c4bd	Cap enemic a la vista

@@ -6452,6 +6452,7 @@
 "A small card on a move means it asks a flashcard. The others are free.":"บัตรเล็กบนท่าหมายถึงจะมีบัตรคำขึ้นมาหนึ่งใบ ท่าอื่นใช้ได้ฟรี",
 "Finish:":"ปิดฉาก:",
 "Too far":"ไกลเกินไป",
+"No foe in sight":"มองไม่เห็นศัตรู",
 "Asks {0} flashcards":"ถามบัตรคำ {0} ใบ",
 "Asks a flashcard":"ถามบัตรคำหนึ่งใบ",
 "1 flashcard":"บัตรคำ 1 ใบ",

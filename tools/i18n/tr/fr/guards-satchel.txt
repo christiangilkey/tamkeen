@@ -11,3 +11,4 @@ a5636dcf	Grand coffre : réponds à une carte
 b6add0b9	Réponds à une carte pour briser les sceaux.
 582a7adb	L'étal : réponds à une carte
 8fdbe743	Réponds à une carte pour rendre les mots.
+2404c4bd	Aucun ennemi en vue

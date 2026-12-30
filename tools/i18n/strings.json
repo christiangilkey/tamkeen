@@ -32270,6 +32270,11 @@
   "f": "web/js/game/cardmarks.js"
  },
  {
+  "id": "2404c4bd",
+  "k": "No foe in sight",
+  "f": "web/js/game/cardmarks.js"
+ },
+ {
   "id": "f069c82e",
   "k": "Asks {0} flashcards",
   "f": "web/js/game/cardmarks.js"
