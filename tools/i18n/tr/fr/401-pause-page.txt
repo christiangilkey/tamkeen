@@ -1,0 +1,8 @@
+# The pause page, 2026-12-30
+9919720a	Touchez ou faites glisser pour marcher.
+292ea629	Marchez avec le joystick gauche ou la croix directionnelle.
+b223d7fb	Marchez avec W A S D ou les flèches, ou cliquez où aller.
+09b55b91	Cartes en plus : lisez un mot dans une phrase.
+57f3c959	Indices en combat
+251d9978	Indice pour ce lieu
+a60cd3ed	Le terrain ici

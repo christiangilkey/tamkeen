@@ -65,6 +65,8 @@ export function runHints(a, { boss, game, save, from = null }) {
     },
     /** For the end card: what beat you, and what to try. */
     lost() { const c = now(), l = c && c.lost(); if (!l) return ""; const mv = l.move && (foeMove(l.move) || bossMove(l.move)); return (mv && mv.name ? `${t("What hurt most: {0}.", t(mv.name))} ` : "") + l.text; },
+    /** The same for the pause page (pausepage.js): ask for a hint, whether there is one more, and how many come by themselves. */
+    forPause: () => { const c = now(); return { can: () => !!c && !c.plainest, ask: () => c && c.ask(), levels: LEVELS, level: both[0].level, set(id) { for (const q of both) q.level = id; setHintLevel(id); } }; },
     /** The pause box's part: Hint (each press a plainer one), and how many hints come by themselves. */
     pause(body) {
       const c = now(); addStyle();

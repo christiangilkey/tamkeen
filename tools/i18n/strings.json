@@ -42025,6 +42025,41 @@
   "f": "web/js/game/ordercard.js"
  },
  {
+  "id": "9919720a",
+  "k": "Tap or drag to walk.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "292ea629",
+  "k": "Walk with the left stick or the D-pad.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "b223d7fb",
+  "k": "Walk with W A S D or the arrow keys, or click where to go.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "09b55b91",
+  "k": "Extra cards: read a word in a sentence.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "57f3c959",
+  "k": "Hints in fights",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "251d9978",
+  "k": "Hint for this place",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "a60cd3ed",
+  "k": "The ground here",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
   "id": "a6f13d62",
   "k": "Storm angelfish",
   "f": "web/js/game/pondscenes.js"

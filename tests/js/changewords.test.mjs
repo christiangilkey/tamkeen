@@ -30,7 +30,8 @@ test("through a road the next zone begins at once: no box, no question", () => {
 test("the pause page has it where flashcards are asked, not over a card on the table; the choice ends the pause", () => {
   const box = read("web/js/game/livebattle-ui.js").split("function pauseBox(")[1].slice(0, 3000);
   assert.match(box, /\(CARDS \|\| ADV\) && feature\("practice_cards"\) && !el\.classList\.contains\("rp-on"\)/);
-  assert.match(box, /openChangeWords\(\{ picked: \(\) => m\.close\(\)/);
+  assert.match(box, /words\.onclick = \(\) => changeWords\(m\)/);
+  assert.match(read("web/js/game/livebattle-ui.js").split("function changeWords(")[1].slice(0, 400), /openChangeWords\(\{ picked: \(\) => m\.close\(\)/);
 });
 
 test("both word cards are made from one place, and the Words tile opens the same one", () => {

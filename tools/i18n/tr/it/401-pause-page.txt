@@ -1,0 +1,8 @@
+# The pause page, 2026-12-30
+9919720a	Tocca o trascina per camminare.
+292ea629	Cammina con la levetta sinistra o la croce direzionale.
+b223d7fb	Cammina con W A S D o le frecce, oppure fai clic dove vuoi andare.
+09b55b91	Carte extra: leggi una parola in una frase.
+57f3c959	Suggerimenti in lotta
+251d9978	Suggerimento per questo luogo
+a60cd3ed	Il terreno qui

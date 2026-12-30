@@ -13,6 +13,7 @@ import { openModal } from "../components/modal.js";
 import { actionHeld, claimRightStick, controllerArea, controllerSetting, onPadInput, padAim, padInUse, padSteer, padStyle } from "../gamepad.js";
 import { feature } from "../prototype.js";
 import { readingShareLine } from "../components/readingshare.js";
+import { pageLook, pausePage, pausePageOn, walkWords } from "./pausepage.js"; // (prototype pause_page)
 import { magicShields, sizesOf } from "./magicshield.js"; // (prototype magic_shield)
 import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
@@ -4075,7 +4076,12 @@ export function runLiveBattle(setup, vocab) {
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
     const says = WORDS && MAGIC && (CARDS || (ADV && feature("adv_cards"))) ? [...(STONE && !help ? [] : [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")]), ...helpLines(!!v.adv && "finish" in v.adv, { wake: WAYSTONE_CARDS, blows: FIN.breakCards }), t("The ground matters: look under your creature to see what it does.")].join("\n") : text;
     const KEPT = ADV && NET.leaving; // (prototype adv_resume: an Adventure run is saved as it is left)
-    const go = await pauseBox(help ? t("How to play") : t("Paused"), says, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
+    const go = STONE && pausePageOn() ? await pausePage({
+      leave: KEPT ? t("Leave and save") : t("Leave the battle"), stay: t("Keep playing"), helpFirst: help, checks: !!(CARDS || ADV), dress: stoneBox,
+      help: [walkWords(padInUse() ? "pad" : device), ...helpOf(says)],
+      words: (CARDS || ADV) && feature("practice_cards") && !el.classList.contains("rp-on") ? changeWords : null, // (not with a card on the table: that one is of the words chosen before)
+      ground: !ADV && groundHere(), hints: ADV && NET.hintsHere ? NET.hintsHere() : null,
+    }) : await pauseBox(help ? t("How to play") : t("Paused"), says, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
     pausedBy--;
     unhide();
     if (!go || closed) return;
@@ -4083,10 +4089,15 @@ export function runLiveBattle(setup, vocab) {
     saveGame(); // (the answers so far still count)
     close();
   }
+  /** (pause_page) How to play without its first sentence, how to walk (said for what the player holds): a paragraph each. */
+  const helpOf = (says) => { const walk = [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena."), t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")].find((w) => says.startsWith(w)); return (walk ? says.slice(walk.length) : says).split("\n").map((x) => x.trim()).filter(Boolean); };
+  const groundHere = () => { const g = $(".lb-ground"); return g && g.dataset.full && !g.classList.contains("none") ? g.dataset.full : ""; };
+  async function changeWords(m) { const { openChangeWords } = await import("./changewords.js"); if (m.el.isConnected) openChangeWords({ picked: () => m.close(), leaveTo: (hash) => { m.close(); setTimeout(() => el.lbLeaveTo(hash)); } }); }
   /** (battle_stone) A box of a few words and buttons in the same stone. */
   function stoneBox(back) {
     if (!stone || !stone.loaded()) return;
     back.classList.add("st-box");
+    if (pausePageOn()) pageLook(back);
     stone.dress(back);
     boxStop();
     boxStop = slabUnder(back, back.querySelector(".modal-box"), "");
@@ -4108,7 +4119,7 @@ export function runLiveBattle(setup, vocab) {
       if (brief && (CARDS || ADV) && feature("practice_cards") && !el.classList.contains("rp-on")) { // (not with a card on the table: that one is of the words chosen before)
         const words = h(`<button type="button" class="ghost st-more"></button>`);
         words.textContent = t("Change words");
-        words.onclick = async () => { const { openChangeWords } = await import("./changewords.js"); if (m.el.isConnected) openChangeWords({ picked: () => m.close(), leaveTo: (hash) => { m.close(); setTimeout(() => el.lbLeaveTo(hash)); } }); };
+        words.onclick = () => changeWords(m);
         row.before(words);
       }
       if (brief) {
@@ -4258,18 +4269,19 @@ export function runLiveBattle(setup, vocab) {
     let was = "", light = () => {};
     const lay = () => {
       const st = stone.step(), n = (v) => Math.round((v * 3) / STONE_PX), full = { w: box.clientWidth, h: box.clientHeight }, wide = full.w >= 560;
+      const top = box.classList.contains("pp") && full.h < 640 ? n(4) : n(20); // (a low screen: the pause page has the vine's room)
       const W = Math.floor(Math.min(full.w, wide ? 480 : full.w) / st), foot = Math.max(n(3), Math.ceil((parseFloat(getComputedStyle(el.querySelector(".st-inset")).paddingBottom) || 0) / st));
       card.style.width = `${(W - 2 * n(2)) * st}px`;
       card.style.minHeight = "";
-      card.style.maxHeight = `${Math.floor(full.h / st - foot - n(24)) * st}px`;
-      const high = Math.ceil(card.offsetHeight / st), x = Math.floor((full.w / st - W) / 2) * st, y = (wide ? Math.max(n(20), Math.floor((full.h / st - high) / 2)) : Math.floor(full.h / st) - foot - high) * st;
+      card.style.maxHeight = `${Math.floor(full.h / st - foot - top - n(4)) * st}px`;
+      const high = Math.ceil(card.offsetHeight / st), x = Math.floor((full.w / st - W) / 2) * st, y = (wide ? Math.max(top, Math.floor((full.h / st - high) / 2)) : Math.floor(full.h / st) - foot - high) * st;
       Object.assign(card.style, { left: `${x + n(2) * st}px`, top: `${y}px`, minHeight: `${high * st}px` });
-      Object.assign(canvas.style, { left: `${x}px`, top: `${y - n(20) * st}px` });
+      Object.assign(canvas.style, { left: `${x}px`, top: `${y - top * st}px` });
       const key = `${W}/${high}/${y}`;
       if (key === was) return;
       was = key;
       light();
-      light = endWall(canvas, { W, H: n(20) + high + (wide ? n(3) : foot + 1), slab: { x: n(2), y: n(20), w: W - 2 * n(2), h: high }, mood, step: st, calm: calm() });
+      light = endWall(canvas, { W, H: top + high + (wide ? n(3) : foot + 1), slab: { x: n(2), y: top, w: W - 2 * n(2), h: high }, mood, step: st, calm: calm() });
     };
     lay();
     const seen = new ResizeObserver(lay);
