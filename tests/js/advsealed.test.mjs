@@ -218,3 +218,12 @@ test("roads: the sealed door among them still takes three cards; leaving before 
   assert.equal(d.over, true);
   assert.equal(AB.result(d).roadsLeft, null);
 });
+
+test("the sealed door asks five (Chris, 2026-12-30); stepped away from in the middle, the cards answered stay counted", () => {
+  assert.equal(AR.DOORS.sealedCards, 5);
+  const a = newArea("shore", 7919, { area: "market", cards: AR.DOORS.sealedCards }); fellGuardian(a);
+  const d = a.things.find((t) => t.kind === "sealed_door"), m = a.inst.mine[a.inst.me], to = () => Object.assign(m, { x: d.x, y: d.y + 10 });
+  to(); assert.equal(AB.nearThing(a).cards, 5); assert.ok(AB.openSeal(a, d.id).ok); card(a); AB.sealAnswer(a, { remembered: false }, (clock += 9000)); AB.closeSeal(a);
+  assert.equal(d.open, false); Object.assign(m, { x: d.x + 90, y: d.y + 40 }); for (let k = 0; k < 60; k++) AB.step(a, 1 / 30);
+  to(); assert.equal(AB.nearThing(a).cards, 3, "right or wrong, two are done"); assert.ok(AB.openSeal(a, d.id).ok); card(a); card(a); assert.equal(d.open, false); card(a); assert.equal(d.open, true); assert.equal(a.sealedTaken, "market");
+});

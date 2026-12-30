@@ -18,7 +18,7 @@ const KEEP = await import("../../web/js/game/advkeep.js");
 const src = (p) => readFileSync(new URL(`../../web/js/${p}`, import.meta.url), "utf8");
 const json = (v) => JSON.parse(JSON.stringify(v));
 // (worked out again from the rest, or put away by design: see settle and restore)
-const AGAIN = ["max", "atk", "def", "spd", "hp", "keepCards", "telling", "kept", "cues", "nearKeep", "trail", "look", "at", "tide", "holds"];
+const AGAIN = ["max", "atk", "def", "spd", "hp", "keepCards", "telling", "kept", "cues", "nearKeep", "trail", "look", "at", "tide", "holds", "downAt"];
 const share = (a) => a.inst.mine.map((f) => (f.fainted ? 0 : f.hp / f.max));
 /** What the player has, to the last letter. */
 const owned = (a) => ({ letters: a.run.letters, items: { ...a.run.items }, relic: a.ist.relic, cards: a.run.cards, beaten: { ...a.run.beaten }, ups: json(a.run.ups || null), crew: json(a.run.crew || null) });

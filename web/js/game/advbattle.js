@@ -22,6 +22,7 @@
 // advfoemoves.js (ROLES, CHOOSE, AFTER, BEATEN, ELITES, each given a ctx with `api`); areas through their row in
 // advareas.js, SECRET_KINDS in advsecrets.js and the hazard in advhazards.js.
 
+import * as WR from "./wagonride.js";
 import * as RF from "./roadfork-run.js"; // (prototype road_fork)
 import { DOORS as FOG_ROAD } from "./advareas.js";
 import * as LB from "./livebattle.js";
@@ -49,8 +50,10 @@ import * as HS from "./advhillstairs.js";
 import * as CN from "./advcanyon.js";
 import * as PT from "./advpits.js";
 import * as MO from "./advmoments.js";
+import { startFor, startOver } from "./bossplace-far.js";
 import * as WD from "./advworld.js";
 import * as S2 from "./advsecrets2.js";
+import * as SB from "./advsecretbtn.js";
 import * as SHOP from "./advshop.js";
 import * as LK from "./advlocks.js";
 import * as CB from "./advcombat.js";
@@ -169,7 +172,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
 const seaOf = (info, on) => (on && info.theme === "shore" ? { sea: "south" } : {});
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
-  big = false, secrets2 = false, shops = false,
+  big = false, secrets2 = false, secretButtons = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
   foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, tideWalk = false, lost = false, walkIn = false, wagon = false, fork = null, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
@@ -250,6 +253,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.park = parkSpot(a);
   a.pits = laid && shared.canyon.pits.length ? PT.newPits(shared.canyon.pits) : null; // (Cíbola's sand pits, advpits.js; before anything is placed: nothing goes in a pit's reach)
   a.world = big && !map && !a.floors ? WD.newWorld(a, { seed, fits: (p) => p.x >= 72 && p.y >= 30 && p.x <= a.width - 72 && p.y <= a.height - 30 && slabFits(a, p) }) : null; // (prototype adv_big_areas: a Waystone to find, and what points to it)
+  a.secretButtons = !!secretButtons; // (prototype secret_buttons: advsecretbtn.js)
   a.secretRows = secrets2 && !map ? S2.secretsFor(area, secretsOf(area), seed) : null; // (prototype adv_secrets_new)
   if (minibosses && !map && LK.rowsFor(area).length) a.secretRows = [...LK.rowsFor(area), ...(a.secretRows || secretsOf(area))]; // (prototype adv_minibosses: what a mini boss's key opens)
   placeThings(a);
@@ -293,8 +297,17 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   applyItems(a);
   const hp = run && Array.isArray(run.hp) ? run.hp : null; // (health carried from the area before: a share of each one's)
   if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
-  if (places && !map && (!laid || bossesNew)) PL.begin(a, a.calm ? null : GUARDIANS[guardianIdOf(a)].boss); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
   a.wagonOn = !!wagon; // (prototype road_fork: after a guardian one wagon waits, and the road is chosen on it)
+  if (places && !map && (!laid || bossesNew)) PL.begin(a, a.calm ? null : GUARDIANS[guardianIdOf(a)].boss, { lair: (f) => !!(statsOf(f) || {}).mini }); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
+  if (a.place && !fork) { // (nobody starts beside the way in: bossplace-far.js)
+    const stays = (f) => !nearApi(a).may(f) || !!f.guardian, w = a.things.find((t) => t.kind === "waystone"), old = a.inst.starts.me;
+    const to = w && startFor(a, w, Math.floor(a.place.h0 / battlemap.TILE), walker("grove"), (x, y) => !!flightsOf(a) && SW.inKeep(a.floors.flights, x, y), stays);
+    if (to) {
+      a.inst.starts = { ...a.inst.starts, me: { x: to.x, y: to.y } }; placeApi(a).moveMe(to);
+      startOver(a, to, w, { stays, spot: (k) => (a.near ? NR.startSpot(a, k, to, nearApi(a)) : null), back: (k) => a.ground.safeSpotNear(a.map, old.x + 26 * (k % 3) - 26, old.y, walker("grove"), { from: old }) });
+    }
+    if (w) WD.relay(a, w, seed || 1);
+  }
   if (fork) { a.jumpOn = false; RF.beginFork(a, fork); return a; } // (the choice itself: a small ground of its own, nothing on it)
   if (a.jumpOn && !auto && ground.findPath === battlemap.findPath) routesOn(a);
   return a;
@@ -316,7 +329,12 @@ const placeApi = (a) => ({
   },
 });
 /** The way out taken, or a rest at the fire (prototype adv_boss_places). */
-export const usePlaceThing = (a, thingId) => { const near = nearThing(a); return near && near.thing === thingId ? PL.use(a, thingId, placeApi(a)) : []; };
+export const usePlaceThing = (a, thingId) => {
+  const near = nearThing(a); if (!near || near.thing !== thingId) return [];
+  const to = near.kind === "enter" && a.walkIn ? PL.seaEnd(a) || PL.wantIn(a) : null;
+  if (to) { a.picked = null; LB.input(a.inst, { goTo: to }, "me"); return []; } // (prototype walk_in_ways: it walks in by itself)
+  return PL.use(a, thingId, placeApi(a));
+};
 
 // ---------- floors above floors (prototype adv_floors; advfloors.js has the rules and the one-sheet idea) ----------
 /** Not before a walked stairway (prototype walk_stairs). */
@@ -1094,8 +1112,8 @@ function secretsTick(a, h, events) {
     if (!K) continue;
     const ctx = secretCtx(a, rowOf(a, t), t);
     if (m && !m.fainted && !t.open) {
-      if (!t.told && dist(t, m) < SECRET_NEAR && (!K.near || K.near(ctx))) { t.told = true; events.push({ kind: "secret-near", what: t.kind, thing: t.id }); }
-      if (K.touch && K.touch(ctx)) openSecret(a, t, events);
+      if (!t.told && (dist(t, m) < SECRET_NEAR || (a.secretButtons && (t.marks || t.patches || []).some((p) => dist(p, m) < SB.REACH.look))) && (!K.near || K.near(ctx))) { t.told = true; events.push({ kind: "secret-near", what: t.kind, thing: t.id }); }
+      if (K.touch && (!a.secretButtons || SB.byWalking(t)) && K.touch(ctx)) openSecret(a, t, events);
       if (K.guarded && (K.guarded === true || K.guarded(ctx)) && !t.walk && !t.open && dist(t, m) < SECRET_NEAR && !a.foes.some((o) => o.guard === t.id && !o.leave)) openSecret(a, t, events); // (its guards gone some other way: sent off as the area's boss fell, or missing from a saved run)
     }
     if (K.tick) K.tick(ctx, h);
@@ -1806,7 +1824,7 @@ export function takeRoad(a, thingId) {
   if (!near || near.thing !== thingId || near.kind !== "road") return [];
   const t = a.things.find((x) => x.id === thingId);
   t.open = true;
-  if (t.wagon) { a.wagonTaken = true; a.roadsLeft = a.roadsStanding; a.endAt = a.inst.time + ROAD_ENTER_S; return [{ kind: "road-taken", wagon: true, thing: t.id, x: t.x, y: t.y }]; } // (prototype road_fork: onto the wagon, and the choice comes on the way)
+  if (t.wagon) { a.wagonTaken = true; a.roadsLeft = a.roadsStanding; a.endAt = a.inst.time + (a.place && a.place.road.beyond ? WR.climbOn(a, t) : ROAD_ENTER_S); return [{ kind: "road-taken", wagon: true, thing: t.id, x: t.x, y: t.y }]; } // (prototype road_fork: onto the wagon, and the choice comes on the way)
   a.roadTaken = { area: t.door.area, portal: !!t.door.portal, fogged: !!t.door.fogged };
   a.endAt = a.inst.time + ROAD_ENTER_S;
   return [{ kind: "road-taken", area: t.door.area, thing: t.id, x: t.x, y: t.y }];
@@ -2108,6 +2126,7 @@ export function input(a, cmd = {}) {
   // walking (a tap or drag elsewhere, the keys, the stick) lets it go again
   if (cmd.goTo || (cmd.move && (cmd.move.x || cmd.move.y))) a.picked = null;
   if (cmd.goTo && cmd.focus == null && flightsOf(a)) { const to = SW.tapped(a.floors.flights, cmd.goTo); if (to && !(SW.flightAt(a.floors.flights, m) && a.floors.coming)) cmd = { ...cmd, goTo: to }; } // (prototype walk_stairs: a tap on a stairway walks through it)
+  if (a.place) { const to = PL.tapWay(a, cmd.focus == null ? cmd : { ...cmd, goTo: null }); if (to) cmd = { ...cmd, goTo: to }; } // (prototype walk_in_ways: a tap on an open way in, anywhere on it)
   if (cmd.goTo && cmd.focus == null && a.place) { const to = PL.tapStair(a, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (prototype ice_stairs)
   if (cmd.goTo && cmd.focus == null && a.floors && m) { const to = FL.tappedOut(a.floors.links, FL.floorAt(a.map, m.y), m, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (a tap on the light of a way out, or under it, walks out)
   const tapped = cmd.focus != null && a.target ? a.foes.find((f) => f.id === cmd.focus && !f.leave && !f.hidden) : null;
@@ -2481,7 +2500,7 @@ export function nearThing(a) {
   const usable = (t) => !(t.secret || t.hidden) // (a secret is opened by beating its guards or finding it; what it hides waits)
     && !(CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) // (a cloaked chest once found; a cart or shrine until chosen from)
     && !(CH.isPlace(t) && !CH.placeReady(t)) // (a brazier, a Fog altar: inert until their effects are built)
-    && !(t.kind === "waystone" && t.awake && (a.walkIn || !PL.openNow(a))) // (prototype adv_boss_places: open, one goes in there)
+    && !(t.kind === "waystone" && t.awake && !PL.offersIn(a)) // (prototype adv_boss_places: open, one goes in there)
     && !(t.kind === "stall" && !SHOP.open(t)) // (prototype adv_shops: shut, or nothing left on the counter)
     && !(CW.isCrew(t) && !CW.usable(t)) // (prototype adv_crew: still guarded, still buried, or already helped)
     && !((t.kind === "sealed_door" || t.kind === "road") && t.open)
@@ -2496,6 +2515,8 @@ export function nearThing(a) {
   // Once offered, a thing stays offered till the creature is clearly away (KEEP_REACH times its reach): in a busy fight
   // it is nudged about, and the button blinked out from under the thumb, the tap walking the creature off instead (the
   // owner, v0.94.0: "3 out of 5 times it just won't work at all ... it'll just move the character or do nothing").
+  const secret = a.secretButtons && !a.endAt ? secretNear(a, m, best && usable(best) ? best : null) : null; // (prototype secret_buttons: the nearest thing wins)
+  if (secret) { a.nearKeep = secret.key; return { thing: secret.thing, kind: "secret", act: secret.act, key: secret.key, ...(secret.info ? { info: secret.info } : {}), ...(secret.mark !== undefined ? { mark: secret.mark } : {}), ...(secret.patch !== undefined ? { patch: secret.patch } : {}), letters: 0, cards: 0, can: true, why: null }; }
   const kept = !best && a.nearKeep != null ? a.things.find((t) => t.id === a.nearKeep) : null;
   if (kept && usable(kept) && dist(kept, m) < reach(kept) * KEEP_REACH) best = kept;
   a.nearKeep = best ? best.id : null;
@@ -2521,12 +2542,39 @@ export function nearThing(a) {
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null };
 }
+/** The secret's button for a creature at `m`, or null. `best`: the other thing it stands at (a chest, a door): the nearer of the two has the
+ * button, and one that only explains never takes it from a thing that does something. */
+function secretNear(a, m, best) {
+  const feet = { x: m.x, y: m.y - HIT_UP }, all = [];
+  for (const t of a.things) {
+    if (!t.secret || t.hidden || (Math.abs(t.x - m.x) > 320 && !t.marks && !t.patches && !t.crate)) continue;
+    const K = kindOf(t); if (K) all.push(...SB.offersOf(t, { ready: () => (K.why ? K.why(secretCtx(a, rowOf(a, t), t)) : ""), ebb: t.kind === "stair" && !!t.dry }));
+  }
+  const cleared = a.phase === "cleared", s = SB.nearest(cleared ? all.filter((o) => !o.info) : all, feet, typeof a.nearKeep === "string" ? a.nearKeep : null);
+  if (!s || (best && (s.info || dist(best, feet) <= s.d))) return null;
+  const old = !best && typeof a.nearKeep === "number" ? a.things.find((t) => t.id === a.nearKeep) : null; // (a chest just offered isn't pushed away by a mere explanation)
+  return s.info && old && !old.open && dist(old, m) < TOUCH_R * KEEP_REACH && !old.secret ? null : s;
+}
+/** The secret's button pressed (`key`: the offer's, so that a press meant for another does nothing). */
+export function pressSecret(a, key) {
+  const near = nearThing(a), events = [];
+  if (!near || near.kind !== "secret" || near.key !== key || a.seal || a.over) return events;
+  const t = a.things.find((x) => x.id === near.thing), K = t && kindOf(t);
+  if (!K) return events;
+  if (near.info) return [{ kind: "secret-look", what: t.kind, say: near.info, thing: t.id }];
+  const ctx = secretCtx(a, rowOf(a, t), t), told = a.fired.length;
+  if (near.mark !== undefined) K.mark(ctx, t.marks[near.mark]);
+  else if (near.patch !== undefined) K.dig(ctx, near.patch);
+  else openSecret(a, t, events);
+  events.push(...a.fired.splice(told)); // (what the marker or the patch said)
+  return events;
+}
 /** The real cards open for a satchel or the Waystone: the shield goes up and the clock stops. */
 export function openSeal(a, thingId) {
   const near = nearThing(a);
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
   if (!near.can || near.kind === "enter") return { ok: false, why: near.why };
-  if (near.kind === "pick" || near.kind === "use" || near.kind === "trick" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall" || near.kind === "climb" || near.kind === "rest") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
+  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall" || near.kind === "climb" || near.kind === "rest" || near.kind === "secret" || near.kind === "trick") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
   if (a.inst.time < (a.awayUntil || 0)) return { ok: false, why: "away" }; // (just stepped away, stepAway: not again yet)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
@@ -2698,6 +2746,7 @@ export function step(a, dt) {
     return events;
   }
   if (a.endAt && inst.time >= a.endAt) { a.seal = null; end(a, true, events); LB.step(inst, h); return events; } // (through the sealed door)
+  if (a.ride) { LB.step(inst, h); WR.drive(a, h); return events; } // (prototype road_fork: up the road on the wagon, nothing else moves)
   if (inst.quiz && inst.quiz.card) return events; // (the card fights: while a card is open the clock, foes, hazards and marks all stand still)
   if (a.place && PL.tick(a, h, events, placeApi(a))) return events; // (prototype adv_boss_places: on the way in, or climbing out, the world stands still)
   a.time += h;
@@ -3031,6 +3080,7 @@ export function view(a) {
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
   if (a.place) v.adv.place = PL.view(a); // (prototype adv_boss_places)
+  if (a.ride) v.adv.ride = { ...a.ride }; // (prototype road_fork)
   if (a.fork) { v.adv.fork = { ...a.fork, now: a.inst.time }; if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; } // (prototype road_fork)
   if (a.floors && !PL.away(a)) v.adv.floors = { at: a.floors.at, n: a.place ? a.place.floor0 : a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian" && !PL.waiting(a), links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
     ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };

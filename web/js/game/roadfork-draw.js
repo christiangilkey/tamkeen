@@ -99,6 +99,8 @@ function post(g, f, way, i, want) {
 // The wagon (PixelLab, 2026-12-29): the creature stands in it, so its back board and lower wheels are drawn once more over the
 // creature. While it turns, the board lies aslant: cut here along its upper rim, a line for each picture [x, y, x, y].
 const RIM = { left: [[27, 43, 60, 40], [32, 46, 66, 36], [33, 48, 67, 35], [37, 45, 68, 34]], right: [[24, 39, 60, 43], [23, 36, 60, 48], [20, 32, 57, 45], [18, 29, 54, 44]] };
+/** The wagon on its way up from a boss's road (wagonride.js): its back under the rider, its front board over. */
+export const rideWagon = (g, r, now, want, front) => wagon(g, { wagon: r.wagon, went: r.went, moves: r.moves, st: "rolls" }, still() ? 0 : now, want, front);
 function wagon(g, f, t, want, front) {
   const w = f.wagon; if (!w) return;
   const x = R(w.x), y = R(w.y), step = Math.floor((f.went || 0) / 5), way = f.way || (f.pick != null ? f.ways[f.pick] : null), aside = way && f.st !== "asks" && f.st !== "rolls" && f.st !== "back" ? Math.sign(way[way.length - 1].x - f.part.x) * (Math.abs(way[way.length - 1].x - f.part.x) > 24 ? 1 : 0) : 0;

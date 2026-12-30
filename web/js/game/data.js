@@ -834,13 +834,16 @@ export const SCENES = { meadow: "City park", oasis: "Oasis", forest: "Night wood
 export const EMOTES = ["love", "hungry", "sleepy", "music", "question", "exclaim", "sweat", "idea"];
 
 // ---------- art files ----------
+/** The menus' small pictures that are 16 px: all the others in icon/ are PixelLab's, 32 px, shown at the same sizes (2026-12-30). */
+const SMALL_ICONS = new Set(["coin", "gem", "streak", "edit", "move_attack", "check", "arrow", "close", "fish_shadow", "freeze_badge"].map((id) => `icon/${id}.png`));
+const iconSize = (file, size) => (file.startsWith("icon/") && !file.startsWith("icon/move/") && !SMALL_ICONS.has(file) ? [32, 32] : size);
 const SHEET = (frames, w, h) => ({ w: w * frames, h, frames });
 
 /** Every art file the game loads: {file, w, h, kind, frames?, hint?}. `kind` and `hint` are only
  * for the placeholder generator. */
 export function artFiles() {
   const out = [];
-  const add = (file, [w, h], kind, hint = {}) => out.push({ file, w, h, kind, ...hint });
+  const add = (file, size, kind, hint = {}) => { const [w, h] = iconSize(file, size); out.push({ file, w, h, kind, ...hint }); };
   // The creatures: each one's animation strips, made from its drawing by tools/game_art/beasts.py and anim.py
   // ("beast" art is hand-made only, so the placeholder generator leaves it alone).
   for (const b of BEASTS) {

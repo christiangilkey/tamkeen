@@ -165,10 +165,12 @@ function chain(kind, { n = 3, ordered = false, mark = "cairn", spread = [70, 150
     },
     near: () => true,
     tick(ctx) {
-      const t = ctx.t, api = ctx.api;
-      if (!t || t.open || t.done) return;
-      for (const m of t.marks) {
-        if (m.lit || !close(api, m)) continue;
+      const t = ctx.t;
+      if (!t || t.open || t.done || (ctx.a && ctx.a.secretButtons)) return; // (prototype secret_buttons: by the button at each, not by walking over it)
+      for (const m of t.marks) if (!m.lit && close(ctx.api, m)) this.mark(ctx, m);
+    },
+    /** Marker `m` is lit, rung or turned. */
+    mark({ t, api }, m) {
         if (!t.ordered || m.n === t.next) {
           m.lit = true; t.next++;
           if (t.marks.every((q) => q.lit)) t.done = true;
@@ -177,7 +179,6 @@ function chain(kind, { n = 3, ordered = false, mark = "cairn", spread = [70, 150
           m.chimed = api.time;
           api.event({ kind: "secret-wrong", what: t.kind, thing: t.id, x: m.x, y: m.y });
         }
-      }
     },
     touch: (ctx) => !!ctx.t.done,
   };
@@ -423,6 +424,7 @@ function AREA_SECRETS() {
     camp: find("camp"),
     feather_door: {
       near: () => true,
+      why: ({ t, api }) => (api.hasKey && api.hasKey(t.keyId, t.from) ? "" : "near"),
       touch: (ctx) => close(ctx.api, ctx.t, 22) && !!ctx.api.hasKey && ctx.api.hasKey(ctx.t.keyId, ctx.t.from),
     },
     // a first area's moments (advmoments.js; placed by advbattle.js layMoments over one of the area's own satchels)
@@ -438,13 +440,13 @@ export const SECRET_LINES = {
   beacon: { near: "Old beacon cairns stand cold along this shore.", step: "A cairn catches light.", open: "The beacon chain burns again! Something washed up where it points." },
   wreck: { near: "The wreck creaks. Something rattles in its hold.", open: "The Little Gull's hold opens: Lou left a satchel here." },
   stair: { near: "Stone steps go down under the water here. Wait for the tide to pull back.", open: "The tide pulls back: down the wet steps, a satchel in the old customs cellar." },
-  mound: { near: "A sand mound: a Lampshell buried something here. Walk over the mounds to dig.", open: "You dig out the mound: loose letters!" },
+  mound: { near: "A sand mound: a Lampshell buried something here.", open: "You dig out the mound: loose letters!" },
   lava_tube: { near: "Warm air breathes from a crack in the rock. Something guards it.", open: "The way into the lava tube is clear: a satchel waits inside." },
   bathhouse: { near: "An old bathhouse door in the crag. The counting song carved over it is half worn away.", open: "The carving glows and the door swings in: the bathhouse kept a satchel warm." },
   kiln: { near: "The potters' kiln is still warm.", open: "Behind the kiln's door: a satchel, kept dry." },
-  bells: { near: "Watch bells, and a slate carved with marks. Ring them in its order.", step: "The bell rings true.", wrong: "That bell isn't next. Look at the marks and try another.", open: "The bells ring together: the watch remembers, and leaves you a satchel." },
+  bells: { near: "Watch bells. The marks under each show its turn. Ring them in that order.", step: "The bell rings true.", wrong: "That bell isn't next. Look at the marks and try another.", open: "The bells ring together: the watch remembers, and leaves you a satchel." },
   cairn: { near: "Something keeps watch by this cairn.", open: "The cairn is yours: a satchel was tucked inside." },
-  echo: { near: "The crystals hum, each its own note. Touch them in order.", step: "The crystal sings back.", wrong: "A sour note: that one comes later. Nothing lost.", open: "The crystals sing together, and the wall opens on a satchel." },
+  echo: { near: "The crystals hum. The marks under each show its turn. Touch them in that order.", step: "The crystal sings back.", wrong: "A sour note: that one comes later. Nothing lost.", open: "The crystals sing together, and the wall opens on a satchel." },
   ink_shaft: { near: "Ink drips down a narrow shaft here.", open: "At the foot of the ink shaft: a satchel." },
   ring: { near: "A ring of stones hums very low. Touch every stone.", step: "The stone hums louder.", open: "The ring hums as one: in its middle, a satchel." },
   half_jar: { near: "Half a jar sits in the mud, as if dropped in a hurry.", open: "Inside the half jar: a satchel." },
@@ -460,7 +462,7 @@ export const SECRET_LINES = {
   plates: { near: "A loose crate, and a stone plate in the floor. Push the crate onto the plate.", wrong: "The crate slides back to where it started.", open: "The plate sinks with a clunk, and a satchel slides out." },
   word_stones: { near: "Four word stones stand dark round a hollow. Answer a flashcard at each to light it.", open: "All four stones shine: the hollow opens, and a satchel lies in it." },
   lantern_chain: { near: "A dark lantern on an old chain. Its brothers hang dark across this place: light every one.", open: "The last lantern catches: the chain glows from end to end, and a big chest shows at its heart." },
-  portal: { near: "A ring of old stone, with fog turning in its middle. Walk into it.", open: "The portal wakes. After the Waystone, a road to the Lost Steps opens." },
+  portal: { near: "A ring of old stone, with fog turning in its middle.", open: "The portal wakes. After the Waystone, a road to the Lost Steps opens." },
   seals: { near: "Four seal stones, and a slab carved with their order. Touch them in that order.", step: "The seal stone lights.", wrong: "That stone isn't next. Look at the slab and try another.", open: "All four seals are lit. Stone grinds, and the vault's door stands open." },
   camp: { near: "A cold camp, long left. Someone came looking for this place.", open: "Under the blanket: a satchel, and a map with the temple marked on it." },
   feather_door: { near: "A door with a hollow in it, the shape of a feather. Something belongs there.", open: "The gold feather fits the hollow. The door swings in." },
