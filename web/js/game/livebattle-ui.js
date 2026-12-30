@@ -3463,10 +3463,10 @@ export function runLiveBattle(setup, vocab) {
           const big = ev.guardian || (foeById(ev.foe) || {}).size > 60;
           float(t("Stunned!"), x, y - 74, "strong", true); sfx("break_stone"); sfx("lucky");
           for (let j = 0; j < (big ? 6 : 1); j++) play("dust", null, x + (big ? Math.cos(j * 1.05) * 34 : 0), y + (big ? Math.sin(j * 1.05) * 12 : 0));
-          if (!calm()) { holdS = Math.max(holdS, big ? STUN.hold : 0.05); shake = Math.max(shake, big ? 0.35 : 0.12); ring("plain", x, y, big ? 70 : 30, 0.35); }
+          if (!calm()) { holdS = Math.max(holdS, big ? STUN.hold : 0.05); shake = Math.max(shake, big ? 0.35 : 0.12); } // (no ring: that would look like an attack)
           break;
         }
-        case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) { shake = Math.max(shake, 0.25); setTimeout(() => ring("plain", x, y, 60, 0.4), 380); } break; } // (it shakes itself and roars)
+        case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) shake = Math.max(shake, 0.25); break; } // (it shakes itself and roars)
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
         case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the roof comes in, a staircase pushes up)
         case "place-thud": shake = Math.max(shake, ev.last ? 0.3 : 0.12); break;

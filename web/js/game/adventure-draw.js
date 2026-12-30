@@ -45,7 +45,7 @@ import { crewDrawer } from "./advcrew-draw.js";
 import { finishDrawer } from "./advfinish-draw.js";
 import { SOFT } from "./softground.js";
 import { DECK, crossingDrawer } from "./bridgedeck.js";
-import { isDown, isUp, lowOf } from "./advstun.js";
+import { LIES, isDown, isUp, lowOf } from "./advstun.js";
 import { hintGround, openSign } from "./bosshints-draw.js"; // (prototype boss_hints)
 
 const STUN_IN = 52; // (px over a stunned boss's head: its stars, the ring of its time, the arrow)
@@ -748,7 +748,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   function rigFoe(f, x, y, now, v) {
     const worn = !!f.fin && f.fin.worn != null, size = f.size || 48;
     if (f.coat && !f.leaving) pool(x, y, size * 0.4, f.coat); // (prototype adv_combos)
-    const top = y - FIN.stunned(f, now, x, y, false, () => RIG.foe(f, now, v));
+    const stood = y - FIN.stunned(f, now, x, y, false, () => RIG.foe(f, now, v)), top = worn && LIES[f.kind] ? Math.max(stood, y - LIES[f.kind]) : stood; // (its marks over it as it lies there)
     if (f.leaving) return;
     heads.set(f.id, { x: x + 24, mid: x, y: top + 2, now });
     if (f.coat) { drips(x, y, size, f, now); foeCoat(x - 19, top - 3, f.coat, now, f, x + 14, top - 3); }

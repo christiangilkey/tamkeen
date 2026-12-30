@@ -17,17 +17,19 @@ export const isDown = (f) => !!(f && f.fin && f.fin.worn != null && !f.leaving);
 export const isUp = (f) => !!(f && f.fin && f.fin.up != null && !f.leaving);
 
 /** A boss's own pictures for it. `strip`, `fall` the pictures it goes down in (and gets up in, backwards), `hold` those it
- * lies in, to and fro, `ms` each; `head` its head from its place: px forward, px up. Only pictures Chris has seen in the
+ * lies in, to and fro, `ms` each; `head` the top of its head from its place: px forward, px up. Only pictures Chris has seen in the
  * game; bosses without any sink where they stand (stundraw.js). */
 export const LOW = {
-  ifrit: { strip: "faint", fall: [1, 2, 3, 4], hold: [4, 5], ms: 700, head: [34, 48] },              // on his elbows, his fire low
+  ifrit: { strip: "faint", fall: [1, 2, 3, 4], hold: [4, 5], ms: 700, head: [28, 58] },              // on his elbows, his fire low
   silat: { strip: "faint", fall: [1, 2, 3, 4], hold: [4], ms: 700, head: [4, 86] },                  // sunk into her own branches
-  word_collector: { strip: "last_faint", fall: [2, 3, 4], hold: [4], ms: 700, head: [12, 60] },      // his last shape, on his knees
-  tide_leviathan: { strip: "stranded", fall: [], hold: [0, 1, 2, 3], ms: 260, head: [40, 24] },      // on its back (advboss-tide.js washes it up)
+  word_collector: { strip: "last_faint", fall: [2, 3, 4], hold: [4], ms: 700, head: [18, 56] },      // his last shape, on his knees
+  tide_leviathan: { strip: "stranded", fall: [], hold: [0, 1, 2, 3], ms: 260, head: [40, 44] },      // on its back (advboss-tide.js washes it up)
   marid: { strip: "hurt", fall: [0], hold: [1, 2, 3, 2], ms: 240, head: [-22, 104] },                // thrown back, limp
-  mumbler: { strip: "rest", fall: [4], hold: [0, 1, 2, 3], ms: 320, head: [50, 34] },                // on his belly, his wings folded
-  geode_warden: { strip: "leave", fall: [1, 2, 3, 4, 5], hold: [6, 7], ms: 600, head: [36, 36] },    // his legs give way
+  mumbler: { strip: "rest", fall: [4], hold: [0, 1, 2, 3], ms: 320, head: [40, 38] },                // on his belly, his wings folded
+  geode_warden: { strip: "leave", fall: [1, 2, 3, 4, 5], hold: [6, 7], ms: 600, head: [24, 46] },    // his legs give way
 };
+/** How high the mini bosses that go down lie, px: their stars go round there, not where they stood. */
+export const LIES = { karkadann: 60, dokkaebi: 62, dahu: 76, alicanto: 92, berberoka: 92 };
 /** Those of this boss as it is now, or null: the Word Collector has them in his last shape only, the leviathan once it lies there. */
 export function lowOf(f) {
   const L = LOW[f.boss]; if (!L || (f.boss === "word_collector" && !(f.stage >= 2)) || (f.boss === "tide_leviathan" && f.fin && f.fin.up != null)) return null;
