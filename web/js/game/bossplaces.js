@@ -818,7 +818,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   close(p, hx + 3, my);
   if (rim) for (const i of p.adv.map((g, k) => (g === ground && [1, -1, cols, -cols].some((d) => p.adv[k + d] === fill) ? k : -1)).filter((k) => k >= 0)) if (!p.taken.has(i)) p.adv[i] = rim;
   const P = ([x, y]) => px(x, y);
-  return { p, ...(on ? { beyond: WR.beyond({ bx, cols, ground, path, under, deck, rim }), shut: WR.tilesOf(bx) } : {}), land: bank ? px(hx, my) : px(hx + 3, my), fire: P(fire), shop: P(shop), chests: chests.map(P), hole: bank ? { x: hx * T + 8, y: (my - 1) * T - 5 } : px(hx, bay ? my - 2 : my),
+  return { p, ...(on ? { beyond: WR.beyond({ bx, cols, ground, path, under, deck, rim }), shut: WR.tilesOf(bx) } : {}), land: bank ? px(hx, my) : bay ? px(hx + 1, my - 1) : px(hx + 3, my), /* (on the arch's own planks: all of it is seen) */ fire: P(fire), shop: P(shop), chests: chests.map(P), hole: bank ? { x: hx * T + 8, y: (my - 1) * T - 5 } : px(hx, bay ? my - 2 : my),
     forks: [spots.one, spots.two, spots.three, spots.four].map((l) => l.map(P)), lay: (n) => p.road(n === 4 ? spots.four : n === 3 ? spots.three : n === 2 ? spots.two : spots.one) };
 }
 
