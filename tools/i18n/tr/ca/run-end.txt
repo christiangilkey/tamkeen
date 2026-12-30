@@ -1,0 +1,20 @@
+37897c06	1 moneda
+32fef5d9	Has vençut el Col·leccionista de Paraules!
+d9280b69	Lletres alliberades per a {0}
+67a66ea4	Lletres alliberades per a la teva criatura
+1eef3f79	Lletres alliberades per al teu equip
+bde307f4	Treu-les
+122018ec	Posa-les
+c1d33ad5	Etapes
+6c82e6dd	Temps
+5264bb59	Enemics
+2c6822cc	Targetes
+9e84ad97	1 de {0} menes de criatura l'ha vençut
+802d0413	{0} de {1} menes de criatura l'han vençut
+d557d7e6	La teva criatura, amb lletres alliberades que li donen voltes
+73f2bff4	Venç el Col·leccionista de Paraules amb aquesta criatura.
+1a051102	Lletres alliberades
+f80a4f9b	Toca per treure-les
+b85e30a9	Toca per posar-les
+3db96558	{0} Una batalla i les teves targetes, totes dues fetes avui: +{1} XP · {2} {3}
+91effe46	El que més mal t'ha fet: la lava, les trampes i altres perills de la zona.

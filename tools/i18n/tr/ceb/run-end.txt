@@ -1,0 +1,20 @@
+37897c06	1 ka coin
+32fef5d9	Napildi nimo ang Tigkolekta sa mga Pulong!
+d9280b69	Mga letrang nakalingkawas para kang {0}
+67a66ea4	Mga letrang nakalingkawas para sa imong linalang
+1eef3f79	Mga letrang nakalingkawas para sa imong team
+bde307f4	Kuhaa
+122018ec	Isul-ob
+c1d33ad5	Mga yugto
+6c82e6dd	Oras
+5264bb59	Mga kaaway
+2c6822cc	Mga flashcard
+9e84ad97	1 sa {0} ka matang sa linalang ang nakapildi kaniya
+802d0413	{0} sa {1} ka matang sa linalang ang nakapildi kaniya
+d557d7e6	Imong linalang nga gilibotan sa mga letrang nakalingkawas
+73f2bff4	Pildiha ang Tigkolekta sa mga Pulong gamit kining linalanga.
+1a051102	Mga letrang nakalingkawas
+f80a4f9b	I-tap aron kuhaon
+b85e30a9	I-tap aron isul-ob
+3db96558	{0} Sangka ug ang imong mga flashcard, parehong nahuman karon: +{1} XP · {2} {3}
+91effe46	Ang lava, mga lit-ag ug ubang kuyaw sa dapit ang labing nakapasakit kanimo.

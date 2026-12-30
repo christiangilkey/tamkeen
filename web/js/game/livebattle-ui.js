@@ -81,6 +81,7 @@ import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
 import { cardMarks, sayOnce } from "./cardmarks.js";
 import { WAYSTONE_CARDS } from "./adventure.js";
+import { coinsSay } from "./clearscreen.js";
 import { FIN, breakBlows } from "./advcombat.js";
 import { hintArrow } from "./bosshints-draw.js";
 import * as trick from "./bosstrick-ui.js";
@@ -4266,14 +4267,14 @@ export function runLiveBattle(setup, vocab) {
     if (ADV && NET.through && NET.through(pay)) { NET.finish(result.won, null); close(); (setup.again || openBattleMenu)(); return; }
     const answers = b.answers || { right: 0, wrong: 0 };
     const lines = [
-      `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${pay.coins} coins` : ""}`,
+      `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${coinsSay(pay.coins)}` : ""}`,
       STONE && ADV ? "" : CARDS ? cardsInFights(answers.cards || 0) : // (Adventure says its cards itself, below)
         `${answers.right} right, ${answers.wrong} wrong${graduated ? ` · ${graduated} word${graduated === 1 ? "" : "s"} now well known` : ""}`,
       pay.rating ? `${icon("rating")} Skill ${pay.rating > 0 ? "+" : ""}${pay.rating} ${icon("arrow")} ${game.rating}` : "",
       pay.tags.includes("flawless") ? icon("trophy") + (CARDS ? " " + t("Won with every creature standing: the Champion colouring and the move Perfect Form are now open.") : " Not one wrong answer: the Champion colouring and the move Perfect Form are now open.") : "",
       pay.tags.includes("comeback") ? icon("trophy") + " Won from the brink: the Champion colouring and the move Second Wind are now open." : "",
       pay.egg ? icon("egg_mystery") + " The wild creature left you an egg." : "",
-      pay.both ? `${icon("check")} A battle and your flashcards, both done today: +${pay.both.xp} XP · ${icon("coin")} ${pay.both.coins} coins` : "",
+      pay.both ? `${icon("check")} A battle and your flashcards, both done today: +${pay.both.xp} XP · ${icon("coin")} ${coinsSay(pay.both.coins)}` : "",
       ...gymLines(pay.gym),
     ].filter(Boolean);
     const box = $(".lb-end");
@@ -4293,6 +4294,7 @@ export function runLiveBattle(setup, vocab) {
     card.querySelector("#lb-again").onclick = () => { close(); (setup.again || openBattleMenu)(); };
     if (RAID && !ADV) card.querySelector("#lb-again").hidden = true; // (another raid is gathered from the raid's own panel)
     (RAID && !ADV ? card.querySelector("#lb-done") : card.querySelector("#lb-again")).focus({ preventScroll: true });
+    card.pay = pay; // (the clear screen says it: adventure-ui.js cleared)
     if (NET) NET.finish(result.won, card.querySelector(".lb-end-lines"));
     if (feature("calm_finds")) foundList("battle", card.querySelector(".lb-end-lines"), { game: STONE });
     if (ADV) card.querySelector("#lb-again").textContent = NET.againLabel ? NET.againLabel(result.won) : t("New run"); // (after finish: the run knows if it goes on)
@@ -4302,7 +4304,7 @@ export function runLiveBattle(setup, vocab) {
   function endSlab(box, card, won, pay) {
     box.classList.toggle("lost", !won);
     const first = card.querySelector(".lb-end-lines").firstElementChild && [...card.querySelectorAll(".lb-end-lines > div")].find((d) => d.textContent.startsWith("+"));
-    if (first) { first.className = "st-pay"; first.innerHTML = `<span>+${pay.xp} XP</span>${pay.coins ? `<span>${icon("coin", 24)}${pay.coins} coins</span>` : ""}`; }
+    if (first) { first.className = "st-pay"; first.innerHTML = `<span>+${pay.xp} XP</span>${pay.coins ? `<span>${icon("coin", 24)}${coinsSay(pay.coins)}</span>` : ""}`; }
     endStop = slabUnder(box, card, won ? "win" : "lose");
   }
   /** The slab, the vine and their light under `card`, which stands at the foot of `box` (in its middle on a wide screen): the

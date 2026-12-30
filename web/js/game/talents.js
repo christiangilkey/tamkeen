@@ -133,7 +133,7 @@ export function prepareEgg(state, egg) {
 }
 
 /** After a release: what goes into the garden's record of it (its best talent), worked out before it leaves. */
-export const releaseRecord = (c) => ({ best: bestOf(c) });
+export const releaseRecord = (c) => ({ best: bestOf(c), ...(Number(c.cw) > 0 ? { cw: c.cw } : {}) }); // (cw: it beat the Word Collector, halo.js: its kind stays counted)
 
 /** After stardust grows: every egg not hatched yet gets the new lowest roll too. */
 export function liftEggs(state) {

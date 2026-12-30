@@ -23300,6 +23300,16 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "91effe46",
+  "k": "Lava, traps and other dangers of the area hurt you most.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "2f5638fc",
+  "k": "What hurt most: {0}.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "e1faa7c9",
   "k": "{0} is clear.",
   "f": "web/js/game/adventure-ui.js"
@@ -31185,11 +31195,6 @@
   "f": "web/js/game/bosshints-ui.js"
  },
  {
-  "id": "2f5638fc",
-  "k": "What hurt most: {0}.",
-  "f": "web/js/game/bosshints-ui.js"
- },
- {
   "id": "406c52d3",
   "k": "A plainer hint",
   "f": "web/js/game/bosshints-ui.js"
@@ -32928,6 +32933,81 @@
   "id": "291fc1b6",
   "k": "You need {0} more spools.",
   "f": "web/js/game/chests.js"
+ },
+ {
+  "id": "37897c06",
+  "k": "1 coin",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "1cfad2d7",
+  "k": "{0} coins",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "32fef5d9",
+  "k": "You beat the Word Collector!",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "d9280b69",
+  "k": "Freed letters for {0}",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "67a66ea4",
+  "k": "Freed letters for your creature",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "1eef3f79",
+  "k": "Freed letters for your team",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "bde307f4",
+  "k": "Take them off",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "122018ec",
+  "k": "Put them on",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "c1d33ad5",
+  "k": "Stages",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "6c82e6dd",
+  "k": "Time",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "5264bb59",
+  "k": "Foes",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "2c6822cc",
+  "k": "Flashcards",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "9e84ad97",
+  "k": "1 of {0} kinds of creature has beaten him",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "802d0413",
+  "k": "{0} of {1} kinds of creature have beaten him",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "d557d7e6",
+  "k": "Your creature, with freed letters circling it",
+  "f": "web/js/game/clearscreen.js"
  },
  {
   "id": "7db82f74",
@@ -39600,11 +39680,6 @@
   "f": "web/js/game/garden.js"
  },
  {
-  "id": "1cfad2d7",
-  "k": "{0} coins",
-  "f": "web/js/game/gifts.js"
- },
- {
   "id": "b8ae137e",
   "k": "{0} gems",
   "f": "web/js/game/gifts.js"
@@ -40243,6 +40318,26 @@
   "id": "bc39d8bf",
   "k": "Your creature is fully grown! It left you a new egg and {0} coins.",
   "f": "web/js/game/habitat.js"
+ },
+ {
+  "id": "73f2bff4",
+  "k": "Beat the Word Collector with this creature.",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "1a051102",
+  "k": "Freed letters",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "f80a4f9b",
+  "k": "Tap to take them off",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "b85e30a9",
+  "k": "Tap to put them on",
+  "f": "web/js/game/halo-ui.js"
  },
  {
   "id": "229099a9",
@@ -41555,11 +41650,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "8d36cc07",
-  "k": "· {0} {1} coins",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "d702648b",
   "k": "+{0} XP{1}",
   "f": "web/js/game/livebattle-ui.js"
@@ -41600,8 +41690,8 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "eda121a1",
-  "k": "{0} A battle and your flashcards, both done today: +{1} XP · {2} {3} coins",
+  "id": "3db96558",
+  "k": "{0} A battle and your flashcards, both done today: +{1} XP · {2} {3}",
   "f": "web/js/game/livebattle-ui.js"
  },
  {

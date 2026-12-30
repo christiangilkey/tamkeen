@@ -1,0 +1,20 @@
+37897c06	1 barya
+32fef5d9	Natalo mo ang Tagapangolekta ng Salita!
+d9280b69	Mga pinalayang titik para kay {0}
+67a66ea4	Mga pinalayang titik para sa nilalang mo
+1eef3f79	Mga pinalayang titik para sa team mo
+bde307f4	Alisin
+122018ec	Isuot
+c1d33ad5	Mga yugto
+6c82e6dd	Oras
+5264bb59	Mga kalaban
+2c6822cc	Mga flashcard
+9e84ad97	1 sa {0} uri ng nilalang ang nakatalo sa kaniya
+802d0413	{0} sa {1} uri ng nilalang ang nakatalo sa kaniya
+d557d7e6	Ang nilalang mo, na iniikutan ng mga pinalayang titik
+73f2bff4	Talunin ang Tagapangolekta ng Salita gamit ang nilalang na ito.
+1a051102	Mga pinalayang titik
+f80a4f9b	I-tap para alisin
+b85e30a9	I-tap para isuot
+3db96558	{0} Laban at mga flashcard mo, parehong tapos ngayong araw: +{1} XP · {2} {3}
+91effe46	Pinakanakasakit sa iyo ang lava, mga bitag at iba pang panganib sa lugar.
