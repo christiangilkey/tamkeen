@@ -2,7 +2,7 @@
 // simulation, and every change is simulated again). The plan's target (ADVENTURE-PLAN.md section 12): about half of
 // first runs reach the Archive, and items at most roughly double a creature's damage by then.
 //
-// A run, as the game plays it (adventure.js newRun, areaDone, enterArea): an area of tier 1, 2 and 3 (RUN_TIERS; a door
+// A run, as the game plays it (adventure.js newRun, areaDone, enterArea): an area of tier 1, 2, 3 and 4 (advareas.js RUN_STAGES; a door
 // picks between two, here one at random), then the Archive and the Word Collector. In each area, as a careful first-time
 // player: fight the nearest foe; whenever the letters cover a satchel (its real price), walk to it and open it (1 real
 // card); after EXPLORE seconds (60 in the Archive), walk to the Waystone, answer its cards and beat the guardian. Between
@@ -59,6 +59,8 @@
 //        [--tune jump.tired=0.4,light.rest=3] [--starts] [--first wells] (for this run only, a number of the jump's own rule, advjump.js JUMP, or
 //                    of the Lamplighter's wick's light, advitems.js LIGHT: to try a change before making it)
 //
+//        [--team 1]  (one creature, as a new player has; 3 by default)
+//        [--danger 1.4/1.7/2,0.5,0.4] (this run only: how much harder foes hit by the areas done, more for each further creature in the team, and the most one blow may take: advbattle.js DANGER)
 //        [--finishers] (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
 //        [--combos]  (prototype adv_combos: chain effects; with --study, how often each went off)
 //        [--fin group=0,breakCards=4] (for this run only, numbers of advcombat.js FIN: to try one option against another)
@@ -98,6 +100,8 @@ const bool = (name) => { const i = args.indexOf(name); if (i < 0) return false; 
 const EXPLORE = Number(flag("--explore", 240)), LEVEL = Number(flag("--level", 1)), RIGHT = Number(flag("--right", 0.9));
 const SETS = flag("--set", "");
 const GIVE = flag("--give", ""), GIVE_RELIC = flag("--relic", ""); // (the run begins with these: --give thunder_clog=1,skipping_stone=1 --relic wayfarers_whistle)
+{ const [by, team, most] = String(flag("--danger", "")).split(","); if (by) Object.assign(AB.DANGER, { by: by.split("/").map(Number) }, team ? { team: Number(team) } : {}, most ? { most: Number(most) } : {}); } // (this run only: --danger 1,0,9 is the game before 2026-12-30)
+const TEAM = Math.max(1, Math.min(3, Number(flag("--team", 3)) || 3)); // (how many creatures walk the run: a new player has one)
 const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
 const SKIP_CHESTS = String(flag("--skip-chest", "")).split(",").filter(Boolean); // (chest kinds the player leaves shut: big, vault, cart, cloaked)
 const SATCHELS_ONLY = bool("--satchels-only"); // (the old player: walks to satchels only, never the big chest, vault, cart or a found cloaked chest)
@@ -150,8 +154,7 @@ for (const kv of String(flag("--fin", "")).split(",").filter(Boolean)) { // (thi
 }
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
-const DEEP = flag("--deep", "").split(",").filter(Boolean); // (the long run: after tier 3 one deep area, tier 4, or more, then the Archive: --deep mines or --deep mines,fort,dungeon)
-const TIERS = A.RUN_TIERS + DEEP.length; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
+const TIERS = Math.max(2, Number(flag("--stages", A.RUN_STAGES)) || A.RUN_STAGES) - 1; // (the zones before the Archive; --stages 4: the run as it was before 2026-12-30)
 const STARTS = bool("--starts"); // (prototype "adv_starts": the new first areas can start a run too; without it they are left out, as in the game with the switch off)
 const FIRST = flag("--first", ""); // (every run starts in this area: --starts --first wells, to measure one first area)
 const inTier = (t) => AREA_IDS.filter((id) => AREA_ROWS[id].tier === t && (STARTS || AREA_ROWS[id].flag !== "adv_starts"));
@@ -337,8 +340,9 @@ function vitalsOf(stats, area) {
   const here = (stats.v.areas[area] = stats.v.areas[area] || blank());
   return new Proxy({}, { get: (_, k) => here[k], set: (_, k, x) => { const d = x - here[k]; here[k] = x; stats.v.all[k] += d; return true; } });
 }
+const BLOWS = []; // (every blow the creature took, as a share of its health)
 function vital(e, v, a) {
-  if (e.kind === "hit" && e.target === "me") { v.dmg += (e.dmg || 0) / Math.max(1, me(a).max) / a.inst.mine.length; v.hits++; } // (as adventure-foes-sim.mjs counts it: a share of the team's health)
+  if (e.kind === "hit" && e.target === "me") { v.dmg += (e.dmg || 0) / Math.max(1, me(a).max) / a.inst.mine.length; v.hits++; BLOWS.push((e.dmg || 0) / Math.max(1, me(a).max)); } // (as adventure-foes-sim.mjs counts it: a share of the team's health)
   else if (e.kind === "faint" && e.side === "me") v.faints++;
   else if (e.kind === "foe-down") { v.letters += e.letters || 0; v.beaten++; }
   else if (e.kind === "jump-dodge") v.dodged++;
@@ -367,16 +371,16 @@ function note(e, stats) {
  *  Archive and the Word Collector. endedAt: the stop the run ended at (0-2 the tiers, 3 the Archive, 4 = won). */
 function playRun(k) {
   const rand = rng(5000 + k);
-  const team = fighters(null, wildTeam(rand, 3));
+  const team = fighters(null, wildTeam(rand, TEAM));
   const base = team.map((f) => ({ max: f.max, atk: f.atk, def: f.def, spd: f.spd }));
-  const pick = (t) => { const ids = inTier(t); return ids[Math.floor(rand() * ids.length)]; };
+  const pick = (t, seen = []) => { const ids = inTier(t).filter((id) => !seen.includes(id)); return ids[Math.floor(rand() * ids.length)]; };
   const start = pick(1); // (rolled either way, so --first changes nothing else about a run)
   const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: FIRST && AREA_ROWS[FIRST] ? FIRST : start });
   if (CREW_GIVE.length) run.crew = CREW_GIVE.slice();
   const clock = { ms: 1e12 };
   const stats = { by: {}, heldCards: 0, chains: {}, pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
-    if (n > 0) A.enterArea(run, n < TIERS ? (n >= A.RUN_TIERS ? DEEP[n - A.RUN_TIERS] : pick(n + 1)) : "archive");
+    if (n > 0) A.enterArea(run, n < TIERS ? pick(Math.min(4, n + 1), run.seen) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
     if (n === 0) { for (const kv of String(GIVE).split(",").filter(Boolean)) { const [id, c] = kv.split("="); if (IT.itemById(id)) run.items[id] = Number(c) || 1; } if (GIVE_RELIC && IT.relicById(GIVE_RELIC)) run.relic = GIVE_RELIC; }
     stats.hpIn.push(run.hp.length ? run.hp.reduce((x, y) => x + y, 0) / run.hp.length : 1);
@@ -432,6 +436,8 @@ if (VITALS) {
   const runsN = Math.max(1, runs.length);
   // ("creature faints" and "minutes": for each run in the first line, for each visit to the area in the second)
   console.log("vitals:", JSON.stringify(line({ ...all, n: runsN }, runs.reduce((s, r) => s + (r.readS || 0), 0))));
+  BLOWS.sort((p, q) => p - q);
+  console.log("a blow takes (middle, 9 in 10, 99 in 100, hardest):", [0.5, 0.9, 0.99, 1].map((q) => `${Math.round(100 * (BLOWS[Math.min(BLOWS.length - 1, Math.floor(BLOWS.length * q))] || 0))}%`).join(" / "));
   if (UNSTICK) console.log("jumps made to get unstuck, a run:", (runs.reduce((s, r) => s + (r.unstuck || 0), 0) / runsN).toFixed(1));
   console.log("vitals by area:", JSON.stringify(Object.fromEntries(Object.entries(areas).map(([id, x]) => [`${id} x${x.n}`, line(x)]))));
 }
