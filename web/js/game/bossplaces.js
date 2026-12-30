@@ -1169,7 +1169,10 @@ function beginAs(a, boss, api, set) {
     a.place.guide = { from: { x: statue.x, y: statue.y }, to: { x: side, y: (C.temple.y0 + C.temple.h + 0.5) * T } };
     const br = a.walkIn && BR.planBreach(C.court, C.flip); // (prototype walk_in_ways: he goes through the court's wall, bossplace-breach.js)
     if (br && BR.rockOf(br).every(([x, y]) => x > 1 && x < map.cols - 2 && C.kind[y * map.cols + x])) Object.assign(a.place, { breach: br, guide: { from: { x: statue.x, y: statue.y }, to: { x: br.edge, y: BR.CLEFT.foot } } });
-    for (const t of a.things) if (t.kind === "stone" && t.slab && t.of === -1) { t.x += at.x - statue.x; t.y += at.y - statue.y; }
+    for (const t of a.things) if (t.kind === "stone" && t.slab && t.of === -1) {
+      if (arena.hall) { t.x = at.x + (t.x < statue.x ? -104 : 104); t.y = at.y + (t.y < statue.y ? -60 : 58); } // (in the drawn court they lie outside the carved ring: both can be read)
+      else { t.x += at.x - statue.x; t.y += at.y - statue.y; }
+    }
     Object.assign(statue, at);
     const gx = side / T, gy = C.temple.y0 + C.temple.h, lies = (q) => (a.place.breach ? !q.landmark && q.y >= BR.CLEFT.from - 1 && q.y <= BR.CLEFT.to + 2 && Math.abs(q.x + 0.5 - br.edge / T) < 6 : !q.landmark && q.x < gx + 3 && q.x + (q.w || 1) > gx - 3 && q.y >= gy && q.y < gy + 4), gone = map.props.filter(lies); // (nothing lies where one follows it round the temple)
     if (gone.length) { map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * map.cols + q.x + k] = null; map.props = map.props.filter((q) => !gone.includes(q)); if (map.advProps) map.advProps = map.advProps.filter((q) => !gone.includes(q)); }
