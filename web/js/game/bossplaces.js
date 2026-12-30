@@ -633,14 +633,14 @@ export const ROOMS = {
   junkyard(cols, rows, rand, from) {
     const up = from && from.hall ? 10 : 0, p = paper(cols, rows, "fort_wall"), cx = Math.floor(cols / 2) - 2, cy = Math.floor((rows - up) / 2) + 1 + up, dry = [], top = cy - 10;
     for (let y = top; y <= cy + 10; y++) for (let x = cx - 17; x <= cx + 17; x++) {
-      const u = Math.abs(x - cx), v = Math.abs(y - cy); if (u + v > 22) continue; // (a yard with its corners cut)
+      const u = Math.abs(x - cx), v = Math.abs(y - cy); if (up ? y > cy && u + v > (x < cx ? 19 : 22) : u + v > 22) continue; // (a yard with its corners cut; before the drawn wall it is as wide as its drawn floor, only the heaps in the lower corners are cut off)
       p.set(x, y, u + v > 19 || rand() < 0.04 ? "scorched_floor" : "broken_flags");
     }
     for (let k = 0; k < 4; k++) { const mx = cx + (k % 2 ? 1 : -1) * (12 + rand() * 3), my = cy + (k < 2 ? -1 : 1) * (4 + rand() * 3); for (let y = Math.floor(my - 2); y <= my + 2; y++) for (let x = Math.floor(mx - 3); x <= mx + 3; x++) if (p.at(x, y) !== p.fill && Math.hypot((x - mx) / 1.4, y - my) < 1.8) p.set(x, y, "rubble"); }
     const HEAPS = [[-12, -4, ["jar_cart", "barrel"]], [9, -4, ["signal_horn", "crate"]], [-12, 5, ["crate", "signal_horn"]], [9, 5, ["barrel", "jar_cart"]]], heaps = [];
     for (const [dx, dy, what] of HEAPS) { let x = cx + dx; for (const id of what) { p.put(id, x, cy + dy, { solid: true, flip: dx > 0 }); x += id === "barrel" || id === "crate" ? 1 : 2; } p.put("crate", cx + dx + 1, cy + dy - 1, { solid: true }); heaps.push(px(cx + dx + 1, cy + dy)); }
     for (const [dx, dy, a, b] of [[-7, 1, "crate", "barrel"], [6, 5, "barrel", "crate"], [-1, 7, "crate", "crate"]]) { p.put(a, cx + dx, cy + dy, { solid: true }); p.put(b, cx + dx + 1, cy + dy, { solid: true, flip: true }); } // (three more, further in: something to get behind)
-    for (const dx of up ? [-14, 14] : [-14, -8, 8, 14]) p.put("collector_banner", cx + dx, top - 1 + Math.max(0, Math.abs(dx) - 12), { solid: true });
+    if (!up) for (const dx of [-14, -8, 8, 14]) p.put("collector_banner", cx + dx, top - 1 + Math.max(0, Math.abs(dx) - 12), { solid: true });
     close(p, cx - 2, cy - 4);
     if (!up) for (let x = cx + 17; x <= cx + 24; x++) for (let y = cy - 1; y <= cy + 2; y++) if (p.at(x, y) === p.fill && !(x > cx + 21 && (y === cy - 1 || y === cy + 2))) dry.push([x, y, "rubble"]);
     return { p, dry, heaps, ...(up ? { hall: { x: cx * T, y: top * T } } : { door: { x: (cx - 2) * T + 8, y: top * T + 4 } }), land: px(cx - 2, cy - 5), boss: px(cx + 3, cy - 1), out: up ? px(cx, top + 1) : px(cx + 22, cy + 1), mid: px(cx, cy + 1), half: { x: 17 * T, y: 10 * T } };
@@ -1890,7 +1890,7 @@ function stairTick(a, h, events, api) {
   if (s.st === "rises") {
     const R = ICE.timesOf(s.look), was = s.t; s.t = s.skip ? R.ends : s.t + h;
     if (s.skip) { /* (a tap: straight to its end, without all its thuds at once) */ }
-    else if (ICE.shapeOf(s).there) { const H = EXITS[p.row.out.exit].art.hall, n = H.stages.length - 1; for (const [k, q] of (H.stones || []).entries()) { const t = q.at + 0.5; if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k + 1, last: k === H.stones.length - 1, x: s.x, y: s.top }); } for (let k = 1; k < n; k++) { const t = ICE.stageAt(k, n, R); if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === n - 1, x: s.x, y: s.top }); } }
+    else if (ICE.shapeOf(s).there) { const H = EXITS[p.row.out.exit].art.hall, n = H.stages.length - 1; const loose = H.stones || H.bricks || []; for (const [k, q] of loose.entries()) { const t = q.at + 0.5; if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k + 1, last: !!H.stones && k === loose.length - 1, x: s.x, y: s.top }); } for (let k = 1; k < n; k++) { const t = ICE.stageAt(k, n, R); if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === n - 1, x: s.x, y: s.top }); } }
     else for (let k = 0; k < s.n; k++) { const t = ICE.beginsAt(k, s.n) + ICE.RISES.each * 0.7; if (was < t && s.t >= t) events.push({ kind: "place-thud", n: k, last: k === s.n - 1, x: s.x, y: s.y - ICE.stepAt(s, k).low - 6 }); }
     if (was < R.roof && s.t >= R.roof) events.push({ kind: "place-roof", boss: p.boss, x: s.x, y: s.top });
     if (was < R.glint && s.t >= R.glint && !s.skip) events.push({ kind: "place-glint", x: s.x, y: s.top });

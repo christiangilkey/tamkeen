@@ -143,7 +143,7 @@ wait({ "adventure/things": "lamp_wall_shut lamp_wall_1 lamp_wall_2 lamp_wall_3 l
 /** El Testigo's court (PixelLab, 2026-12-31): the wall with the great door in five stages, its pillars, the whole ground. */
 wait({ "adventure/things": "court_wall_shut court_wall_1 court_wall_2 court_wall_3 court_wall_open court_ground", "battle/surface": "court_calm" }, ["testigo_hall"]);
 /** Static's junkyard (PixelLab, 2026-12-31): the wall behind the scrap heap in five stages, the pipes over its joins, the ground before it, the floor. */
-wait({ "adventure/things": "junk_wall_shut junk_wall_1 junk_wall_2 junk_wall_3 junk_wall_open junk_pipe junk_apron", "battle/surface": "yard_plate" }, ["static_hall"]);
+wait({ "adventure/things": "junk_wall_shut junk_wall_1 junk_wall_2 junk_wall_3 junk_wall_open junk_ground junk_dust junk_brick_1 junk_brick_2 junk_brick_3 junk_brick_4 junk_brick_5 junk_brick_6 junk_brick_7", "battle/surface": "yard_plate" }, ["static_hall"]);
 /** The Mumbler's hall (PixelLab, 2026-12-31): the wall with the grate in five stages, the whole wet floor, the water in its basins and the light on it. */
 wait({ "adventure/things": "names_wall_shut names_wall_1 names_wall_2 names_wall_3 names_wall_open names_foot names_foot_2 names_falls names_spill_left names_spill_right names_river names_ground names_basins names_shine", "battle/terrain": "prop_mossy_column_1 prop_mossy_column_2 prop_mossy_column_3" }, ["mumbler_hall"]);
 /** The Nasnas's shore (PixelLab, 2026-12-31): the broken arch in five stages, the dead trees over its joins, the whole island. */

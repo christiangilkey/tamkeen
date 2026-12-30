@@ -20,6 +20,10 @@
 //   stones: [{ name, w, h, from: [x, y], to: [x, y], at }]   loose stones on the wall's canvas: at second `at` one comes up dripping
 //           out of the water at `from` and settles at `to` (its middle, its foot); the wall's next picture has it in its place
 //           and it stays there, over the wall, till the open wall has come
+//   runs: s   the wall's second picture (its crack) comes from the top down in so many seconds
+//   bricks: [{ name, w, h, from: [x, y], to: [x, y], at }]   whole bricks on the wall's canvas: at second `at` one falls out of the wall
+//           from `from` (its middle, its foot), hops once at `to` and stays lying there
+//   dust: { name, w, h, n, puffs: [[at, x, y, rx, ry, how many] ..] }   clouds of `n` pictures that hide each change of the wall
 //   light: [names]   the wall's light on the way from the last picture but one to the open one: each fades into the next, over `lit` s
 //   mist: { file, w, h, at: [[x, y, side, a, late] ..], px, from, for }   the zone's own fog on the wall's canvas, many small drifts of it (`late`: so many s after the others)
 //   own: true   its pictures fade out by themselves at their edges: no shadow is laid over them
@@ -31,7 +35,7 @@ import { cutOut, rimShade } from "./bossplace-rim.js";
 
 const fileOf = (n) => `adventure/things/${n}.png`;
 const groundFiles = (G) => (G ? [...G.pieces.map((q) => q.name), ...(G.light || []).flat(), ...(G.open || [])].map(fileOf).concat((G.layers || []).map((l) => l.file)) : []);
-export const hallFiles = (H) => [...new Set([...H.stages.map(fileOf), ...(H.apron ? [fileOf(H.apron.name)] : []), ...[...(H.joins || []), ...(H.stones || []), ...(H.planks ? [H.planks] : [])].map((j) => fileOf(j.name)), ...(H.light || []).map(fileOf), ...[...(H.layers || []), ...(H.veils || []), ...(H.mist ? [H.mist] : [])].map((l) => l.file), ...groundFiles(H.ground)])];
+export const hallFiles = (H) => [...new Set([...H.stages.map(fileOf), ...(H.apron ? [fileOf(H.apron.name)] : []), ...[...(H.joins || []), ...(H.stones || []), ...(H.bricks || []), ...(H.dust ? [H.dust] : []), ...(H.planks ? [H.planks] : [])].map((j) => fileOf(j.name)), ...(H.light || []).map(fileOf), ...[...(H.layers || []), ...(H.veils || []), ...(H.mist ? [H.mist] : [])].map((l) => l.file), ...groundFiles(H.ground)])];
 /** How long the open light takes to come, s; a stone's way from the water to its place; the ring it leaves. */
 export const FADE = 1.2, FLIES = 0.5, RINGS = 0.6;
 const clamp = (v) => Math.max(0, Math.min(1, v)), soft = (k) => k * k * (3 - 2 * k), R = Math.round;
@@ -44,6 +48,22 @@ export function stoneAt(q, t) {
   const u = (t - q.at) / FLIES; if (u < 0 || u >= 1) return null;
   const out = clamp(u / 0.35), k = soft(clamp((u - 0.25) / 0.75)), [x, y] = q.from, [X, Y] = q.to;
   return { x: x + (X - x) * k, y: y + (Y - y) * k - 10 * Math.sin(Math.PI * clamp((u - 0.1) / 0.9)), out };
+}
+/** Where brick `q` is at `t` (its middle and its foot); null: still in the wall. It falls ever faster, forward, and hops once. */
+export function brickAt(q, t) {
+  const u = (t - q.at) / FLIES; if (u < 0) return null; const [x, y] = q.from, [X, Y] = q.to, hop = X + (X > x ? -7 : 7);
+  if (u < 1) return { x: x + (hop - x) * u, y: y + (Y - y) * (u * u * 1.12 - u * 0.12), down: false };
+  const v = Math.min(1, (u - 1) / 0.36); return { x: hop + (X - hop) * v, y: Y - 7 * 4 * v * (1 - v), down: v >= 1 };
+}
+/** The bricks, the one farther back first, and the dust: `at` seconds each burst starts, its clouds within a third of a second. */
+function comesDown(g, H, x, y, t, want, still) {
+  for (const q of [...(H.bricks || [])].sort((a, b) => a.to[1] - b.to[1])) { const s = brickAt(q, still && t < 90 ? (q.at + 1 < t ? 99 : -1) : t), im = s && want(fileOf(q.name)); if (im) g.drawImage(im, x + R(s.x - q.w / 2), y + R(s.y) - q.h); }
+  const D = H.dust, im = D && !still && t < 90 && want(fileOf(D.name)); if (!im) return;
+  D.puffs.forEach(([at, cx, cy, rx, ry, many], b) => { for (let i = 0; i < many; i++) {
+    const a = (i * 137.5 + b * 40) * (Math.PI / 180), far = Math.sqrt((i + 0.5) / many), u = (t - at - far * 0.1 - (i % 3) * 0.03) / 0.85; if (u < 0 || u >= 1) continue;
+    const k = Math.min(D.n - 1, Math.floor(Math.max(0, u - 0.2) / 0.8 * D.n)), out = 1 + 0.3 * u;
+    g.drawImage(im, k * D.w, 0, D.w, D.h, x + R(cx + Math.cos(a) * rx * far * out - D.w / 2), y + R(cy + Math.sin(a) * ry * far * out + 14 * u * u - D.h / 2), D.w, D.h);
+  } });
 }
 /** Pictures that turn into one another: `all` in order, `lit` 0 .. 1 of the way. */
 function turned(g, all, lit, x, y) {
@@ -101,8 +121,9 @@ function drawVeils(g, H, x, y, t, now, want, still) {
 /** `hall`: {x, y} on the ground, `look`; `s`: the staircase (view().adv.place.stair) or null while the wall is shut. */
 export function drawHall(g, H, hall, s, now, want, { still = false, view = null } = {}) {
   const how = hall.look ? timesOf(hall.look) : RISES;
-  if (H.light && still && s && s.st === "up" && s.now != null && s.now - s.at < MIDST) { scene(g, H, hall, { ...s, st: "rises", t: stageAt(1, 1, how) - 0.01 }, now, want, { still, view, how }); return; }
-  const calm = still && s && s.st === "up" && s.now != null ? clamp((s.now - s.at - (H.light ? MIDST : 0)) / (H.light ? 0.01 : RISES.fade)) : 1;
+  const stops = H.light || H.bricks; // (two stills: half open, open)
+  if (stops && still && s && s.st === "up" && s.now != null && s.now - s.at < MIDST) { scene(g, H, hall, { ...s, st: "rises", t: H.light ? stageAt(1, 1, how) - 0.01 : stageAt(3, 4, how) - 0.01 }, now, want, { still, view, how }); return; }
+  const calm = still && s && s.st === "up" && s.now != null ? clamp((s.now - s.at - (stops ? MIDST : 0)) / (H.light ? 0.01 : RISES.fade)) : 1;
   if (calm < 1) { const was = g.globalAlpha; scene(g, H, hall, null, now, want, { still, view, how }); g.globalAlpha = was * calm; scene(g, H, hall, s, now, want, { still, view, how }); g.globalAlpha = was; return; } // (less movement: one plain fade from shut to open)
   scene(g, H, hall, s, now, want, { still, view, how });
 }
@@ -110,7 +131,7 @@ export function drawHall(g, H, hall, s, now, want, { still = false, view = null 
 export const MIDST = 0.9;
 function scene(g, H, hall, s, now, want, { still, view, how }) {
   const img = (n) => want(fileOf(n)), x = R(hall.x) - H.at[0], y = R(hall.y) - H.at[1], t = !s ? -1 : s.st === "up" ? 99 : s.t;
-  const n = H.stages.length, k = stageOf(n, t, how), whole = k === n - 1, since = k ? t - stageAt(k, n - 1, how) : 9, jolt = !still && s && s.st !== "up" && since < 0.14 ? (since < 0.07 ? 1 : -1) : 0;
+  const n = H.stages.length, k = stageOf(n, t, how), whole = k === n - 1, since = k ? t - stageAt(k, n - 1, how) : 9, running = H.runs && k === 1 && since < H.runs && !still, jolt = !still && !running && s && s.st !== "up" && since < 0.14 ? (since < 0.07 ? 1 : -1) : 0;
   const all = H.stages.map((q) => cutOut(H, img(q), -H.at[0], -H.at[1], H.ground && H.ground.over ? H.h - H.at[1] : undefined)), i = all[k] || all[0], a = H.apron && img(H.apron.name); // (all asked for from the start: none is missing as it opens)
   if (H.back && g.fillRect) { const [a, b, w, h] = H.back.box; g.fillStyle = H.back.ink; g.fillRect(R(hall.x) + a, R(hall.y) + b, w, h); }
   const lit = litAt(n, t, still, how), floor = () => H.ground && drawGround(g, H.ground, hall, lit, now, want, { still, view, H }); if (!H.ground || !H.ground.over) floor();
@@ -118,13 +139,15 @@ function scene(g, H, hall, s, now, want, { still, view, how }) {
   if (H.light && whole) turned(g, [...all.slice(-2, -1), ...H.light.map((q) => cutOut(H, img(q), -H.at[0], -H.at[1])), i], lit, x, y);
   else {
   const fades = H.fade && whole && lit < 1 && all[k - 1]; if (fades) g.drawImage(fades, x, y);
-  if (i) { const was = g.globalAlpha; if (fades) g.globalAlpha = was * lit; g.drawImage(i, x + (fades ? 0 : jolt), y); if (fades) g.globalAlpha = was; }
+  if (running && all[0]) { g.drawImage(all[0], x, y); const h = R(H.h * soft(since / H.runs)); if (i && h > 0) g.drawImage(i, 0, 0, H.w, h, x, y, H.w, h); }
+  else if (i) { const was = g.globalAlpha; if (fades) g.globalAlpha = was * lit; g.drawImage(i, x + (fades ? 0 : jolt), y); if (fades) g.globalAlpha = was; }
   }
   if (H.ground && H.ground.over) floor();
   for (const j of H.joins || []) { const q = cutOut(H, img(j.name), j.at[0] - H.at[0], j.at[1] - H.at[1]); if (q) g.drawImage(q, x + j.at[0], y + j.at[1]); }
   if (a) g.drawImage(a, x + H.apron.at[0], y + H.apron.at[1]);
   drawLayers(g, whole ? H.layers : (H.layers || []).filter((l) => l.always), x, y, now, want, { still, view });
   if (s) comesUp(g, H, x, y, t, want, lit >= 1, still);
+  if (s && (H.bricks || H.dust)) comesDown(g, H, x, y, t, want, still);
   if (!H.own) rimShade(g, H, hall.x, hall.y); // (over the room and the rock round it alike)
   drawVeils(g, H, x, y, t, now, want, still);
   if (H.mist && !(s && t > 90)) drawMist(g, H.mist, x, y, t, now, want, still);
