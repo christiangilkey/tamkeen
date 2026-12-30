@@ -23385,6 +23385,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "cb8e4bf7",
+  "k": "Find the Waystone",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "2c35d520",
   "k": "Too far to jump.",
   "f": "web/js/game/adventure-ui.js"
@@ -23542,11 +23547,6 @@
  {
   "id": "fe324991",
   "k": "Stage {0} of {1}",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "cb8e4bf7",
-  "k": "Find the Waystone",
   "f": "web/js/game/adventure-ui.js"
  },
  {
