@@ -364,7 +364,7 @@ export function runLiveBattle(setup, vocab) {
   const stone = STONE ? stoneLook(el, { loadImage, calm: () => calm() }) : null; // (before anything is measured: the picture's place is its own)
   const says = STONE ? newSay(el, { free: () => saysRoom() }) : null; // (the notices: stonesay.js)
   if (stone) el.stLay = stone.again; // (papyruscard.js: laid out before a new card is measured)
-  if (says) { el.stSay = says.show; el.stTell = says.tell; } // (adventure-ui.js and battlecard.js say theirs there too)
+  if (says) el.stSay = says.show; // (adventure-ui.js and battlecard.js say theirs there too)
   if (STONE) { $(".lb-arena").append($(".lb-ground")); el.dataset.pause = HOLDS ? "yes" : "no"; } // (the ground's tablet lies on the picture)
   // (battle_same) a question's four answers stand where Adventure's card does, beside or under the picture, in its frame
   const DOCKED = SAME && !WALK;
@@ -2743,7 +2743,6 @@ export function runLiveBattle(setup, vocab) {
         line.append(what);
         box.append(line);
         const more = short !== full || STONE;
-        if (STONE) groundTablet(box, tr);
         box.classList.toggle("more", more);
         box.classList.remove("open");
         if (more) {
@@ -2753,8 +2752,9 @@ export function runLiveBattle(setup, vocab) {
           if (!STONE) box.append(tip);
           box.dataset.full = tip.textContent;
         }
-        box.setAttribute("role", more ? "button" : "status");
-        box.tabIndex = more ? 0 : -1;
+        if (STONE) groundTablet(box, tr);
+        box.setAttribute("role", more && !STONE ? "button" : "status");
+        box.tabIndex = more && !STONE ? 0 : -1; // (on the stone screen it is a picture: a tap there walks, as anywhere in the window; the owner, 2026-12-29)
       }
     }
     // (written only when it changes: set every frame, even to the same, it made the browser lay the page out anew
@@ -2776,10 +2776,17 @@ export function runLiveBattle(setup, vocab) {
 
   /** (battle_stone) The ground's tablet: only where the ground does something. Its name for two seconds, then its colour alone. */
   let groundTimer = 0;
+  const GROUNDS_KEY = "tamkeen-grounds-told", groundsTold = () => { try { return (localStorage.getItem(GROUNDS_KEY) || "").split(",").filter(Boolean); } catch { return []; } };
   const groundsSeen = new Set(); // (its name the first time only, and never beside another line)
   function groundTablet(box, tr) {
     clearTimeout(groundTimer);
     box.classList.toggle("none", !tr.text || tr.text === "No effect.");
+    const known = groundsTold(), quiet = !(v.adv ? v.adv.foes : [v.foe]).some((f) => f && !f.leave && !f.fainted && Math.hypot(f.x - v.me.x, f.y - v.me.y) < 180);
+    if (says && box.dataset.full && !box.classList.contains("none") && !known.includes(tr.id) && quiet && !says.up() && !el.dataset.slot && (el.dataset.stone || "fight") === "fight") { // (a kind of ground met for the first time ever: what it does, once; after that on the satchel's page)
+      try { localStorage.setItem(GROUNDS_KEY, [...known, tr.id].join()); } catch { /* said again another time */ }
+      groundsSeen.add(tr.id);
+      says.show(box.dataset.full, 5000);
+    }
     const first = !groundsSeen.has(tr.id) && !(says && says.up());
     groundsSeen.add(tr.id);
     box.classList.toggle("small", !first);
@@ -3704,10 +3711,9 @@ export function runLiveBattle(setup, vocab) {
   // the ground line: a tap shows its whole text over the arena's foot for a few seconds (another tap hides it)
   {
     const gl = $(".lb-ground");
-    let shut = 0, toldAt = -1e9;
+    let shut = 0;
     const flip = () => {
       if (!gl.classList.contains("more")) return;
-      if (says) { if (performance.now() - toldAt > 5000 || !el.dataset.told) { says.tell(gl.dataset.full, 5000); toldAt = performance.now(); } return; } // (on the stone, not over the game)
       clearTimeout(shut);
       const open = gl.classList.toggle("open");
       if (open) shut = setTimeout(() => gl.classList.remove("open"), 5000);
@@ -4014,6 +4020,8 @@ export function runLiveBattle(setup, vocab) {
         p.textContent = brief;
         p.after(all);
       }
+      const ground = STONE && !ADV ? $(".lb-ground") : null; // (what the ground under the creature does: in the window it is a picture only; Adventure's satchel says it there)
+      if (ground && ground.dataset.full && !ground.classList.contains("none")) { const g = h(`<p class="muted confirm-text"></p>`); g.textContent = t("The ground here: {0}", ground.dataset.full); p.after(g); }
       if (brief && NET && NET.pauseMore) NET.pauseMore(m.body); // (prototype boss_hints: Hint, and how many of them)
       stoneBox(m.el);
       row.lastElementChild.focus();

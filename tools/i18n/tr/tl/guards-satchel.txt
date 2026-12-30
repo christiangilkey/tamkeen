@@ -3,3 +3,4 @@
 65080933	Hanapin ito
 5ef10c6b	Bukas na
 4ba646a9	Kailangan pa ng {0} titik: talunin ang mga kalaban para makahanap pa
+44f9ad4c	Ang lupa rito: {0}

@@ -750,12 +750,13 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     line.tabIndex = 0;
     line.setAttribute("aria-expanded", "false");
     line.setAttribute("aria-label", t("Show your items"));
+    const groundWords = () => { const g = wrap.querySelector(".lb-ground"); return g && !g.classList.contains("none") ? g.dataset.full || "" : ""; };
     const openIt = () => {
       if (stopped || dock || a.over) return;
       if (bag) { bag.close(); return; }
       line.setAttribute("aria-expanded", "true");
       sack.classList.remove("new");
-      const m = openBag({ items: carried.items, relic: carried.relic, hold: wrap.lbHold,
+      const m = openBag({ items: carried.items, relic: carried.relic, ground: groundWords(), hold: wrap.lbHold,
         onClose: () => { bag = null; line.setAttribute("aria-expanded", "false"); } });
       bag = m;
     };

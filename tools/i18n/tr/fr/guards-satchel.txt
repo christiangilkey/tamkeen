@@ -3,3 +3,4 @@
 65080933	Trouve-la
 5ef10c6b	C'est ouvert
 4ba646a9	Encore {0} lettres : bats des ennemis pour en trouver
+44f9ad4c	Le terrain ici : {0}

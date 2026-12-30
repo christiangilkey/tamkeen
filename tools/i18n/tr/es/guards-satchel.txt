@@ -3,3 +3,4 @@
 65080933	Búscala
 5ef10c6b	Está abierto
 4ba646a9	Faltan {0} letras más: vence enemigos para encontrarlas
+44f9ad4c	El terreno aquí: {0}
