@@ -290,6 +290,53 @@
 .modal-back.st-box.st-box.st-box .confirm-buttons > button.primary:is(button, :hover:not(:disabled)) { border-image: var(--sp-button-main) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; }
 .modal-back.st-box.st-box.st-box button:focus-visible { outline: 2px solid var(--st-ink); outline-offset: 2px; }
 
+/* ----- the same boxes in order (prototype pause_page, game/pausepage.js; Chris, 2026-12-30): an even face, groups by space and a line, one left edge ----- */
+.modal-back.st-box.st-box.st-box.pp { --pp-edge: var(--s-16); --pp-line: var(--art) solid var(--st-dark); }
+.modal-back.st-box.st-box.st-box.pp > .modal-box { padding: calc(2 * var(--st)); font-family: var(--ui-font); font-variant-ligatures: normal; }
+.modal-back.st-box.st-box.st-box.pp > .modal-box::before { content: ""; position: absolute; z-index: -1; inset: calc(2 * var(--st)); background: var(--st-face); }
+.modal-back.st-box.st-box.st-box.pp > .modal-box { isolation: isolate; }
+.modal-back.st-box.st-box.st-box.pp .modal-head { display: flex; align-items: center; min-height: 52px; padding: 0 var(--pp-edge); border-bottom: var(--pp-line); }
+.modal-back.st-box.st-box.st-box.pp .modal-head h2 { padding: 0 0 var(--s-4); font-family: var(--fun-font); font-size: var(--pp-title); font-weight: 600; line-height: 1; text-align: start; }
+.modal-back.st-box.st-box.st-box.pp .modal-head > [data-close] { position: static; flex: none; margin-inline-end: calc(0px - var(--s-12)); }
+.modal-back.st-box.st-box.st-box.pp .modal-body { gap: 0; padding: 0; overflow-y: auto; }
+.modal-back.st-box.st-box.st-box.pp .modal-body > * { flex: none; }
+.modal-back.st-box.st-box.st-box.pp .pp-main[hidden] { display: none; }
+.modal-back.st-box.st-box.st-box.pp .pp-row:is(button, :hover:not(:disabled)) { display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: var(--s-4) var(--pp-edge); border: 0; border-radius: 0; clip-path: none; background: none; box-shadow: none; color: var(--st-ink); font: 600 var(--fs-16)/var(--lh-head) var(--ui-font); text-align: start; }
+.modal-back.st-box.st-box.st-box.pp .pp-row[hidden] { display: none; }
+.modal-back.st-box.st-box.st-box.pp .pp-row > svg { flex: none; color: var(--st-quiet); }
+.modal-back.st-box.st-box.st-box.pp .pp-row.pp-back:is(button, :hover:not(:disabled)) { justify-content: flex-start; }
+.modal-back.st-box.st-box.st-box.pp .pp-row.pp-back > svg { rotate: 180deg; }
+.modal-back.st-box.st-box.st-box.pp:dir(rtl) .pp-row > svg { rotate: 180deg; }
+.modal-back.st-box.st-box.st-box.pp:dir(rtl) .pp-row.pp-back > svg { rotate: none; }
+.modal-back.st-box.st-box.st-box.pp .pp-row:is(:hover, :active) { background: color-mix(in srgb, var(--st-dark) 45%, transparent) !important; }
+.modal-back.st-box.st-box.st-box.pp .pp-said { margin: 0; padding: 0 var(--pp-edge) var(--s-12); color: var(--st-won); font-size: var(--fs-14); line-height: var(--lh-text); }
+.modal-back.st-box.st-box.st-box.pp .pp-part { padding: var(--s-12) var(--pp-edge); border-top: var(--pp-line); }
+.modal-back.st-box.st-box.st-box.pp .pp-name { display: flex; justify-content: space-between; gap: var(--s-16); font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-text); }
+.modal-back.st-box.st-box.st-box.pp .pp-name > * { font-weight: 600; }
+.modal-back.st-box.st-box.st-box.pp .pp-about { margin: 0; color: var(--st-quiet); font-size: var(--fs-14); line-height: var(--lh-text); }
+.modal-back.st-box.st-box.st-box.pp .pp-part input[type=range] { appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; border-radius: 0; }
+.modal-back.st-box.st-box.st-box.pp :is(.pp-part, .rsh-line) input[type=range] { --full: 0%; background: linear-gradient(var(--teal), var(--teal)) left center / var(--full) var(--s-8) no-repeat, linear-gradient(var(--st-dark), var(--st-dark)) center / 100% var(--s-8) no-repeat; }
+.modal-back.st-box.st-box.st-box.pp:dir(rtl) .pp-part input[type=range] { background-position: right center, center; }
+.modal-back.st-box.st-box.st-box.pp .pp-part input[type=range]::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 20px; height: 28px; border: 0; border-radius: 0; background: var(--st-ink); }
+.modal-back.st-box.st-box.st-box.pp .pp-part input[type=range]::-moz-range-thumb { box-sizing: border-box; width: 20px; height: 28px; border: 0; border-radius: 0; background: var(--st-ink); }
+.modal-back.st-box.st-box.st-box.pp .pp-ends { display: flex; justify-content: space-between; margin-top: calc(0px - var(--s-8)); color: var(--st-quiet); font-size: var(--fs-14); line-height: var(--lh-text); }
+.modal-back.st-box.st-box.st-box.pp .pp-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--s-8); background: var(--st-dark); }
+.modal-back.st-box.st-box.st-box.pp .pp-three > button:is(button, :hover:not(:disabled)) { min-width: 0; min-height: 44px; margin: 0; padding: var(--s-4); border: solid transparent; border-width: var(--s-4) 0; border-radius: 0; clip-path: none; background: none; box-shadow: none; color: var(--st-quiet); font: 600 var(--fs-16)/var(--lh-head) var(--ui-font); overflow-wrap: anywhere; }
+.modal-back.st-box.st-box.st-box.pp .pp-three > button[aria-pressed="true"]:is(button, :hover:not(:disabled)) { border-bottom-color: var(--teal); background: var(--st-tenth); color: var(--st-ink); }
+.modal-back.st-box.st-box.st-box.pp .pp-help { outline: 0; padding-bottom: var(--s-16); }
+.modal-back.st-box.st-box.st-box.pp .pp-help > p { margin: 0; padding: var(--s-4) var(--pp-edge); font-size: var(--fs-16); line-height: var(--lh-text); }
+.modal-back.st-box.st-box.st-box.pp .confirm-text { padding: var(--s-16) var(--pp-edge); font-size: var(--fs-16); font-weight: 400; }
+.modal-back.st-box.st-box.st-box.pp .rsh-line { padding: var(--s-12) var(--pp-edge); border-top: var(--pp-line); font-weight: 600; }
+.modal-back.st-box.st-box.st-box.pp .rsh-line > small { color: var(--st-quiet); font-size: var(--fs-14); font-weight: 400; }
+.modal-back.st-box.st-box.st-box.pp .confirm-buttons { gap: var(--s-12); flex-wrap: nowrap; padding: var(--s-16) var(--pp-edge); border-top: var(--pp-line); }
+.modal-back.st-box.st-box.st-box.pp .confirm-buttons > button:is(button, :hover:not(:disabled)) { flex: 1 1 0; min-height: 56px; padding: var(--s-4); font-family: var(--fun-font); font-size: var(--pp-button); font-weight: 600; line-height: var(--lh-head); text-wrap: balance; }
+/* (a letter of the pixel font at 600 is 6.57 of its pixels wide, a space 2.2: with this each is a whole number, so the gaps are even. Not where letters join or stack) */
+.modal-back.st-box.st-box.st-box.pp:not(:lang(ar), :lang(fa), :lang(hi), :lang(th)) :is(.modal-head h2, .confirm-buttons > button) { letter-spacing: .039em; word-spacing: .034em; }
+.modal-back.st-box.st-box.st-box.pp .confirm-buttons.adv-choices { flex-direction: column; }
+.modal-back.st-box.st-box.st-box.pp .confirm-buttons.adv-choices > button:is(button, :hover:not(:disabled)) { flex: none; }
+.modal-back.st-box.st-box.st-box.pp .confirm-buttons > button.primary:is(button, :hover:not(:disabled)) { border-image: var(--act-teal-up) var(--cut-button) fill / calc(var(--cut-button) * var(--art)) stretch; color: var(--st-pressink); }
+.modal-back.st-box.st-box.st-box.pp .confirm-buttons > button.primary:active { border-image-source: var(--act-teal-down) !important; }
+
 .live-wrap.stone.stone.stone .lb-paused { clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; background: none; }
 /* ----- all cards done (review/finishcard.js): the stone buttons on the sheet ----- */
 .live-wrap.stone.stone.stone .rv-finish .rvf-go:is(button, :hover:not(:disabled)) { clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; background: none; box-shadow: none; }
