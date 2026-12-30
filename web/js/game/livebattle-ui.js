@@ -86,6 +86,7 @@ import { FIN, breakBlows } from "./advcombat.js";
 import { hintArrow } from "./bosshints-draw.js";
 import * as trick from "./bosstrick-ui.js";
 import { glance, trickHit } from "./trickhit-ui.js";
+import { crewFx, faceBy } from "./advcrewshow-ui.js";
 import { STUN } from "./advstun.js";
 import { borderOf, headOf, helpLines, newLines } from "./cardwords.js";
 import { cardsFor } from "./cardrules.js";
@@ -1471,7 +1472,7 @@ export function runLiveBattle(setup, vocab) {
       const dark = label && pixelNumber(n.text, "#1b1420");
       const lx = Math.round(n.x - (label ? label.width / 2 : 0)), ly = Math.round(n.y - n.t * 24 - 9);
       if (label && dark && n.big) { const w = label.width * 2, X = Math.round(n.x - label.width); for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1], [2, 2]]) ctx.drawImage(dark, X + i, ly - 10 + j, w, 20); ctx.drawImage(label, X, ly - 10, w, 20); } // (what a boss's own trick did to it: twice the size)
-      else if (label && dark) { ctx.drawImage(dark, lx + 1, ly + 1); ctx.drawImage(label, lx, ly); }
+      else if (label && dark) { if (n.face) faceBy(ctx, n.face, lx - 20, ly - 3); ctx.drawImage(dark, lx + 1, ly + 1); ctx.drawImage(label, lx, ly); }
       else { ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillStyle = n.color; ctx.fillText(n.text, n.x, ly + 9); }
       ctx.globalAlpha = 1;
     }
@@ -3504,6 +3505,7 @@ export function runLiveBattle(setup, vocab) {
         case "foe-weak": trick.bounce(ev, { x, y, float, play, sfx, shake: (k) => { if (!calm()) shake = Math.max(shake, k); } }); break; // (a boss struck without its trick: bosstrick-ui.js)
         case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) shake = Math.max(shake, 0.25); break; } // (it shakes itself and roars)
         case "trick-hit": trickHit(ev, { el, x, y, numbers, play, sfx, calm: calm(), hold: (s, k) => { holdS = Math.max(holdS, s); shake = Math.max(shake, k); } }); break;
+        case "crew-hit": case "crew-stops": case "dazzled": case "dazzle-miss": crewFx(ev, x, y, { numbers, play, sfx, float, face: (file) => art.get(file) }); break; // (what a Muffle walking with you does)
         case "glance": glance(ev, { x, y, numbers, play, sfx, float }); break;
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
         case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the wall breaks open over the staircase)
@@ -4128,7 +4130,7 @@ export function runLiveBattle(setup, vocab) {
       leave: KEPT ? t("Leave and save") : t("Leave the battle"), stay: t("Keep playing"), helpFirst: help, checks: !!(CARDS || ADV), dress: stoneBox,
       help: [walkWords(padInUse() ? "pad" : device), ...helpOf(says)],
       words: (CARDS || ADV) && feature("practice_cards") && !el.classList.contains("rp-on") ? changeWords : null, // (not with a card on the table: that one is of the words chosen before)
-      ground: !ADV && groundHere(), hints: ADV && NET.hintsHere ? NET.hintsHere() : null,
+      ground: !ADV && groundHere(), hints: ADV && NET.hintsHere ? NET.hintsHere() : null, crew: ADV && NET.crewHere ? NET.crewHere() : null,
     }) : await pauseBox(help ? t("How to play") : t("Paused"), says, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
     pausedBy--;
     unhide();

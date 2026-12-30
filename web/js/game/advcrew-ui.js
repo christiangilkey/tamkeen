@@ -14,9 +14,9 @@ export const progress = (kind, got, need) => (got === null ? (need === 1 ? t("An
 
 /** What walking with this one means, in a line. */
 export const joinLine = (who) => ({
-  till: t("{0} walks with you: runs in and hits with a bread paddle.", nameOf(who)),
-  biel: t("{0} walks with you: slings stones from behind you.", nameOf(who)),
-  siraj: t("{0} walks with you: a bright lantern makes foes miss and shows hidden things.", nameOf(who)),
+  till: t("{0} fights beside you and hits whatever you are fighting.", nameOf(who)),
+  biel: t("{0} slings stones at whatever you are fighting.", nameOf(who)),
+  siraj: t("{0} makes foes miss with a bright lantern, and shows hidden things.", nameOf(who)),
 }[who] || "");
 
 /** The line for one of advcrew.js's events and how long it shows (ms), or null. */

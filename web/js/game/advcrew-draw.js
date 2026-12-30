@@ -34,16 +34,16 @@ export function crewDrawer({ ctx, want, fresh = false }) {
   /** Its tool in its hand, in front of it. (0, 0) is its feet, x the way it faces; `act`: 0 to 1 through its move. */
   function tool(o, now) {
     if (o.way === "close") { // a baker's peel: on the shoulder, then swung over and down
-      const k = o.act === null ? 0 : Math.min(1, o.act / 0.5), back = o.act === null ? 0 : Math.max(0, (o.act - 0.7) / 0.3);
+      const land = KINDS[o.kind].wait / (KINDS[o.kind].wait + 0.28), p = o.act === null ? 0 : o.act / land, k = Math.max(0, Math.min(1, (p - 0.55) / 0.45)), back = Math.max(0, (p - 1.25) / 0.4), up = Math.min(1, p / 0.3); // (raised high and held a moment, then down on the foe)
       ctx.save();
       ctx.translate(7, -13);
-      ctx.rotate(o.act === null ? -0.35 + (o.out ? 0.5 : 0) : -0.9 + k * k * 2.6 - back * 1.6);
+      ctx.rotate(o.act === null ? -0.35 + (o.out ? 0.5 : 0) : -0.35 - up * 0.85 + k * k * 2.9 - back * 1.6);
       ctx.fillStyle = INK; ctx.fillRect(-2, -24, 4, 32); ctx.fillRect(-6, -36, 12, 14);
       ctx.fillStyle = WOOD; ctx.fillRect(-1, -23, 2, 30);
       ctx.fillStyle = BLADE; ctx.fillRect(-5, -35, 10, 12);
       ctx.fillStyle = BLADE_HI; ctx.fillRect(-5, -35, 3, 10);
       ctx.restore();
-      if (o.act !== null && o.act > 0.2 && o.act < 0.6) { ctx.strokeStyle = "rgba(255, 255, 255, .75)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(7, -13, 32, -1.2, 0.5); ctx.stroke(); }
+      if (o.act !== null && p > 0.7 && p < 1.3) { ctx.strokeStyle = TEAL; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(7, -13, 32, -1.2, 0.5); ctx.stroke(); }
     } else if (o.way === "far") { // a woven cord sling: hanging from the hand, then whirled overhead and let go
       const whirl = o.act !== null && o.act < 0.6, hx = 10, hy = o.act === null ? -13 : -27, ang = whirl ? now / 38 : o.act === null ? 1.45 : 0.1;
       const ex = hx + Math.cos(ang) * 14, ey = hy + Math.sin(ang) * (whirl ? 5 : 12);
@@ -181,7 +181,7 @@ export function crewDrawer({ ctx, want, fresh = false }) {
     const c = adv.crew;
     if (!c) return;
     for (const g of c.glints) {
-      const k = calm ? 0.6 : 0.5 + 0.5 * Math.sin(now / 220 + g.x), x = Math.round(g.x), y = Math.round(g.y) - 26, r = 2 + Math.round(k * 3);
+      const k = calm ? 0.6 : 0.5 + 0.5 * Math.sin(now / 220 + g.x), x = Math.round(g.x), y = Math.round(g.y) - 26, r = 3 + Math.round(k * 5);
       ctx.fillStyle = gold(0.4 + 0.6 * k); ctx.fillRect(x, y - r, 1, r * 2 + 1); ctx.fillRect(x - r, y, r * 2 + 1, 1); ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, 1, 1);
     }
     for (const x of c.fx) {
@@ -191,7 +191,7 @@ export function crewDrawer({ ctx, want, fresh = false }) {
         ctx.fillStyle = INK; ctx.fillRect(px - 2, py - 2, 5, 5); ctx.fillStyle = "#c7dcd0"; ctx.fillRect(px - 1, py - 1, 3, 3);
       } else {
         const a = 1 - x.k, r = calm ? x.r : x.r * (0.4 + 0.6 * x.k);
-        ctx.fillStyle = gold(0.22 * a); ctx.beginPath(); ctx.arc(x.x, x.y - 14, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = gold(0.45 * a); ctx.beginPath(); ctx.arc(x.x, x.y - 14, r, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = gold(0.7 * a); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x.x, x.y - 14, r, 0, Math.PI * 2); ctx.stroke();
       }
     }

@@ -55,6 +55,7 @@ import * as WUI from "./advworld-ui.js";
 const LINES = { ...SECRET_LINES, ...SECRET2_LINES, ...LOCK_LINES };
 import * as CHUI from "./advchests-ui.js";
 import * as CWUI from "./advcrew-ui.js";
+import { crewLines, crewShow } from "./advcrewshow-ui.js";
 import { asksWords, findHead, findWords } from "./cardwords.js";
 import { wayWords } from "./advsigns.js";
 import { ringCue } from "./ringcue.js";
@@ -546,6 +547,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     },
     /** (prototype boss_hints) What the pause box says more here. */
     pauseMore: (body) => { if (hints) hints.pause(body); },
+    crewHere: () => crewLines(a.crew), // (prototype pause_page: a line for each Muffle with you)
     hintsHere: () => (hints ? hints.forPause() : null), // (prototype pause_page)
     stop: () => { if (keep) keep.stop(); if (hud) hud.stop(); }, // (saved before the cards close with the screen)
     /** Walked through a door in the world (or the sealed door, its cards answered): no end card, on to the words for
@@ -1055,6 +1057,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   };
   const speak = (text, ms = 1800, icon = null) => { if (hearing && PUI.hush(a, hearing)) { saidLater = [text, ms, icon]; return; } if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low", "foot"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
+  const CREW = a.crewOn ? crewShow({ wrap, say: (s, ms) => speak(s, ms), hold: () => (wrap.lbHold ? wrap.lbHold() : null) }) : null; // (what the Muffles do, made plain)
   const endKeys = endingKeys({ wrap, scene: () => (a.over ? null : a.ending || a.home), next: () => AB.endingOn(a), skip: () => AB.endingOn(a, true), leaves: (canvas) => { if (canvas && a.endingSeen && goesHome(a)) lorePicture(canvas); }, stays: () => !!a.home }); // (prototype last_ending)
   const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
   pressNow(btn, () => use());
@@ -1217,7 +1220,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
           recordChains(game, { [e.chain]: 1 });
           saveGame();
         } break;
-        case "crew-near": case "crew-ready": case "crew-joined": case "crew-home": speak(...CWUI.eventLine(e)); sfx(e.kind === "crew-joined" ? "lucky" : "surprise"); break; // (prototype adv_crew)
+        case "crew-near": case "crew-ready": case "crew-joined": case "crew-home": if (e.kind === "crew-joined" && CREW && wrap.lbHold) CREW.joined(e.who); else speak(...CWUI.eventLine(e)); sfx(e.kind === "crew-joined" ? "lucky" : "surprise"); break; // (prototype adv_crew)
         case "dodged": speak(t("Dodged!"), 800); break;
         case "shrugged": speak(t("Shrugged off!"), 800); break;
         case "relic-used": { const rl = relicById(e.item); if (rl) speak(t(rl.text), 1600, itemIcon(rl.id)); sfx("lucky"); break; }
@@ -1254,6 +1257,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (saidLater && !PUI.hush(a, "")) { const l = saidLater; saidLater = null; speak(...l); } // (the last one held, once it is quiet)
     if (backAt !== null && a.inst.time > backAt) { backAt = null; speak(t("Ready?"), 2400); }
     const adv = v.adv;
+    if (CREW && a.crewOn) CREW.tick(adv.crew && adv.crew.list, !!(dock || a.seal || a.over || a.ending));
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
       padJump();
       if (!BAR) show(jumpBtn, !dock);
@@ -1342,6 +1346,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   if (!a.quietUntil && L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events, speak,
-    stop() { stopped = true; skips.off(); endKeys.off(); clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", seeBox, true); document.removeEventListener("keydown", awayKey); away.remove(); delete wrap.dataset.row; delete wrap.dataset.slot; leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); offSpace(); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; if (CREW) CREW.stop(); skips.off(); endKeys.off(); clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", seeBox, true); document.removeEventListener("keydown", awayKey); away.remove(); delete wrap.dataset.row; delete wrap.dataset.slot; leave.remove(); cancel.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); offSpace(); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

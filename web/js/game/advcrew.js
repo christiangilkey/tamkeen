@@ -43,7 +43,7 @@ export const CREW = {
  * monkeys; Biel, Catalan, a slinger as the Balearic islands were famous for; Siraj, Arabic, "lamp". Written here only. `art`: STAND-IN, a village Muffle's strip until its own is drawn.
  */
 export const KINDS = {
-  till: { name: "Till", way: "close", gap: 40, every: 4.5, share: 0.2, guardShare: 0.01, reach: 150, wait: 0.22, shove: 10, art: "baker" },
+  till: { name: "Till", way: "close", gap: 40, every: 4.3, share: 0.2, guardShare: 0.01, reach: 150, wait: 0.42, shove: 10, art: "baker" },
   biel: { name: "Biel", way: "far", gap: 62, every: 3.4, share: 0.12, guardShare: 0.006, reach: 190, wait: 0.55, art: "herald" },
   siraj: { name: "Siraj", way: "light", gap: 50, every: 10, share: 0, guardShare: 0, reach: 130, wait: 0.5, sees: 240, art: "lampkeeper" },
 };
@@ -159,6 +159,7 @@ export function tick(a, h, events, api) {
   trailTick(a, m, h);
   order(a);
   const foe = api.shielded() ? null : target(a, api);
+  stops(a, foe, h, events, api);
   for (const c of a.crew) {
     const x = c.x, y = c.y;
     member(a, c, m, foe, h, events, api);
@@ -203,12 +204,24 @@ function target(a, api) {
   const f = a.engaged == null ? null : a.foes.find((x) => x.id === a.engaged);
   return f && !f.leave && !f.hidden && !f.worn && f.state !== "wander" ? f : null;
 }
+/** The foe is down to what is the player's own to take: one of them says so, once a fight and not in every fight, so that it doesn't look broken. */
+function stops(a, f, h, events, api) {
+  if (!f || wearable(f) || api.focused()) { a.crewFloor = 0; return; }
+  a.crewFloor = (a.crewFloor || 0) + h;
+  if (a.crewFloor < 0.8 || a.crewSaid === f.id || a.inst.time < (a.crewSaidAt || 0)) return;
+  const c = a.crew.find((o) => KINDS[o.kind].way !== "light" && !o.winded && !o.hop && o.state === "follow" && dist(o, f) < KINDS[o.kind].reach + 60);
+  if (!c) return;
+  a.crewSaid = f.id; a.crewSaidAt = a.inst.time + 25; c.face = f.x < c.x ? -1 : 1; c.cheer = a.inst.time + 0.9;
+  events.push({ kind: "crew-stops", who: c.kind, foe: f.id, x: c.x, y: c.y });
+}
 export const floorOfFoe = (f) => f.max * (f.guardian ? CREW.guardFloor : CREW.floor);
 const wearable = (f) => f.hp > floorOfFoe(f) + 0.5;
 /** Takes one Muffle's share off a foe, never past the floor, through the engine's own hurtFoe. */
 function wear(a, c, f, events, api) {
   const K = KINDS[c.kind], dmg = Math.min(f.max * (f.guardian ? K.guardShare : K.share), f.hp - floorOfFoe(f));
-  if (dmg > 0) api.hurt(f, dmg, events, { crew: c.kind, from: { x: c.x, y: c.y } });
+  if (!(dmg > 0)) return;
+  const was = f.hp; api.hurt(f, dmg, events, { crew: c.kind, from: { x: c.x, y: c.y } });
+  if (was - f.hp >= 0.5) events.push({ kind: "crew-hit", who: c.kind, foe: f.id, dmg: Math.max(1, Math.round(was - f.hp)), x: f.x, y: f.y }); // (its own number: advcrewshow-ui.js)
 }
 /** Who walks first behind you, then who: the kind that keeps closer; once you have walked back through them, whoever is nearer to
  * you now, so that they never have to pass through each other. */
@@ -422,6 +435,7 @@ export function view(a) {
     hear: CREW.hear, dig: CREW.dig, seal, time: now, glints: glints(a),
     fx: a.crewFx.map((x) => ({ ...x, k: clamp((now - x.at) / Math.max(0.01, x.until - x.at), 0, 1) })),
     list: a.crew.map((c) => ({ kind: c.kind, way: KINDS[c.kind].way, art: KINDS[c.kind].art, x: c.x, y: c.y, face: c.face, gait: c.gait, act: c.state === "act" ? clamp(c.t / (KINDS[c.kind].wait + 0.28), 0, 1) : null, out: c.state === "out",
-      hop: c.hop ? Math.sin(clamp((now - c.hop.at) / HOP_S, 0, 1) * Math.PI) * 12 : 0, winded: c.winded > 0, dim: a.zones.some((z) => z.t >= 0 && z.t < z.warn && z.kind !== "safe" && z.kind !== "orb" && inside(z, c, null)) })),
+      ready: c.state === "follow" ? clamp(1 - (c.nextAt - now) / KINDS[c.kind].every, 0, 1) : 0, cheer: now < (c.cheer || 0),
+      hop: c.cheer > now ? Math.abs(Math.sin((c.cheer - now) * 7)) * 7 : c.hop ? Math.sin(clamp((now - c.hop.at) / HOP_S, 0, 1) * Math.PI) * 12 : 0, winded: c.winded > 0, dim: a.zones.some((z) => z.t >= 0 && z.t < z.warn && z.kind !== "safe" && z.kind !== "orb" && inside(z, c, null)) })),
   };
 }

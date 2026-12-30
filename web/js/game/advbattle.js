@@ -1742,10 +1742,10 @@ export function hurtFoe(a, f, dmg, events, extra = {}) {
     const ctx = foeCtx(a, f, { dmg, from: extra.from || (m ? { x: m.x, y: m.y } : null), burn: !!extra.burn });
     hook(ctx);
     dmg = Math.max(0, Number(ctx.dmg) || 0);
-    if (ctx.glance && dmg > 0 && !extra.burn && !shut) events.push({ kind: "glance", foe: f.id, boss: row.boss || f.kind, dmg: Math.max(1, Math.round(dmg)), x: f.x, y: f.y }); // (its hide took most of it: trickhit-ui.js)
+    if (ctx.glance && dmg > 0 && !extra.burn && !extra.crew && !shut) events.push({ kind: "glance", foe: f.id, boss: row.boss || f.kind, dmg: Math.max(1, Math.round(dmg)), x: f.x, y: f.y }); // (its hide took most of it: trickhit-ui.js)
     if (dmg <= 0) { if (!extra.burn) events.push({ kind: "foe-block", foe: f.id, x: f.x, y: f.y }); return; }
   }
-  if (stops && !extra.burn && (shut || TK.softNow(a, f, row, me(a)))) events.push({ kind: "foe-weak", foe: f.id, boss: row.boss || f.kind, mark: shut, x: f.x, y: f.y });
+  if (stops && !extra.burn && !extra.crew && (shut || TK.softNow(a, f, row, me(a)))) events.push({ kind: "foe-weak", foe: f.id, boss: row.boss || f.kind, mark: shut, x: f.x, y: f.y });
   if (shut && f.adv) f.adv.atMark ??= a.inst.time; // (some bosses then offer their trick more readily)
   if (a.finish && CB.take(a, f, statsOf(f), dmg, events, { quiet: !!extra.burn, hurtS: HURT_S, weak: stops && !extra.self })) { if (f.worn) TK.newMark(f, row); return; } // (prototype adv_finishers: no foe falls to this, it is worn down)
   f.hp = Math.max(0, f.hp - dmg);
@@ -3064,7 +3064,7 @@ function foeView(a, f) {
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / CB.leaveS(f, LEAVE_S), 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
            moving: !f.act && !f.leave && !f.worn && f.upAt == null && f.state === "chase", act };
-  if (w) out.fin = w; if (coat) { out.coat = coat; out.coatLeft = clamp((f.coat.until - a.inst.time) / CO.COAT_S, 0, 1); } if (f.dazed) out.dazed = true; if (f.under) out.under = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
+  if (w) out.fin = w; if (coat) { out.coat = coat; out.coatLeft = clamp((f.coat.until - a.inst.time) / CO.COAT_S, 0, 1); } if (f.dazed || (f.missing && a.zones.some((z) => z.foe === f.id && z.miss && !z.landed))) out.dazed = true; if (f.under) out.under = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
   return out;
 }
 export function view(a) {

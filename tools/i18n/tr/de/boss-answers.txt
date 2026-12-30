@@ -9,3 +9,9 @@ c8f444cb	Der Ring hat dich verfehlt, und sein Donner rollt zu ihm zurück!
 87816e49	Seine Haut hält den Schlag ab
 d40e83bb	Ein Stein, in den es rennt, fällt ihm auf den Rücken und bricht seine Haut auf.
 4b2e3100	Ein Stein, in den es rennt, bricht seine Haut auf. Solange es am Boden ist, zählt jeder Schlag doppelt.
+42568227	{0} kämpft an deiner Seite und schlägt den, gegen den du kämpfst.
+d34fae5c	{0} schleudert Steine auf den, gegen den du kämpfst.
+bc9847f3	{0} lässt Gegner mit einer hellen Laterne danebenschlagen und zeigt Verstecktes.
+0af9bea2	Gib ihm den Rest!
+59fbb2f0	Daneben!
+ea2e915a	Muffles bei dir
