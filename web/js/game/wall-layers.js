@@ -3,7 +3,8 @@
 // ways in and the ways out alike. Drawing only: no clock, no state, no pictures of its own.
 //
 // In plain words. The picture lies on the ground at (x, y), its upper left corner. A layer says where on that picture it lies:
-//   frames   { file, at: [dx, dy], w, h, n, fps }        a strip of `n` pictures side by side, shown one after the other (8 a second)
+//   frames   { file, at: [dx, dy], w, h, n, fps }        a strip of `n` pictures side by side, shown one after the other (8 a second); `inset`: so
+//            many px less at both sides and the foot, where the ground's edge is ragged (bossplace-rim.js)
 //   sky      { file, at: [dx, dy], w, h, wide, slide }   a strip `wide` px long that repeats sideways, pushed on by `slide` px a
 //            second behind a hole of w x h (`under`: it is drawn before the still picture, which has the hole)
 // Someone who asked for less movement sees the first picture, standing still. What is out of view costs nothing.
@@ -25,7 +26,7 @@ export function drawLayers(g, layers, x, y, now, want, { under = false, still = 
     const img = want(l.file); if (!img) continue;
     if (l.slide) { // (piece by piece, each cut at the hole's edges: no clip, nothing beside the hole)
       for (let q = 0, from = slidAt(l, now, still); q < l.w; from = 0) { const w = Math.min(l.wide - from, l.w - q); g.drawImage(img, from, 0, w, l.h, X + q, Y, w, l.h); q += w; }
-    } else g.drawImage(img, frameAt(l, now, still) * l.w, 0, l.w, l.h, X, Y, l.w, l.h);
+    } else { const e = l.inset || 0; g.drawImage(img, frameAt(l, now, still) * l.w + e, 0, l.w - 2 * e, l.h - e, X + e, Y, l.w - 2 * e, l.h - e); }
     n++;
   }
   return n;

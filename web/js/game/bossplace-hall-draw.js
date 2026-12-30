@@ -22,6 +22,7 @@
 //   fade: true   the wall's last stage fades in too, over the one before (its sides change their light)
 import { RISES, stageAt, timesOf } from "./bossplace-stair.js";
 import { drawLayers, inView } from "./wall-layers.js";
+import { cutOut, rimShade } from "./bossplace-rim.js";
 
 const fileOf = (n) => `adventure/things/${n}.png`;
 const groundFiles = (G) => (G ? [...G.pieces.map((q) => q.name), ...(G.light || []).flat(), ...(G.open || [])].map(fileOf).concat((G.layers || []).map((l) => l.file)) : []);
@@ -44,7 +45,7 @@ function drawGround(g, G, hall, lit, now, want, how) {
   const x = R(hall.x) + G.at[0], y = R(hall.y) + G.at[1], was = g.globalAlpha, steps = G.light && [...G.light, G.open], step = steps && lit > 0 ? Math.min(steps.length - 1, Math.floor(lit * steps.length)) : -1;
   G.pieces.forEach((q, k) => {
     const X = x + q.at[0], Y = y + q.at[1]; if (!inView(how.view, X, Y, q.w, q.h)) return;
-    const shut = want(fileOf(q.name)), open = G.open && want(fileOf(G.open[k])), drawn = step >= 0 && want(fileOf(steps[step][k]));
+    const cut = (n) => cutOut(how.H, want(fileOf(n)), G.at[0] + q.at[0], G.at[1] + q.at[1]), shut = cut(q.name), open = G.open && cut(G.open[k]), drawn = step >= 0 && cut(steps[step][k]);
     if (steps) { if (drawn || shut) g.drawImage(drawn || shut, X, Y); return; } // (its light is drawn: one picture after the other)
     if (shut && !(open && lit >= 1)) g.drawImage(shut, X, Y);
     if (open && lit > 0) { g.globalAlpha = was * lit; g.drawImage(open, X, Y); g.globalAlpha = was; }
@@ -80,8 +81,8 @@ export function drawHall(g, H, hall, s, now, want, { still = false, view = null 
 function scene(g, H, hall, s, now, want, { still, view, how }) {
   const img = (n) => want(fileOf(n)), x = R(hall.x) - H.at[0], y = R(hall.y) - H.at[1], t = !s ? -1 : s.st === "up" ? 99 : s.t;
   const n = H.stages.length, k = stageOf(n, t, how), whole = k === n - 1, since = k ? t - stageAt(k, n - 1, how) : 9, jolt = !still && s && s.st !== "up" && since < 0.14 ? (since < 0.07 ? 1 : -1) : 0;
-  const all = H.stages.map(img), i = all[k] || all[0], a = H.apron && img(H.apron.name); // (all asked for from the start: none is missing as it opens)
-  const lit = litAt(n, t, still, how); if (H.ground) drawGround(g, H.ground, hall, lit, now, want, { still, view });
+  const all = H.stages.map((q) => cutOut(H, img(q), -H.at[0], -H.at[1])), i = all[k] || all[0], a = H.apron && img(H.apron.name); // (all asked for from the start: none is missing as it opens)
+  const lit = litAt(n, t, still, how); if (H.ground) drawGround(g, H.ground, hall, lit, now, want, { still, view, H });
   if (k > 0) drawLayers(g, H.layers, x, y, now, want, { under: true, still, view }); // (seen through whatever hole there is by now)
   const fades = H.fade && whole && lit < 1 && all[k - 1]; if (fades) g.drawImage(fades, x, y);
   if (i) { const was = g.globalAlpha; if (fades) g.globalAlpha = was * lit; g.drawImage(i, x + (fades ? 0 : jolt), y); if (fades) g.globalAlpha = was; }
@@ -89,5 +90,6 @@ function scene(g, H, hall, s, now, want, { still, view, how }) {
   if (a) g.drawImage(a, x + H.apron.at[0], y + H.apron.at[1]);
   drawLayers(g, whole ? H.layers : (H.layers || []).filter((l) => l.always), x, y, now, want, { still, view });
   if (s) comesUp(g, H, x, y, t, want);
+  rimShade(g, H, hall.x, hall.y); // (over the room and the rock round it alike)
   drawVeils(g, H, x, y, t, now, want, still);
 }
