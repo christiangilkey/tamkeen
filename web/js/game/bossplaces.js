@@ -629,8 +629,11 @@ export const ROOMS = {
     for (const [id, dx, dy] of [["timber_prop", -12, -3], ["ore_heap", 11, -4], ["ore_heap", -11, 5], ["timber_prop", 11, 6], ["hook_lantern", -8, -8], ["winch", 6, -9], ["hook_lantern", 15, -3], ["timber_prop", -15, -2], ["mine_cart", -9, 8], ["hook_lantern", 8, 8]]) p.put(id, cx + dx, cy + dy, { solid: true, flip: dx > 0 });
     for (const [dx, dy] of [[-8, -8], [15, -3], [8, 8]]) p.lights.push({ ...px(cx + dx, cy + dy - 1), r: 60 });
     close(p, cx - 4, cy + 2);
-    for (let x = cx + 14; x <= cx + 25; x++) for (let y = cy + 1; y <= cy + 3; y++) if (p.at(x, y) === p.fill) dry.push([x, y, y === cy + 2 ? "rails" : "cave_floor"]);
-    return { p, dry, rubs, ringOf, land: px(cx - 4, cy + 2), boss: px(cx + 2, cy), out: px(cx + 23, cy + 2), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
+    // the way out: the line runs on into a loading bay, boards beside it, and all that belongs to a cart about to leave
+    for (let x = cx + 14; x <= cx + 25; x++) for (let y = cy + (x < cx + 17 ? 1 : -1); y <= cy + (x < cx + 17 ? 3 : 4); y++) if (p.at(x, y) === p.fill) dry.push([x, y, y === cy + 2 ? "rails" : y <= cy + 1 && x > cx + 18 ? "timber_floor" : "cave_floor"]);
+    const bay = paper(cols, rows, p.fill);
+    for (const [id, dx, dy] of [["hook_lantern", 20, -1], ["winch", 21, -1], ["crate", 24, -1], ["hook_lantern", 25, -1], ["ore_heap", 19, 4], ["barrel", 22, 4], ["ore_heap", 24, 4]]) bay.put(id, cx + dx, cy + dy, { solid: true, flip: dx > 22 });
+    return { p, dry, bay, rubs, ringOf, land: px(cx - 4, cy + 2), boss: px(cx + 2, cy), out: px(cx + 23, cy + 2), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
   },
   /** The Word Collector's study: boards, a great carpet of old pages, shelves for walls. The middle is bare (his jars stand round him
    * there); four stacks to stand behind; at the back wall the desk. `dry`: the piece of wall that bursts with his jars. */
@@ -809,6 +812,13 @@ export function openGate(a) {
   if (dry.length) change(a, dry.map(([x, y, to]) => [(y + p.ya) * a.map.cols + x, to]));
   a.map.propTiles = a.map.propTiles.slice();
   for (const [x, y] of g) a.map.propTiles[(y + p.ya) * a.map.cols + x] = null;
+  if (p.arena.bay) { // (what stands round the way out, never on anybody or on what lies there)
+    const cols = a.map.cols, near = [...a.inst.mine, ...a.drops.filter((d) => !d.gone), ...a.things.filter((t) => t.kind !== "way_out")];
+    const free = p.arena.bay.props.filter((q) => !near.some((o) => Math.abs(o.x - (q.x + q.w / 2) * T) < q.w * 8 + 20 && Math.abs(o.y - (q.y + p.ya) * T - 8) < 26));
+    const { propTiles, props } = propsOf({ p: { ...p.arena.bay, props: free } }, cols, p.ya, a.ground);
+    propTiles.forEach((id, i) => { if (id) a.map.propTiles[p.ya * cols + i] = id; });
+    stand(a.map, props);
+  }
   return true;
 }
 /** The tide draws back: the seabed and the way down to it lie bare. */
