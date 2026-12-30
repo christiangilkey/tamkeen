@@ -824,7 +824,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   function placeLeave() {
     const qz = a.chosen && dock ? a.inst.quiz : null; // (prototype adv_card_moments)
     show(leave, qz && qz.version && qz.finish == null);
-    const ask = leaveAgain(`${leave.hidden}|${cancel.hidden}|${cancel.textContent}|${progSide()}|${canvas ? canvas.style.height : ""}|${!!dock}|${innerWidth}`) || (cancel.hidden && canCancel());
+    const ask = leaveAgain(`${leave.hidden}|${cancel.hidden}|${cancel.textContent}|${progSide()}|${canvas ? canvas.style.height + canvas.style.width : ""}|${!!dock}`) || (cancel.hidden && canCancel());
     if (!leave.hidden && ask) {
       leave.style.top = `${Math.max(0, (canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight) - leave.offsetHeight - 6)}px`;
     }
@@ -855,7 +855,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   }
   /** What place() goes by, told without asking the page for a size. */
   const progSide = () => { if (prog) return prog.side(); return ""; };
-  const placeFacts = () => [btn, say, relic, JUMPS ? jumpBtn : null, line].map((e) => (e ? `${e.hidden}${e.className}${e.textContent}` : "")).join("|") + `|${!!dock}|${progSide()}|${canvas ? canvas.style.height + canvas.style.width : ""}|${innerWidth}`;
+  const placeFacts = () => [btn, say, relic, JUMPS ? jumpBtn : null, line].map((e) => (e ? `${e.hidden}${e.className}${e.textContent}` : "")).join("|") + `|${!!dock}|${progSide()}|${canvas ? canvas.style.height + canvas.style.width : ""}`; // (not innerWidth: that too lays the page out)
   const placeAgain = askLess(), leaveAgain = askLess();
   /** (prototype papyrus_cards) While an attack's card is open its small one stands over the creature's head: a line leaves it that
    *  place and stands at the picture's foot, beside Cancel. */
