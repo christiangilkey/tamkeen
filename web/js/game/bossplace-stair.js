@@ -110,10 +110,24 @@ export function stepOf(s, m) {
 export const climbed = (s, m) => (m && Math.abs(m.x - s.x) < shapeOf(s).half + 4 ? clamp01((s.y - m.y) / (s.y - s.top)) : 0);
 /** Whether it has gone through the opening, wherever across it: from here the light takes it. */
 export const begins = (s, m) => Math.abs(m.x - s.x) < shapeOf(s).half && m.y < s.top - 1 && m.y > s.top - 2 * T;
+/** WHERE ONE IS TAKEN IN (Chris, 2026-12-30: "big enough to where it encompasses the places the area the player is likely to walk
+ * into. Like not just a specific small point"). Once it stands, whoever walks up to the drawn steps anywhere across them, or up to
+ * `beside` px beside them, straight on or at a slant, is led sideways onto them as it goes, then up their middle. Whoever only
+ * walks along before them is left alone. `deep`: so far before the foot, px; `up`: how much of the stick must point up; `fast`: px a second. */
+export const TAKES = { beside: 16, deep: 22, up: 0.42, fast: 150 };
+/** Half the width before it that takes one in: the drawn steps' foot and a little more on each side. */
+export const mouthHalf = (s) => { const S = shapeOf(s); return Math.max(S.half, (S.across || 0) / 2) + TAKES.beside; };
+/** How far sideways one is led within `h` seconds; `move`: where it wants to go, {x, y}, 1 long at most, or null. */
+export function takenIn(s, m, move, h) {
+  if (!move) return 0;
+  const len = Math.hypot(move.x, move.y), off = m.x - s.x, S = shapeOf(s), room = Math.max(4, S.half - 14), over = Math.abs(off) - room;
+  if (len < 0.2 || -move.y / len < TAKES.up || over <= 0 || Math.abs(off) > mouthHalf(s) || m.y < s.y - 6 || m.y > s.y + TAKES.deep) return 0;
+  return -Math.sign(off) * Math.min(over, TAKES.fast * h);
+}
 /** Where a tap on the staircase or its opening leads: that step, or out into the light. */
 export function tapped(s, p) {
   const S = shapeOf(s), off = Math.min(S.half - 8, S.keep);
-  if (Math.abs(p.x - s.x) > S.half + 8 || p.y < s.top - S.door - 8 || p.y >= s.y) return null;
+  if (Math.abs(p.x - s.x) > mouthHalf(s) || p.y < s.top - S.door - 8 || p.y >= s.y) return null;
   const top = s.top - 8, x = Math.max(s.x - off, Math.min(s.x + off, p.x));
   return p.y < s.top + 6 ? { x, y: top } : { x, y: p.y };
 }

@@ -1635,6 +1635,7 @@ function stairTick(a, h, events, api) {
     return false;
   }
   if (!m || m.fainted || a.jump || a.over || a.seal || a.picking || a.inst.quiz) return false;
+  { const c = a.inst.ctl && a.inst.ctl.me, dx = m.hold ? 0 : ICE.takenIn(s, m, c && c.move, h); if (dx && a.ground.canStand(a.map, m.x + dx, m.y, walker)) m.x += dx; } // (stick and keys; a tap already leads onto them)
   m.x += ICE.led(s, m, h);
   const on = ICE.stepOf(s, m) >= 0;
   if (on && !s.on && a.inst.time - s.said > 6) { const left = leftHere(a); if (left) { s.said = a.inst.time; events.push({ kind: "place-left", ...left }); } }
