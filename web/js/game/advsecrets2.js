@@ -30,7 +30,7 @@ export const PLACES2 = {
   shore: { own: ["beacon", "wreck", "stair", "mound", "tide_gates"], keep: 1, add: ["dig_sign", "gazer", "worn_ring", "bud"] },
 };
 /** The numbers, in one place. */
-export const NEED = { digS: 0.9, digR: 13, laps: 3, ringMin: 14, ringMax: 62, cards: 12, findR: 18, gaze: [150, 270], patch: [70, 170] };
+export const NEED = { digS: 0.9, digR: 13, laps: 3, ringMin: 14, ringMax: 62, cards: 7, findR: 18, gaze: [150, 270], patch: [70, 170] };
 /** Rock doors: how many an area places (one, and a second this often), how far from the start and from other things, the
  * seconds the stone takes, and what is in the room: `hoard`, its owner comes out; `writing`, a word on the wall. */
 export const ROCK = { second: 0.4, min: 220, apart: 90, slideS: 0.9, big: 0.35, hoard: 0.2, writing: 0.15, not: new Set(["archive"]) };
