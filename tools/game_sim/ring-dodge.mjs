@@ -39,10 +39,11 @@ function tryRing(move, how, k, first) {
   if (move === "kui_ring" && how !== "walk0") Object.assign(z, M2.KUI.firstWarn ? { warn: M2.KUI.warn, roll: M2.KUI.waveS } : { gap: 0 });
   if (move === "kui_ring" && how === "walk0") z.warn = M2.KUI.walkWarn;
   const d = () => Math.hypot(m.x - z.x, m.y - CB.HIT_UP - z.y), out = z.r1 > z.r0, go = z.warn + (waveOf(z) * Math.max(0, out ? d() - 9 - z.r0 : z.r0 - d() - 9)) / Math.abs(z.r1 - z.r0);
-  const cue = Math.max(0, go - (TIMES ? TIMES.timesOf(z).near : 0.55)); let pressed = false, way = null, from = null, went = false;
+  const cue = Math.max(0, go - 0.55); let lit = null, pressed = false, way = null, from = null, went = false;
   for (let t = 0; t < z.warn + waveOf(z) + 0.4; t += DT) {
     for (const c of a.inst.mine) { c.hp = c.max; c.slow = 0; c.stun = 0; }
-    if (how === "jump" && !pressed && t >= cue + late) { pressed = true; AB.input(a, { jump: true }); }
+    if (z.near && lit == null) lit = t;
+    if (how === "jump" && !pressed && t >= (TIMES ? lit ?? Infinity : cue) + late) { pressed = true; AB.input(a, { jump: true }); }
     if (how === "mash" && t >= phase) AB.input(a, { jump: true });
     if (how.startsWith("walk") && !went && t >= late) { went = true; way = wayOut({ m, zones: [z], stand, speedAt: () => LB.speedOf(m.spd) }); if (way && way.r) { from = { x: m.x, y: m.y }; AB.input(a, { move: { x: way.u, y: way.v } }); } }
     if (from && Math.hypot(m.x - from.x, m.y - from.y) >= way.r) { from = null; AB.input(a, { move: null }); }

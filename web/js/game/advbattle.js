@@ -1476,6 +1476,7 @@ function zonesTick(a, h, events) {
   const m = me(a);
   for (const z of a.zones) {
     z.t += h;
+    if (!z.near && z.kind === "ring" && a.jumpOn && z.high === false && !z.shows && !z.hit && m && !m.fainted) { const s = RG.arrives(z, Math.hypot(m.x - z.x, m.y - HIT_UP - z.y), waveOf(z)); if (s != null && s <= RG.timesOf(z).near) { z.near = a.inst.time; events.push({ kind: "ring-near", move: z.move, first: !!z.first, foe: z.foe, wave: !z.gap }); } } // (Jump lights up, while it still warns if one stands close: ringcue.js)
     if (z.track && m && z.t < z.warn * 0.75 && z.kind === "line") { const u = unit(m.x - z.x, m.y - HIT_UP - z.y); z.dx = u.x; z.dy = u.y; } // (it follows the creature, then sets)
     if (z.t < z.warn) continue;
     const f = a.foes.find((o) => o.id === z.foe);
@@ -1516,7 +1517,6 @@ function zonesTick(a, h, events) {
     const waves = z.kind === "ring" || z.kind === "sweep";
     const over = z.kind === "ring" && a.jumpOn && z.high === false; // (a ring to jump: early or a little late will do)
     if (over && !z.shows && !z.hit && m && !m.fainted && !upOut(m) && !m.under) {
-      if (!z.near) { const s = RG.arrives(z, Math.hypot(m.x - z.x, m.y - HIT_UP - z.y), waveOf(z)); if (s != null && s <= RG.timesOf(z).near) { z.near = a.inst.time; events.push({ kind: "ring-near", move: z.move, first: !!z.first, foe: z.foe, wave: !z.gap }); } }
       const j = a.jump && a.jump.who === m && !a.jump.dash ? a.jump : null, on = z.t <= z.warn + waveOf(z) && inside(z, m, a) && !(a.high && z.cross === false && !HG.reaches(z.lv, z.onRamp, lvOf(a, m), HG.rampAt(a.high, m.x, m.y)));
       const got = RG.meets(z, a.inst.time, { touch: on, up: !!j, down: a.downAt && a.downAt.who === m ? a.inst.time - a.downAt.at : Infinity });
       if (got === "over" && !z.dodged) { z.dodged = true; events.push({ kind: "jump-dodge", move: z.move, x: m.x, y: m.y }); }
