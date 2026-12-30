@@ -553,6 +553,8 @@ function warmSoon(code) {
   const go = () => { if (studyLanguage() === code) { loadKnown(); dictionaries(code).catch(() => {}); } };
   const idle = typeof requestIdleCallback === "function" ? (fn) => requestIdleCallback(fn, { timeout: 4000 }) : (fn) => setTimeout(fn, 1500);
   setTimeout(() => idle(go), 1500);
+  // (then, well after the start: real sentences on this device for words that have none, for the reading checks)
+  setTimeout(() => { if (studyLanguage() === code) import("../review/sentencehunt.js").then((m) => m.huntSentences(code)).catch((e) => console.warn("No sentences looked for", e)); }, 20000);
 }
 if (typeof window !== "undefined") {
   window.addEventListener("tamkeen:onboarded", (e) => {

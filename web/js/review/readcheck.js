@@ -15,7 +15,8 @@
 //   4. every other word they know (remembered last time, first answered before today), the longest wait first: a learner
 //      whose cards are all young gets their share too (Chris, 2026-12-29: "I haven't gotten the 30%" in an entire run).
 // The sentence, in this order: where they met the word (the line they tapped it in, kept from the first tap), the
-// card's own sentence, then one the learner's AI writes (fetched ahead and kept: readcheckview.js).
+// card's own sentence, then a real one found on this device or one the learner's AI writes (both ahead of time and kept:
+// sentencehunt.js, readcheckview.js).
 //
 // How often: the reviewer's settings, Off / A few (one after every 15 cards) / More (one after every 6); A few unless
 // changed. (Prototype reading_share: a percentage the learner chooses instead; reading_schedule: a memory record of
@@ -58,7 +59,7 @@ export const checkDue = (answered, raw) => every(raw) > 0 && answered >= every(r
 export const bare = (text, lang) => (ARABIC_SCRIPT.has(lang) ? String(text || "").replace(MARKS, "") : String(text || ""));
 
 // ---------- the store ----------
-/** {words: {uid: rec}}. rec: s (sentence with ⟦ ⟧ round the word), src ("tap" or "ai"), tap (time of a tap not yet
+/** {words: {uid: rec}}. rec: s (sentence with ⟦ ⟧ round the word), src ("tap", "ai", or "found": sentencehunt.js), tap (time of a tap not yet
  * checked), taps, n (checks), ok (right), run (right in a row, or minus missed in a row), need, at (last check),
  * touched (last change), r (its reading record, prototype reading_schedule: every answer, readsched.js). */
 export const emptyStore = () => ({ words: {} });
@@ -73,7 +74,7 @@ export function readStore(raw) {
     if (!r || typeof r !== "object") continue;
     const num = (x) => (Number.isFinite(x) ? x : 0);
     const rec = { taps: num(r.taps), n: num(r.n), ok: num(r.ok), run: num(r.run), need: r.need === true, at: num(r.at), touched: num(r.touched) };
-    if (typeof r.s === "string" && r.s && r.s.length <= 600) { rec.s = r.s; rec.src = r.src === "ai" ? "ai" : "tap"; }
+    if (typeof r.s === "string" && r.s && r.s.length <= 600) { rec.s = r.s; rec.src = ["ai", "found"].includes(r.src) ? r.src : "tap"; }
     if (Number.isFinite(r.tap) && r.tap > 0) rec.tap = r.tap;
     if (typeof r.tr === "string" && r.tr.length <= 600) rec.tr = r.tr;
     const answers = (Array.isArray(r.r) ? r.r : []).filter((e) => Array.isArray(e) && e.length === 3 && e.every(Number.isFinite));
@@ -115,6 +116,17 @@ export function noteAiSentence(store, uid, sentence, translation = "", now = Dat
   if (rec.s && rec.src === "tap") return store;
   rec.s = String(sentence).slice(0, 600);
   rec.src = "ai";
+  rec.tr = String(translation || "").slice(0, 600);
+  rec.touched = now;
+  return store;
+}
+
+/** A real sentence found on this device for a word that has none (sentencehunt.js); one it has already stays. */
+export function noteFound(store, uid, sentence, translation = "", now = Date.now()) {
+  const rec = recOf(store, String(uid));
+  if (rec.s) return store;
+  rec.s = String(sentence).slice(0, 600);
+  rec.src = "found";
   rec.tr = String(translation || "").slice(0, 600);
   rec.touched = now;
   return store;
@@ -168,7 +180,7 @@ export function tapSentence(tokens, i, j = i, lang = "") {
 export function sentenceFor(v, rec) {
   if (rec && rec.s) {
     const p = litParts(rec.s, v.text);
-    if (p.marks.length) return { text: p.text, marks: p.marks, translation: rec.src === "ai" ? rec.tr || "" : "", src: rec.src };
+    if (p.marks.length) return { text: p.text, marks: p.marks, translation: rec.src !== "tap" ? rec.tr || "" : "", src: rec.src };
   }
   const own = String((v && v.sentence) || "");
   if (stripMarks(own).trim()) {
