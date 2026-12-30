@@ -18,7 +18,7 @@ export function drawHall(g, H, hall, s, now, want, { still = false, view = null 
   const img = (n) => want(fileOf(n)), x = Math.round(hall.x) - H.at[0], y = Math.round(hall.y) - H.at[1], t = !s ? -1 : s.st === "up" ? RISES.ends : s.t;
   const n = H.stages.length, k = stageOf(n, t), whole = k === n - 1, since = k ? t - stageAt(k, n - 1) : 9, jolt = !still && s && s.st !== "up" && since < 0.14 ? (since < 0.07 ? 1 : -1) : 0;
   const all = H.stages.map(img), i = all[k] || all[0], a = H.apron && img(H.apron.name); // (all asked for from the start: none is missing as it opens)
-  if (whole) drawLayers(g, H.layers, x, y, now, want, { under: true, still, view });
+  if (k > 0) drawLayers(g, H.layers, x, y, now, want, { under: true, still, view }); // (seen through whatever hole there is by now)
   if (i) g.drawImage(i, x + jolt, y);
   if (a) g.drawImage(a, x + H.apron.at[0], y + H.apron.at[1]);
   if (whole) drawLayers(g, H.layers, x, y, now, want, { still, view });

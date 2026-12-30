@@ -15,7 +15,7 @@
 //   look    colours of what is code: `crack` over the wall before it breaks, `spray` at every step, `dust` round it (a stair in one drawing), `drift` in the light for
 //           good (`rises`: it goes up), `beam` and `warm` the light, `blows` past the opening, `glow` its light on the dark place,
 //           `fills` the picture as one goes out, `glint` on the last step, `bright` how strong the light
-//           is, `sky`: the opening is a picture of the sky and no light lies over it
+//           is, `clean`: nothing falls down as it opens, `sky`: the opening is a picture of the sky and no light lies over it
 //   sounds  thud, last, roof (game.js sfx)
 export const EXITS = {
   /** The lake under High pass. */
@@ -40,6 +40,13 @@ EXITS.geode = {
   art: { chunk: "ice_chunk_", hall: { w: 544, h: 240, at: [269, 227], stages: ["geode_wall_shut", "geode_wall_1", "geode_wall_2", "geode_wall_3", "geode_wall_open"], apron: { name: "geode_apron", at: [165, 240] } } },
   look: { crack: ["#ffffff", "#8fd3ff"], spray: ["#8fd3ff", "#f68181", "#ffffff"], drift: ["#fdcbb0", "#8fd3ff"], rises: false, beam: "143, 211, 255", warm: "255, 244, 210", blows: null, glow: [190, 225, 255], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.3 },
   sounds: { thud: "ice_thud", last: "break_crystal", roof: "break_stone" },
+};
+/** The Marid's lamp: its mouth is in the back wall, shut by a lid that slides aside; steps up to it, clouds passing outside. */
+EXITS.lamp = {
+  on: "lampHall", mark: "lamp_stairs", lays: "temple_floor", shape: { wide: 3, half: 24, edges: [0, 8, 15, 22, 29, 36, 42, 47], n: 7, door: 46, flank: 1, narrow: 33, across: 51, there: true },
+  art: { chunk: "ice_chunk_", hall: { w: 544, h: 104, at: [273, 98], stages: ["lamp_wall_shut", "lamp_wall_1", "lamp_wall_2", "lamp_wall_3", "lamp_wall_open"], layers: [{ file: "adventure/things/lamp_sky.png", at: [250, 6], w: 46, h: 46, wide: 256, slide: 4, under: true }] } },
+  look: { spray: ["#f9c22b", "#e6904e", "#cd683d"], drift: ["#fbff86", "#fbb954"], rises: false, beam: "255, 244, 210", warm: "251, 185, 84", blows: null, glow: [255, 225, 170], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.3, clean: true },
+  sounds: { thud: "lava_thud", last: "lava_thud", roof: "lucky" },
 };
 /** The way out of a boss's place (a row of bossplaces.js PLACES) that rises, or null: it has none, or its switch is off. */
 export const exitOn = (a, row) => { const e = row && row.out && EXITS[row.out.exit]; return e && a[e.on] ? e : null; };

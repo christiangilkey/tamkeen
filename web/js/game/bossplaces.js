@@ -152,6 +152,7 @@ export const PLACES = {
     enter: "lamp", hail: 2.25, wakes: true,
     arena: { room: "lamp_heart", rows: 26, name: "Inside the lamp", plinth: true, light: "dim", air: false, calm: true, still: { storm: "well", rods: [], back: null } },
     out: { look: "spout_light", say: "The smoke is gone from the spout. Out with you!", button: "Out through the spout", dark: "#4c3e24", into: [0, -8] },
+    hall: { arena: { rows: 32, look: "lamp_hall" }, out: { exit: "lamp", stair: "The smoke is gone from the spout. Out with you!", climb: "Out through the spout" } }, // (prototype lamp_hall: the same floor, six rows more over it; the spout in the back wall, none at the side)
     road: { room: "tarn_road", rows: 24, from: "lamp", name: "The tarn road", hour: 6.6, say: "The storm is over. Two ways on.", sayOne: "The storm is over. The road goes on." },
   },
   // An ambush: no door at all. The fog closes in, and when it thins one stands on the same ground, and on its mirror image.
@@ -470,11 +471,11 @@ export const ROOMS = {
   },
   /** The Marid's lamp from inside: a round floor, plain in the middle where his rods come up; four pillars, each with its
    * fire, that stop a bolt; and the spout, up and away to the right, stopped with smoke (`gate`) till he is beaten. */
-  lamp_heart(cols, rows) {
-    const p = paper(cols, rows, "temple_wall"), cx = Math.floor(cols / 2) - 3, cy = Math.floor(rows / 2) + 1, rx = 15.6, ry = 10.6, gate = [];
+  lamp_heart(cols, rows, rand, from) {
+    const up = from && from.hall ? 6 : 0, p = paper(cols, rows, "temple_wall"), cx = Math.floor(cols / 2) - 3, cy = Math.floor((rows - up) / 2) + 1 + up, rx = 15.6, ry = 10.6, gate = [];
     const d = (x, y) => Math.hypot((x - cx) / rx, (y - cy) / ry);
     for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) if (d(x, y) < 1) p.set(x, y, d(x, y) > 0.8 && d(x, y) < 0.92 ? "court_flags" : "temple_floor");
-    for (let k = 0; k <= 11; k++) for (let h = 0; h < 4; h++) { // the spout: four tiles high, rising as it goes
+    if (!up) for (let k = 0; k <= 11; k++) for (let h = 0; h < 4; h++) { // the spout: four tiles high, rising as it goes
       const x = cx + 12 + k, y = cy - 4 - Math.floor(k * 0.55) + h;
       if (p.at(x, y) !== p.fill) continue;
       p.set(x, y, "temple_floor"); gate.push([x, y]);
@@ -484,7 +485,8 @@ export const ROOMS = {
       p.lights.push({ ...px(cx + dx + 0.5, cy + dy - 1), r: 54 });
     }
     close(p, cx - 3, cy + 2); // (side by side as they meet: a phone shows all of him, his head too)
-    return { p, gate, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx + 19, cy - 5), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
+    let top = 1; while (top < rows && p.at(cx, top) === p.fill) top++;
+    return { p, gate, ...(up ? { hall: { x: cx * T + 8, y: top * T } } : {}), land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: up ? px(cx, top + 1) : px(cx + 19, cy - 5), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
   },
   /** The Nasnas's marsh: the ground west of the half arch, as it is up there, and beside it the same ground again the other
    * way round, on an island in black water. `from`: {map, x, y} the tile the player stood on. The middle is cleared of

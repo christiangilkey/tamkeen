@@ -125,6 +125,8 @@ wait({ "adventure/things": "ice_hole ice_foot ice_step_a ice_step_b ice_step_c i
 wait({ "adventure/things": "crater_gap crater_foot crater_step_1 crater_step_2 crater_step_3 crater_step_4 crater_step_5 crater_step_6 crater_step_7 crater_step_8 crater_chunk_1 crater_chunk_2 crater_chunk_3 crater_chunk_4" }, ["lava_stairs"]);
 /** The Geode warden's hall (PixelLab, 2026-12-30): the wall in five stages, the ground before its steps, the floor. */
 wait({ "adventure/things": "geode_wall_shut geode_wall_1 geode_wall_2 geode_wall_3 geode_wall_open geode_apron", "battle/surface": "geode_floor" }, ["geode_hall"]);
+/** The Marid's lamp from inside (PixelLab, 2026-12-30; Chris's pick A): the wall in five stages, the sky behind its mouth, the floor. */
+wait({ "adventure/things": "lamp_wall_shut lamp_wall_1 lamp_wall_2 lamp_wall_3 lamp_wall_open lamp_sky", "battle/surface": "lamp_plate" }, ["lamp_hall"]);
 /** The Lost Steps' portal (PixelLab, 2026-12-30). */
 wait({ "adventure/things": "portal_arch portal_mist portal_shut portal_steps portal_wall_left portal_wall_right" }, ["adv_boss_places"]);
 /** The small kiln's fire (PixelLab, 2026-12-30). */

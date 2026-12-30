@@ -42,7 +42,7 @@ const FAM = {};
 for (const [fam, ids] of Object.entries({
   water: "shallows deep_water spring river_stones falls_pool current_s current_e rock_pool kelp_bed mineral_pool tarn_shallows still_pool black_water black_shallows flooded_floor hall_water bog_water bog_shallows ink_pool thin_stream seep_pool",
   hot: "lava coals", plant: "grass moss_grass marsh_moss forest_floor tall_grass flowers heather reed_bed glow_moss",
-  sand: "sand wet_sand snow red_sand ash parchment_floor", stone: "crystals geode_floor lamp_floor lamp_wall shingle cobbles broken_flags rubble cooled_crust slickrock worn_steps drain_grate roots ice crystal_floor",
+  sand: "sand wet_sand snow red_sand ash parchment_floor", stone: "crystals geode_floor lamp_plate lamp_floor lamp_wall shingle cobbles broken_flags rubble cooled_crust slickrock worn_steps drain_grate roots ice crystal_floor",
   raised: "high slate_shelf ore_rock cave_rock room_rock red_cave_wall", veil: "shadow",
 })) for (const id of ids.split(" ")) FAM[id] = fam;
 export const famOf = (id) => FAM[id] || "earth";
@@ -103,11 +103,11 @@ export const PAVED = new Set(["cobbles", "worn_steps", "broken_flags", "drain_gr
  * bosses' places there too (drawn as "cave_rock", an upright dark face, so it never looks like the high ground one can
  * climb). In a dungeon, a fort, the Archive, a village or a ruin it is built; Cíbola's canyon has cliffs of its own. */
 const BUILT_IN = new Set(["dungeon", "fortress", "village", "ruins"]), wildRock = (map) => !BUILT_IN.has(map.theme) && !map.canyon;
-const ROCK = { red_cave_wall: "red_cave_wall", dungeon_wall: "cave_rock" }, REAL = { cave_rock: "dungeon_wall", room_rock: "dungeon_wall", hall_water: "flooded_floor", bog_water: "black_water", bog_shallows: "black_shallows", marsh_moss: "grass", lamp_floor: "temple_floor", lamp_wall: "temple_wall", geode_floor: "cave_floor" };
+const ROCK = { red_cave_wall: "red_cave_wall", dungeon_wall: "cave_rock" }, REAL = { cave_rock: "dungeon_wall", room_rock: "dungeon_wall", hall_water: "flooded_floor", bog_water: "black_water", bog_shallows: "black_shallows", marsh_moss: "grass", lamp_floor: "temple_floor", lamp_wall: "temple_wall", geode_floor: "cave_floor", lamp_plate: "temple_floor" };
 /** What stands behind a name of this file's own. */
 export const realOf = (id) => REAL[id] || id;
 /** Inside the lamp nothing is laid in tiles: its floor and its wall are one picture (softrooms.js lampOver). */
-const LAMP = new Set(["lamp_floor", "lamp_wall"]);
+const LAMP = new Set(["lamp_floor", "lamp_plate", "lamp_wall"]);
 /** A natural cave: Echo mines, the Crystal grotto, the cave arena, the boss rooms in them. */
 export const isCave = (map) => map.theme === "cave";
 
@@ -265,7 +265,7 @@ export function texel(t, seed, x, y, frame, P) {
 export const SURFACES = new Set(["rubble", "scorched_floor", "ash", "cave_floor", "coals", "cooled_crust", "crystals", "dirt", "flowers", "forest_floor", "grass", "high", "ice", "lava", "moss_grass", "mud", "red_cave_floor", "red_cave_wall", "red_earth", "red_earth_pale", "red_sand",
   "river_bed", "river_stones", "roots", "sand", "shingle", "slickrock", "snow", "tall_grass", "wet_sand"]);
 const ONE = new Set(["flowers", "grass", "moss_grass", "lava_open", "lava_crust"]), CAVE = { high: "cave/high", cave_floor: "cave/cave_floor", cave_rock: "cave/cliff", cliff: "cave/cliff" }; // (ONE: drawn once; CAVE: natural caves have rock and floor of their own)
-const NAMED = { room_rock: ["cave/cave_wall", "cave/cave_wall_2"], marsh_moss: ["marsh_moss"], lamp_floor: ["brass_floor"], lamp_wall: ["brass_band"], geode_floor: ["geode_floor"] }; // (the bosses' rooms' own)
+const NAMED = { room_rock: ["cave/cave_wall", "cave/cave_wall_2"], marsh_moss: ["marsh_moss"], lamp_floor: ["brass_floor"], lamp_wall: ["brass_band"], geode_floor: ["geode_floor"], lamp_plate: ["lamp_plate"] }; // (the bosses' rooms' own)
 const GROUND_SET = "surface"; // (the folder of the set in use: another set of the same names is this one word)
 export const surfaceOf = (id, n = 1) => `battle/${GROUND_SET}/${id}${n > 1 ? `_${n}` : ""}.png`;
 /** Ground `id`'s large pictures ([first, second?]), or null: it has none. `cave`: in a natural cave. */
@@ -611,9 +611,9 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   function paler(img) { const d = data(img), c = canvas(img.width, img.height); for (let i = 0; i < d.data.length; i += 4) { const to = REED_TO[((d.data[i] << 16) | (d.data[i + 1] << 8) | d.data[i + 2]).toString(16).padStart(6, "0")]; if (to && d.data[i + 3]) { const k = parseInt(to, 16); d.data[i] = k >> 16; d.data[i + 1] = (k >> 8) & 255; d.data[i + 2] = k & 255; } } c.getContext("2d").putImageData(d, 0, 0); return c; }
   /** What a boss's own room has on its ground besides (softrooms.js), over a piece's pixels; and the reeds along the marsh. */
   function dressRooms(p, g, S, x0, y0, w, h, out) {
-    const lit = p.ids.indexOf("lamp_floor"), wall = p.ids.indexOf("lamp_wall"), moss = p.ids.indexOf("marsh_moss"); if (wall < 0 && moss < 0) return;
+    const lit = p.ids.includes("lamp_plate") ? p.ids.indexOf("lamp_plate") : p.ids.indexOf("lamp_floor"), wall = p.ids.indexOf("lamp_wall"), moss = p.ids.indexOf("marsh_moss"); if (wall < 0 && moss < 0) return;
     const at = (x, y) => g.low[(y - y0 + EDGE) * S + x - x0 + EDGE], put = (x, y, c) => { const o = ((y - y0) * w + x - x0) * 4; out[o] = c >> 16; out[o + 1] = (c >> 8) & 255; out[o + 2] = c & 255; out[o + 3] = 255; };
-    if (wall > 0 && (g.low.includes(wall) || (lit > 0 && g.low.includes(lit)))) lampOver(p.lamp || (p.lamp = lampRoom(p, map.rooms.find((r) => r.id === "lamp_heart"))), x0, y0, w, h, { floorTex: tex.lamp_floor.img, bandTex: tex.lamp_wall.img, mine: (x, y) => { const k = at(x, y); return k === wall || k === lit; }, put });
+    if (wall > 0 && (g.low.includes(wall) || (lit > 0 && g.low.includes(lit)))) lampOver(p.lamp || (p.lamp = lampRoom(p, map.rooms.find((r) => r.id === "lamp_heart"))), x0, y0, w, h, { floorTex: (tex.lamp_plate || tex.lamp_floor).img, bandTex: tex.lamp_wall.img, mine: (x, y) => { const k = at(x, y); return k === wall || k === lit; }, put });
     if (moss > 0 && g.low.includes(moss)) { const M = p.marsh || (p.marsh = marshRoom(p, map.rooms.find((r) => r.id === "marsh_twice"))); for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (at(x, y) === moss) { const o = ((y - y0) * w + x - x0) * 4, c = (out[o] << 16) | (out[o + 1] << 8) | out[o + 2], k = marshOver(M, x, y, c); if (k !== c) put(x, y, k); } }
   }
   function reedsOn(c, p, x0, y0, w, h) { tuftReeds(c, p, x0, y0, w, h); if (reeds && p.ids.includes("marsh_moss")) for (const q of reedsOf(p, map.rooms.find((r) => r.id === "marsh_twice"), x0, y0, w, h)) c.drawImage(reeds[q.n], q.x, q.y - reeds[q.n].height); }

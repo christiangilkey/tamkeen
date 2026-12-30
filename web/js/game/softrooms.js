@@ -15,6 +15,7 @@ export const ROOM_GROUND = {
   geode_hall: { ...ROCKY, crystal_floor: "crystals", glow_moss: "moss_grass", cave_floor: "geode_floor" }, // (the same room with the wall that opens: bossplaces.js `look`)
   marsh_twice: { black_water: "bog_water", black_shallows: "bog_shallows", grass: "marsh_moss", flowers: "marsh_moss", tall_grass: "marsh_moss", marsh: "marsh_moss" },
   marsh_road: { black_water: "bog_water", black_shallows: "bog_shallows" },
+  lamp_hall: { temple_wall: "lamp_wall", temple_floor: "lamp_plate", court_flags: "lamp_plate" }, // (with its mouth in the back wall)
   lamp_heart: { temple_wall: "lamp_wall", temple_floor: "lamp_floor", court_flags: "lamp_floor" },
 };
 /** Rows round a room that are its picture too (the band of its wall or its water: bossplaces.js PAD). */
@@ -32,6 +33,8 @@ const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v 
 
 // ---------- inside the lamp ----------
 /** Brass, dark to light: light and shade are steps up and down it. */
+/** The same in the hall with the mouth at the back: PixelLab's redder brass (`lamp_plate`), its wall in the shade under the drawn one. */
+const HALL = [0x2e222f, 0x6e2727, 0x9e4539, 0xcd683d, 0xe6904e, 0xfbb954, 0xfbff86], HALL_OF = new Map(HALL.map((c, i) => [c, i]));
 const BRASS = [0x2e222f, 0x4c3e24, 0x855341, 0xd4ac6a, 0xfbb954, 0xfbff86], STEP_OF = new Map(BRASS.map((c, i) => [c, i]));
 const SOFTEN = 11, FAR = 34, MARGIN = FAR + 1; // (how far the tiles' steps are rounded off, how far from the wall anything is asked, px)
 const RX = 15.6 * T, RY = 10.6 * T; // (the round floor, bossplaces.js lamp_heart)
@@ -40,10 +43,11 @@ const bell = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), p = 0.3989423
 const share = (x, k) => bell(((k + 1) * T - x - 0.5) / SOFTEN) - bell((k * T - x - 0.5) / SOFTEN);
 /** What the lamp's room is, worked out once a plan. `floor(x, y)`: is tile (x, y) floor? */
 export function lampRoom(plan, room) {
-  const { cols } = plan, at = plan.ids.indexOf("lamp_floor"), floor = (x, y) => x >= 0 && x < cols && y >= room.y0 && y < room.y1 && plan.low[y * cols + x] === at, rows = room.y1 - room.y0;
+  const hall = !!room.look, { cols } = plan, at = plan.ids.indexOf(hall ? "lamp_plate" : "lamp_floor"), floor = (x, y) => x >= 0 && x < cols && y >= room.y0 && y < room.y1 && plan.low[y * cols + x] === at, rows = room.y1 - room.y0;
   let n = 0, sx = 0, sy = 0, far = -1e9, spout = null;
   for (let y = room.y0; y < room.y1; y++) for (let x = 0; x < cols; x++) if (floor(x, y)) { n++; sx += x; sy += y; if (x - y > far) { far = x - y; spout = { x: x * T + 8, y: y * T + 8 }; } }
-  return { floor, spout, y0: room.y0, cx: (Math.floor(cols / 2) - 3 + 0.5) * T, cy: (room.y0 + Math.floor(rows / 2) + 1.5) * T, mx: (sx / Math.max(1, n) + 0.5) * T, my: (sy / Math.max(1, n) + 0.5) * T };
+  const up = hall ? rows - 26 : 0;
+  return { floor, hall, spout: hall ? null : spout, y0: room.y0, cx: (Math.floor(cols / 2) - 3 + 0.5) * T, cy: (room.y0 + up + Math.floor((rows - up) / 2) + 1.5) * T, mx: (sx / Math.max(1, n) + 0.5) * T, my: (sy / Math.max(1, n) + 0.5) * T };
 }
 /** The lamp over w x h px from (x0, y0): every pixel that is its floor or its wall (`mine(x, y)`), laid anew. `put(x, y, c)`. */
 export function lampOver(L, x0, y0, w, h, { floorTex, bandTex, mine, put }) {
@@ -73,17 +77,19 @@ export function lampOver(L, x0, y0, w, h, { floorTex, bandTex, mine, put }) {
     const i = (y + MARGIN) * W + x + MARGIN, inside = big[i], d = away(i, inside), b = bay(X, Y - L.y0); let c, step = 0;
     if (inside) {
       const round = Math.hypot((X - L.cx) / RX, (Y - L.cy) / RY) < 1.03, band = round && d >= 13 && d < 27;
-      c = round && ((d >= 12 && d < 13) || (d >= 27 && d < 28)) ? 0x4c3e24 : band ? texel(bandTex, X, Y - L.y0) : texel(floorTex, X, Y - L.y0);
+      if (L.hall) c = d >= 13 && d < 14 ? 0x9e4539 : texel(floorTex, X, Y - L.y0); // (one seam along its edge)
+      else c = round && ((d >= 12 && d < 13) || (d >= 27 && d < 28)) ? 0x4c3e24 : band ? texel(bandTex, X, Y - L.y0) : texel(floorTex, X, Y - L.y0);
       if (L.spout) { const g = 1 - Math.hypot(X - L.spout.x, (Y - L.spout.y) * 1.3) / 420; if (g > 0 && g ** 1.6 * 1.5 > b + 0.75) step++; }
       if (!round && d >= 3) step++;
       if (d < 9 && b < 1 - d / 9) step--;
       if (d < 3) step--;
     } else {
       const u = (Y - L.my) * 1.45, v = X - L.mx, rib = ((Math.atan2(u, v) / (2 * Math.PI)) * 56) % 1;
-      c = (rib < 0 ? rib + 1 : rib) < 0.07 || Math.floor(Math.hypot(u, v)) % 46 < 1 ? 0x2e222f : 0x4c3e24;
+      c = (rib < 0 ? rib + 1 : rib) < 0.07 || Math.floor(Math.hypot(u, v)) % 46 < 1 ? 0x2e222f : L.hall ? 0x6e2727 : 0x4c3e24;
       if (d < 5) step++; if (d < 12 && b < 1 - d / 12) step++;
     }
-    if (step && STEP_OF.has(c)) c = BRASS[Math.max(0, Math.min(BRASS.length - 1, STEP_OF.get(c) + step))];
+    const ramp = L.hall ? HALL : BRASS, of = L.hall ? HALL_OF : STEP_OF;
+    if (step && of.has(c)) c = ramp[Math.max(0, Math.min(ramp.length - 1, of.get(c) + step))];
     put(X, Y, c);
   }
 }

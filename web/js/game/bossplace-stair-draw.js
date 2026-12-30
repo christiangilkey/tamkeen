@@ -100,7 +100,7 @@ function shaft(g, s, x, day, L) {
 /** What flies about while they rise: pieces of roof, spray and snow at every step, the glint on the last. */
 function falls(g, s, t, x, pic, A, L) {
   const bits = [1, 2, 3, 4].map((k) => pic(A.chunk + k));
-  for (let i = 0; i < 9; i++) { // the roof comes down
+  for (let i = 0; i < (L.clean ? 0 : 9); i++) { // the roof comes down
     const at = RISES.roof + (roll(i, 5) % 100) / 400, u = t - at;
     if (u < 0) continue;
     const from = s.top - 30, to = s.top + 40 + (roll(i, 6) % 90), y = from + 210 * u * u, px = R(x - 40 + (roll(i, 7) % 80) + (i % 2 ? 1 : -1) * u * 16), im = bits[i % 4];
