@@ -1620,7 +1620,7 @@ export function runLiveBattle(setup, vocab) {
   /** Is this fight on the leviathan's island? */
   function onIsle() { const p = v.adv && v.adv.place; return !!(p && p.room && p.room.id === "isle"); }
   /** The island, or the ice staircase as it rises (only then: the walk up has the view of the fight again). */
-  function tallScene() { const s = v.adv && v.adv.place && v.adv.place.stair; return onIsle() || !!(s && s.st === "rises"); }
+  function tallScene() { const s = v.adv && v.adv.place && v.adv.place.stair; const p = v.adv && v.adv.place; return onIsle() || !!(s && s.st === "rises") || !!(p && p.hall && p.down && p.state === "enter"); }
   /** On the leviathan's island (prototype adv_leviathan_island) the view leans to where it is under the water, so that both are seen. */
   function isleEye() {
     const f = ((v.adv && v.adv.foes) || []).find((q) => q.show && q.show.tide && q.boss && !q.leaving && (q.show.isle || q.show.leap)); if (!f || !(v.adv.place && v.adv.place.room && v.adv.place.room.id === "isle")) return null;

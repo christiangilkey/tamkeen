@@ -64,6 +64,8 @@ export function plan({ spot, mid, y0, clear = [], free, reach, look = "ice" }) {
   for (const { s } of list.slice(0, 12)) if (reach(shut(s))(Math.floor(s.x / T), s.y / T - 1)) return s;
   return null;
 }
+/** One that has its place in the room's back wall (bossplace-hall-draw.js): `at` is the middle of its foot. */
+export function stands(at, look) { const S = shapeOf({ look }); return { look, x: at.x, y: at.y, top: at.y - S.edges[S.n], n: S.n }; }
 /** The tiles of the steps and of the first bit of floor in the opening, walkable whatever lies under them (snow, or the lake's edge). */
 export function walked(s) {
   const S = shapeOf(s), out = [], x0 = s.x / T - S.wide / 2;
@@ -126,6 +128,11 @@ export const climbS = () => ({ mid: LIGHT.fills, end: LIGHT.fills + LIGHT.out })
 export function climbAt(s, from, t) {
   const k = clamp01(t / LIGHT.walks), to = s.top - 26;
   return { x: from.x, y: from.y + (to - from.y) * k };
+}
+/** What it keeps to as a boss is named before a wall that is the way out: up to the wall and back to the creature, `u` 0 .. 1. */
+export function hallEye(hall, me, u) {
+  const k = Math.min(1, Math.max(0, Math.min(u, 1 - u)) * 3), e = k * k * (3 - 2 * k), to = { x: hall.x, y: hall.y - 70 };
+  return { x: me.x + (to.x - me.x) * e, y: me.y + (to.y - me.y) * e };
 }
 /** What the picture keeps to while they rise: from the creature to the foot, up with the steps, the opening, back to the creature. */
 export function eye(s, me) {

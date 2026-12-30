@@ -11,6 +11,7 @@ import { drawPost } from "./advsigns.js";
 import { calm } from "./daylight-ui.js";
 import { ENTER, CLIMB } from "./bossplaces.js";
 import { grabbed } from "./bossplace-grab.js";
+import { drawHall } from "./bossplace-hall-draw.js";
 import { drawStairs, stairFiles } from "./bossplace-stair-draw.js"; // (prototypes ice_stairs, lava_stairs)
 import { coolFiles, cooling } from "./bossplace-cool-draw.js";
 import { EXITS } from "./bossplace-exits.js";
@@ -144,6 +145,7 @@ function rimOf(img) {
 export function placeGround(g, p, now, want, me, adv = null) {
   if (p) lookGround(g, p, now, want, me);
   if (p && p.cooling) cooling(g, p.cooling, now, want); // (prototype lava_stairs)
+  if (p && p.hall && EXITS[p.hall.look].art.hall) drawHall(g, EXITS[p.hall.look].art.hall, p.hall, p.stair, now, want, { still: still() }); // (prototype geode_hall: the wall, shut or open; the staircase's own light and dust over it)
   if (p && p.stair) drawStairs(g, p.stair, now, want, adv); else if (p && p.stairSoon) { stairFiles(p.stairSoon).forEach(want); if (EXITS[p.stairSoon].cools) coolFiles().forEach(want); } // (its pictures are ready before the wall breaks)
   if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit) callsIn(g, p.mouth, now); if (p.enter !== "fall" && p.enter !== "upsteps") mouthLight(g, p.mouth, now); }
   if (!p || p.enter !== "fall" || p.crossed || !p.got) return;

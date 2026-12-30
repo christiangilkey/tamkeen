@@ -81,7 +81,7 @@ test("left while the lava cools, while they rise, or once they stand: they stand
 test("the lava is hard before the rim breaks; every moment can be drawn; every way out's row is whole and its pictures have their measures", () => {
   assert.ok(coolsAt(0, 0, 300) < coolsAt(150, 0, 300) && COLD_S < ST.RISES.quiet + ST.RISES.ends);
   const size = (f) => { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`; };
-  for (const [look, e] of Object.entries(EXITS)) {
+  for (const [look, e] of Object.entries(EXITS)) { if (e.art.hall) continue; // (its wall has a canvas and a test of its own: geodehall.test.mjs)
     const S = ST.shapeOf({ look }), dims = (f) => size(f).split("x").map(Number);
     for (const f of stairFiles(look)) { const [w, h] = dims(f); if (/chunk/.test(f)) assert.equal(size(f), "16x16"); else assert.ok(w >= 2 * S.half + 32 && w <= 160 && w % 2 === 0, `${f} ${w}`); if (e.art.steps && !/chunk/.test(f)) { assert.equal(size(f), size(stairFiles(look)[0]), `${f}: all on one canvas`); assert.ok(h >= e.art.at[1]); } }
     if (e.art.steps) for (const l of [e.art.steps, e.art.rows, S.edges.slice(1)]) assert.equal(l.length, S.n);

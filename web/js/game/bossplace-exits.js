@@ -33,6 +33,14 @@ export const EXITS = {
     sounds: { thud: "lava_thud", last: "break_stone", roof: "break_stone" },
   },
 };
+/** The Geode warden's hall: his back wall is the way out (bossplace-hall-draw.js). STAND-IN pictures, cut from the drawing of the open wall. */
+EXITS.geode = {
+  on: "geodeHall", mark: "geode_stairs", lays: "crystal_floor", shape: { wide: 4, half: 32, edges: [0, 17, 33, 47, 62, 73, 83, 93], n: 7, door: 120, flank: 1, narrow: 46 },
+  art: { chunk: "ice_chunk_", hall: { w: 544, h: 240, at: [272, 228], slide: 45, back: "geode_wall_back", left: "geode_wall_left", right: "geode_wall_right", beyond: "geode_wall_beyond",
+    steps: [1, 2, 3, 4, 5, 6, 7].map((k) => `geode_step_${k}`), rows: [[211, 227], [195, 210], [181, 194], [166, 180], [155, 165], [145, 154], [135, 144]] } },
+  look: { crack: ["#ffffff", "#8fd3ff"], spray: ["#8fd3ff", "#f68181", "#ffffff"], drift: ["#fdcbb0", "#8fd3ff"], rises: false, beam: "143, 211, 255", warm: "255, 244, 210", blows: null, glow: [190, 225, 255], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.3 },
+  sounds: { thud: "ice_thud", last: "break_crystal", roof: "break_stone" },
+};
 /** The way out of a boss's place (a row of bossplaces.js PLACES) that rises, or null: it has none, or its switch is off. */
 export const exitOn = (a, row) => { const e = row && row.out && EXITS[row.out.exit]; return e && a[e.on] ? e : null; };
 /** Every switch, for newArea. */

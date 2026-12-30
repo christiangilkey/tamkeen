@@ -35,7 +35,7 @@ test("every new level picture waits for a switch, or is on the list of today's l
 test("the switches are real and hidden, and with them off nothing of theirs is shown", () => {
   for (const f of [...waitingArt(), ...files.filter((x) => artSwitches(x))]) {
     assert.ok(!live.has(f), `${f}: a live picture may not be hidden`);
-    for (const id of artSwitches(f)) { assert.ok(PROTOTYPES[id], id); assert.equal(ON[id], true, id); }
+    for (const id of artSwitches(f)) { assert.ok(PROTOTYPES[id], id); if (PROTOTYPES[id].released !== false) assert.equal(ON[id], true, id); } // (`released: false`: said to wait, its pictures with it)
     assert.equal(artWaits(f), true, f);
   }
   for (const f of live) assert.equal(artWaits(f), false, f);
