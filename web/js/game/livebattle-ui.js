@@ -593,15 +593,18 @@ export function runLiveBattle(setup, vocab) {
 
   /** The words on a card ("Out of range") made smaller till all of them show: never cut off, and the card stays its size. */
   const saySizes = new Map(); // (each words' size once found, by them and their room: every new measure lays the whole page out again; anew when a font comes in)
+  const sayWide = new WeakMap(); // (the room itself, by the card's classes and those changes)
   const sayAsked = new WeakMap(); let sayRooms = 0; // (what was last fitted on each card, and how often the rooms have changed: asking the page for a width lays all of it out again, and a card that rests changes some 17 times a second. The owner, 2026-12-29: "extremely laggy for like 5 seconds")
   function sayFit(btn, cd) {
     const sub = cd.parentElement, said = sub && btn.classList.contains("says") ? `${cd.textContent}|${btn.className}|${sayRooms}` : "";
     if (sayAsked.get(cd) === said) return;
-    const wide = said ? sub.clientWidth : 0, text = said ? `${cd.textContent}|${wide}` : "";
+    const as = `${btn.className}|${sayRooms}`; let kept = sayWide.get(sub);
+    if (said && !(kept && kept.as === as)) { kept = { as, w: sub.clientWidth, h: sub.clientHeight }; if (kept.w) sayWide.set(sub, kept); }
+    const wide = said ? kept.w : 0, text = said ? `${cd.textContent}|${wide}` : "";
     if (said && !wide) sayAsked.delete(cd); else sayAsked.set(cd, said); // (not on screen yet: asked again)
     if (cd.dataset.fit === text) return; cd.dataset.fit = text; cd.style.cssText = "";
     if (!text || !wide) return;
-    const key = `${text}|${sub.clientHeight}`, had = saySizes.get(key);
+    const key = `${text}|${kept.h}`, had = saySizes.get(key);
     if (had !== undefined) { cd.style.cssText = had; return; }
     sayMeasure(sub, cd); saySizes.set(key, cd.style.cssText);
   }

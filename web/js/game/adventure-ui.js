@@ -13,6 +13,7 @@ import { t, uiLanguage } from "../i18n.js";
 import { studyLanguage } from "../languages.js";
 import { feature } from "../prototype.js";
 import { shownFile } from "./artgate.js";
+import { askLess } from "./askless.js";
 import { KEYS } from "./advminiboss.js";
 import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
@@ -823,11 +824,12 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   function placeLeave() {
     const qz = a.chosen && dock ? a.inst.quiz : null; // (prototype adv_card_moments)
     show(leave, qz && qz.version && qz.finish == null);
-    if (!leave.hidden) {
+    const ask = leaveAgain(`${leave.hidden}|${cancel.hidden}|${cancel.textContent}|${prog ? prog.side() : ""}|${canvas ? canvas.style.height : ""}|${!!dock}|${innerWidth}`) || (cancel.hidden && canCancel());
+    if (!leave.hidden && ask) {
       leave.style.top = `${Math.max(0, (canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight) - leave.offsetHeight - 6)}px`;
     }
     show(cancel, canCancel());
-    if (!cancel.hidden) { // (where "Step away" stands for a chest: at the picture's foot, or over the progress pop-up when that lies there)
+    if (!cancel.hidden && ask) { // (where "Step away" stands for a chest: at the picture's foot, or over the progress pop-up when that lies there)
       const box = prog && prog.side() && prog.side() !== "top" ? prog.box() : null;
       const foot = box ? box.top : canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
       cancel.style.top = `${Math.max(0, foot - cancel.offsetHeight - 6)}px`;
@@ -851,6 +853,9 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (NEW_BOSSES) sayBesideMap();
     if (PAPYRUS) sayUnderCard();
   }
+  /** What place() goes by, told without asking the page for a size. */
+  const placeFacts = () => [btn, say, relic, JUMPS ? jumpBtn : null, line].map((e) => (e ? `${e.hidden}${e.className}${e.textContent}` : "")).join("|") + `|${!!dock}|${prog ? prog.side() : ""}|${canvas ? canvas.style.height + canvas.style.width : ""}|${innerWidth}`;
+  const placeAgain = askLess(), leaveAgain = askLess();
   /** (prototype papyrus_cards) While an attack's card is open its small one stands over the creature's head: a line leaves it that
    *  place and stands at the picture's foot, beside Cancel. */
   function sayUnderCard() {
@@ -1071,7 +1076,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   function paint(v) {
     if (stopped || !v.adv) return;
     progress(v);
-    place();
+    if (placeAgain(placeFacts())) place(); // (its sizes laid the page out anew every frame: askless.js)
     if (a.place) skips.tick(); // (prototype adv_boss_places)
     placeLeave();
     if (backAt !== null && a.inst.time > backAt) { backAt = null; speak(t("Ready?"), 2400); }

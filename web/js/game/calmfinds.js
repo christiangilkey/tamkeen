@@ -39,7 +39,7 @@ const STYLE = `
 .cf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .live-wrap.stone .cf { left: var(--pic-x); width: var(--pic-w); height: calc(12 * var(--st)); top: min(calc(var(--frame-y) + var(--frame-h) - 5 * var(--st)), calc(100% - 12 * var(--st))); font-family: var(--fun-font); }
 .live-wrap.stone.rt-on .cf:not(.big) { width: calc(var(--pic-w) - 192px); } html:not([dir="rtl"]) .live-wrap.stone.rt-on .cf:not(.big) { left: calc(var(--pic-x) + 192px); }
-.live-wrap.stone:has(.lb-end:not([hidden])) .cf { display: none; }
+.live-wrap.stone.over.over .cf { display: none; }
 .live-wrap.stone .cf img { width: 32px; height: 32px; }
 .live-wrap.stone .cf :is(.cf-n, .cf-xp, .cf-words.bare) { text-shadow: 2px 0 #2e222f, -2px 0 #2e222f, 0 2px #2e222f, 0 -2px #2e222f, 2px 2px #2e222f, -2px 2px #2e222f, 2px -2px #2e222f, -2px -2px #2e222f; }
 .cf-pouch { position: relative; z-index: 1; flex: none; width: 24px; height: 28px; background: url("${findArt("pouch_small")}") 0 0 / 96px 28px no-repeat; image-rendering: pixelated; }

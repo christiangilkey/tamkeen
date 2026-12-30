@@ -643,7 +643,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     dock.remove();
     bar.remove();
     box.remove();
-    wrap.classList.remove("rp-on");
+    wrap.classList.remove("rp-on", "rp-done");
     if (!quiet) ended();
   }
   return { close: () => { if (!closed) handle.close(); }, reviewing: () => !closed,

@@ -350,6 +350,15 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   if (dock) { el.setAttribute("role", "region"); el.removeAttribute("aria-modal"); }  // (docked: a part of the game's page)
   const $ = (s) => el.querySelector(s);
   const card = $(".rv-card"), face = $(".rv-scroll"), actions = $(".rv-actions"), fx = $(".rv-fx"), panel = $(".rv-panel");
+  // The end screen in a game is told by class to the cards (rv-done) and, while it shows, to the game (rp-done): rules
+  // that looked for it with :has() made the browser work out the whole reviewer's styles anew at every change on a card,
+  // up to 50 ms each time on a phone, twenty times as a card turned (measured 2026-12-29).
+  const tellDone = () => {
+    const there = !!panel.querySelector(":scope > .rv-finish"), game = el.closest(".live-wrap");
+    if (el.classList.contains("rv-done") !== there) el.classList.toggle("rv-done", there);
+    if (game && game.classList.contains("rp-done") !== (there && !panel.hidden)) game.classList.toggle("rp-done", there && !panel.hidden);
+  };
+  if (dock && typeof MutationObserver === "function") new MutationObserver(tellDone).observe(panel, { childList: true, attributes: true, attributeFilter: ["hidden"] });
 
   // ----- the session -----
   let todo = [];            // words still to answer, in order; todo[0] is the card on the table
@@ -1971,6 +1980,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const entry = (id, name, own = false) => ({ id, name, own, ...by.get(id), on: id ? now.includes(id) : !now.length });
     const list = pickFolder ? [entry("", t("All words")), ...folders().filter((f) => by.has(f.uid) && folderShows(f, lang)).map((f) => entry(f.uid, f.name, true)), ...(by.has(NONE) ? [entry(NONE, t("Not in a folder"))] : [])] : [];
     const waiting = plan(words, cards, today, 1e9).fresh, [one, two] = forecast(all, cards, today, 2);
+    el.classList.add("rv-done"); // (before it is laid out)
     finishCard(panel, {
       canPlay, advice, empty, lang, folders: list, icon: keepGoing.icon,
       goal: part && { key: `${lang}/${today}/${part.kind}/${part.target}`, kind: part.kind, done: part.done, target: part.target },

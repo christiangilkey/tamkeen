@@ -13,6 +13,8 @@
 // forgets this rule is therefore covered by it. The cards beside the fight count while no card of a fight and no thing's
 // shield holds the world: their "All cards done", a practice question, a card nobody waits for any more.
 
+import { askLess } from "./askless.js";
+
 /** After the last window: the world stands still this long, so that nobody is hit while finding the place again (s). */
 export const SETTLE_S = 1;
 /** A window shorter than this (one that opens and closes by itself between two cards) needs no such moment (ms). */
@@ -58,7 +60,17 @@ export function looseCards(wrap, { cardOpen = false, sealed = false } = {}) {
 export function windowWatch(wrap, { body = () => [document.body, document.fullscreenElement].filter(Boolean), screen = () => ({ w: innerWidth, h: innerHeight }), styleOf } = {}) {
   const page = new Set();
   for (const b of body()) for (const el of b.children) if (el !== wrap && shown(el)) page.add(el);
-  let since = 0, until = 0, last = 0;
+  let since = 0, until = 0, last = 0, had = false;
+  // (whether a thing shows is a question that lays the page out: asked when a thing came, went or was put away or shown,
+  // and otherwise every sixth frame, a tenth of a second)
+  const again = askLess({ settle: 3, every: 6 }), told = (el) => `${el.hidden ? 1 : 0}${el.className || ""}${(el.style && el.style.display) || ""}`;
+  const facts = (o) => {
+    let k = `${o.cardOpen ? 1 : 0}${o.sealed ? 1 : 0}`;
+    for (const b of body()) for (const el of b.children) if (el !== wrap) k += `|${told(el)}`;
+    for (const el of wrap.querySelectorAll(WINDOW)) k += `/${told(el)}`;
+    const dock = wrap.querySelector(":scope > .rp-dock"), panel = dock && dock.querySelector(".rv-panel");
+    return k + (dock ? `+${told(dock)}` : "") + (panel ? `+${told(panel)}` : "");
+  };
   const up = (o) => {
     for (const b of body()) for (const el of b.children) {
       if (el === wrap || el.contains(wrap)) continue;
@@ -73,7 +85,8 @@ export function windowWatch(wrap, { body = () => [document.body, document.fullsc
       const back = last && now - last > AWAY_MS;
       last = now;
       if (o.over) { since = 0; until = 0; return { open: false, still: false }; } // (it has ended: its last pictures play)
-      const open = up(o);
+      if (back || again(facts(o))) had = up(o);
+      const open = had;
       if (open) since ||= now;
       else {
         if (since && now - since > BLINK_MS) until = now + SETTLE_S * 1000;

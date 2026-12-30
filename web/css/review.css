@@ -1177,22 +1177,22 @@ body.rv-open { overflow: hidden; }
    start side, the four meanings on the other, as tall as the box. (Not beside the farm: there the cards
    stand beside the game, as tall as the screen, below.) */
 @media (max-width: 899px) and (min-width: 560px) and (max-height: 480px) {
-  .live-wrap:not(:has(> .farmp)) .rp-check:not([hidden]) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: repeat(5, auto);
+  .live-wrap:not(.farm-wrap) .rp-check:not([hidden]) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: repeat(5, auto);
     gap: var(--s-4) var(--s-16); padding-inline: max(var(--s-12), env(safe-area-inset-left), env(safe-area-inset-right)); }
-  .live-wrap:not(:has(> .farmp)) .rp-check > * { grid-column: 1; align-self: center; }
-  .live-wrap:not(:has(> .farmp)) .rp-check > .rp-check-options, .live-wrap.rp-practising:not(:has(> .farmp)) .rp-check > .rp-check-options { grid-area: 1 / 2 / span 5; align-self: stretch; contain: size; grid-auto-rows: minmax(0, 1fr); gap: var(--s-4) var(--s-8); }
-  .live-wrap.rp-practising:not(:has(> .farmp)) .rp-check { min-height: 160px; }
+  .live-wrap:not(.farm-wrap) .rp-check > * { grid-column: 1; align-self: center; }
+  .live-wrap:not(.farm-wrap) .rp-check > .rp-check-options, .live-wrap.rp-practising:not(.farm-wrap) .rp-check > .rp-check-options { grid-area: 1 / 2 / span 5; align-self: stretch; contain: size; grid-auto-rows: minmax(0, 1fr); gap: var(--s-4) var(--s-8); }
+  .live-wrap.rp-practising:not(.farm-wrap) .rp-check { min-height: 160px; }
 }
 /* The farm on a phone on its side: under the game the cards had 170px and the farm's seeds were under
    them (its top row, field and seeds need about 270px). So the cards stand beside the game, the whole height, half the
    width (never under 360px), as on a computer; a practice round's box too. */
 @media (max-width: 899px) and (min-width: 560px) and (max-height: 480px) {
-  .live-wrap.rp-on:has(> .farmp) { flex-direction: row; }
-  .live-wrap.rp-on:has(> .farmp) > .farmp { flex: 1 1 0; height: 100%; }
-  .live-wrap.rp-on:has(> .farmp) > .rp-dock { flex: 0 0 max(50%, 360px); max-height: none; } /* (as wide as a phone held upright: the buttons' words fit) */
+  .live-wrap.rp-on.farm-wrap { flex-direction: row; }
+  .live-wrap.rp-on.farm-wrap > .farmp { flex: 1 1 0; height: 100%; }
+  .live-wrap.rp-on.farm-wrap > .rp-dock { flex: 0 0 max(50%, 360px); max-height: none; } /* (as wide as a phone held upright: the buttons' words fit) */
   /* (in that narrower farm the spot checks' meter left what the game is doing 43px of its row: it gets a row of its own) */
-  .live-wrap.rp-on:has(> .farmp) .farmp-foot .rp-bar { flex-wrap: wrap; }
-  .live-wrap.rp-on:has(> .farmp) .farmp-foot .rp-doing { flex: 1 1 100%; text-align: center; }
+  .live-wrap.rp-on.farm-wrap .farmp-foot .rp-bar { flex-wrap: wrap; }
+  .live-wrap.rp-on.farm-wrap .farmp-foot .rp-doing { flex: 1 1 100%; text-align: center; }
 }
 /* "Get more words" in the app's plain look (review/morewords.js look "plain": the Review banner's Get words on the Vocab
    page): the same two ways as the game's box, as full-width rows */
@@ -1345,7 +1345,7 @@ body.rv-open { overflow: hidden; }
 .fight-back-x { min-width: 48px; background: var(--surface); }
 
 /* All cards done, in a game (review/finishcard.js): one papyrus card with the ways on, the fight above it */
-.rv-docked .rv-panel:has(> .rv-finish) { width: 100%; max-width: 520px; animation: none; padding: 0 var(--s-4) max(var(--s-4), env(safe-area-inset-bottom)); box-sizing: border-box; }
+.rv-docked.rv-done .rv-panel { width: 100%; max-width: 520px; animation: none; padding: 0 var(--s-4) max(var(--s-4), env(safe-area-inset-bottom)); box-sizing: border-box; }
 .rv-panel .rv-finish { position: relative; isolation: isolate; flex: 1 1 auto; min-height: 0; max-height: 420px; box-sizing: border-box; display: flex; flex-direction: column; padding: 20px; color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; }
 .rv-finish .rvf-paper { position: absolute; z-index: -1; inset: 0; background: center / 100% 100% no-repeat var(--papyrus); clip-path: var(--px-step); image-rendering: pixelated; }
 .rv-finish.drawn .rvf-paper { background-color: transparent; clip-path: none; }
@@ -1371,9 +1371,9 @@ body.rv-open { overflow: hidden; }
 .rv-finish .rvf-link:hover:not(:disabled) { background: none; text-decoration-thickness: 2px; }
 /* (the card reaches up over the reviewer's own top row, which has nothing to say meanwhile) */
 .rv-panel .rv-finish { margin-top: calc(-1 * var(--s-48)); max-height: 480px; }
-.rv-docked .rv-stage:has(.rv-finish) { z-index: 3; }
-.rv-docked:has(.rv-finish) .rv-top { visibility: hidden; }
-.rv-docked .rv-panel:has(> .rv-finish) { overflow: visible; }
+.rv-docked.rv-done .rv-stage { z-index: 3; }
+.rv-docked.rv-done .rv-top { visibility: hidden; }
+.rv-docked.rv-done .rv-panel { overflow: visible; }
 .rv-finish:is([data-view="folders"], [data-view="find"], [data-view="words"]) .rvf-head h2 { font-size: var(--fs-16); }
 /* (the folders, then the words of one: rows on the straw itself; only the list scrolls, the button stays) */
 .rv-finish:is([data-view="folders"], [data-view="find"], [data-view="words"]) .rvf-body { overflow: hidden; gap: var(--s-8); padding-top: var(--s-8); }
@@ -1432,8 +1432,8 @@ body.rv-open { overflow: hidden; }
 .farmp-stage:has(> .lb-paused) .farmp-tray { visibility: hidden; }
 /* a short phone: the end screen takes what it needs from the pond or the farm above it, whose line has nothing to say meanwhile */
 @media (orientation: portrait) and (max-width: 899px) and (max-height: 700px) {
-  .live-wrap.rp-on:has(> :is(.fish, .farmp)) > .rp-dock:has(.rv-panel:not([hidden]) > .rv-finish) { flex: 0 0 352px; }
-  .live-wrap.rp-on:has(.rv-panel:not([hidden]) > .rv-finish) > :is(.fish, .farmp) .rp-bar { display: none; }
+  .live-wrap.rp-on.rp-done:is(.fish-wrap, .farm-wrap) > .rp-dock.rp-dock.rp-dock { flex: 0 0 352px; }
+  .live-wrap.rp-on.rp-done.rp-done.rp-done > :is(.fish, .farmp) .rp-bar { display: none; }
 }
 .lb-paused > i { box-sizing: border-box; width: 14px; height: 16px; border: solid var(--papyrus-name); border-width: 0 5px; }
 .lb-arena:has(> .lb-paused) > .card-cancel { display: none; } /* (the card's own ways lead on) */
