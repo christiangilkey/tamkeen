@@ -7,6 +7,8 @@ import * as A from "../../web/js/game/adventure.js";
 import * as PL from "../../web/js/game/bossplaces.js";
 import * as ST from "../../web/js/game/bossplace-stair.js";
 import * as RS from "../../web/js/game/advresume.js";
+import { WITNESS_TUNE } from "../../web/js/game/advboss-moves.js";
+import { tried } from "../../tools/game_sim/walkout.mjs";
 import { EXITS } from "../../web/js/game/bossplace-exits.js";
 import { drawHall, hallFiles, stageOf } from "../../web/js/game/bossplace-hall-draw.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
@@ -24,10 +26,11 @@ function toFight(a) {
 }
 const beat = (a) => { const g = boss(a), ev = [], fin = a.finish; a.finish = false; for (let k = 0; k < 5 && boss(a); k++) AB.hurtFoe(a, g, g.max * 90, ev, { self: k > 0 }); a.finish = fin; assert.equal(a.place.state, "won"); for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; } };
 
-test("the floor he is fought on is the very same with the wall and without it", () => {
+test("the floor and its posts are the very same with the wall and without it; he stands 48 px lower, one comes in below him, his stones about him", () => {
   for (const seed of [1, 5, 9]) {
     const cut = (o) => { const a = make(seed, o), p = a.place.arena.p, gate = new Set((a.place.arena.gate || []).map(([x, y]) => y * p.cols + x)), all = p.adv.map((g, i) => [i, g]).filter(([i, g]) => g !== p.fill && !gate.has(i)) /* (the side spout: stopped up through the whole fight) */, y0 = Math.floor(all[0][0] / p.cols); return { ground: all.map(([i, g]) => `${i - y0 * p.cols}${g}`).join(), posts: p.props.filter((q) => q.id === "carved_post").map((q) => [q.x, q.y - y0]) , land: a.place.arena.land.y - y0 * T, boss: a.place.arena.boss.y - y0 * T }; };
-    const on = cut({}), off = cut({ testigoHall: false }); assert.equal(on.ground, off.ground); assert.deepEqual([on.posts, on.land, on.boss], [off.posts, off.land, off.boss]);
+    const on = cut({}), off = cut({ testigoHall: false }); assert.equal(on.ground, off.ground); assert.deepEqual([on.posts, on.land, on.boss], [off.posts, off.land + 48, off.boss + 48]);
+    const a = make(seed); toFight(a); const h = a.place.hall || AB.view(a).adv.place.hall, f = boss(a); assert.equal(f.home.y - h.y, 184); assert.equal(a.things.filter((t) => t.slab).length, 4); assert.ok(h.y + 272 - (f.home.y + WITNESS_TUNE.roam) > 60, "room below him, wherever he walks");
   }
 });
 test("shut all through the fight and nobody passes; beaten, it opens over the steps, one walks up and out, by tap, button or stick", () => {
@@ -57,4 +60,8 @@ test("once the dark has lifted the shut wall is looked at, then the fight begins
   const time = (o) => { const a = make(4); Object.assign(a, o); const w = a.things.find((t) => t.kind === "waystone"), m = me(a); a.foes = []; Object.assign(m, { x: w.x, y: w.y + 26 }); a.seal = { thing: w.id, kind: "waystone", letters: 0, ...A.newSeal(1, 0) }; AB.sealAnswer(a, {}, (clock += 9000)); a.seal = null; walkIn(a); let t = 0, in0 = 0; for (let k = 0; k < 400 && a.place.state !== "arena"; k++) { AB.step(a, DT); if (a.place.down) in0 += DT; t += DT; } assert.equal(a.place.state, "arena"); return in0; };
   const long = time({}), calm = time({ stillPicture: true }); assert.ok(Math.abs(long - calm - ST.HALL_LOOK) < 0.15, `${long} ${calm}`);
   const hall = { x: 500, y: 300, look: "geode" }, mine = { x: 480, y: 500 }; assert.deepEqual(ST.hallEye(hall, mine, 0), mine); assert.deepEqual(ST.hallEye(hall, mine, 1), mine); assert.equal(ST.hallEye(hall, mine, 0.5).x, 500);
+});
+test("below him, between him and the court's edge, every attack can be walked out of, jump or not", () => {
+  const out = {}; for (let s = 1; s <= 4; s++) { const a = make(s, { jump: false, fairWarn: true }); toFight(a); tried(a, boss(a), 90, out, { start: s, reach: 100, only: (x, y, c) => y > c.y + 10 && Math.abs(x - c.x) < 70 }); }
+  assert.ok(Object.keys(out).length >= 5, Object.keys(out).join()); for (const [id, t] of Object.entries(out)) assert.ok(t.hit + t.shut <= Math.max(2, t.n * 0.06), `${id}: ${JSON.stringify(t)}`);
 });

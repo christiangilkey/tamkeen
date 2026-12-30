@@ -24,11 +24,12 @@ function toFight(a) {
 }
 const beat = (a) => { const g = boss(a), ev = [], fin = a.finish; a.finish = false; for (let k = 0; k < 5 && boss(a); k++) AB.hurtFoe(a, g, g.max * 90, ev, { self: k > 0 }); a.finish = fin; assert.equal(a.place.state, "won"); for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; } };
 
-test("the floor he is fought on is the very same with the wall and without it", () => {
-  for (const seed of [1, 5, 9]) {
-    const cut = (o) => { const a = make(seed, o), p = a.place.arena.p, all = p.adv.map((g, i) => [i, g]).filter(([, g]) => g !== p.fill), y0 = Math.floor(all[0][0] / p.cols); return { ground: all.map(([i, g]) => `${i - y0 * p.cols}${g}`).join(), geodes: p.props.filter((q) => q.id === "geode").map((q) => [q.x, q.y - y0]) , land: a.place.arena.land.y - y0 * T, boss: a.place.arena.boss.y - y0 * T }; };
-    const on = cut({}), off = cut({ geodeHall: false }); assert.equal(on.ground, off.ground); assert.deepEqual([on.geodes, on.land, on.boss], [off.geodes, off.land, off.boss]);
-  }
+test("the floor is the drawn ground's: the same on every map, 20 rows in one piece under the wall, the four geodes and he where they were", () => {
+  const cut = (seed, o) => { const a = make(seed, o), { p, hall, land, boss: b } = a.place.arena, y0 = hall ? hall.y / T : null; return { p, hall, y0, land, b, on: p.adv.map((g, i) => (g === p.fill ? null : i)).filter((i) => i != null), geodes: p.props.filter((q) => q.id === "geode").map((q) => [q.x - land.x / T, q.y - land.y / T]).join() }; };
+  const one = cut(1), rows = one.on.map((i) => Math.floor(i / one.p.cols) - one.y0); assert.equal(Math.min(...rows), 0); assert.equal(Math.max(...rows), 19); assert.equal(new Set(one.p.adv).size, 2);
+  for (const seed of [5, 9, 21]) assert.equal(cut(seed).on.join(), one.on.join());
+  const off = cut(1, { geodeHall: false }); assert.equal(one.geodes, off.geodes); assert.equal(one.land.y - one.b.y, off.land.y - off.b.y);
+  const G = EXITS.geode.art.hall.ground, x0 = one.hall.x + G.at[0]; for (const i of one.on) { const x = (i % one.p.cols) * T - x0; assert.ok(x >= 0 && x + T <= G.pieces[0].w, "all of it on the picture"); }
 });
 test("shut all through the fight and nobody passes; beaten, it opens over the steps, one walks up and out, by tap, button or stick", () => {
   for (const how of ["tap", "button", "stick"]) {
@@ -49,9 +50,9 @@ test("less movement: open at once; left while it opens: open when one comes back
 });
 test("its pictures are there, all on one canvas; it opens slowly and all the way, and every moment can be drawn", () => {
   const H = EXITS.geode.art.hall, size = (f) => { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-  for (const f of hallFiles(H)) assert.deepEqual(size(f), /join/.test(f) ? [44, 240] : /apron/.test(f) ? [208, 48] : [H.w, H.h], f);
+  for (const f of hallFiles(H)) assert.deepEqual(size(f), /join/.test(f) ? [44, 240] : /ground/.test(f) ? [640, 320] : [H.w, H.h], f);
   const how = ST.timesOf("geode"); let was = 0; for (let t = 0; t <= how.roof + 1e-9; t += 0.02) { const k = stageOf(H.stages.length, t, how); assert.ok(k === was || k === was + 1, "never a stage left out"); was = k; } assert.equal(stageOf(H.stages.length, -1, how), 0); assert.equal(stageOf(H.stages.length, how.roof, how), H.stages.length - 1);
-  for (const s of [null, ...Array.from({ length: 40 }, (_, i) => ({ st: "rises", t: i / 10 })), { st: "up" }]) { const n = []; drawHall({ drawImage: (f, ...q) => { assert.ok(q.every(Number.isInteger), `${f} ${q}`); n.push(f); } }, H, { x: 500, y: 300 }, s, 1234, (f) => f); assert.ok(n.length === 4 && /geode_wall/.test(n[0])); if (!s) assert.match(n[0], /shut/); if (s && s.st === "up") assert.match(n[0], /open/); }
+  for (const s of [null, ...Array.from({ length: 40 }, (_, i) => ({ st: "rises", t: i / 10 })), { st: "up" }]) { const n = []; drawHall({ drawImage: (f, ...q) => { assert.ok(q.every(Number.isInteger), `${f} ${q}`); n.push(f); } }, H, { x: 500, y: 300 }, s, 1234, (f) => f); assert.ok(n.length === 4 && /geode_ground/.test(n[0]) && /geode_wall/.test(n[1])); if (!s) assert.match(n[1], /shut/); if (s && s.st === "up") assert.match(n[1], /open/); }
 });
 test("once the dark has lifted the shut wall is looked at, then the fight begins; skipped, or with less movement, at once", () => {
   const time = (o) => { const a = make(4); Object.assign(a, o); const w = a.things.find((t) => t.kind === "waystone"), m = me(a); a.foes = []; Object.assign(m, { x: w.x, y: w.y + 26 }); a.seal = { thing: w.id, kind: "waystone", letters: 0, ...A.newSeal(1, 0) }; AB.sealAnswer(a, {}, (clock += 9000)); a.seal = null; walkIn(a); let t = 0, in0 = 0; for (let k = 0; k < 400 && a.place.state !== "arena"; k++) { AB.step(a, DT); if (a.place.down) in0 += DT; t += DT; } assert.equal(a.place.state, "arena"); return in0; };

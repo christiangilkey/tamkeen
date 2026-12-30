@@ -439,16 +439,29 @@ function close(p, x, y) {
 /** The rooms, each laid in the middle of the sheet's width. Spots are in the room's own px: `land` where one arrives, `boss`
  * where the boss stands, `out` his way out; on a road `fire`, `shop`, `chests` (where a chest brought along waits) and `forks`:
  * where the roads stand, for one, two, three or four of them. */
+/** (prototype geode_hall) The Geode warden's cave as it is drawn: one large ground (640 x 320, from 20 tiles left of the way
+ * out), so its edge is always the same. Each row's first and last tile of floor, from the middle: the crystals begin there. */
+const GEODE_ROWS = [[-4, 7], [-7, 10], [-10, 11], [-12, 12], [-14, 13], [-14, 14], [-15, 14], [-16, 15], [-16, 15], [-16, 16], [-16, 16], [-16, 16], [-16, 16], [-16, 15], [-15, 14], [-14, 14], [-13, 13], [-11, 12], [-9, 10], [-6, 9]];
+function drawnGeode(cols, rows) {
+  const p = paper(cols, rows, WALL), cx = Math.floor(cols / 2), top = 18, cy = top + 10;
+  GEODE_ROWS.forEach(([a, b], y) => { for (let x = a; x <= b; x++) p.set(cx + x, top + y, "cave_floor"); });
+  for (const [dx, dy] of [[-9, -4], [7, -4], [-9, 5], [7, 5]]) for (const up of [0, 1]) p.put("geode", cx + dx, cy + dy - up, { solid: true, flip: dx > 0 !== up > 0 });
+  for (const [dx, dy] of [[-9, -4], [7, -4], [-9, 5], [7, 5]]) p.lights.push({ ...px(cx + dx + 0.5, cy + dy - 1), r: 46 });
+  for (let k = 0; k < 18; k++) { const th = (k / 18) * 6.2832; p.lights.push({ ...px(cx + Math.cos(th) * 15.7, cy + Math.sin(th) * 10), r: 50 }); }
+  for (const dx of [-13, -7, 0, 7, 13]) for (const dy of [3, 9]) p.lights.push({ ...px(cx + dx, top - dy), r: 62 }); // (the crystals in the wall shine)
+  close(p, cx, cy + 4);
+  return { p, hall: { x: cx * T + T, y: top * T }, mid: px(cx, cy), land: px(cx, cy + 4), boss: px(cx, cy - 2), out: px(cx, top + 1) };
+}
 export const ROOMS = {
   /** The Geode warden's cave: an oval floor, plain and open in the middle, a ring of crystal round its edge that shines, so
    * the edge is always seen, and four great geodes standing in it. His crystals sprout in a straight line and stop at a
    * geode: that is the cover. They stand far enough apart for him, his marks and the lights he sheds between them. */
   geode_heart(cols, rows, rand, from) {
-    const up = from && from.hall ? 14 : 0, low = rows - up; // (prototype geode_hall: rows for its back wall; the floor below is the very same)
-    const p = paper(cols, rows, WALL), cx = Math.floor(cols / 2), cy = Math.floor(low / 2) + 1 + up, rx = 16.5, ry = low / 2 - 2.4;
+    if (from && from.hall) return drawnGeode(cols, rows);
+    const p = paper(cols, rows, WALL), cx = Math.floor(cols / 2), cy = Math.floor(rows / 2) + 1, rx = 16.5, ry = rows / 2 - 2.4;
     const a1 = rand() * 6.28, a2 = rand() * 6.28;
     const edge = (x, y) => { const th = Math.atan2((y - cy) / ry, (x - cx) / rx); return Math.hypot((x - cx) / rx, (y - cy) / ry) / (1 + 0.035 * Math.sin(3 * th + a1) + 0.025 * Math.sin(5 * th + a2)); }; // (1: the wall)
-    for (let y = 1 + up; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) {
+    for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) {
       const d = edge(x, y);
       if (d < 1) p.set(x, y, d > 0.84 ? "crystal_floor" : "cave_floor");
     }
@@ -461,20 +474,19 @@ export const ROOMS = {
       p.put("geode", cx + dx, cy + dy - 1, { solid: true, flip: dx < 0 });
       p.lights.push({ ...px(cx + dx + 0.5, cy + dy - 1), r: 46 });
     }
-    const grown = []; let edgeAt = 1; while (edgeAt < rows && p.at(cx, edgeAt) === WALL) edgeAt++; // (the floor's first row, in the middle: there the wall stands)
-    for (let x = 2; x < cols - 2; x++) for (let y = 1 + up; y < rows - 2; y++) { // what grows on the wall over the floor: on the wall's own tiles, so it takes no ground
+    const grown = [];
+    for (let x = 2; x < cols - 2; x++) for (let y = 1; y < rows - 2; y++) { // what grows on the wall over the floor: on the wall's own tiles, so it takes no ground
       if (p.at(x, y) !== WALL || p.at(x, y + 1) === WALL || Math.abs(x - cx) < 3) continue;
-      const r = rand(); if (up && (y < edgeAt + 2 || Math.abs(x - cx) < 10)) continue; // (not before the wall, whose crystals are drawn, nor on its steps)
+      const r = rand();
       if (r >= 0.62) continue;
       if (grown.some(([gx, gy]) => Math.abs(gx - x) < 3 && Math.abs(gy - y) < 3)) continue; grown.push([x, y]); // (the new ones are wider than their tile: never one in another)
       p.put(r < 0.24 ? "stalactite" : r < 0.46 ? "glow_thread" : "singing_crystal", x, y, { solid: true });
     }
     for (let k = 0; k < 18; k++) { const th = (k / 18) * 6.2832; p.lights.push({ ...px(cx + Math.cos(th) * rx * 0.95, cy + Math.sin(th) * ry * 0.95), r: 50 }); }
-    if (up) for (const dx of [-13, -7, 0, 7, 13]) for (const dy of [3, 9]) p.lights.push({ ...px(cx + dx, edgeAt - dy), r: 62 }); // (the crystals in the wall shine)
     close(p, cx, cy + 4);
     let top = 1;
     while (top < rows && p.at(cx, top) === WALL) top++;
-    return { p, ...(up ? { hall: { x: cx * T + T, y: top * T }, mid: px(cx, cy) } : {}), land: px(cx, cy + 4), boss: px(cx, cy - 2), out: px(cx, top + 1) };
+    return { p, land: px(cx, cy + 4), boss: px(cx, cy - 2), out: px(cx, top + 1) };
   },
   /** The Marid's lamp from inside: a round floor, plain in the middle where his rods come up; four pillars, each with its
    * fire, that stop a bolt; and the spout, up and away to the right, stopped with smoke (`gate`) till he is beaten. */
@@ -674,12 +686,12 @@ export const ROOMS = {
   /** El Testigo's court: paving as wide as the court before the temple, cut into the canyon's rock, bare but for its corners. In the
    * back wall the old door, shut till it is beaten (`gate`). */
   witness_court(cols, rows, rand, from) {
-    const up = from && from.hall ? 6 : 0, p = paper(cols, rows, "dungeon_wall"), cx = Math.floor(cols / 2), cy = Math.floor((rows - up) / 2) + 2 + up, top = cy - 8, gate = [];
+    const up = from && from.hall ? 6 : 0, p = paper(cols, rows, "dungeon_wall"), cx = Math.floor(cols / 2), cy = Math.floor((rows - up) / 2) + 2 + up, top = cy - 8, gate = [], low = up ? 3 : 0; // (`low`: with the great door he stands further down, so that his statue never hides who walks to it)
     for (let y = top; y <= cy + 8; y++) for (let x = cx - 16; x <= cx + 15; x++) p.set(x, y, "court_flags");
     for (const [dx, dy] of [[-15, -7], [14, -7], [-15, 0], [14, 0], [-15, 7], [14, 7]]) p.put("carved_post", cx + dx, cy + dy, { solid: true });
     close(p, cx, cy + 4);
     if (!up) for (let y = top - 3; y < top; y++) for (let x = cx - 1; x <= cx + 1; x++) { p.set(x, y, "court_flags"); gate.push([x, y]); }
-    return { p, gate, door: null, ...(up ? { hall: { x: cx * T, y: top * T } } : { courtDoor: { x: cx * T + 8, y: top * T } }), land: px(cx + 4, cy + 4), boss: px(cx, cy), out: px(cx, up ? top + 1 : top - 1), mid: px(cx, cy), half: { x: 16 * T, y: 8.5 * T } };
+    return { p, gate, door: null, ...(up ? { hall: { x: cx * T, y: top * T } } : { courtDoor: { x: cx * T + 8, y: top * T } }), land: px(cx + 4, cy + 4 + low), boss: px(cx, cy + low), out: px(cx, up ? top + 1 : top - 1), mid: px(cx, cy), half: { x: 16 * T, y: 8.5 * T } };
   },
   /** The lake under High pass: a shore of snow in a cave, the dark water along its back, four pillars of ice to stand behind. */
   ice_lake(cols, rows, rand) {

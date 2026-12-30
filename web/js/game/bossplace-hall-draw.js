@@ -5,7 +5,8 @@
 //
 //   hall: { w, h, at: [x, y], stages, apron, layers }   all pictures but the apron on one canvas of w x h; `at`: the spot on it that
 //           lies on the foot of the steps; `stages`: shut, one or more on the way, open; `apron`: {name, at} the ground before it,
-//           on the same canvas; `joins`: [{name, at}], uprights that stand over the seams between a wall's pieces; `layers`: what moves over it or behind it (wall-layers.js), once it is open
+//           on the same canvas; `joins`: [{name, at}], uprights that stand over the seams between a wall's pieces; `layers`: what moves over it or behind it (wall-layers.js), once it is open;
+//           one with `always` from the start
 //   ground: { at: [x, y], pieces, open, layers }   the whole fighting ground as one large picture that carries the wall's stones and
 //           light on (Chris, 2026-12-30: the exit "has nothing to do with the boss room at all"), in one or more pieces: [{name,
 //           at, w, h}]. `at`: its upper left corner, counted from the foot of the steps. `open`: names in the same order for the
@@ -86,7 +87,7 @@ function scene(g, H, hall, s, now, want, { still, view, how }) {
   if (i) { const was = g.globalAlpha; if (fades) g.globalAlpha = was * lit; g.drawImage(i, x + (fades ? 0 : jolt), y); if (fades) g.globalAlpha = was; }
   for (const j of H.joins || []) { const q = img(j.name); if (q) g.drawImage(q, x + j.at[0], y + j.at[1]); }
   if (a) g.drawImage(a, x + H.apron.at[0], y + H.apron.at[1]);
-  if (whole) drawLayers(g, H.layers, x, y, now, want, { still, view });
+  drawLayers(g, whole ? H.layers : (H.layers || []).filter((l) => l.always), x, y, now, want, { still, view });
   if (s) comesUp(g, H, x, y, t, want);
   drawVeils(g, H, x, y, t, now, want, still);
 }

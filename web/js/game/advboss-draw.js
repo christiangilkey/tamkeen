@@ -46,7 +46,8 @@ export const hasRig = (f) => !!(f && f.show && RIGS[f.show.rig]);
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
 const clamp01 = (k) => Math.max(0, Math.min(1, k));
 
-export function rigDrawer({ ctx, want }) {
+export function rigDrawer({ ctx: screen, want }) {
+  let ctx = screen; // (behind() paints a whole body on a sheet of its own, to lay it down half see-through)
   const live = new Map();   // foe id -> { rig, at, key, target, limb, dir }
   const canvases = new WeakMap(), ART = artPlayer({ ctx, want }), MINI = feature("adv_mini_art") ? miniArt({ ctx, want, wantsCalm, puff: (...n) => puff(...n), ring: goRing, litOf }) : null; // (the mini bosses' drawn pictures)
   let dust = [];            // { x, y, dx, up, at, big }
@@ -56,6 +57,19 @@ export function rigDrawer({ ctx, want }) {
     return c;
   };
   const clear = new Map(); // (how see-through a stone of the court is: eased, so it never jumps)
+  let sheet = null;
+  /** A beaten boss that stays where it fell, with the player behind it (`w` x `h`: what it covers, from its foot up): drawn
+   * whole on a sheet, then laid down half see-through, so its parts never show through one another. */
+  function behind(t, w, h, me, now, draw) {
+    const c = clear.get(t.id) || { k: 1, at: now }, to = hides(t, w, h, me) ? 0.5 : 1;
+    c.k += Math.max(-1, Math.min(1, to - c.k)) * Math.min(1, Math.max(0, now - c.at) / 120); c.at = now; clear.set(t.id, c);
+    if (c.k > 0.98) { draw(); return; }
+    const m = screen.getTransform(), W = w + 80, H = h + 60, x0 = Math.round(t.x - W / 2), y0 = Math.round(t.y - H + 24), pw = Math.ceil(W * m.a), ph = Math.ceil(H * m.d);
+    fontOf(); sheet = sheet || document.createElement("canvas"); if (sheet.width !== pw || sheet.height !== ph) { sheet.width = pw; sheet.height = ph; }
+    const g = sheet.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pw, ph); g.setTransform(m.a, 0, 0, m.d, -x0 * m.a, -y0 * m.d); g.imageSmoothingEnabled = false;
+    ctx = g; try { draw(); } finally { ctx = screen; }
+    ctx.save(); ctx.globalAlpha *= c.k; ctx.drawImage(sheet, 0, 0, pw, ph, x0, y0, pw / m.a, ph / m.d); ctx.restore();
+  }
   let asked = false;
   const askAll = () => { if (!asked && DRAWN.witness) { asked = true; for (const f of bossArtFiles("witness")) want(f); } }; // (all at once as he comes up, so no attack's first picture is late)
   const blit = (p, x, y) => ctx.drawImage(canvasOf(p), Math.round(x) - p.px, Math.round(y) - p.py);
@@ -267,8 +281,9 @@ export function rigDrawer({ ctx, want }) {
       let rig = statues.get(t.id);
       if (!rig) { rig = newRig(RIGS.witness.def, { x: t.x, y: t.y, pose: "statue" }); statues.set(t.id, rig); }
       if (!t.from) slab(t);
-      paint(rig, RIGS.witness, { lit: false, turn: 0, bowed: !!t.peace, gold: t.peace ? { fl: 4, fr: 4 } : null });
-      if (t.peace) { cutLight(rig, { still: ["bl", "br", "fl", "fr"] }, 9, true); if (t.word) wordAt(t.word, t.x, t.y - 9, 50, 15, GOLD_LIT); } // (listened to: the last word stays on its chest)
+      const whole = () => { paint(rig, RIGS.witness, { lit: false, turn: 0, bowed: !!t.peace, gold: t.peace ? { fl: 4, fr: 4 } : null });
+      if (t.peace) { cutLight(rig, { still: ["bl", "br", "fl", "fr"] }, 9, true); if (t.word) wordAt(t.word, t.x, t.y - 9, 50, 15, GOLD_LIT); } }; // (listened to: the last word stays on its chest)
+      if (t.from) behind(t, 84, 112, v && v.me, now, whole); else whole();
     } },
     /** The figure at the temple's door as the way in to its own court (bossplaces.js stone_witness): an eye opens with every card;
      * then it gets up, walks off round the temple, and leaves its tracks. */
@@ -301,7 +316,8 @@ export function rigDrawer({ ctx, want }) {
     boss_rest: { layer: "things", draw(g, t, now, w, v) {
       const A = SCENES[t.rig] || RESTS[t.rig], img = DRAWN.witness && A && !(t.from && v && v.adv && v.adv.time < t.from) && want(t.more && A.rest ? A.rest : A.file);
       if (!img) return;
-      shade(t.x, t.y, t.rig === "mumbler" ? 44 : A.shade ?? 30, 6); ctx.save(); ctx.translate(Math.round(t.x), Math.round(t.y)); if (t.face > 0) ctx.scale(-1, 1); ctx.drawImage(img, (A.i ?? Math.max(0, t.i || 0)) * A.w, 0, A.w, A.h, -A.at[0], -A.at[1], A.w, A.h); ctx.restore();
+      shade(t.x, t.y, t.rig === "mumbler" ? 44 : A.shade ?? 30, 6); const pic = () => { ctx.save(); ctx.translate(Math.round(t.x), Math.round(t.y)); if (t.face > 0) ctx.scale(-1, 1); ctx.drawImage(img, (A.i ?? Math.max(0, t.i || 0)) * A.w, 0, A.w, A.h, -A.at[0], -A.at[1], A.w, A.h); ctx.restore(); };
+      if (A.hides) behind(t, A.hides[0], A.hides[1], v && v.me, now, pic); else pic();
       if (t.rig === "nasnas" && v && v.adv && v.adv.shine) v.adv.shine.push({ x: t.x, y: t.y - 14, r: 80, k: 0.5 }); // (two pale faces in a dark marsh)
     } },
     boss_plinth: { layer: "under", draw(g, t) { slab(t); } },
@@ -365,8 +381,9 @@ export function rigDrawer({ ctx, want }) {
   }
   let face = null;
   /** The player's own word, cut in the stone: made to fit, smaller when it is long, never cut off. `age`: s since it was read. */
+  const fontOf = () => { face = face || (typeof getComputedStyle === "function" && ctx.canvas && ctx.canvas.isConnected && getComputedStyle(ctx.canvas).fontFamily) || "sans-serif"; };
   function wordAt(word, x, y, w, h, hex, age = 9) {
-    face = face || (typeof getComputedStyle === "function" && ctx.canvas && ctx.canvas.isConnected && getComputedStyle(ctx.canvas).fontFamily) || "sans-serif";
+    fontOf();
     const say = String(word).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
     ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `700 ${h}px ${face}`;
     const k = Math.min(1, w / Math.max(1, ctx.measureText(say).width)) * (age < 0.3 && !wantsCalm() ? 1.6 - 2 * age : 1);

@@ -47,8 +47,8 @@ export function wayOut({ m, zones, stand, speedAt, coils = null, cues = [], b = 
 const groundOf = (a) => (x, y) => { const t = a.ground.terrainAt ? a.ground.terrainAt(a.map, x, y) : null; return t && t.speed ? t.speed : 1; };
 /** `secs` with this foe alone, adding to `out` {move: {n, hit, shut, need, warn, gap}}: warnings seen, players struck,
  * those with no straight way out at all, the furthest walk needed, the shortest warning, the rest after it lands.
- * `parts`: with a foe that is part of it (its `of`) left in. `reach`: how far from it they stand (30 to this). `cues`: with the area's own dangers left on. */
-export function tried(a, f, secs, out, { start = 1, reach = 86, cues = false, hp = null, parts = false } = {}) {
+ * `only`: (x, y, foe) where they may stand at all. `parts`: with a foe that is part of it (its `of`) left in. `reach`: how far from it they stand (30 to this). `cues`: with the area's own dangers left on. */
+export function tried(a, f, secs, out, { start = 1, reach = 86, cues = false, hp = null, parts = false, only = null } = {}) {
   const me = () => a.inst.mine[a.inst.me], m0 = me();
   a.foes = [f]; a.points = -1e9; if (!cues) a.hazard = null;
   const who = { type: m0.type, species: m0.species }, stand = (x, y) => a.ground.canStand(a.map, x, y, who), g = groundOf(a);
@@ -57,7 +57,7 @@ export function tried(a, f, secs, out, { start = 1, reach = 86, cues = false, hp
   const place = () => {
     for (let q = 0; q < 60; q++) {
       const c = mid(), ang = k * 2.399, r = 30 + (k % kinds) * 14, x = c.x + Math.cos(ang) * r, y = c.y + Math.sin(ang) * r; k++;
-      if (!stand(x, y) || compass.filter(([u, v], i) => i % 4 === 0 && stand(x + u * 24, y + v * 24)).length < 4) continue; // (not in a hole in the rocks)
+      if (!stand(x, y) || (only && !only(x, y, c)) || compass.filter(([u, v], i) => i % 4 === 0 && stand(x + u * 24, y + v * 24)).length < 4) continue; // (not in a hole in the rocks)
       AB.input(a, { move: null }); Object.assign(me(), { x, y, vx: 0, vy: 0 }); if (a.inst.ctl.me) Object.assign(a.inst.ctl.me, { dest: null, path: null });
       return;
     }

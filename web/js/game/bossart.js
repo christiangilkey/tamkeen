@@ -77,11 +77,12 @@ export function litOf(img, map = LIGHTER) {
 // ---------- how a boss comes and goes ----------
 /** One strip for both: played on as it comes (`in` s from the moment it wakes), backwards as it goes, beaten (over the share
  * `out` of its leaving; what is left then stays). Its first picture is what is there before and after: the Marid's lamp.
- * `calm`: with less movement asked for, only these. `spot`: that first picture stays on the ground for good (`boss_rest`). */
+ * `calm`: with less movement asked for, only these. `spot`: that first picture stays on the ground for good (`boss_rest`).
+ * `hides`: how wide and tall it lies there: half see-through while the player is behind it. */
 export const SCENES = {
-  marid: { file: "boss/marid_lamp/rise.png", w: 142, h: 127, at: [48, 124], frames: 12, in: 1.3, out: 0.7, calm: [0, 6, 11] },
-  mumbler: { file: "boss/mumbler_long/rise.png", rest: "boss/mumbler_long/rest.png", w: 212, h: 181, at: [116, 177], frames: 8, in: 1.1, out: 0.7, calm: [0, 4, 7] }, // (a grey heap that gets up, and lies down again; `rest`: with all four ears)
-  nasnas: { file: "boss/nasnas_reed/rise.png", w: 128, h: 128, at: [68, 125], frames: 7, in: 0.6, out: 0.8, calm: [0, 3, 6] }, // (two half faces in the marsh, side by side, that come up out of it, and sink back; done as its halves part)
+  marid: { hides: [64, 34], file: "boss/marid_lamp/rise.png", w: 142, h: 127, at: [48, 124], frames: 12, in: 1.3, out: 0.7, calm: [0, 6, 11] },
+  mumbler: { hides: [136, 39], file: "boss/mumbler_long/rise.png", rest: "boss/mumbler_long/rest.png", w: 212, h: 181, at: [116, 177], frames: 8, in: 1.1, out: 0.7, calm: [0, 4, 7] }, // (a grey heap that gets up, and lies down again; `rest`: with all four ears)
+  nasnas: { hides: [88, 48], file: "boss/nasnas_reed/rise.png", w: 128, h: 128, at: [68, 125], frames: 7, in: 0.6, out: 0.8, calm: [0, 3, 6] }, // (two half faces in the marsh, side by side, that come up out of it, and sink back; done as its halves part)
 };
 /** What else lies where one fell: Static, who comes apart (the heap with its wheel, his pieces, those smashed, the spark asleep). */
 export const RESTS = {
