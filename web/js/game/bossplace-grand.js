@@ -8,7 +8,7 @@ export const GRAND = {
   silat: { enter: "willow", tall: 150, way: { look: "big_willow", room: [6, 4], solid: rows(4, 0, -1, -2) } },
   nasnas: { enter: "archway", tall: 136, stones: true, way: { look: "big_arch", wide: 0, room: [6, 3], solid: rows(5, 0, -1), ready: "Walk in when you're ready.", go: "Walk in" } },
   static: { enter: "keep", tall: 130, way: { look: "big_keep", room: [4, 5], solid: rows(4, 0, -1, -2, -3, -4, -5) } },
-  ifrit: { enter: "volcano", tall: 60, big: true, way: {} },
+  ifrit: { enter: "volcano", tall: 250, big: true, way: {} },
 };
 /** The volcano (Chris, 2026-12-30: "It should be more epic looking, and you should be able to walk up a path to get to it"): its picture's
  * foot, the middle of the stair's lowest edge, lies `foot` px above the way in's own row, behind the lava one cools. solid: how far it

@@ -945,7 +945,7 @@ function lake(a, way) {
 }
 /** (prototype grand_ways) The volcano, lava before its foot, and the stair up it that one walks: on ground far from the start where it cuts
  * nothing off and stands on nothing one could want. No such place: false, and the small crater as ever. */
-function volcano(a, way) {
+function volcano(a, way, lair = () => false) {
   const p = a.place, V = GR.VOLCANO, map = a.map, cols = map.cols, end = p.h0 / T, G = map.advTiles || map.tiles, tall = V.solid.length, high = a.high && a.high.level, hz = a.hazard && a.hazard.parts && a.hazard.parts.vents;
   const loose = (q) => (q.kind ? q.kind === "satchel" : !(q.guard || q.guardian || q.show || q.of || q.hidden)), light = [...a.things.filter((t) => t !== way && loose(t)), ...a.foes.filter(loose)]; // (a satchel, an ordinary foe: moved beside it)
   const others = [...a.things.filter((t) => t !== way && !loose(t)), ...a.things.flatMap((t) => [...(t.marks || []), ...(t.patches || [])]), ...a.foes.filter((f) => !loose(f)), a.inst.starts.me], marks = (map.props || []).filter((q) => q.landmark || (q.adv && AREA_PROPS[q.adv] && AREA_PROPS[q.adv].landmark));
@@ -954,8 +954,9 @@ function volcano(a, way) {
   for (let y = tall + V.bridge; y < end - 4; y++) for (let x = V.pool + 2; x < cols - V.pool - 2; x++) if (before[(y + 1) * cols + x] && F.far(x, y + 1) < Infinity) spots.push([x, y, F.far(x, y + 1)]);
   const most = Math.max(0, ...spots.map((s) => s[2])), good = (d) => (d >= 0.55 * most ? 1 : 0), near = (s) => Math.hypot(s[0] * T - way.x, s[1] * T - way.y); spots.sort((s, t) => good(t[2]) - good(s[2]) || near(s) - near(t));
   const pool = (tx, ty) => { const lava = [], rim = []; for (let y = ty - V.bridge - 1; y <= ty; y++) for (let x = tx - V.pool; x <= tx + V.pool; x++) { const d = Math.hypot((x - tx) / (V.pool - 0.6), (y - ty + 3.2) / 3); if (d < 1 && y < ty) lava.push([x, y]); else if (d < 1.3) rim.push([x, y]); } return { lava, rim }; };
-  let tries = 0;
+  const lairs = a.foes.filter(lair); let tries = 0;
   for (const [x, y] of spots) {
+    if (lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < LAIR || Math.hypot(q.x - x * T - 8, q.y - (y - 8) * T) < LAIR - 60)) continue;
     const top = y - V.bridge - tall, x0 = x - V.pool - 1, x1 = x + V.pool + 1, box = (q, m = 0) => { const v = Math.floor(q.y / T), k = y - V.bridge - 1 - v; if (v < top - m || v > y + m) return false; const [l, r] = k < 0 ? [-V.pool, V.pool] : V.solid[Math.max(0, Math.min(tall - 1, k - 1))]; return q.x > (x + l - m) * T && q.x < (x + r + 1 + m) * T; };
     if (others.some((q) => box(q, 1)) || marks.some((q) => q.y <= y + 5 && Array.from({ length: q.w || 1 }, (_, k) => k).some((k) => box({ x: (q.x + k) * T + 8, y: Math.min(q.y, y) * T + 8 }, 0.5)))) continue;
     let ok = true; const lv = high ? high[y * cols + x] : 0;
@@ -1059,7 +1060,7 @@ export function begin(a, boss, api) {
     if (gone.length) { map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * map.cols + q.x + k] = null; map.props = map.props.filter((q) => !gone.includes(q)); if (map.advProps) map.advProps = map.advProps.filter((q) => !gone.includes(q)); }
     a.things.push({ id: ++a.seq, kind: "stone_guide", ...a.place.guide.from, secret: true, open: false });
   }
-  if (row.way.at === "lava" && !(row.big && volcano(a, way))) { if (row.big) a.place.row = plain; lake(a, way); }
+  if (row.way.at === "lava" && !(row.big && volcano(a, way, api && api.lair))) { if (row.big) a.place.row = plain; lake(a, way); }
   if (row.enter === "stair") a.place.line = [{ x: way.x, y: way.y - 4 }, { x: way.x, y: way.y - 58 }];
   if (row.enter === "voice") a.place.line = [{ x: way.x, y: way.y }, { x: way.x, y: way.y - 40 }];
   if (GR.LANES[row.enter]) { a.place.line = [{ x: way.x, y: way.y }, { x: way.x, y: way.y - GR.LANES[row.enter].up }]; way.sortY = way.y; }
