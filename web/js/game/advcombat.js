@@ -10,8 +10,10 @@
 //     marked right or wrong the same blow lands and never misses. Only this pays what a beaten foe pays.
 //   - Left alone for FIN.wornS seconds it gets its breath back (FIN.breath of its health) and fights on.
 //   - The other worn-down foes close by (FIN.group px) go down with it, on the same card.
-//   - A guardian is worn down several times (FIN.breaks: shares of its health), each asking a few cards in a row, a blow
-//     a card; between them it fights on, no weaker.
+//   - A guardian is worn down several times (FIN.breaks: shares of its health), each asking a few finishing blows. Each
+//     blow is a press of its own and one card (Chris, 2026-12-29: "no move should be more than one card ever"): the hand is
+//     back between them and the guardian stays down, its time to get its breath back beginning anew with every blow. A blow
+//     that landed is kept if it does get up. Between its breaks it fights on, no weaker.
 // So a foe can never be beaten without a card, however hard it is hit and whatever hits it (a trap, fire, a Muffle).
 //
 // No screen code, and no import of advbattle.js (which calls these with `kit`, its own functions: beaten, use).
@@ -23,17 +25,15 @@ export const FIN = {
   breath: 0.5,        // ...and the health it has then
   group: 80,          // px: other worn-down foes this near the one finished go with it (0: each foe its own card)
   heavyCard: false,   // (a held attack asks a card too: one of the options measured)
-  // A finishing move's cards. One for every ordinary foe (the owner, 2026-12-24: "they are on their last hit, and that
+  // The blows a worn-down foe takes, one card each. One for every ordinary foe (the owner, 2026-12-24: "they are on their last hit, and that
   // will take a card"); before that a big one and a Fog-crowned one asked 2: bigCards: 2, crownCards: 2 puts it back.
   closeCards: 1, bigCards: 1, crownCards: 1,
   miniCards: 2,       // a mini boss
   breaks: [0.75, 0.5, 0.25, 0], // a guardian is worn down at these shares of its health
   // The cards that free attacks take out of a run, asked for here instead (the owner, 2026-12-24: "Chests and bosses, ask a
-  // few more, sure"). Without the finishing moves a chest asks 10 and a vault 15 (advchests.js CHEST_KINDS), as ever;
-  // breakCards: 3, chestCards: 10, vaultCards: 15 puts it back.
-  breakCards: 4,      // ...and each asks this many cards
-  chestCards: 13,     // a chest that costs letters (satchel, cloaked, big, cart), and the stall's shown item, priced as one
-  vaultCards: 20,     // a sealed vault, still the dearest
+  // few more, sure"). The chests ask one again since 2026-12-29 (adventure.js
+  // FIND_CARDS); breakCards: 3 puts the bosses back.
+  breakCards: 4,      // ...and each asks this many blows, one card each
   bossBreath: 0.08,   // a guardian left alone gets this share of its health back (never past the break before)
   // The blow, in seconds: the creature gathers itself, its move goes off, and the blow lands when the move hits, or at the
   // latest `hitS` after the card; the others of a group follow one by one, `beat` apart (never more than `allS` for them all).
@@ -56,7 +56,7 @@ export function lineOf(f, row) {
   const b = breaksOf(row);
   return Math.max(1, Math.round(f.max * b[Math.min(b.length - 1, f.brk || 0)]));
 }
-/** The cards its finishing move asks. */
+/** The finishing blows it takes, a press and a card each. */
 export const isBig = (row) => !!row && (row.hits || 0) >= (row.band === "far" ? 2 : 4);
 export const cardsOf = (f, row) => Math.max(1, Math.round(f.guardian ? (row && row.breakCards) || FIN.breakCards
   : row && row.mini ? row.breakCards || FIN.miniCards : Math.max(f.elite ? FIN.crownCards : 1, isBig(row) ? FIN.bigCards : 1, row && row.band === "close" && row.hits > 1 ? FIN.closeCards : 1)));
@@ -84,11 +84,13 @@ function wear(a, f, events) {
  * way). Returns true while it is worn. */
 export function wornTick(a, f, row, events) {
   if (!f.worn) return false;
+  if (a.inst.quiz && a.inst.quiz.finish === f.id) f.worn.until = Math.max(f.worn.until, a.inst.time + FIN.wornS); // (never while its card is open, also where the world goes on)
   if (a.inst.time < f.worn.until || (a.finishing && a.finishing.foes.includes(f.id))) return true;
   const got = f.worn.got;
   f.worn = null;
-  if (f.guardian) { const b = breaksOf(row), k = f.brk || 0; f.hp = Math.min(Math.round(f.max * (k ? b[k - 1] : 1)), f.hp + Math.round(f.max * FIN.bossBreath)); f.kept = got; } // (the cards answered at this break are kept)
+  if (f.guardian) { const b = breaksOf(row), k = f.brk || 0; f.hp = Math.min(Math.round(f.max * (k ? b[k - 1] : 1)), f.hp + Math.round(f.max * FIN.bossBreath)); }
   else f.hp = Math.max(f.hp, Math.round(f.max * FIN.breath));
+  f.kept = got; // (the blows landed are kept)
   f.nextAt = Math.max(f.nextAt, a.inst.time + 1);
   events.push({ kind: "foe-breath", foe: f.id, x: f.x, y: f.y });
   return false;
@@ -112,7 +114,7 @@ export function open(a, move, version, events, rowOf) {
   return true;
 }
 /** One real card answered for a finishing move (advbattle.js cardAnswer has checked it was looked at long enough and
- * counted it). More cards to go: a blow lands and the next card is open at once; the last: the finishing blow sets off. */
+ * counted it): the blow sets off, and no other card opens by itself. `part`: more blows to go, it stays down. */
 export function answered(a, rowOf) {
   const qz = a.inst.quiz, f = a.foes.find((x) => x.id === qz.finish);
   a.inst.quiz = null;
@@ -120,17 +122,11 @@ export function answered(a, rowOf) {
   if (f.kept) { f.worn.got = Math.max(f.worn.got, f.kept); f.kept = 0; }
   const need = cardsOf(f, rowOf(f)), got = ++f.worn.got;
   const events = [];
-  f.worn.until = Math.max(f.worn.until, a.inst.time + 3);
-  if (got < need) {
-    f.hurt = 0.3;
-    events.push({ kind: "finish-blow", foe: f.id, move: qz.move, got, need, x: f.x, y: f.y });
-    a.inst.quiz = { ...qz, got, need };
-    return events;
-  }
-  const m = a.inst.mine[a.inst.me];
-  const near = f.guardian || !(FIN.group > 0) ? [] : a.foes.filter((o) => o !== f && o.worn && !o.guardian && !o.leave && !o.hidden && dist(o, f) <= FIN.group && cardsOf(o, rowOf(o)) <= need); // (never one that asks more cards by itself)
+  f.worn.until = a.inst.time + FIN.wornS; // (its whole time anew: enough to walk back to it)
+  const m = a.inst.mine[a.inst.me], part = got < need;
+  const near = part || f.guardian || !(FIN.group > 0) ? [] : a.foes.filter((o) => o !== f && o.worn && !o.guardian && !o.leave && !o.hidden && dist(o, f) <= FIN.group && cardsOf(o, rowOf(o)) <= need); // (never one that asks more cards by itself)
   near.sort((p, q) => dist(p, f) - dist(q, f)); // (from the one hit outwards)
-  a.finishing = { foe: f.id, foes: [f.id, ...near.map((o) => o.id)], move: qz.move, version: qz.version, k: 0, at: a.inst.time, showAt: a.inst.time + FIN.windS, hitAt: a.inst.time + FIN.hitS };
+  a.finishing = { foe: f.id, foes: [f.id, ...near.map((o) => o.id)], move: qz.move, version: qz.version, k: 0, at: a.inst.time, showAt: a.inst.time + FIN.windS, hitAt: a.inst.time + FIN.hitS, ...(part ? { part: { got, need } } : {}) };
   for (const o of a.foes) if (!o.leave) o.nextAt = Math.max(o.nextAt, a.inst.time + FIN.mercy);
   if (m && !m.fainted) events.push({ kind: "finish-wind", move: qz.move, s: FIN.windS, guardian: !!f.guardian, x: m.x, y: m.y });
   return events;
@@ -148,6 +144,11 @@ export function finishTick(a, rowOf, kit, events) {
   while (!f && s.k < s.foes.length) { const id = s.foes[s.k++]; f = a.foes.find((o) => o.id === id && !o.leave && o.worn) || null; }
   if (s.k >= s.foes.length) a.finishing = null; else s.hitAt = a.inst.time + Math.min(FIN.beat, FIN.allS / (s.foes.length - 1));
   if (!f) return;
+  if (s.part) { // (it stays down, and the hand is back for the next blow)
+    f.hurt = 0.3;
+    events.push({ kind: "finish-blow", foe: f.id, move: s.move, ...s.part, x: f.x, y: f.y });
+    return;
+  }
   const row = rowOf(f), m = a.inst.mine[a.inst.me], more = f.guardian && (f.brk || 0) < breaksOf(row).length - 1; // (`more`: one of a guardian's openings, it isn't beaten yet)
   const d = m ? Math.max(1, dist(m, f)) : 1, dir = m ? { x: (f.x - m.x) / d, y: (f.y - m.y) / d } : { x: 1, y: 0 }; // (away from the creature)
   s.done = (s.done || 0) + 1;

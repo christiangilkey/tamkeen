@@ -6,12 +6,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SHOW, SMALL, TINT, cardShow, cardsBusy, artPx, besideOf, dealFrames, fanSpot, lastCard, newCardShow, placeOf, tintOf, turnAt, turnFrame, WORD_RISE, wordSpot } from "../../web/js/game/papyruscard.js";
+import { SHOW, SMALL, TINT, cardShow, cardsBusy, artPx, besideOf, dealFrames, fanSpot, newCardShow, placeOf, tintOf, turnAt, turnFrame, WORD_RISE, wordSpot } from "../../web/js/game/papyruscard.js";
 import { SHEET } from "../../web/js/game/cardsheet.js";
 import { GLOW, swapOf, tornAt } from "../../web/js/game/cardart.js";
 import { scaleOf, sheetOf } from "../../web/js/game/cardpaper.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
-import { CARD_FAST_MS } from "../../web/js/game/livebattle.js";
 
 const read = (f) => readFileSync(fileURLToPath(new URL(`../../${f}`, import.meta.url)), "utf8");
 const REVIEW = read("web/js/pages/review.js"), CARD = read("web/js/game/battlecard.js"), LIVE = read("web/js/game/livebattle-ui.js"), CSS = read("web/css/review.css");
@@ -56,8 +55,6 @@ test("from the marking to the attack: half a second at most, and exactly the sho
   show.open(); show.docked(null); show.in(card());
   await go(2000); show.turn(); await go(1500);
   const m = show.mark();
-  assert.equal(m.fast, false);
-  assert.equal(m.last, true);
   await go(SHOW.wait - 20);
   assert.equal(await settled(m.done), false, "still burning");
   await go(20);
@@ -65,31 +62,16 @@ test("from the marking to the attack: half a second at most, and exactly the sho
   show.close();
 });
 
-test("the time a word was looked at ends at the marking: the show never makes a quick answer count", async () => {
-  const { show, go } = stage();
-  show.open(); show.docked(null); show.in(card()); await go(500); show.turn(); await go(CARD_FAST_MS - 100);
-  const m = show.mark();
-  assert.equal(m.ms, CARD_FAST_MS - 100);
-  assert.equal(m.fast, true);
-  await go(SHOW.fade);
-  assert.equal(await settled(m.done), true);
-  assert.equal(show.on(), true, "the small card waits for the next one");
-  m.over(); show.close();
-  assert.match(CARD, /answer\(\{ remembered: !!ans\.remembered, word: ans\.word, ms: m\.ms \}\)/);
-});
-
 test("the attack goes off only after the show, once, and not when the cards are gone meanwhile", () => {
-  assert.match(CARD, /await m\.done;\n\s+if \(gone \|\| !answer\(/);
-  assert.match(CARD, /if \(show\) return told\(ans, show\.mark\(\)\);/);
+  assert.match(CARD, /if \(m\) await m\.done;\n\s+try \{ if \(!gone\) answer\(/);
   assert.match(CARD, /ended: \(\) => \{ gone = true;/);
 });
 
 test("the reviewer and the battle share one marking, and a new card starts a new one", async () => {
-  const { show, go } = stage({ quiz: { card: true, need: 2, got: 0 } });
+  const { show, go } = stage();
   show.open(); show.docked(null); show.in(card()); show.turn(); await go(3000);
   const m = show.mark("none");
   assert.equal(show.mark(), m);
-  assert.equal(m.last, false);
   assert.equal(cardsBusy(), true);
   await go(SHOW.shrink); m.over();
   assert.equal(cardsBusy(), false);
@@ -108,7 +90,7 @@ test("remembered and forgotten: nothing in the show knows the mark, and the revi
 });
 
 test("the Vocab screen, the pond and the farm: no card moves and no look are given, so the reviewer is as it was", () => {
-  assert.match(REVIEW, /first = "", cardMoves = null,\s*keepGoing = null, leaveTo = null, pickFolder = null \}\) \{/);
+  assert.match(REVIEW, /first = "", cardMoves = null,\s*keepGoing = null, leaveTo = null, pickFolder = null, count = null \}\) \{/);
   assert.doesNotMatch(read("web/js/pages/vocab.js"), /cardMoves|papyrus/);
   for (const f of ["web/js/game/fishing-ui.js", "web/js/game/farm-ui.js"]) { let s = ""; try { s = read(f); } catch { continue; } assert.doesNotMatch(s, /papyrus/); }
   const block = CSS.slice(CSS.indexOf("an attack's card as a papyrus card")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[^\n]*\*\//, "");
@@ -116,28 +98,18 @@ test("the Vocab screen, the pond and the farm: no card moves and no look are giv
     if (one.trim()) assert.match(m[1], /\.papyrus|\.pc-fly|\.pc-lift|\.pc-morph/, m[1].trim());
 });
 
-test("a finishing move's cards: a fan that grows, and only the last one lights them", async () => {
-  const st = stage({ quiz: { card: true, need: 3, got: 0 } }), { show, go } = st;
-  show.open(); show.docked(null);
-  for (let got = 0; got < 3; got++) {
-    st.set({ card: true, need: 3, got });
-    show.in(card()); await go(1000); show.turn(); await go(2000);
-    const m = show.mark();
-    assert.equal(m.last, got === 2);
-    await go(SHOW.shrink + (m.last ? 100 : 0));
-    const lit = st.paint().includes("#ffffff");
-    assert.equal(lit, m.last, `card ${got + 1}`);
-    if (m.last) await go(SHOW.wait);
-    m.over();
-  }
+test("every card is its move's only one: a boss's finishing blow lights it at once, whatever is still to come", async () => {
+  const st = stage({ quiz: { card: true, need: 4, got: 0 } }), { show, go } = st;
+  show.open(); show.docked(null); show.in(card()); await go(1000); show.turn(); await go(2000);
+  const m = show.mark();
+  await go(SHOW.shrink + 100);
+  assert.ok(st.paint().includes("#ffffff"));
+  await go(SHOW.wait); m.over();
   show.end(); // (the reviewer has gone; what is left of the fire burns on over the attack, then nothing is drawn)
   assert.equal(show.on(), true);
   await go(SHOW.light + SHOW.burn); st.paint();
   assert.equal(show.on(), false);
   assert.deepEqual([0, 1, 2].map((i) => fanSpot(i, 3).x), [-SMALL.apart, 0, SMALL.apart]);
-  assert.equal(lastCard({ need: 3, got: 1 }), false);
-  assert.equal(lastCard({ need: 3, got: 2 }), true);
-  assert.equal(lastCard({ card: true }), true);
   show.close();
 });
 
@@ -252,16 +224,14 @@ test("the cards start from any control as it stands: a flat button, or a leaning
 });
 
 test("a card laid down again is there to be seen: nothing of the last one's going stays on it", async () => {
-  const st = stage({ quiz: { card: true, need: 2, got: 0 } }), { show, go } = st, held = new Set();
+  const st = stage(), { show, go } = st, held = new Set();
   // (an animation that ends stays on the element, `fill: forwards`, until it is cancelled: as browsers do)
   const el = { ...card(), getBoundingClientRect: () => ({ left: 0, top: 400, width: 300, height: 300 }), style: {}, querySelector: () => null,
     animate(frames, o) { assert.equal(o.fill, "forwards"); let end; const a = { frames, finished: new Promise((r) => { end = r; }), finish: () => end(), cancel: () => { held.delete(a); } }; held.add(a); return a; } };
   const unseen = () => el.style.opacity === "0" || [...held].some((a) => a.frames[a.frames.length - 1].opacity === 0);
   show.open(); show.docked(null); show.in(el); await go(1000); show.turn(); await go(100);
-  const fast = show.mark(); assert.ok(fast.fast); for (const a of held) a.finish(); await go(600); await settled(fast.done); assert.ok(unseen()); fast.over();
-  show.in(el); assert.equal(unseen(), false, "marked too quickly: the next card");
   await go(500); show.turn(); await go(2000); const m = show.mark(); for (const a of held) a.finish(); await go(600); await settled(m.done); m.over();
-  st.set({ card: true, need: 2, got: 1 }); show.in(el); assert.equal(unseen(), false, "a finishing move's next card");
+  assert.ok(unseen()); show.in(el); assert.equal(unseen(), false, "the next card");
   show.end(); assert.equal(held.size, 0); show.close();
 });
 
@@ -311,7 +281,7 @@ test("an attack's first card is built out of sight in one frame and laid in the 
 
 test("the last card leaves: the battle has its screen back at once, and the dock its place again when it stays after all", () => {
   const src = read("web/js/game/papyruscard.js");
-  assert.match(src, /launch\(el, at\);\n\s+if \(m\.last\) soon\(\(\) => \{ if \(marked === m\) clear\(el\); \}\);/, "not for a card of several, which the next one follows");
+  assert.match(src, /launch\(el, at\);\n\s+soon\(\(\) => \{ if \(marked === m\) clear\(el\); \}\);/);
   assert.match(src, /wrap\.classList\.remove\("rp-on"\);/);
   assert.match(src, /if \(d\.isConnected\) wrap\.classList\.add\("rp-on"\);/);
   assert.match(src, /away\(false\); unclear\(\); \} r\(\);/, "once the engine has been told");

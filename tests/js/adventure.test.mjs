@@ -76,7 +76,7 @@ test("a run: foes roam and fight, letters drop, a satchel opens with letters and
   Object.assign(m, { x: sat.x, y: sat.y });
   assert.equal(AB.openSeal(a, sat.id).ok, true);
   assert.equal(AB.view(a).adv.shield, true, "the shield is up while the cards are open");
-  let ev = []; // (SATCHEL_CARDS cards: 10 since the owner's 2026-12-13 "chest should take 10 cards to open")
+  let ev = []; // (SATCHEL_CARDS: 1 since 2026-12-29)
   for (let k = 1; k <= A.SATCHEL_CARDS; k++) ev = AB.sealAnswer(a, { remembered: true }, Date.now() + 5000 + 3000 * k);
   assert.ok(ev.some((e) => e.kind === "satchel") && ev.some((e) => e.kind === "item"));
   assert.ok(a.run.letters < 999);
@@ -515,5 +515,5 @@ test("the run's line at the arena's foot never covers the hint cards, nor the bu
   // the button goes over the relic when both are up; placed again once the line's words and the buttons have changed
   assert.match(UI, /const over = relic\.hidden \? top : top - relic\.offsetHeight - 8;/);
   assert.match(UI, /btn\.style\.top = `\$\{Math\.max\(0, over - btn\.offsetHeight - 8\)\}px`/);
-  assert.match(UI, /CHUI\.buttonText\(near, adv\.letters\);\n[^\n]*\n    \}\n    place\(\);/);
+  assert.match(UI, /CHUI\.buttonText\(near, adv\.letters\)\)?;[\s\S]{0,1500}?\n    \}\n    place\(\);/);
 });

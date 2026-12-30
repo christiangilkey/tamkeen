@@ -274,3 +274,5 @@ Contraction
 Regular verb
 Irregular verb
 Verb, form {0}
+twice as hard
+normal hit

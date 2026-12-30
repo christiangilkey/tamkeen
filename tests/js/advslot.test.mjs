@@ -22,21 +22,22 @@ test("a line gives the slot to the button: at the picture's foot beside the two 
   assert.equal(spotFor({ now: "fight", free: 0, high: 44 }), "vine");
   assert.equal(spotFor({ now: "slot", free: 120, high: 44, wide: 220 }), "foot");
   assert.equal(spotFor({ now: "slot", free: 40, high: 44, wide: 220 }), "", "no room under the creature");
-  assert.match(SAY, /el\.dataset\.slot && !note\.told \? "slot" : "fight"/);
+  assert.match(SAY, /el\.dataset\.slot \? "slot" : "fight"/);
   assert.match(SAY, /\.lb-ground\.small:not\(\.none\), \.adv-relic/);
 });
 
-test("the ground: its name the first time only and beside no other line; its words on the stone after a tap", () => {
+test("the ground: its name the first time only and beside no other line; what it does once on the stone, then on the satchel's page", () => {
   assert.match(LB, /const first = !groundsSeen\.has\(tr\.id\) && !\(says && says\.up\(\)\);/);
-  assert.match(LB, /says\.tell\(gl\.dataset\.full, 5000\)/);
+  assert.match(LB, /!known\.includes\(tr\.id\) && quiet && !says\.up\(\) && !el\.dataset\.slot/, "what it does: once ever, with no foe near");
+  assert.match(read("js/game/advbag-ui.js"), /t\("The ground here: \{0\}", ground\)/, "after that on the satchel's page");
   assert.match(LB, /if \(!STONE\) box\.append\(tip\);/);
 });
 
-test("the relic is as small as the ground's square, 44 px to the thumb, its seconds over its picture", () => {
+test("the relic is as small as the ground's square, it takes no tap beyond what one sees and 4 px, its seconds over its picture", () => {
   const box = rule(".lb-arena > .adv-relic:is(button"), ground = rule(".lb-arena > .lb-ground {");
   assert.match(box, /width: calc\(8 \* var\(--st\)\); height: calc\(8 \* var\(--st\)\)/); assert.match(ground, /height: calc\(8 \* var\(--st\)\)/);
   assert.match(box, /inset-inline-end: calc\(3 \* var\(--st\)\); bottom: calc\(3 \* var\(--st\)\)/);
-  assert.match(rule(".adv-relic::after"), /width: 44px; height: 44px/);
+  assert.match(rule(".adv-relic::after"), /inset: calc\(0px - var\(--s-8\)\); clip-path: inset\(var\(--s-4\)\)/);
   assert.match(UI, /relic\.setAttribute\("aria-label", wait > 0/);
 });
 
@@ -46,4 +47,12 @@ test("the satchel: a button of its own at the bar's start, open after a find unt
   assert.match(UI, /sack\.classList\.remove\("new"\);\n\s*const m = openBag/);
   assert.match(UI, /prefers-reduced-motion: reduce\) \{ \.adv-sack\.new img \{ animation: none; \} \}/);
   for (const f of ["satchel", "satchel_open"]) { const png = readFileSync(new URL(`../../web/game-art/adventure/ui/${f}.png`, import.meta.url)); assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [16, 16]); }
+});
+
+test("in the window only the item's square and the small map take a tap; a tap anywhere else walks (the owner, 2026-12-29)", () => {
+  const off = CSS.match(/\.lb-arena > :is\(([^)]*)\) \{ pointer-events: none; \}/)[1].split(", ");
+  for (const c of [".lb-ground", ".lb-banner", ".adv-say", ".lb-walk"]) assert.ok(off.includes(c), c);
+  assert.match(rule(".st-say { position"), /pointer-events: none/);
+  assert.match(LB, /box\.setAttribute\("role", more && !STONE \? "button" : "status"\);/);
+  assert.doesNotMatch(CSS, /\.lb-ground::after/);
 });

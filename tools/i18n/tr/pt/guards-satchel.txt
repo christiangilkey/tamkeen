@@ -3,3 +3,11 @@
 65080933	Ache-a
 5ef10c6b	Está aberto
 4ba646a9	Faltam {0} letras: vença inimigos para achar mais
+44f9ad4c	O terreno aqui: {0}
+b6f5b71b	Responda um cartão e é seu.
+a5636dcf	Baú grande: responda um cartão
+4de1a279	Cofre: responda um cartão
+1b5b2a9c	Santuário das palavras: responda um cartão
+b6add0b9	Responda um cartão para quebrar os selos.
+582a7adb	A barraca: responda um cartão
+8fdbe743	Responda um cartão para devolver as palavras.

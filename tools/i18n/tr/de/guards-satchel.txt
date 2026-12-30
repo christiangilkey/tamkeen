@@ -3,3 +3,11 @@
 65080933	Finde ihn
 5ef10c6b	Offen
 4ba646a9	Noch {0} Buchstaben nötig: Besiege Gegner, um mehr zu finden
+44f9ad4c	Der Boden hier: {0}
+b6f5b71b	Beantworte eine Karte, und es gehört dir.
+a5636dcf	Große Truhe: Beantworte eine Karte
+4de1a279	Gewölbe: Beantworte eine Karte
+1b5b2a9c	Wortschrein: Beantworte eine Karte
+b6add0b9	Beantworte eine Karte, um die Siegel zu brechen.
+582a7adb	Der Stand: eine Karte beantworten
+8fdbe743	Beantworte eine Karte, um die Worte zurückzugeben.

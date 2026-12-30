@@ -102,6 +102,7 @@ export async function cardsWaiting() {
  *                       next one docked with it opens on that card (prototype cancel_card: cancelling is no way to look for
  *                       an easier one)
  *   look                optional: a class of the dock's, for a look of its own ("papyrus": review.css .rp-dock.papyrus)
+ *   count               optional () => {got, need}: the cards of the thing they open, on the reviewer's bar
  *   moves               optional {in, out, wait}: the game deals the cards in and takes them off (pages/review.js cardMoves); `wait()`: one is
  *                       still on its way in, and nothing on it can be pressed yet
  *   say(text)           optional (prototype practice_cards): a fight's own place for the one line "All cards done. Now practice."
@@ -128,7 +129,7 @@ export function chosenSet(vocab, game, folders = []) {
   return { title: picksName(picks, nameOf, t("Not in a folder")), words, own: true };
 }
 
-export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = null, same = null, look = "", moves = null, say: sayLine = null }) {
+export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = null, same = null, look = "", moves = null, say: sayLine = null, count = null }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
   const folders = sortFolders(Array.isArray(fl) ? fl : []);
@@ -176,6 +177,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   // papyruscard.js `in`. Both in one frame were 300 ms and more on a slow phone, at every attack; measured 2026-12-29)
   const ahead = !!(moves && moves.ahead && moves.ahead()) && window.matchMedia("(max-width: 899px) and (orientation: portrait)").matches;
   const reveal = () => { if (!closed && dock.classList.contains("rp-prep")) { dock.classList.remove("rp-prep"); wrap.classList.add("rp-on"); } };
+  wrap.classList.toggle("rp-count", !!(count && count()));
   if (ahead) dock.classList.add("rp-prep"); else wrap.classList.add("rp-on");
   wrap.prepend(dock);
   foot.append(bar);
@@ -188,7 +190,6 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   let checking = null;    // the check on screen: {q, word, buttons, done, timer, shownAt}
   let moments = Promise.resolve(); // the game's moments, one after another
   let practising = practiseChosen; // a "Practise again" round is on (practice_again): no spot checks, no luck to show
-  let turnedAt = 0;       // when the card on the table was turned up
   if (KEEP) hideBack(); // (a game is on again: the way back to the one that was left goes)
   // (Content opened from the end screen of the pond or the farm, which keep all they have: a button brings the player back)
   const leaveTo = !KEEP ? null : wrap.lbLeaveTo ? (hash) => wrap.lbLeaveTo(hash, () => handle.close())
@@ -284,7 +285,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       if (KEEP) {
         lookForWords();
         if (a.redo) return;
-        if (kind !== "adventure" && performance.now() - turnedAt < 1000) { doing(t("Too quick to count: take a moment with each card.")); return; } // (the fights say so themselves)
+        if (kind !== "adventure" && a.ms < 1000) return; // (never a player's own answer: the buttons aren't live before, review/cardbuttons.js)
         const step = kind === "adventure" ? () => again(a) : practiceAct ? () => practiceAct({ right: true, late: false, word: a.word }) : () => act({ ...a, practice: true }, 1);
         moments = moments.then(() => (closed ? null : step())).then((r) => { if (r && r.text) doing(r.text); }).catch((e) => stepFailed(kind, e));
         return;
@@ -610,8 +611,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     },
     onClose: () => end(),
     first: same ? same.uid : "",
-    cardMoves: moves && { in: (card) => moves.in(card, dock, reveal), out: moves.out },
-    onTurn: (v) => { turnedAt = performance.now(); settleAt = 0; try { doing(turn(v)); } catch { /* the cards go on */ } },
+    cardMoves: moves && { in: (card) => moves.in(card, dock, reveal), out: moves.out }, count,
+    onTurn: (v) => { settleAt = 0; try { doing(turn(v)); } catch { /* the cards go on */ } },
     onAnswer: answered,
     hold: () => !!checking || !!practice || covers > 0 || !!(moves && moves.wait && moves.wait()),
     keepGoing: going, pickFolder: KEEP ? pickFolder : null, leaveTo,
@@ -650,7 +651,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     dock.remove();
     bar.remove();
     box.remove();
-    wrap.classList.remove("rp-on", "rp-done");
+    wrap.classList.remove("rp-on", "rp-done", "rp-count");
     if (!quiet) ended();
   }
   return { close: () => { if (!closed) handle.close(); }, reviewing: () => !closed,

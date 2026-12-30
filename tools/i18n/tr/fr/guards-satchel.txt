@@ -3,3 +3,11 @@
 65080933	Trouve-la
 5ef10c6b	C'est ouvert
 4ba646a9	Encore {0} lettres : bats des ennemis pour en trouver
+44f9ad4c	Le terrain ici : {0}
+b6f5b71b	Réponds à une carte, et c'est à toi.
+a5636dcf	Grand coffre : réponds à une carte
+4de1a279	Chambre forte : réponds à une carte
+1b5b2a9c	Sanctuaire des mots : réponds à une carte
+b6add0b9	Réponds à une carte pour briser les sceaux.
+582a7adb	L'étal : réponds à une carte
+8fdbe743	Réponds à une carte pour rendre les mots.

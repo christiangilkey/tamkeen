@@ -1400,6 +1400,16 @@
   "f": "tools/i18n/extra.txt"
  },
  {
+  "id": "8d3fb957",
+  "k": "twice as hard",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "a5214460",
+  "k": "normal hit",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
   "id": "6f442204",
   "k": "Lost connection to the app's local server.",
   "f": "web/js/app.js"
@@ -21625,6 +21635,11 @@
   "f": "web/js/game/advbag-ui.js"
  },
  {
+  "id": "44f9ad4c",
+  "k": "The ground here: {0}",
+  "f": "web/js/game/advbag-ui.js"
+ },
+ {
   "id": "dfe979dd",
   "k": "No items yet: open satchels and chests to find some.",
   "f": "web/js/game/advbag-ui.js"
@@ -22515,6 +22530,11 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "b6f5b71b",
+  "k": "Answer a card, and it is yours.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "f8720593",
   "k": "Answer {0} cards, and it is yours.",
   "f": "web/js/game/advchests-ui.js"
@@ -22530,8 +22550,18 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "a5636dcf",
+  "k": "Big chest: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "bf81470c",
   "k": "Big chest: answer {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "4de1a279",
+  "k": "Vault: answer a card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22557,6 +22587,11 @@
  {
   "id": "9a4630cc",
   "k": "Cloaked chest: answer {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "1b5b2a9c",
+  "k": "Word shrine: answer a card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22590,8 +22625,18 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "b6add0b9",
+  "k": "Answer a card to break the seals.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "ddc2ec18",
   "k": "Answer {0} cards to break the seals.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "582a7adb",
+  "k": "The stall: answer a card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22910,6 +22955,11 @@
   "f": "web/js/game/advcrew-ui.js"
  },
  {
+  "id": "8fdbe743",
+  "k": "Answer a card to give the words back.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
   "id": "8cc282e0",
   "k": "Answer {0} cards to give the words back.",
   "f": "web/js/game/advcrew-ui.js"
@@ -23222,6 +23272,11 @@
  {
   "id": "5370a695",
   "k": "Skip the card",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "fb593d28",
+  "k": "Skip flashcard",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -27000,11 +27055,6 @@
   "f": "web/js/game/advprogress.js"
  },
  {
-  "id": "57249e2e",
-  "k": "Worn down: finish it!",
-  "f": "web/js/game/advprogress.js"
- },
- {
   "id": "2c055121",
   "k": "Paying at the stall",
   "f": "web/js/game/advprogress.js"
@@ -27022,16 +27072,6 @@
  {
   "id": "886e36a7",
   "k": "{0} of {1} lit",
-  "f": "web/js/game/advprogress.js"
- },
- {
-  "id": "36637463",
-  "k": "1 more card",
-  "f": "web/js/game/advprogress.js"
- },
- {
-  "id": "33447384",
-  "k": "{0} more cards",
   "f": "web/js/game/advprogress.js"
  },
  {
@@ -32195,6 +32235,11 @@
   "f": "web/js/game/cardmarks.js"
  },
  {
+  "id": "c8520e95",
+  "k": "Finish:",
+  "f": "web/js/game/cardmarks.js"
+ },
+ {
   "id": "f3d91277",
   "k": "Too far",
   "f": "web/js/game/cardmarks.js"
@@ -32208,6 +32253,156 @@
   "id": "d1931b32",
   "k": "Asks a flashcard",
   "f": "web/js/game/cardmarks.js"
+ },
+ {
+  "id": "efcdc173",
+  "k": "1 flashcard",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "4fd559b9",
+  "k": "Finishing move · blow {0} of {1}",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "dc38fc3c",
+  "k": "Finishing move",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "1d19b024",
+  "k": "Heavy attack: {0}",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "ac2a7f17",
+  "k": "On fire! {0} spreads it to the foes close by.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "36a4a094",
+  "k": "Soaked! {0} splashes the foes close by.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "bbd4407e",
+  "k": "Covered in roots! {0} spreads them to the foes close by.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "4ec815d4",
+  "k": "Covered in sparks! {0} spreads them to the foes close by.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "6ea14e02",
+  "k": "Covered in dust! {0} spreads it to the foes close by.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "fe870a9a",
+  "k": "Covered in oil! {0} spreads it to the foes close by.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "17d2845d",
+  "k": "Oil and fire: {0} makes it burst into flames.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "08e88de4",
+  "k": "Water and sparks: {0} stuns it.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "f5d5a4cd",
+  "k": "Water and fire: {0} makes steam, and foes in it miss.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "852be94b",
+  "k": "Each move asks 1 flashcard.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "5d9d79d9",
+  "k": "Worn down! 1 flashcard finishes it.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "5da78361",
+  "k": "Last finishing blow: 1 flashcard.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "1701b81c",
+  "k": "Worn down! {0} finishing blows, 1 flashcard each.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "f5da60da",
+  "k": "Attacks are free. Wear it down to the mark, then 1 flashcard finishes it.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "d4dacd98",
+  "k": "Help {0} remember · 1 flashcard",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "f26dba35",
+  "k": "Open · {0} letters + 1 flashcard",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "6e4ff117",
+  "k": "Open · 1 flashcard",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "13205b2a",
+  "k": "Opening the chest",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "2ed252fc",
+  "k": "Helping {0} remember",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "f7c097be",
+  "k": "Word shrine",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "2c7267b7",
+  "k": "Sealed door",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "78aceee8",
+  "k": "At the stall",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "2b27211a",
+  "k": "Tapping an attack is free. Holding it asks 1 flashcard and hits twice as hard.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "3a5e284d",
+  "k": "Guard, healing, power-ups, chests and finds ask 1 flashcard each. Waking the boss asks {0}.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "0d10e908",
+  "k": "A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs {0} of them each time, 1 flashcard each.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "5c73cf3c",
+  "k": "Remembered or not, the move goes off just the same.",
+  "f": "web/js/game/cardwords.js"
  },
  {
   "id": "4c8f2396",
@@ -40652,6 +40847,11 @@
  {
   "id": "2849c0bc",
   "k": "Weak hit",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "57249e2e",
+  "k": "Worn down: finish it!",
   "f": "web/js/game/livebattle-ui.js"
  },
  {

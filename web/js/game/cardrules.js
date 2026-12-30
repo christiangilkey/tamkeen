@@ -4,14 +4,14 @@ import { FIN } from "./advcombat.js";
 /**
  * How many of the player's own cards pressing this move opens now: 0 for none.
  *   s      the move as the screen has it (livebattle.js movesView: kind, finish)
- *   fin    {got, need} while the foe aimed at is worn down, or null
+ *   fin    {got, need: finishing blows} while the foe aimed at is worn down, or null
  *   own    this battle asks the player's own cards (Adventure, the wild, champions, rentals, a raid of cards); a battle
  *          between people asks a question with four answers instead, and no card is promised there
  *   free   its attacks are free (Adventure's finishing moves are on)
  */
 export function cardsFor(s, { fin = null, own = false, free = false } = {}) {
   if (!own) return 0;
-  if (fin && s.finish) return Math.max(1, fin.need - fin.got);
+  if (fin && s.finish) return 1; // (a boss takes several finishing blows, each its own press: the owner, 2026-12-29, "no move should be more than one card ever")
   return free && s.kind === "attack" ? 0 : 1;
 }
 /** Where along the foe's bar it is worn down, 1 full to 0 empty: a guardian's breaks, another foe's one line. */

@@ -3,3 +3,11 @@
 65080933	Búscala
 5ef10c6b	Está abierto
 4ba646a9	Faltan {0} letras más: vence enemigos para encontrarlas
+44f9ad4c	El terreno aquí: {0}
+b6f5b71b	Responde una tarjeta y es tuyo.
+a5636dcf	Cofre grande: responde una tarjeta
+4de1a279	Cámara: responde una tarjeta
+1b5b2a9c	Santuario de palabras: responde una tarjeta
+b6add0b9	Responde una tarjeta para romper los sellos.
+582a7adb	El puesto: responde una tarjeta
+8fdbe743	Responde una tarjeta para devolver las palabras.
