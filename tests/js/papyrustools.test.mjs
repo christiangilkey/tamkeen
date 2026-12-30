@@ -35,7 +35,9 @@ test("the list of what a card can do is whole: each button and box of its front 
 });
 
 test("no rule of the papyrus card, or of a battle, hides one of them", () => {
-  const may = [/\.rv-kind$/, /\[hidden\]$/, /\.pc-/, /::/]; // (what the card is, new or a review: in the band at its head)
+  const may = [/\.rv-kind$/, /\[hidden\]$/, /\.pc-/, /::/, /\.rv-progress\.rv-nobar$/]; // (what the card is, new or a review: in the band at its head)
+  // (the bar has nothing to tell for an attack, which is one card, nor in practice, which has no end: Chris, 2026-12-29. It is there for a thing of several cards)
+  assert.match(REVIEW, /classList\.toggle\("rv-nobar", inGame && !c && \(going \|\| !!cardMoves\)\);/);
   const all = [...Object.values(KNOWN).flat(), "say-it", "vi-tool", "vi-panel", "rv-field", "rv-details", "rv-answer", "rv-back", "rv-front", "rv-meaning", "rv-sentence", "rv-settings", "rv-progress", "rv-clock", "rv-left", "rv-timer", "nm-mic", "folder-chip", "rv-mnemo", "vi-sent", "vi-rec"];
   // (in a fight: closing is the battle's own; its luck, streak and time boosts have no place there, as in Adventure since 2026-12-18)
   const known = ["rv-x", "rv-streak"];
