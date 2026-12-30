@@ -1,0 +1,11 @@
+2447025c	La cadena li ha sonat a cau d'orella. Li ha fet mal!
+b86bd5d9	El cap despert ha mossegat l'altre! Ara dorm aquell: pega-li també.
+afa98ba5	El peix se li ha ennuegat! Això li fa mal, i la seva riuada es fa petita.
+1ed40744	Té la pell trencada! Pega ara!
+9b1f1da7	La pell se li ha tornat a tancar. Fes-li caure una altra pedra!
+b07d9fc9	No queda cap pedra. Surt de la seva línia i pega-li després de cada envestida!
+f98b1dea	Tens el seu barret! Cada barret que li prens li fa molt mal.
+c8f444cb	L'anell no t'ha tocat, i el seu tro torna cap a ell!
+87816e49	La seva pell atura el cop
+d40e83bb	Una pedra dreta contra la qual xoca li cau a l'esquena i li trenca la pell.
+4b2e3100	Una pedra contra la qual xoca li trenca la pell. Mentre és a terra, cada cop compta el doble.

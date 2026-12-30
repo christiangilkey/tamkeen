@@ -3,22 +3,31 @@
 // (en.wikipedia.org/wiki/Karkadann). No screen code; how it plugs in: advminiboss.js MORE.
 //
 //   The trick: BRING THE STONES DOWN ON IT. Its hide turns blows. It charges long and straight; stand with one of the old
-//   standing stones behind you and step aside, and it breaks the stone, whose top comes down on its back and takes a piece
-//   of its health. Nothing sticks and it never stands stunned: the falling stone is the blow. Its first charge it runs into
-//   one by itself. Half beaten, it turns and comes straight back, so think of the next stone as you step from the last.
+//   standing stones behind you and step aside, and it breaks the stone, whose top comes down on its back and BREAKS ITS HIDE:
+//   it goes down on its knees, stars round its head, its cracks glowing, and every blow counts double till the hide closes
+//   again (Chris, 2026-12-30: "It's not clear to me what having him break these stones does to him"). Before that blows glance
+//   off, and are seen to. Past every stone it only skids and looks round. Its first charge it runs into one by itself. Half beaten, it turns and comes straight back, so think of the next stone as you step from the last.
 //   In our world: it kept the springs' grass for whoever asked. It has forgotten that anyone may ask.
-import { HIT_UP, answer, away, hpOf, local, rest, row, runTo } from "./advmini-kit.js";
+import { HIT_UP, answer, away, hpOf, local, once, rest, row, runTo, say } from "./advmini-kit.js";
 
 export const KARKADANN = {
-  hits: 10, hide: 0.5,                    // ordinary attacks to fall, at full worth; what one counts for on its hide
-  stone: 0.2, first: 0.1, reach: 22,    // what a stone coming down on it takes, a share of its health; the one it breaks by itself; how near its line must pass a stone (px)
-  shakeS: 0.9, bumpS: 0.7,               // it shakes the stone off; it has run into something else
+  hits: 13, hide: 0.5, open: 1,          // ordinary attacks to fall, at full worth; what one counts for on its hide; while that is broken: twice as much
+  stone: 0.11, first: 0.05, reach: 22,    // what a stone coming down on it takes, a share of its health; the one it breaks by itself; how near its line must pass a stone (px)
+  fallS: 0.4, openS: 3.5, firstS: 2.5, riseS: 0.55, // the stone's top goes over onto it; its hide is broken (by the first, which it finds itself); it gets up
+  bumpS: 0.7, skidS: 0.7,                // it has run into something else; past everything: it skids and looks round
   near: 58, wake: 100, leash: 460,       // closer than this it stamps and rakes, further off it charges
 };
 const mem = (f) => f.adv || (f.adv = {});
 const stones = (a, f) => a.things.filter((t) => t.kind === "horn_stone" && t.of === f.id && t.hits < 2);
 /** How far round from the line `z` a stone lies. */
 const turn = (z, t) => { const g = Math.atan2(t.y - HIT_UP - z.y, t.x - z.x) - Math.atan2(z.dy, z.dx); return Math.abs(Math.atan2(Math.sin(g), Math.cos(g))); };
+
+/** Do you stand between it and the stone `t`, so that a charge at you runs into it? */
+const behind = (f, me, t) => {
+  const n = away(me, f); if (n < 20) return false;
+  const dx = (me.x - f.x) / n, dy = (me.y - f.y) / n, along = (t.x - f.x) * dx + (t.y - f.y) * dy;
+  return along > n && along < 240 && Math.abs((t.x - f.x) * dy - (t.y - f.y) * dx) < KARKADANN.reach;
+};
 
 export default {
   id: "karkadann",
@@ -53,21 +62,37 @@ export default {
     const went = runTo(z, api, 10, hit ? Math.max(12, far - 24) : z.len);
     if (hit) {
       hit.hits = 2; hit.fell = { at: T, x: f.x, y: f.y }; const lead = s.lead === hit.id; s.lead = null;
-      s.mode = "shake"; s.until = T + KARKADANN.shakeS; s.stone = hit.id; s.stones = (s.stones || 0) + 1; f.act = null;
-      api.pass(f, f.max * (lead ? KARKADANN.first : KARKADANN.stone));
+      s.mode = "struck"; s.until = T + KARKADANN.fallS; s.stone = hit.id; s.lead1 = lead; f.act = null;
       return;
     }
     if (went < z.len - 40) { s.mode = "shake"; s.until = T + KARKADANN.bumpS; s.stone = null; f.act = null; }
     if (f.hp < f.max * 0.5 && !s.again) { s.again = true; f.nextAt = T + 0.35; } // (half beaten: it turns and comes straight back)
-    else { s.again = false; f.nextAt = Math.max(f.nextAt, T + 1); }
+    else { s.again = false; f.nextAt = Math.max(f.nextAt, T + 1); if (s.mode !== "shake") { s.mode = "skid"; s.until = T + KARKADANN.skidS; s.way = f.face; f.act = null; } }
   } } },
   tick: { karkadann(ctx) {
     const { f, me, api } = ctx, s = mem(f), v = f.show || (f.show = { rig: "karkadann", gone: [] }), T = api.time;
     v.now = T; v.up = !!s.mode && s.mode !== "rest";
     if (rest(ctx, s, v, T, KARKADANN, () => { s.mode = "up"; answer(ctx.a, api, "Bring the standing stones down on it: let it charge into them!"); })) return true;
-    if (s.mode === "shake") { v.pose = "shake"; if (T < s.until) return true; s.mode = "up"; v.pose = null; if (f.hp < f.max * 0.5 && s.stone) f.nextAt = T; else f.nextAt = Math.max(f.nextAt, T + 0.6); }
+    for (const t of stones(ctx.a, f)) t.ready = s.mode === "up" && behind(f, me, t); // (brighter: it would work now)
+    v.rise = null;
+    if (s.mode === "struck") { // the stone's top is on its way over
+      v.pose = "shake"; if (T < s.until) return true;
+      s.stones = (s.stones || 0) + 1; s.mode = "broken"; s.until = T + (s.lead1 ? KARKADANN.firstS : KARKADANN.openS);
+      api.pass(f, f.max * (s.lead1 ? KARKADANN.first : KARKADANN.stone));
+      if (f.leave || f.worn) return true;
+      say(api, "Its hide is broken! Strike now!");
+    }
+    if (s.mode === "broken") { v.pose = "broken"; f.act = null; if (T < s.until) { f.dizzy = Math.max(f.dizzy || 0, 0.12); return true; } s.mode = "rises"; s.until = T + KARKADANN.riseS; f.dizzy = 0; }
+    if (s.mode === "rises") {
+      v.pose = "broken"; v.rise = Math.min(1, 1 - (s.until - T) / KARKADANN.riseS); if (T < s.until) return true;
+      s.mode = "up"; v.pose = null; v.rise = null; f.nextAt = Math.max(f.nextAt, T + 0.7);
+      if (stones(ctx.a, f).length) once(s, "toldShut", () => say(api, "Its hide has closed again. Bring down another stone!"));
+      else once(s, "toldNone", () => say(api, "No stone is left. Step off its line, and strike it after each charge!"));
+    }
+    if (s.mode === "skid") { v.pose = null; f.face = T < s.until - KARKADANN.skidS / 2 ? s.way : -s.way; if (T < s.until) return true; s.mode = "up"; }
+    if (s.mode === "shake") { v.pose = "shake"; if (T < s.until) return true; s.mode = "up"; v.pose = null; f.nextAt = Math.max(f.nextAt, T + 0.6); }
     if (Math.abs(me.x - f.x) > 6 && !f.act) f.face = me.x < f.x ? -1 : 1;
     return false;
   } },
-  hurt: { karkadann(ctx) { const s = mem(ctx.f); s.hit = true; if (!ctx.burn) ctx.dmg *= KARKADANN.hide; } },
+  hurt: { karkadann(ctx) { const s = mem(ctx.f); s.hit = true; if (ctx.burn) return; const open = s.mode === "broken"; ctx.dmg *= open ? KARKADANN.open : KARKADANN.hide; ctx.glance = !open; } },
 };

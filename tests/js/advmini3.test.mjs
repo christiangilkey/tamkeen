@@ -134,15 +134,15 @@ function charged(a, f, T, B = KARKADANN_TUNE) {
   Object.assign(f.adv, { mode: "up", n: 2, again: true, shown: true }); f.act = null; a.zones = []; f.nextAt = 0; f.dizzy = 0; f.keepAt = 1; f.hp = f.max;
   const u = Math.hypot(f.home.x - T.x, f.home.y - T.y), out = { x: (f.home.x - T.x) / u, y: (f.home.y - T.y) / u };
   Object.assign(f, { x: T.x + out.x * 110, y: T.y + out.y * 110, slide: null });
-  const ok = until(a, f, () => f.adv.mode === "shake", 4, () => { const z = a.zones.find((q) => q.move === "karkadann_charge" && !q.landed), k = z ? 40 : 0; Object.assign(me(a), { x: T.x + out.x * 28 + out.y * k, y: T.y + out.y * 28 - out.x * k }); });
+  const ok = until(a, f, () => f.adv.mode === "broken", 4, () => { const z = a.zones.find((q) => q.move === "karkadann_charge" && !q.landed), k = z ? 40 : 0; Object.assign(me(a), { x: T.x + out.x * 28 + out.y * k, y: T.y + out.y * 28 - out.x * k }); });
   return ok && T.hits === 2 && Math.abs((f.max - f.hp) / f.max - B.stone) < 0.01;
 }
-test("the Karkadann: a stone it charges into breaks and comes down on it; it takes a piece of its health and it is never stunned", () => {
+test("the Karkadann: a stone it charges into breaks and comes down on it; its hide is broken: down on its knees, every blow counts double, then it closes again", () => {
   const { a, f } = meet(KARKADANN); wake(a, f);
   const all = a.things.filter((t) => t.kind === "horn_stone"); assert.ok(all.length >= 3);
   const closed = blow(a, f); let n = 0;
-  for (const T of all) if (charged(a, f, T)) { n++; assert.ok(Math.abs(blow(a, f) - closed) < 1e-6, "no softer for it"); run(a, f, DT); assert.equal(f.show.pose, "shake"); assert.ok(until(a, f, () => f.adv.mode === "up", KARKADANN_TUNE.shakeS + 0.2)); }
-  assert.ok(n >= 2, `${n} stones came down on it`); assert.ok(KARKADANN_TUNE.shakeS < 1.2);
+  for (const T of all) if (charged(a, f, T)) { n++; assert.ok(blow(a, f) >= closed * 2 - 1e-6, "double"); run(a, f, DT); assert.equal(f.show.pose, "broken"); assert.ok(f.dizzy > 0, "stars"); assert.ok(until(a, f, () => f.adv.mode === "up", KARKADANN_TUNE.openS + KARKADANN_TUNE.riseS + 0.2)); assert.ok(blow(a, f) <= closed + 1e-6, "closed again"); }
+  assert.ok(n >= 2, `${n} stones came down on it`);
 });
 
 test("the Karkadann: its first charge is at a stone, not at you, and its line shows it", () => {
@@ -151,14 +151,14 @@ test("the Karkadann: its first charge is at a stone, not at you, and its line sh
   assert.ok(until(a, f, () => a.zones.some((q) => q.move === "karkadann_charge"), 5, stay));
   const z = a.zones.find((q) => q.move === "karkadann_charge"), T = a.things.find((t) => t.id === f.adv.lead); assert.ok(T, "a stone");
   assert.ok(Math.abs((T.x - z.x) * z.dy - (T.y - 4 - z.y) * z.dx) < 2, "on its line");
-  assert.ok(until(a, f, () => f.adv.mode === "shake", 3, stay)); assert.equal(T.hits, 2); assert.ok(Math.abs((f.max - f.hp) / f.max - KARKADANN_TUNE.first) < 0.01);
+  assert.ok(until(a, f, () => f.adv.mode === "broken", 3, stay)); assert.equal(T.hits, 2); assert.ok(Math.abs((f.max - f.hp) / f.max - KARKADANN_TUNE.first) < 0.01);
 });
 
 test("the Karkadann: with nothing in its way it runs through, and is as hard as ever", () => {
   const { a, f } = meet(KARKADANN); wake(a, f);
   a.things = a.things.filter((t) => t.kind !== "horn_stone");
   const ev = run(a, f, 8, () => { if (!a.zones.some((z) => !z.landed)) at(a, f, 90); });
-  assert.ok(ev.some((e) => e.kind === "foe-move" && e.move === "karkadann_charge")); assert.ok(!f.adv.stone);
+  assert.ok(ev.some((e) => e.kind === "foe-move" && e.move === "karkadann_charge")); assert.ok(!f.adv.stone && !(f.adv.stones > 0)); assert.ok(until(a, f, () => f.adv.mode === "skid", 8, () => { if (!a.zones.some((z) => !z.landed)) at(a, f, 90); }), "it skids and looks round"); assert.ok(!(f.dizzy > 0));
 });
 
 test("the Bluecap: hit the blue lamp and it goes dark; with one left the flame is caught, wide open; then all are lit again", () => {
@@ -230,4 +230,12 @@ test("the Amphisbaena: slower to turn than you are to run round it; when it has 
   assert.ok(until(a, f, () => f.adv.mode === "roll", 20, () => { if (f.adv.c && !a.zones.length) Object.assign(me(a), { x: f.adv.c.x + 80, y: f.adv.c.y }); spot = { x: me(a).x, y: me(a).y }; }), "it rolled");
   assert.ok(until(a, f, () => f.adv.mode === "up" && f.show.sleeper, 4, () => Object.assign(me(a), spot))); const s = f.adv; assert.equal(s.on, -1);
   assert.ok(Math.hypot(f.show.sleeper ? f.show.sleeper.x - me(a).x : f.x - me(a).x, (f.show.sleeper || f).y - me(a).y) < Math.hypot(2 * s.c.x - f.x - me(a).x, 2 * s.c.y - f.y - me(a).y), `the sleeper is nearer you ${JSON.stringify([s.c, s.ang, f.x, f.y, me(a).x, me(a).y, spot])}`);
+});
+
+test("what a boss's own trick does to it is shown: one event with the health it cost; and a blow on the Karkadann's hide glances off, till the hide is broken", () => {
+  const { a, f } = meet(KARKADANN); wake(a, f); const T = a.things.find((t) => t.kind === "horn_stone"), seen = [], step = AB.step;
+  const m = me(a), hit = () => { const ev = []; AB.hurtFoe(a, f, 40, ev); return ev.find((e) => e.kind === "glance"); };
+  const g = hit(); assert.ok(g && g.dmg === 20 && g.boss === "karkadann", JSON.stringify(g));
+  Object.assign(f.adv, { mode: "struck", until: a.inst.time, stone: T.id, lead1: false }); f.hp = f.max; for (let i = 0; i < 4; i++) seen.push(...step(a, DT));
+  const e = seen.find((q) => q.kind === "trick-hit"); assert.ok(e && Math.abs(e.from - e.to - KARKADANN_TUNE.stone) < 0.01 && e.dmg > 0 && m, JSON.stringify(e)); assert.equal(f.adv.mode, "broken"); assert.ok(!hit());
 });

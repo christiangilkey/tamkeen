@@ -133,6 +133,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       if (!f || (a.place && a.place.state === "enter")) return; // (while he still comes in he has nothing to look at yet, and the picture failed)
       let q = 0;
       for (const e of [...(events || []), { kind: "" }]) q += H.after(f, e, s.was, a);
+      if (q > 0 || H.open(f, me(), a)) s.again = null; // (it has just worked: what to do isn't said once more)
       if (q > 0) { s.stuck = 0; s.good[s.part]++; if (known() && !s.told.has("found")) { s.told.add("found"); keep("found"); } }
       else if (q < 0) s.stuck += rate * STUCK.wrong;
     },
