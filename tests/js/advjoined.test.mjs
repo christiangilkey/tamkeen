@@ -86,7 +86,7 @@ test("every mini boss: beaten by a finishing move of its own two cards, it leave
     alone(a);
     const ev = step(a, 1, at);
     assert.ok(place.open, `${m.id} in ${id}: the key opens ${place.kind}`);
-    assert.ok(ev.some((e) => e.kind === "secret"));
+    assert.ok([...got.ev, ...ev].some((e) => e.kind === "secret"));
   }
 });
 

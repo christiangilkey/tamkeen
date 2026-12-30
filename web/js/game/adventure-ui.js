@@ -1184,7 +1184,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const hunt = !!(adv.world && !adv.world.shown);
     const by = adv.near || (adv.guarded ? { thing: adv.guarded.thing, kind: "guarded", letters: 0, cards: 0, can: false } : null); // (a cage still watched says so where its button will be)
     const lost = adv.lost && !adv.lost.quiet && adv.lost.left ? adv.lost.left : 0; // (prototype hidden_foes: how many still wait here)
-    const key = `${lost}|${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${by ? by.kind + by.thing + ":" + by.can + ":" + by.cards + ":" + by.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
+    const key = `${lost}|${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${by ? by.kind + by.thing + ":" + by.can + ":" + by.cards + ":" + by.letters + ":" + (by.key || "") + (by.info && performance.now() < secretUp.said ? "?" : "") : ""}|${!!dock}|${adv.relic}|${wait}`;
     if (key === shown) return;
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);

@@ -26370,8 +26370,8 @@
   "f": "web/js/game/advlocks.js"
  },
  {
-  "id": "698d3ef9",
-  "k": "A low iron door with two keyholes, one at each end.",
+  "id": "9133befb",
+  "k": "The snake with two heads has it.",
   "f": "web/js/game/advlocks.js"
  },
  {
@@ -27445,8 +27445,8 @@
   "f": "web/js/game/advsecretbtn-ui.js"
  },
  {
-  "id": "ab019c8f",
-  "k": "Turn both keys",
+  "id": "33f079c9",
+  "k": "Locked: needs the double key",
   "f": "web/js/game/advsecretbtn-ui.js"
  },
  {
