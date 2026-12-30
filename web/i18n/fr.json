@@ -8286,8 +8286,6 @@
 "One of the rarest things to wear, and 50 gems":"L'une des choses à porter les plus rares, et 50 gemmes",
 "You have {0} right in a row today. Your next due card rolls at luck {1}.":"Bonnes réponses d'affilée aujourd'hui : {0}. Votre prochaine carte à réviser donnera un tirage avec une chance {1}.",
 "Luck charm: luck {0} for another {1}.":"Porte-bonheur : chance {0} pendant encore {1}.",
-"An answer given in under a second doesn't roll, so tapping through cards earns nothing.":"Une réponse donnée en moins d'une seconde ne donne pas de tirage : enchaîner les cartes à toute vitesse ne rapporte donc rien.",
-"An answer given in under {0} seconds doesn't roll, so tapping through cards earns nothing.":"Une réponse donnée en moins de {0} secondes ne donne pas de tirage : enchaîner les cartes à toute vitesse ne rapporte donc rien.",
 "Every card you remember rolls once for a reward. The rarer it is, the longer it takes to show.":"Chaque carte dont vous vous souvenez donne un tirage au sort pour une récompense. Plus la récompense est rare, plus elle met de temps à apparaître.",
 "A card that was due today rolls at luck {0}. An extra card (a new word past your day's number, or a word for the second time today) rolls at a quarter.":"Une carte qui était à réviser aujourd'hui donne un tirage avec une chance {0}. Une carte supplémentaire (un nouveau mot en plus de ceux du jour, ou un mot vu pour la deuxième fois aujourd'hui) donne un tirage avec une chance d'un quart.",
 "Right answers in a row raise your luck: {0}. A wrong answer starts the count again, and so does a new day.":"Les bonnes réponses d'affilée augmentent votre chance : {0}. Une mauvaise réponse remet le compte à zéro, et un nouveau jour aussi.",
