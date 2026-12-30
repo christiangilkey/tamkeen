@@ -74,7 +74,7 @@ function stone(a, c, to, now, s) { c.gait.look = c.face = to.x < c.x ? -1 : 1; a
 function atBoss(a, W, f, m, now) {
   if (!isBoss(f)) return;
   if (!W.boss || W.boss.foe !== f.id) W.boss = { foe: f.id, at: now, gift: false, half: [false, false] };
-  const B = W.boss, c = who(a, "till"); if (B.gift || !c || c.hop) return; // (in the middle of a blow too: a hat lies there only a moment)
+  const B = W.boss, c = a.crew.find((o) => o.kind === "till"); if (B.gift || !c || c.hop) return; // (in the middle of a blow or winded too: the hat lies there only a moment, just after the grab that catches a Muffle)
   const own = a.things.filter((t) => GIFTS.has(t.kind) && t.of === f.id && !t.fed && !t.gone), t = own.filter((o) => dist(o, m) > 64).sort((p, q) => dist(p, m) - dist(q, m))[0];
   if (t) { // knocked over to you, where you can stand on it
     const n = dist(t, m), x = m.x + ((t.x - m.x) / n) * WAYS.gift, y = m.y + ((t.y - m.y) / n) * WAYS.gift; if (!a.crewApi.stand(x, y)) return;
