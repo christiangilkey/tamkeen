@@ -13,6 +13,7 @@ import { NEED } from "./advsecrets2.js";
 import { onlyThere } from "./advboss-moves.js";
 import { HUM } from "./advworld.js";
 import { farSight } from "./advitems.js";
+import { zoneThing, zoneFiles, faceSize, FACE } from "./zonethings.js";
 import { worldWord } from "./advworldwords.js";
 import { studyLanguage } from "../languages.js";
 
@@ -32,7 +33,7 @@ function muffle(g, want, id, frame, x, y, flip = false) {
 }
 
 // ---------- under everything that stands ----------
-export function ground(g, adv, me, now) {
+export function ground(g, adv, me, now, want = null) {
   const w = adv.world, calm = still();
   if (w) {
     for (const s of w.stones) { // the old road's worn stones: dull, then lit from inside for a moment as the light runs on
@@ -62,15 +63,16 @@ export function ground(g, adv, me, now) {
   }
   for (const t of adv.things) {
     if (t.hidden) continue;
-    if (t.kind === "dig_sign") for (const p of t.patches) if (near(p, me)) patch(g, p, t.open);
+    if (t.kind === "dig_sign") for (const p of t.patches) if (near(p, me)) patch(g, p, t.open, want);
     if (t.kind === "worn_ring" && near(t, me)) footprints(g, t, now, calm);
     if (t.kind === "gazer" && !t.open && t.turn >= 1 && near(t, me)) gaze(g, t, now, calm);
   }
 }
 /** A patch of loose earth: a low oval with crumbs; dug, a hole with its earth thrown out. */
-function patch(g, p, open) {
+function patch(g, p, open, want) {
   const x = Math.round(p.x), y = Math.round(p.y), jig = p.t > 0 && !p.dug ? (Math.floor(p.t * 12) % 2 ? 1 : 0) : 0;
   if (p.dug) {
+    if (zoneThing(g, want, "dug_patch", x, y)) return;
     g.fillStyle = C.soilDark; g.beginPath(); g.ellipse(x, y, 9, 5, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = C.ink; g.beginPath(); g.ellipse(x, y + 1, 6, 3, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = C.soil; g.fillRect(x + 8, y - 3, 5, 3); g.fillRect(x - 12, y + 1, 4, 2);
@@ -120,6 +122,14 @@ const words = new Map();
 /** The sign's word, in the language being learned (kept: asked every frame). */
 function signWord(id) { const lang = studyLanguage(), key = `${lang}|${id}`; if (!words.has(key)) { const w = worldWord(id, lang); words.set(key, w ? w.word : ""); } return words.get(key); }
 
+/** Dust falling from a rock door as it opens. */
+function dustDown(g, x, y, H, now) {
+  if (still()) return;
+  g.fillStyle = C.tan;
+  for (let i = 0; i < 6; i++) { const p = (now / 420 + i * 0.37) % 1; g.globalAlpha = 0.75 * (1 - p); g.fillRect(x - 12 + i * 5, y - H + Math.round(p * H), 1, 2); }
+  g.globalAlpha = 1;
+}
+
 export const DRAW2 = {
   wayfarer: { layer: "extra", draw(g, t, now, want) { // (points while you are by it, sits looking about the rest of the time)
     const by = Math.hypot(t.me.x - t.x, t.me.y - t.y) < 60, x = Math.round(t.x), y = Math.round(t.y);
@@ -152,20 +162,35 @@ export const DRAW2 = {
     else if (t.by === "stone") { const i = want("battle/terrain/prop_boulder.png"); shadow(g, x, y - 1, 8); if (i) g.drawImage(i, 0, 0, 16, 16, x - 12, y - 22, 24, 24); else { g.fillStyle = C.stone; g.fillRect(x - 9, y - 14, 18, 14); } }
     else { const i = want("battle/terrain/decal_flowers.png"); for (let k = 0; k < 3; k++) { if (i) g.drawImage(i, k * 16, 0, 16, 16, x - 22 + k * 14, y - 12 - (k % 2) * 5, 16, 16); else { g.fillStyle = C.pink; g.fillRect(x - 14 + k * 12, y - 8, 4, 4); } } }
   } },
-  dig_sign: { layer: "things", draw(g, t, now) { // a post, a board with a spade scratched on it, and the word (in the language being learned)
+  dig_sign: { layer: "things", draw(g, t, now, want) { // a post, a board with a spade scratched on it, and the word (in the language being learned)
     const x = Math.round(t.x), y = Math.round(t.y), word = signWord(t.word);
     g.save();
+    shadow(g, x, y - 1, 7);
+    if (zoneThing(g, want, "dig_sign", x, y)) {
+      const font = (px) => { g.font = `600 ${px}px system-ui, sans-serif`; };
+      g.textAlign = "center"; g.textBaseline = "middle"; font(FACE.most); font(faceSize(g.measureText(word).width));
+      g.fillStyle = C.ink; g.fillText(word, x + FACE.x, y + FACE.y); g.restore();
+      return;
+    }
     g.font = `600 ${word.length > 9 ? 9 : 11}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
     const w = Math.max(30, Math.ceil(g.measureText(word).width) + 12);
-    shadow(g, x, y - 1, 7);
     g.fillStyle = C.ink; g.fillRect(x - 2, y - 12, 5, 13); g.fillRect(x - w / 2 - 1, y - 39, w + 2, 29);
     g.fillStyle = C.woodDark; g.fillRect(x - 1, y - 12, 3, 12); g.fillStyle = C.tan; g.fillRect(x - w / 2, y - 38, w, 27); g.fillStyle = C.soil; g.fillRect(x - w / 2, y - 13, w, 2); g.fillRect(x - w / 2 + 3, y - 36, 1, 1); g.fillRect(x + w / 2 - 4, y - 36, 1, 1);
     g.fillStyle = C.ink; g.fillRect(x, y - 36, 1, 5); g.fillRect(x - 1, y - 37, 3, 1); g.fillRect(x - 1, y - 31, 3, 2); g.fillRect(x, y - 29, 1, 1); // (the spade)
     g.fillText(word, x, y - 19);
     g.restore();
   } },
-  rock_door: { layer: "under", draw(g, t, now) { // shut: a hair-thin line in the rock; open: the stone slid to one side, a dark room behind
+  rock_door: { layer: "under", draw(g, t, now, want) { // shut: a hair-thin line in the rock; open: the stone slid to one side, a dark room behind
     const x = Math.round(t.x), y = Math.round(t.y), W = 26, H = 27, k = t.open ? t.slide || 0 : 0;
+    g.save();
+    if (!t.open) g.globalAlpha = 0.5; // (it stays a secret: only a careful eye finds it)
+    const jog = t.open && k < 0.5 && !still() ? Math.floor(now / 60) % 2 : 0, own = zoneThing(g, want, t.open && k >= 0.5 ? "rock_door_open" : "rock_door_shut", x + jog, y);
+    g.restore();
+    if (own) {
+      if (t.what === "writing" && k >= 1) { g.fillStyle = C.chalk; g.globalAlpha = 0.7; g.fillRect(x - 5, y - 16, 2, 1); g.fillRect(x - 2, y - 15, 3, 1); g.fillRect(x - 5, y - 12, 5, 1); g.globalAlpha = 1; }
+      if (t.open && k < 1) dustDown(g, x, y, H, now);
+      return;
+    }
     if (!t.open) {
       // (a line a careful eye finds: darker than pale rock, paler than the dungeon's near-black stone, worn through in places)
       const line = (dx, dy, c, k) => { g.fillStyle = c; g.globalAlpha = k;
@@ -182,7 +207,7 @@ export const DRAW2 = {
     if (t.what === "writing" && k >= 1) { g.fillStyle = C.chalk; g.globalAlpha = 0.7; for (let i = 0; i < 4; i++) g.fillRect(x - 8 + i * 4, y - 22 + (i % 2), 3, 1); g.fillRect(x - 6, y - 19, 9, 1); g.globalAlpha = 1; }
     const w = Math.round((W - 2) * (1 - k)); // (the stone, sliding into the rock on the right)
     if (w > 0) { g.fillStyle = C.stoneLo; g.fillRect(x + W / 2 - 1 - w, y - H + 2, w, H - 2); g.fillStyle = C.stoneDark; g.fillRect(x + W / 2 - 1 - w, y - H + 2, 1, H - 2); }
-    if (k < 1 && !still()) { g.fillStyle = C.tan; for (let i = 0; i < 6; i++) { const p = (now / 420 + i * 0.37) % 1; g.globalAlpha = 0.75 * (1 - p); g.fillRect(x - 12 + i * 5, y - H + Math.round(p * H), 1, 2); } g.globalAlpha = 1; } // (dust falling)
+    if (k < 1) dustDown(g, x, y, H, now);
   } },
   gazer: { layer: "things", draw(g, t, now, want) {
     const x = Math.round(t.x), y = Math.round(t.y), img = want("adventure/things/echo_statue.png"), lit = t.turn > 0 && !t.open;
@@ -335,4 +360,4 @@ export function dots(adv, me) {
 /** The pictures these ask for, so the arena waits for them with the rest (adventure-draw.js). */
 export const FILES = ["muffle/shorefisher.png", "muffle/tailor.png", "cove/gull.png", "battle/terrain/prop_tree_round.png", "battle/terrain/prop_boulder.png", "battle/terrain/prop_boulder_mossy.png", "battle/terrain/decal_flowers.png", "battle/terrain/prop_stall_cloth.png", "adventure/things/echo_statue.png", "adventure/things/door_sealed.png", "adventure/things/chain_lantern.png"];
 /** Those asked for now: with prototype new_ground the new tree and stall in place of today's. */
-export const filesNow = () => FILES.flatMap(nowFor).concat(rockOf("rock_big") ? rockOf("rock_big").file : []);
+export const filesNow = () => zoneFiles().concat(FILES.flatMap(nowFor), rockOf("rock_big") ? rockOf("rock_big").file : []);

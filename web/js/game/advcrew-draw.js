@@ -5,6 +5,7 @@
 import { isCrew, KINDS } from "./advcrew.js";
 import { gaitShown, sheetOf, steadyAt, stripFile, walkFile } from "./mufflewalk.js";
 import { drawTell, wobbleOf, FAR } from "./advworldtells.js";
+import { zoneThing } from "./zonethings.js";
 
 const INK = "#2e222f", GOLD = "#f9c22b", PALE = "#fbff86", TEAL = "#30e1b9", WOOD = "#9e4539", BLADE = "#e6904e", BLADE_HI = "#fbb954",
   CORD = "#e4d2aa", IRON = "#3e3546", IRON_HI = "#9babb2", SOIL = "#6e2727", SOIL_HI = "#9e4539", FOG = "#a884f3";
@@ -111,10 +112,22 @@ export function crewDrawer({ ctx, want, fresh = false }) {
   function dizzy(x, y, now) {
     for (let j = 0; j < 3; j++) { const a = now / 260 + (j * Math.PI * 2) / 3; ctx.fillStyle = j ? GOLD : PALE; ctx.fillRect(Math.round(x + Math.cos(a) * 9) - 1, Math.round(y + Math.sin(a) * 3) - 1, 2, 2); }
   }
+  /** The cage as PixelLab drew it: its back, the Muffle, its front (prototype zone_things); false while a part isn't in. */
+  function newCage(t, x, y, now) {
+    if (!zoneThing(ctx, want, "cage_back", x, y)) return false;
+    if (!t.done) frame(t.who, FRONT, x, y);
+    if (!zoneThing(ctx, want, t.done ? "cage_front_open" : "cage_front_shut", x, y)) return false;
+    if (t.done) return true;
+    ctx.fillStyle = INK; ctx.fillRect(x - 3, y - 2, 7, 6); // (the word lock on the padlock's face: violet, teal once it can be answered)
+    ctx.save(); ctx.globalAlpha *= 0.75 + 0.25 * Math.sin(now / 260); ctx.fillStyle = t.ready ? TEAL : FOG; ctx.fillRect(x - 2, y - 1, 5, 4); ctx.restore();
+    ctx.fillStyle = INK; ctx.fillRect(x, y, 1, 2);
+    return true;
+  }
   function cage(t, now, me, calm) {
     const sh = t.done || !me ? 0 : wobbleOf(now, { id: t.id, d: Math.hypot(t.x - me.x, t.y - me.y), still: calm }); // (it shivers, as everything shut with something in it does)
     const x = Math.round(t.x) + sh, y = Math.round(t.y), w = 34, h = 42, x0 = x - w / 2, y0 = y - h + 4;
     shadow(x, y + 2, 19);
+    if (newCage(t, x, y, now)) return;
     ctx.fillStyle = INK; ctx.fillRect(x0 - 1, y0 - 3, w + 2, 6); ctx.fillStyle = IRON; ctx.fillRect(x0, y0 - 2, w, 4); // (its roof, behind the hood)
     if (!t.done) { ctx.fillStyle = "rgba(251, 185, 84, .28)"; ctx.fillRect(x0 + 1, y0 + 3, w - 2, h - 8); frame(t.who, FRONT, x, y); } // (a little light behind, so a dark hood shows between the bars)
     ctx.fillStyle = INK; ctx.fillRect(x0 - 1, y - 1, w + 2, 6); ctx.fillStyle = IRON; ctx.fillRect(x0, y, w, 4); ctx.fillStyle = IRON_HI; ctx.fillRect(x0, y, w, 1);
@@ -139,18 +152,22 @@ export function crewDrawer({ ctx, want, fresh = false }) {
       ctx.fillStyle = SOIL; ctx.beginPath(); ctx.ellipse(x, y + dy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = SOIL_HI; for (const [dx, ddy] of [[-8, -1], [-2, 1], [4, -2], [8, 1], [-5, 2]]) ctx.fillRect(x + dx, y + dy + ddy, 2, 1);
     };
-    if (t.done) { heap(12, 4); return; }
+    if (t.done) { if (!zoneThing(ctx, want, "dug_patch", x, y)) heap(12, 4); return; }
+    if (t.ready && zoneThing(ctx, want, "dug_patch", x, y)) { frame(t.who, FRONT, x, y + 2, 1, 30); zoneThing(ctx, want, "dug_patch", x, y, 9); return; } // (out to the waist, behind the hole's near edge)
     if (t.ready) { heap(15, 5, -2); frame(t.who, FRONT, x, y, 1, 30); heap(15, 4, 1); return; } // (out to the waist)
-    heap(13, 4, -1);
-    frame(t.who, FRONT, x, y - (tapAt(t, now) < 0.12 ? 1 : 0), 1, 9); // (just the top of the hood)
-    heap(13, 3, 1);
+    const tap = tapAt(t, now) < 0.12 ? 1 : 0;
+    if (!zoneThing(ctx, want, "buried_mound", x, y - tap)) {
+      heap(13, 4, -1);
+      frame(t.who, FRONT, x, y - tap, 1, 9); // (just the top of the hood)
+      heap(13, 3, 1);
+    }
     if (!(t.dig > 0) || !c) return;
     ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y - 22, 7, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 22, 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, t.dig / c.dig)); ctx.stroke();
   }
   /** What it is trying to say: a bubble of its forgotten letters, one word turning teal for each card answered. */
   function words(t) {
-    const img = want("muffle/glyphs.png"), n = t.need, w = n * 13 + 5, x = Math.round(t.x - w / 2), y = Math.round(t.y) - 58;
+    const img = want("muffle/glyphs.png"), n = t.need, w = n * 13 + 5, x = Math.round(t.x - w / 2), y = Math.round(t.y) - (t.kind === "crew_cage" ? 68 : 58);
     ctx.fillStyle = INK; ctx.fillRect(x - 1, y, w + 2, 15); ctx.fillRect(x, y - 1, w, 17); ctx.fillRect(Math.round(t.x) - 2, y + 16, 4, 3);
     for (let i = 0; i < n; i++) {
       const gx = x + 4 + i * 13, back = i < t.got;

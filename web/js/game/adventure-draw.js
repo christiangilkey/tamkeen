@@ -352,7 +352,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.hazard) hz().ground(adv.hazard, now);
     if (adv.place) placeGround(ctx, adv.place, now, want, v.me, adv); // (prototype adv_boss_places)
     SILAT.ground(v); DRESS.ground(v, now);
-    if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now);
+    if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now, want);
     if (crew) crew.ground(adv, v.me, now, calmNow());
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
     const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
