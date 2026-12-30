@@ -47,6 +47,7 @@ test("every boss and mini boss has exactly one small attack Siraj can turn", () 
 });
 test("Till at a boss: its fish or hat is knocked over to you, once; elsewhere bread, only when you are hurt", () => {
   const f = { ...boss("dokkaebi"), guardian: false, adv: {} }, r = run("till", { foes: [f], engaged: 7, things: [{ id: 9, kind: "magic_hat", of: 7, x: 250, y: 100 }] });
+  r.a.crew[0].state = "out";
   r.go(0.2); assert.equal(Math.round(Math.hypot(r.a.things[0].x - 100, r.a.things[0].y - 100)), W.WAYS.gift); r.a.things[0].x = 260; r.go(1); assert.equal(r.a.things[0].x, 260, "once");
   const q = run("till", { foes: [boss("ifrit")], engaged: 7 }); q.go(20); assert.equal(q.ev.length, 0); q.m.hp = 60; q.go(30); assert.equal(q.ev.length, 1); assert.equal(Math.round(q.m.hp), 66);
 });

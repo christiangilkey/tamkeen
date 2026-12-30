@@ -882,6 +882,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.open && !f.leaving && !down) openSign(ctx, hx, y - tall + 2, want, now, v && v.adv ? v.adv.viewTop : null); // (prototype boss_hints: open to attack, the same sign for every boss)
     heads.set(f.id, { x: x + 33, mid: x, y: y - tall + 8, now });
     if (f.coat && !f.leaving) { drips(x, y, tall, f, now); foeCoat(x - 28, y - tall + 3, f.coat, now, f, hx + 22, y - tall + 3); } // (prototype adv_combos)
+    if (f.dazed && !f.leaving) dazzle(hx + 8, v && v.adv && v.adv.viewTop != null ? Math.max(y - tall - 4, v.adv.viewTop + 24) : y - tall - 4, now); // (its attack will miss)
     if (!f.leaving && (f.dizzy || f.confused)) stars(hx, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) { if (down) FIN.late(() => aimArrow(hx, y - tall - 2 - over)); else aimArrow(hx, y - tall - 6); }
   }
