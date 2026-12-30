@@ -49,6 +49,8 @@ import { finishDrawer } from "./advfinish-draw.js";
 import { SOFT } from "./softground.js";
 import { DECK, crossingDrawer } from "./bridgedeck.js";
 import { LIES, isDown, isUp, lowOf } from "./advstun.js";
+import { HIT_UP } from "./crowdbattle.js";
+import { shotDrawer } from "./shotdraw.js"; // (prototype shot_looks)
 import { hintGround, openSign } from "./bosshints-draw.js"; // (prototype boss_hints)
 
 const STUN_IN = 52; // (px over a stunned boss's head: its stars, the ring of its time, the arrow)
@@ -62,7 +64,7 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
-export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot = false }) {
+export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot = false, groundAt = () => null }) {
   // (prototype adv_progress, `spot`: where the world lay in the last picture drawn with real cards open, so the cards'
   // progress pop-up can keep clear of the creature: at() below)
   let lay = null;
@@ -80,6 +82,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
   const DRESS = bossDress({ ctx, want, strip: (file) => strip(file) }); // (the guardians with one idea each, prototype adv_boss_ideas)
+  const SHOTS = feature("shot_looks") ? shotDrawer({ want, snowy: (x, y) => /snow|ice|frost/.test(groundAt(x, y) || "") }) : null; // (prototype shot_looks)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
   // The foes' pictures: asked for at the first frame drawn, not here. The screen shows once every picture asked for here
   // has come or is known to be missing, and a missing one is known only after 8.6 s of retries (render.js RETRY_MS), so
@@ -511,6 +514,11 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const armLine = () => { if (PLANKS) { ctx.lineWidth = 3; ctx.strokeStyle = rgba(R64.ink, 0.75); ctx.stroke(); } ctx.lineWidth = 1; ctx.strokeStyle = arming; ctx.stroke(); }; // (new_ground: over a thin dark rim, as every warning)
     for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
       if (z.kind !== "orb" || z.waiting) continue;
+      if (SHOTS && SHOTS.has(z.element)) { // (in the air it is its picture alone, as wide as what strikes; while it still gathers, the thin line closes in on it)
+        const m = v.me || z, dx = m.x - z.x, dy = m.y - HIT_UP - z.y; SHOTS.shot(ctx, { id: z.id, element: z.element, x: z.x, y: z.y - 8, dx, dy, up: HIT_UP + 8 }, now); // (8 px off the ground; the shadow lies where it strikes)
+        if (!z.landed) { ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); armLine(); }
+        continue;
+      }
       ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 8, 0, Math.PI * 2); armLine(); // (how near it strikes: advbattle.js zonesTick counts 8 px for the creature)
       const fam = FOE_FX ? familyOf(z.move) : null, fly = fam && FLY.has(fam) ? strip(fxFile(fam, "fly")) : null; // its own flying shot, once drawn (advfoefx.js)
       if (fly) {
@@ -530,6 +538,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 2, y - 2, 2, 2);
       if (!z.landed) { ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); armLine(); } // (still arming)
     }
+    if (SHOTS) SHOTS.rest(ctx, now); // (one that has hit, or is spent: its burst)
     if (crew) crew.fx(adv, now, calm);
     const f = adv.falls;
     if (!f) return;
