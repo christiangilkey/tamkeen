@@ -1983,6 +1983,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         return made.length;
       },
       play: () => begin(),
+      finds: (into) => { const shown = CALM && placeKey(el) !== "battle" ? foundList(placeKey(el), into, { keepIt: true }) : null; listed = shown || listed; return Boolean(shown); }, // (a battle's end card has the list)
       content: () => leaveFor(CONTENT_WORDS),
       leave: () => close(),
     });

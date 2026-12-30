@@ -1422,6 +1422,8 @@ body.rv-open { overflow: hidden; }
 .rv-finish .rvf-says > small { font-size: var(--fs-12); font-weight: 400; color: inherit; }
 .rv-finish .rvf-go.main > .rvf-says > small { font-size: var(--fs-14); }
 .rv-finish .rvf-finds[hidden] { display: none; }
+.rv-finish .rvf-finds { flex: none; } .rv-finish .rvf-finds .fl { margin-block: var(--s-4) 0; }
+.rv-finish .rvf-finds .fl :is(small, .fl-row > b) { color: var(--papyrus-ink) !important; opacity: 1; } /* (the tiers' pale colours don't read on papyrus) */
 @media (max-height: 700px) { .rv-panel .rv-finish { padding: 14px 18px; } .rv-finish .rvf-body { gap: var(--s-8); padding-top: var(--s-8); } .rv-finish .rvf-go.main { min-height: 56px; } .rv-finish .rvf-go { min-height: 46px; } .rv-finish .rvf-go.main > .rvf-says > small { font-size: var(--fs-12); } }
 :is(.lb-arena, .fish-stage, .farmp-stage) > .lb-paused { position: absolute; z-index: 6; bottom: var(--s-8); inset-inline-start: var(--s-8); display: flex; align-items: center; gap: var(--s-8); min-height: 40px; padding: 0 var(--s-16); background: var(--papyrus-ink); color: var(--game-on); clip-path: var(--px-step); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-weight: 600; pointer-events: none; }
 :is(.lb-arena, .fish-stage, .farmp-stage) > .lb-paused.ready { top: var(--s-8); bottom: auto; } /* (what can be done here has its button at the foot) */

@@ -73,6 +73,7 @@ function fitRow(b) {
  *   load(n)                      the reviews of the next two days with `n` more new words, when that is a lot (else 0)
  *   add(opened, section, words)  resolves to how many were added (0: it failed); the first is dealt by it
  *   play, content, leave         what those ways do
+ *   finds(into)                  puts what was found since the last list into `into`; true when there was something
  */
 export function finishCard(panel, o) {
   const root = el("div", "rv-finish"), sheet = el("i", "rvf-paper"), head = el("div", "rvf-head"), title = el("h2", ""), body = el("div", "rvf-body");
@@ -144,7 +145,9 @@ export function finishCard(panel, o) {
     finishRows({ ...o, folders: o.folders.length > 1 }).forEach(([act, pic, text, sub], i) => body.append(go(pic, text, !i, () => acts[act](), i ? { sub }
       : { label: o.goal || o.long ? t("Best for your goal") : t("Best for today"), sub: reasonText(o.advice) })));
     if (!o.canPlay) body.append(link(t("Not now"), o.leave)); // (nothing to play with: never a dead end)
-    body.append(Object.assign(el("div", "rvf-finds"), { hidden: true })); // (the place for what was found: popups-redo's list)
+    const found = Object.assign(el("div", "rvf-finds"), { hidden: true });
+    body.append(found);
+    found.hidden = !(o.finds && o.finds(found)); // ("What you found", game/foundlist.js; empty it takes no room)
     body.querySelector(".rvf-go").focus({ preventScroll: true });
   }
 
