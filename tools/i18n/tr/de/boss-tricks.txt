@@ -7,3 +7,10 @@ f55e0de3	Hut nehmen
 d7a1f867	Lampe löschen
 747c3c55	Kette rütteln
 50e1fc90	Feder nehmen
+8d88357d	Schläge allein reichen nicht
+8842ce64	Jetzt zuschlagen!
+d8525b05	Das Wasser dämpft den Schlag
+870cfd30	Im Wasser ist er zu stark. Lock ihn auf trockenen Sand.
+a8cd90a8	Gestrandet! Jetzt zuschlagen!
+3a8806b3	Sie kennt diesen Angriff
+b170981c	Ihr eigenes Gesicht ist zu sehen. Schlag zu!

@@ -1699,7 +1699,7 @@ function shutTarget(a) { const f = a.foes.find((o) => o.id === a.engaged && !o.l
 /** A foe takes `dmg` (beaten at 0 health: letters, what it leaves, a secret it guards opened). Exported for the tests. */
 export function hurtFoe(a, f, dmg, events, extra = {}) {
   if (f.leave || dmg <= 0 || ((f.hidden || f.under) && !extra.self) || f.worn) return; // (worn: prototype adv_finishers, nothing more hurts it)
-  const row = statsOf(f), weak = TK.weakNow(a, f, row, me(a)), stops = weak && TK.stops(a, f, row, me(a)); // (a boss struck without its trick: advtrick.js)
+  const row = statsOf(f), stops = TK.stops(a, f, row, me(a)), shut = stops && !!a.finish && f.hp <= CB.lineOf(f, row) + 1; // (a boss struck without its trick: advtrick.js)
   const hook = !extra.self && hookOf(f, "HURT", "hurt"); // (advfoemoves.js HURT: a front shield, a banner's cut; ctx.dmg may be changed)
   if (hook) {
     const m = me(a);
@@ -1708,8 +1708,9 @@ export function hurtFoe(a, f, dmg, events, extra = {}) {
     dmg = Math.max(0, Number(ctx.dmg) || 0);
     if (dmg <= 0) { if (!extra.burn) events.push({ kind: "foe-block", foe: f.id, x: f.x, y: f.y }); return; }
   }
-  if (stops && !extra.burn) events.push({ kind: "foe-weak", foe: f.id, boss: row.boss || f.kind, mark: !!a.finish && f.hp <= CB.lineOf(f, row) + 1, x: f.x, y: f.y });
-  if (a.finish && CB.take(a, f, statsOf(f), dmg, events, { quiet: !!extra.burn, hurtS: HURT_S, weak: stops })) return; // (prototype adv_finishers: no foe falls to this, it is worn down)
+  if (stops && !extra.burn && (shut || TK.softNow(a, f, row, me(a)))) events.push({ kind: "foe-weak", foe: f.id, boss: row.boss || f.kind, mark: shut, x: f.x, y: f.y });
+  if (shut && f.adv) f.adv.atMark = true; // (some bosses then offer their trick more readily)
+  if (a.finish && CB.take(a, f, statsOf(f), dmg, events, { quiet: !!extra.burn, hurtS: HURT_S, weak: stops && !extra.self })) { if (f.worn) TK.newMark(f, row); return; } // (prototype adv_finishers: no foe falls to this, it is worn down)
   f.hp = Math.max(0, f.hp - dmg);
   f.hurt = HURT_S;
   if (f.hp <= 0) beaten(a, f, events);

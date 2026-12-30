@@ -7,3 +7,10 @@ f55e0de3	Agafa el barret
 d7a1f867	Apaga el llum
 747c3c55	Sacseja la cadena
 50e1fc90	Agafa la ploma
+8d88357d	Només amb cops no n'hi ha prou
+8842ce64	Colpeja ara!
+d8525b05	L'aigua frena el cop
+870cfd30	A l'aigua és massa fort. Atrau-lo a la sorra seca.
+a8cd90a8	Encallat! Colpeja ara!
+3a8806b3	Ella coneix aquest atac
+b170981c	Es veu la seva cara. Colpeja!

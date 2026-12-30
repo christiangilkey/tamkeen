@@ -7,3 +7,10 @@ f55e0de3	Kunin ang sombrero
 d7a1f867	Patayin ang lampara
 747c3c55	Kalugin ang kadena
 50e1fc90	Kunin ang panulat
+8d88357d	Hindi sapat ang puro atake
+8842ce64	Atake na!
+d8525b05	Pinahihina ng tubig ang tama
+870cfd30	Masyado itong malakas sa tubig. Akitin ito sa tuyong buhangin.
+a8cd90a8	Sumadsad na! Atake na!
+3a8806b3	Alam niya ang atakeng ito
+b170981c	Lumitaw ang tunay niyang mukha. Atake!

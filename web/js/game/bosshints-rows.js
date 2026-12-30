@@ -12,7 +12,7 @@
 //   text(key, a, f)  a line that depends on the fight (null: the row's own)
 import { wetAt } from "./advboss-tide.js";
 import { readyVents } from "./advboss-ifrit.js";
-import { PAGE, gapAt, onClean } from "./advboss-page.js";
+import { PAGE, gapAt, laneAt, onClean, onPage } from "./advboss-page.js";
 import { PIECES, sideOf } from "./advboss-static.js";
 
 const far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
@@ -146,6 +146,7 @@ export const GUARDIAN_HINTS = {
     /** The nearest gap; later on the fold it has just slapped down. */
     use(a, f, m) {
       const s = f.adv;
+      if (s.mode === "lies" && !s.clean) { const l = PAGE.lanes[laneAt(f, m.y)]; return onPage(f, m.x, m.y, 8) ? [] : [{ x: Math.round(Math.max(f.x + l.x + 24, Math.min(f.x + l.x + l.w - 24, m.x))), y: Math.round(f.y + l.y), r: 22 }]; } // (off the page it has no fold to slap: onto it)
       if (s.mode === "lies") { const l = s.clean && PAGE.lanes[s.clean.lane]; return l && !onClean(f, s, m.x, m.y) ? [{ x: Math.round(f.x + l.x + l.w / 2), y: Math.round(f.y + l.y), r: 22 }] : []; }
       const g = nearest(s.gaps, m); return g && !gapAt(s, m.x, m.y) ? [{ x: g.x, y: g.y, r: 22 }] : [];
     },
@@ -274,7 +275,7 @@ export const GUARDIAN_HINTS = {
       return 0;
     },
     /** The vent nearest to you that is ready. */
-    use(a, f, m) { const v = f.adv.mode === "burns" ? readyVents(a, f.adv, m.x, m.y)[0] : null; return v ? [{ x: Math.round(v.x), y: Math.round(v.y), r: 22 }] : []; },
+    use(a, f, m) { const v = f.adv.mode === "burns" ? readyVents(a, f.adv, m.x, m.y)[0] : null; return v ? [{ x: Math.round(v.x), y: Math.round(v.y), r: 22, still: far(v, f) < 40 }] : []; }, // (no arrow across him while he stands on it)
   },
   marid: {
     name: "The Marid", word: "rain",

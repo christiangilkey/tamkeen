@@ -127,12 +127,13 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   const f = guardian(a), me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set(), modes = {};
   if (args.includes("--slow")) for (const c of a.inst.mine) Object.defineProperty(c, "spd", { get: () => 0, set() {}, configurable: true }); // (the slowest walker one can own, and slower)
   const W = watch(); let off = null, lastHp = null; const dealt = {};
-  let t = 0, at = 0, hits = 0, cards = 0, move = null, lost = 0, was = null, opens = 0, onIdea = 0;
+  let shut = 0; let t = 0, at = 0, hits = 0, cards = 0, move = null, lost = 0, was = null, opens = 0, onIdea = 0;
   for (; t < 240 && !a.over && f.hp > 0 && !f.leave; t += DT) {
     const m = me(), q = a.inst.quiz, mode = (f.adv || {}).mode;
     a.foes = a.foes.filter((o) => o === f || o.of === f.id || o.jarOf === f.id);
     for (const c of a.inst.mine) { const h = hp0.get(c); if (c.hp < h) lost += h - c.hp; hp0.set(c, c.hp); }
     { const hp = f.hp; if (lastHp != null && hp < lastHp) (dealt[mode] = (dealt[mode] || 0) + (lastHp - hp) / f.max); lastHp = hp; }
+    { const at = f.adv && f.adv.atMark && !f.worn; if (!at && shut) WAITS.push(shut); shut = at ? shut + DT : 0; } // (how long it took from the first blow that bounced at the mark to the stun)
     modes[mode] = (modes[mode] || 0) + DT; if (mode !== was) { was = mode; if (OPEN.has(mode)) opens++; }
     W.step(f, DT, !!(q && q.card));
     if (q && q.card) { cards++; AB.cardAnswer(a, { remembered: rand() < RIGHT, ms: 4000, word: "word" + cards }); AB.step(a, DT); continue; }
@@ -159,8 +160,9 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   }
   return { st: W.done(), won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, opens, dealt, onIdea: onIdea / Math.max(1, hits), modes, words: (f.adv && f.adv.won) || 0, log: (f.adv && f.adv.log) || [] };
 }
+const WAITS = [];
 const OPEN = new Set(["dry", "out", "curls", "whole"]); // (their openings)
-if (STAGGER) { const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, { ideas: true, uses: KNOWS < 1e9, dodge: DODGE })); console.log(AREA.padEnd(10), line(r)); if (args.includes("--modes")) { const d = {}, m = {}; for (const x of r) { for (const k in x.dealt) d[k] = (d[k] || 0) + x.dealt[k] / N; for (const k in x.modes) m[k] = (m[k] || 0) + x.modes[k] / N; } console.log("   openings", (r.reduce((q, x) => q + x.opens, 0) / N).toFixed(1), " damage by mode", Object.entries(d).map(([k, n]) => `${k} ${Math.round(100 * n)}%`).join(", "), " seconds", Object.entries(m).map(([k, n]) => `${k} ${n.toFixed(0)}`).join(", ")); } process.exit(0); }
+if (STAGGER) { const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, { ideas: true, uses: KNOWS < 1e9, dodge: DODGE })); console.log(AREA.padEnd(10), line(r)); if (WAITS.length) { WAITS.sort((x, y) => x - y); console.log(`   at the mark: ${WAITS.length} waits, half of them under ${WAITS[WAITS.length >> 1].toFixed(1)} s, nine in ten under ${WAITS[Math.floor(WAITS.length * 0.9)].toFixed(1)} s`); } if (args.includes("--modes")) { const d = {}, m = {}; for (const x of r) { for (const k in x.dealt) d[k] = (d[k] || 0) + x.dealt[k] / N; for (const k in x.modes) m[k] = (m[k] || 0) + x.modes[k] / N; } console.log("   openings", (r.reduce((q, x) => q + x.opens, 0) / N).toFixed(1), " damage by mode", Object.entries(d).map(([k, n]) => `${k} ${Math.round(100 * n)}%`).join(", "), " seconds", Object.entries(m).map(([k, n]) => `${k} ${n.toFixed(0)}`).join(", ")); } process.exit(0); }
 const mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
 for (const [name, o] of [["today, varied", { ideas: false }], ["today, one attack", { ideas: false, one: true }], ["new, varied, uses it", { ideas: true, uses: true }], ["new, varied, guesses", { ideas: true }], ["new, one attack, uses it", { ideas: true, one: true, uses: true }], ["new, one attack, guesses", { ideas: true, one: true }], ["new, varied, never dodges", { ideas: true, dodge: 0 }]]) {
   const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, o));

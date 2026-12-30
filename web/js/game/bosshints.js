@@ -94,7 +94,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
   }
   /** The plain line, early in each half (sooner once a blow has bounced off), and again while the trick isn't done. */
   const bounceDue = (T = a.inst.time) => {
-    if (!asks || known() || level === "off" || (level !== "all" && !asks.need) || s.at == null) return false;
+    if (!asks || known() || T - s.at < 1 || level === "off" || (level !== "all" && !asks.need) || s.at == null) return false;
     const n = s.plain[s.part], shut = s.shutAt != null;
     if (n >= PACE.times && !shut) return false;
     if (n) return T - s.last >= PACE.gap && (s.stuck >= 1 || shut);
@@ -124,7 +124,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
           const m = me();
           s.hurtBy[e.move] = (s.hurtBy[e.move] || 0) + e.dmg; s.stuck += rate * (e.dmg / Math.max(1, m ? m.max : 100)) * STUCK.health;
         }
-        if (e.kind === "foe-weak" && e.foe === f.id) { s.bounced = true; if (e.mark) s.shutAt ??= T; }
+        if (e.kind === "foe-weak" && e.foe === f.id) { s.bounced = true; if (e.mark) { s.shutAt ??= T; s.wasShut = true; } }
         if (e.kind === "say") s.ownAt = T;
         if (e.kind === "foe-hit" && its(e.foe, f) && !e.burn && H.weak(f, me(), a)) s.stuck += rate * P.weak;
       }
@@ -145,8 +145,8 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       // (lit: only once a hint has been needed, and until it has been found out)
       if (T - s.usedAt > 0.25) { s.usedAt = T; if (asks && (f.worn || H.open(f, me(), a))) s.shutAt = null; s.use = level !== "off" && (step() > 0 || (asks && (s.bounced || s.plain[s.part] > 0 || (!quiet && T - s.partAt >= PACE.first)))) && (!known() || (asks && s.shutAt != null && T - s.shutAt > 5)) && !f.worn && !f.hidden && me() ? H.use(a, f, me()) : []; }
       if (asks && level !== "off") { // (open to attack: said at once, while it is still new)
-        const is = !f.worn && H.open(f, me(), a), was = s.isOpen; s.isOpen = is;
-        if (is && !was && asks.now && s.good[0] + s.good[1] + s.good[2] < 3 && !(T - (s.ownAt ?? -9) < 1.5)) { s.busy = T + 1.6; say(tr(asks.now), "now"); return "now"; }
+        const is = !f.worn && (asks.deeds ? s.wasShut && asks.deeds(f) > (f.adv.deeds0 || 0) : H.open(f, me(), a)), was = s.isOpen; if (is && asks.deeds) s.shutAt = null; s.isOpen = is;
+        if (is && !was && asks.now && (asks.soft || s.wasShut) && s.good[0] + s.good[1] + s.good[2] < 3 && !(T - (s.ownAt ?? -9) < 1.5)) { s.wasShut = false; s.busy = T + 1.6; say(tr(asks.now), "now"); return "now"; }
       }
       if (level === "off" || (T < s.busy && !(asks && asks.need && bounceDue() && s.last != null && T - s.last > 2.2)) || f.worn || (H.hold ? H.hold(f) : H.open(f, me(), a))) return null;
       const calm = calmFor(a, T); if (!calm && !due(T, part)) return null;

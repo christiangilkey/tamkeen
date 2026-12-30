@@ -7,3 +7,10 @@ f55e0de3	Tomar el sombrero
 d7a1f867	Apagar la lámpara
 747c3c55	Sacudir la cadena
 50e1fc90	Tomar la pluma
+8d88357d	Solo con golpes no basta
+8842ce64	¡Golpea ahora!
+d8525b05	El agua frena el golpe
+870cfd30	En el agua es demasiado fuerte. Atráelo a la arena seca.
+a8cd90a8	¡Varado! ¡Golpea ahora!
+3a8806b3	Ella conoce este ataque
+b170981c	Se ve su propia cara. ¡Golpea!

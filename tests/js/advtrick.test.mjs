@@ -3,19 +3,35 @@
 // that bounces off. Run with: node --test tests/js/advtrick.test.mjs
 import { test } from "node:test";
 import { lineOf } from "../../web/js/game/advcombat.js";
-import { ASKS, shutNow } from "../../web/js/game/advtrick.js";
+import { ASKS, shutNow, stops } from "../../web/js/game/advtrick.js";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { GUARDIAN_HINTS } from "../../web/js/game/bosshints-rows.js";
 import { readyVents } from "../../web/js/game/advboss-ifrit.js";
-import { AB, DT, assert, far, go, open, play } from "./bosshints-kit.mjs";
+import { AB, DT, assert, blow, far, go, open, play } from "./bosshints-kit.mjs";
 
 const rowOf = (f) => GUARDIANS[f.guardian];
 test("each of them has its words, short enough for the screen, and a test of its own for a blow without the trick", () => {
   assert.equal(Object.keys(ASKS).length, 19, "every boss shows what to use");
   for (const [id, A] of Object.entries(ASKS).filter(([, q]) => q.need)) {
-    for (const k of ["float", "bounce", "now"]) assert.ok(A[k], `${id} ${k}`);
-    assert.ok(A.float.length <= 30 && A.bounce.length <= 60 && A.now.length <= 40, id); assert.ok(!/—/.test(A.float + A.bounce + A.now));
+    for (const k of ["float", "bounce", "now"]) assert.ok(A[k] || k === "bounce", `${id} ${k}`);
+    assert.ok(A.float.length <= 30 && (A.bounce || "").length <= 60 && A.now.length <= 40, id); assert.ok(!/—/.test(A.float + A.bounce + A.now));
     if (GUARDIAN_HINTS[id]) assert.equal(typeof GUARDIAN_HINTS[id].weak, "function");
+  }
+});
+
+test("every one of them: blows without its trick stop at the mark, say so and cost no flashcard; with it the next one stuns, and the next mark asks for it again", () => {
+  for (const [id, A] of Object.entries(ASKS).filter(([b, q]) => q.need && GUARDIAN_HINTS[b])) {
+    const G = open(id, 1, { finish: true }), { a, f } = G, row = rowOf(f), got = []; let held = 0, stunned = false;
+    play(G, 45, () => {
+      if (!f.adv || !f.show || f.hidden || f.under || f.worn || stunned) return stunned; const m = G.me();
+      if (id === "mumbler" && f.adv.ear) Object.assign(m, { x: f.adv.ear.x, y: f.adv.ear.y }); // (right where it listens)
+      if (!stops(a, f, row, m)) { if (A.deeds) { stunned = true; return true; } if (id === "static" && f.hp > f.max * 0.9) blow(G, [], 1); return; } // (Static: till the piece on this side is off. Deeds: its trick has worked by itself, as the fight shows it)
+      const e = []; AB.hurtFoe(a, f, f.max * 0.4, e); held++; got.push(...e); a.engaged = f.id; a.chosen = a.chosen || {}; assert.equal(f.worn || null, null, `${id}: worn without its trick`);
+      if (held > 2) assert.equal(a.inst.cardFor("tackle", true), "free", `${id}: no flashcard for a blow that bounces`);
+    });
+    assert.ok(held > 5, `${id}: ${held}`); assert.ok(f.hp >= lineOf(f, row), id); assert.ok(got.some((e) => e.kind === "foe-weak" && e.mark), id);
+    if (!A.deeds || f.worn || f.leave) continue;
+    if (stops(a, f, row, G.me())) continue; f.hidden = f.under = false; AB.hurtFoe(a, f, f.max * 2, []); assert.ok(f.worn, `${id}: its trick, then a blow`); f.worn = false; assert.ok(stops(a, f, row, G.me()), `${id}: and once more for the next mark`);
   }
 });
 

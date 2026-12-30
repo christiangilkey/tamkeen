@@ -10,22 +10,43 @@ import { MINI_HINTS } from "./bosshints-minis.js";
 import { GUARDIAN_HINTS } from "./bosshints-rows.js";
 
 const ROWS = { ...GUARDIAN_HINTS, ...MINI_HINTS };
-/** float: the words over it as a blow bounces off. bounce: said under the picture the first time. now: said as it is open. */
+/** float: the words over it as a blow bounces off. bounce: said under the picture the first time. now: said as it is open.
+ * soft: a blow without the trick counts for little from the first one on, and it says so at once; the others only at the mark.
+ * need: the hard rule. By itself it asks what the hint row's `weak` says; `with(f, m)`: a blow has the trick now, where `weak` says
+ * something else; `deeds(f)`: how often it has worked, where the trick is a deed: then it must work once between two marks. */
+const PLAIN = "Blows alone won't do it", NOW = "Now strike!";
 export const ASKS = {
   ...Object.fromEntries(Object.keys(ROWS).map((id) => [id, {}])), // (all of them show what to use; the plain line is the third step of their hint row)
-  ifrit: { need: true, float: "His fire takes the blow", bounce: "His fire is too hot. Lead him onto a steam vent.", now: "His fire is out. Now strike!" },
+  tide_leviathan: { soft: true, float: "The water softens the blow", bounce: "In the water it is too strong. Lure it onto dry sand.", now: "Stranded! Now strike!" },
+  silat: { soft: true, float: "She knows this attack", now: "Her own face shows. Strike!", with: (f) => f.show.silat === "slip" },
+  geode_warden: { float: PLAIN, now: NOW, deeds: (f) => f.adv.cracked },
+  blank_page: { float: PLAIN, now: NOW, with: (f, m) => ROWS.blank_page.open(f, m) },
+  marid: { float: PLAIN, now: NOW, deeds: (f) => f.adv.back },
+  nasnas: { float: PLAIN, now: NOW },
+  static: { float: PLAIN, now: NOW, with: (f, m) => ROWS.static.open(f, m) || (f.adv.mode === "spark" && !f.adv.lying.length) },
+  mumbler: { float: PLAIN, now: NOW, with: (f) => !!f.show.free },
+  word_collector: { float: PLAIN, now: NOW, deeds: (f) => f.adv.won },
+  stone_witness: { float: PLAIN, now: NOW, deeds: (f) => f.adv.reads },
+  ifrit: { need: true, soft: true, float: "His fire takes the blow", bounce: "His fire is too hot. Lead him onto a steam vent.", now: "His fire is out. Now strike!" },
 };
 /** What the hints of such a boss go by (bosshints.js STUCK holds the rest). */
 export const PACE = { weak: 1 / 4, slow: 1 / 25, first: 7, gap: 14, times: 3 }; // (first: s of the fight till the plain line, the light and the arrow; gap: till it is said once more, while the trick isn't done; times: how often in a half)
 export const asksOf = (id) => ASKS[id] || null;
 const idOf = (f, row) => (row && row.boss) || f.kind;
 /** ...and does that stop it at the mark, and ask no flashcard for a held attack? */
-export const stops = (a, f, row, m) => !!(ASKS[idOf(f, row)] || {}).need && weakNow(a, f, row, m);
+export function stops(a, f, row, m) {
+  const A = ASKS[idOf(f, row)]; if (!A || !A.need || !live(a, f, m)) return false;
+  return A.deeds ? (A.deeds(f) || 0) <= (f.adv.deeds0 || 0) : A.with ? !A.with(f, m) : weakNow(a, f, row, m);
+}
+/** It has been stunned: the next mark asks for the trick again (advbattle.js hurtFoe). */
+export function newMark(f, row) { const A = ASKS[idOf(f, row)]; if (!A || !f.adv) return; f.adv.atMark = false; if (A.deeds) f.adv.deeds0 = A.deeds(f) || 0; }
+const live = (a, f, m) => !!(f.show && f.adv && !f.worn && !f.leave && m) && !(a.paid && a.paid.foe === f.id && a.inst.time < a.paid.till); // (`paid`: a held attack a flashcard was answered for, begun while it was open: it never bounces)
 /** Would a blow that lands on it now be one without the trick? `row`: its stats, `m` the player's creature. */
 export function weakNow(a, f, row, m) {
-  const id = idOf(f, row); if (!ASKS[id] || !f.show || !f.adv || f.worn || f.leave || !m) return false;
-  if (a.paid && a.paid.foe === f.id && a.inst.time < a.paid.till) return false; // (a held attack a flashcard was answered for, begun while it was open: it never bounces)
+  const id = idOf(f, row); if (!ASKS[id] || !live(a, f, m)) return false;
   return !!ROWS[id].weak(f, m, a);
 }
+/** ...and does it say so, though the mark isn't reached yet? */
+export const softNow = (a, f, row, m) => !!(ASKS[idOf(f, row)] || {}).soft && weakNow(a, f, row, m);
 /** It is worn down to the mark, and only the trick gets it further. */
 export const shutNow = (a, f, row, m, line) => f.hp <= line + 1 && stops(a, f, row, m);

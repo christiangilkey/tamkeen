@@ -7,3 +7,10 @@ f55e0de3	Prendi il cappello
 d7a1f867	Spegni la lampada
 747c3c55	Scuoti la catena
 50e1fc90	Prendi la penna
+8d88357d	I colpi da soli non bastano
+8842ce64	Colpisci ora!
+d8525b05	L'acqua attutisce il colpo
+870cfd30	In acqua è troppo forte. Attiralo sulla sabbia asciutta.
+a8cd90a8	Arenato! Colpisci ora!
+3a8806b3	Lei conosce questo attacco
+b170981c	Si vede il suo vero volto. Colpisci!

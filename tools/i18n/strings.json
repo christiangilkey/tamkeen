@@ -27860,6 +27860,41 @@
   "f": "web/js/game/advshop.js"
  },
  {
+  "id": "8d88357d",
+  "k": "Blows alone won't do it",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "8842ce64",
+  "k": "Now strike!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "d8525b05",
+  "k": "The water softens the blow",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "870cfd30",
+  "k": "In the water it is too strong. Lure it onto dry sand.",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "a8cd90a8",
+  "k": "Stranded! Now strike!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "3a8806b3",
+  "k": "She knows this attack",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "b170981c",
+  "k": "Her own face shows. Strike!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
   "id": "233e0864",
   "k": "His fire takes the blow",
   "f": "web/js/game/advtrick.js"

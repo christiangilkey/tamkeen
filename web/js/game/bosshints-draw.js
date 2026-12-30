@@ -19,12 +19,12 @@ export function lightNow(now) {
 }
 /** The ground round (x, y) brightened, its own drawing still to be seen through it. */
 function soft(ctx, { x, y, r }, k, strong = false) {
-  const R = r * 1.7, g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+  const R = r * (strong ? 2.1 : 1.7), g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
   for (const [at, a] of FALL) g.addColorStop(at, `rgba(255, 246, 214, ${(a * k).toFixed(3)})`);
   ctx.save();
   ctx.translate(x, y); ctx.scale(1, 0.62); ctx.fillStyle = g;
   ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.75; ctx.fillRect(-R, -R, 2 * R, 2 * R);
-  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = strong ? 0.42 : 0.16; ctx.fillRect(-R, -R, 2 * R, 2 * R);
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = strong ? 0.6 : 0.16; ctx.fillRect(-R, -R, 2 * R, 2 * R);
   ctx.restore();
 }
 /** The slab with the boss and its trick carved in it, a thick stone lying in the ground. */
@@ -52,7 +52,8 @@ const POINT = "icon/arrow.png"; // (16 x 16, teal, pointing right)
 export function hintArrow(ctx, hint, at, view, want, now) {
   const p = hint && hint.point, img = p && want(POINT); if (!img) return;
   const x = p.x - at.x, y = p.y - at.y, m = 14, hop = calm() ? 0 : Math.round(2 + 2 * Math.sin(now / 170)), inside = x > m && x < view.w - m && y > m + 20 && y < view.h - 4;
-  let X = x, Y = y - (p.up || 44) - hop, turn = 1; // (quarter turns only: its pixels stay whole)
+  const low = y < 78; // (no room above it: from below, pointing up)
+  let X = x, Y = low ? y + 26 + hop : y - (p.up || 44) - hop, turn = low ? 3 : 1; // (quarter turns only: its pixels stay whole)
   if (!inside) {
     const dx = x - view.w / 2, dy = y - view.h / 2, k = Math.min((view.w / 2 - m) / Math.max(1e-6, Math.abs(dx)), (view.h / 2 - m) / Math.max(1e-6, Math.abs(dy))), side = Math.abs(dx) / view.w > Math.abs(dy) / view.h;
     turn = side ? (dx > 0 ? 0 : 2) : dy > 0 ? 1 : 3; X = view.w / 2 + dx * k; Y = view.h / 2 + dy * k; if (side) X -= Math.sign(dx) * hop; else Y -= Math.sign(dy) * hop;

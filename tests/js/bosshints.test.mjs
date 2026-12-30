@@ -32,7 +32,7 @@ test("the leviathan: somebody who stays in the water is told in plain words wher
     if (f.show && f.show.tide === "swim" && wetAt(a, f.adv, G.me().x, G.me().y)) { wet++; for (const u of G.H.view().use) { lit++; assert.ok(!wetAt(a, f.adv, u.x, u.y), "what is lit is dry"); } }
     hit(t, ev);
   });
-  assert.deepEqual(G.said.map((s) => s.key), ["start", "3", "3", "3"], JSON.stringify(G.said.map((s) => [s.key, Math.round(s.at)])));
+  assert.deepEqual(G.said.map((s) => s.key), ["start", "bounce", "3", "3"], JSON.stringify(G.said.map((s) => [s.key, Math.round(s.at)])));
   helped(G); assert.equal(broke, 0, "nothing is sent while a line is read");
   assert.ok(wet > 100 && lit > 100, `${lit} lit of ${wet}`); assert.ok(!G.kept.has("found"));
 });
@@ -88,7 +88,7 @@ test("the Geode warden's second half: two blows as it curls round a light, and o
 test("fewer: no step by itself; off: nothing at all; asked for, each is plainer than the last", () => {
   for (const level of ["fewer", "off"]) {
     const G = open("tide_leviathan", 1, { level }), hit = blows(G, 0.5, 0.8); play(G, 60, hit);
-    assert.deepEqual(G.said.map((s) => s.key), level === "off" ? [] : ["start"]);
+    assert.deepEqual([...new Set(G.keys())], level === "off" ? [] : ["start", "bounce", "3"], "with fewer hints only what one can't win without");
     assert.deepEqual([G.H.ask(), G.H.ask(), G.H.ask(), G.H.ask()], [...HINTS.tide_leviathan.steps, HINTS.tide_leviathan.steps[2]]); assert.ok(G.H.plainest);
     assert.equal(G.H.lost() === null, level === "off");
   }
@@ -98,7 +98,7 @@ test("fewer: no step by itself; off: nothing at all; asked for, each is plainer 
 
 test("beaten by it once, the next try begins with the plain answer; with fewer hints it is offered on the third, and asked for it comes at once", () => {
   const once = open("geode_warden", 1, { kept: ["lost"] }); play(once, 70, blows(once, 1, 0.6, 6)); assert.equal(once.keys()[0], "3", once.keys().join()); assert.ok(once.said[0].at < 6); assert.ok(once.H.lost() && once.kept.has("lost2"));
-  const twice = open("tide_leviathan", 1, { kept: ["lost", "lost2"], level: "fewer" }); play(twice, 8, () => {}); assert.deepEqual(twice.keys(), ["offer"]); assert.equal(twice.said[0].text, OFFER); assert.equal(twice.H.ask(), HINTS.tide_leviathan.steps[2]);
+  const twice = open("tide_leviathan", 1, { kept: ["lost", "lost2"], level: "fewer" }); play(twice, 8, () => {}); assert.equal(twice.keys()[0], "offer"); assert.equal(twice.said[0].text, OFFER); assert.equal(twice.H.ask(), HINTS.tide_leviathan.steps[2]);
   const won = open("tide_leviathan", 1, { kept: ["lost", "lost2"], beaten: true }); play(won, 20, () => {}); assert.deepEqual(won.keys(), []);
   const first = open("tide_leviathan", 1); play(first, 5, () => {}); first.H.lost(); first.H.lost(); assert.ok(first.kept.has("lost") && !first.kept.has("lost2"), "one defeat counts once");
 });

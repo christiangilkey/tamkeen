@@ -7,3 +7,10 @@ f55e0de3	Pegar o chapéu
 d7a1f867	Apagar a lamparina
 747c3c55	Sacudir a corrente
 50e1fc90	Pegar a pena
+8d88357d	Só golpes não bastam
+8842ce64	Ataque agora!
+d8525b05	A água amortece o golpe
+870cfd30	Na água ele é forte demais. Atraia-o para a areia seca.
+a8cd90a8	Encalhado! Ataque agora!
+3a8806b3	Ela conhece este ataque
+b170981c	O rosto dela apareceu. Ataque!

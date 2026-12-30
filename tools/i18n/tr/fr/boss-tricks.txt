@@ -7,3 +7,10 @@ f55e0de3	Prendre le chapeau
 d7a1f867	Éteindre la lampe
 747c3c55	Secouer la chaîne
 50e1fc90	Prendre la plume
+8d88357d	Frapper seul ne suffit pas
+8842ce64	Frappe maintenant !
+d8525b05	L'eau amortit le coup
+870cfd30	Dans l'eau, il est trop fort. Attire-le sur le sable sec.
+a8cd90a8	Échoué ! Frappe maintenant !
+3a8806b3	Elle connaît cette attaque
+b170981c	Son vrai visage apparaît. Frappe !
