@@ -189,7 +189,13 @@ const away = (f) => !!(f.air || f.under);
 const RUSH = new Set(["dash", "slam", "slash", "throw", ...PATH_RUSH]); // forms where the user itself rushes at the rival (pathmoves.js: along a path of its own)
 const JUMPS = new Set(["leap", "skyorb", "skydive"]); // forms that take the user up out of reach of shots and beams
 /** A move as it works in this battle: the rebalanced move (v2), in its heavy version when `version` is "heavy". */
-const lmOf = (b, f, id, version = null) => liveMove(moveById(id), { v2: !!b.v2, version: b.v2 && version === "heavy" ? "heavy" : null });
+/** How wide my own shots strike, at least (Chris's hub, 2026-12-30: drawn 24 px wide they looked like hits when they just missed). Only against
+ * the game's own creatures: in a battle with a person both sides' stay as they are. (Its share of wins: tools/game_sim/own-shot-sim.mjs.) */
+export const OWN_SHOT = { r: 7 }; // (8 won about 4 battles more in 100 against the leaders, 7 about 3)
+const lmOf = (b, f, id, version = null) => {
+  const lm = liveMove(moveById(id), { v2: !!b.v2, version: b.v2 && version === "heavy" ? "heavy" : null });
+  return f && f.side === "me" && !b.person && (lm.form === "shot" || lm.form === "homing") && lm.r < OWN_SHOT.r ? { ...lm, r: OWN_SHOT.r } : lm; // (here, so that "in range" says the same)
+};
 /** The version a use of a move goes in: "heavy" (held, v2, an attack) or null (the normal one). */
 const versionOf = (b, id, version) => (b.v2 && version === "heavy" && hasHeavy(moveById(id)) ? "heavy" : null);
 export { fitMoves }; // (v2: at most three attacks and one other move, data.js)
@@ -286,6 +292,7 @@ export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMod
   const scale = (side) => (wm === "alltime" && cards && cards[side] != null ? cardScale(cards[side]) : 1);
   const arena = map || ground.generateMap((rand() * 2 ** 32) >>> 0);
   const b = {
+    person: !!(remote && race), // (the other side is a person: rankedlive.js)
     v2: !!v2, breakProps: !!breakProps, mode, rule, rival, wordMode: wm, rand, ground, sight: sightOf(sight), foeForm: Math.max(0.35, Math.min(0.95, Number(foeForm) || 0.7)), autoSkill,
     quizS: Math.max(2, Math.min(10, Number(quizSeconds) || QUIZ_S)),
     map: { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under }, // terrain moves repaint the copy

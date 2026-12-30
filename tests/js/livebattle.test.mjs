@@ -11,7 +11,7 @@ import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { generateMap } from "../../web/js/game/battlemap.js";
 import {
   COMBO, ENTER_GAP, HINT_FIRST, HINT_MAX, SIGHT, FAINT_S, FAST_S, FEET, QUIZ_S, RECOVER_S, SPIKE_S, TILE, answer, axeAngle, battleResult, cardScale, crackAt, current, input, inRange,
-  newLiveBattle, reachOf, speedOf, spikeFrame, spikesUp,
+  newLiveBattle, OWN_SHOT, reachOf, speedOf, spikeFrame, spikesUp,
   spendHint, step, useNow, usePotion, view, whyNot, wordModeOf, wordPool,
 } from "../../web/js/game/livebattle.js";
 
@@ -345,7 +345,7 @@ test("a move is \"in range\" exactly when it would land: a still rival just insi
   // (Wildfire and Charge, the burst and the dash, became a cone and a slam in v0.63.0: their reach is moveforms.test.mjs'.)
   for (const id of ["tackle", "seeker", "dawn_ray", "rockslide"]) { // shot, homing, beam, drop
     for (const [ux, uy] of [[1, 0], [0, -1], [0.6, 0.8]]) {
-      const reach = reachOf(liveMove(moveById(id)), ux, uy);
+      const lm = liveMove(moveById(id)), reach = reachOf(lm.form === "shot" || lm.form === "homing" ? { ...lm, r: OWN_SHOT.r } : lm, ux, uy); // (my own shots strike wider)
       for (const [d, lands] of [[reach - 3, true], [reach + 4, false]]) {
         const b = duel({ mine: [mk("ember", { moves: [id], hp: 5000 })], theirs: [mk("grove", { hp: 5000 })], map: arena(open(60, 40), { me: at(30, 20), foe: at(40, 20) }) });
         const me = current(b, "me"), foe = current(b, "foe");

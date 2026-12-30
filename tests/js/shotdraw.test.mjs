@@ -56,3 +56,12 @@ test("friend from foe: mine draws a teal trail along the way it came and never w
   const px = new Uint32Array(N * N); px[16 * N + 16] = 0xff0000ff; const seen = []; for (const friend of [false, true]) { const D = shotDrawer({ want: () => ({}), lumAt: () => 111, canvas: () => ({ getContext: () => ({ drawImage() {}, putImageData: (im) => seen.push(new Uint32Array(im.data.buffer).filter((v) => v).length), getImageData: () => ({ data: new Uint8ClampedArray(px.buffer.slice(0)) }), createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) }) }) }); D.shot(board(), { id: 1, element: "tide", x: 9, y: 9, friend }, 0); D.shot(board(), { id: 2, element: "grove", x: 9, y: 9, friend }, 0); }
   assert.deepEqual(seen, [1, 5, 1, 1], "the line round the foe's seed on grass alone");
 });
+
+test("my own shot strikes as wide as it looks against the game's creatures; a foe's and a battle with a person stay as they were", async () => {
+  const LB = await import("../../web/js/game/livebattle.js"), { fighters, wildTeam } = await import("../../web/js/game/battle.js"), { rng } = await import("../../web/js/game/genome.js"), { generateMap } = await import("../../web/js/game/battlemap.js");
+  const team = (n) => fighters(null, wildTeam(rng(n), 1)).map((f) => ({ ...f, moves: ["cinder"] })), make = (more) => LB.newLiveBattle({ mine: team(1), theirs: team(2), map: generateMap(3, { cols: 60, rows: 40 }), rand: rng(4), v2: true, auto: true, cardMode: true, ask: () => null, ...more });
+  const b = make({}), seen = { me: new Set(), foe: new Set() };
+  for (let k = 0; k < 60 * 40 && !b.over; k++) { if (b.quiz && b.quiz.card) LB.cardAnswer(b, { ms: 1000 }); LB.step(b, 1 / 60); for (const p of b.fx) if (p.kind === "projectile") seen[p.side].add(p.r); }
+  assert.deepEqual([[...seen.me], [...seen.foe]], [[LB.OWN_SHOT.r], [5]]); assert.ok(LB.OWN_SHOT.r > 5 && LB.OWN_SHOT.r <= SHOT.wide / 2);
+  assert.equal(make({ remote: true, race: true }).person, true); assert.equal(make({ remote: true, race: false }).person, false, "Adventure and raids use `remote` too");
+});
