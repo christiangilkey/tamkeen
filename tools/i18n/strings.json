@@ -31195,6 +31195,16 @@
   "f": "web/js/game/bosshints.js"
  },
  {
+  "id": "2127fa4f",
+  "k": "Walk in when you're ready.",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "3f6bf2c6",
+  "k": "Walk in",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
   "id": "870749a3",
   "k": "Rest by the fire",
   "f": "web/js/game/bossplace-ui.js"
@@ -32272,16 +32282,6 @@
  {
   "id": "179f00d0",
   "k": "A draught comes through between these jars. There's a room behind them, and it shuts behind whoever goes in: open your chests first.",
-  "f": "web/js/game/bossplaces.js"
- },
- {
-  "id": "2127fa4f",
-  "k": "Walk in when you're ready.",
-  "f": "web/js/game/bossplaces.js"
- },
- {
-  "id": "3f6bf2c6",
-  "k": "Walk in",
   "f": "web/js/game/bossplaces.js"
  },
  {
