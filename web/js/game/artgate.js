@@ -127,7 +127,7 @@ wait({ "adventure/things": "ice_hole ice_foot ice_step_a ice_step_b ice_step_c i
 /** The light behind the team on the clear screen (PixelLab, 2026-12-30; clearscreen.js). */
 wait({ "adventure/fx": "win_light" }, ["run_end"]);
 /** The great ways in: the willow and the arch (PixelLab, 2026-12-30). */
-wait({ "adventure/things": "willow_way_shut willow_way_open willow_way_light arch_way_shut arch_way_open arch_way_light fog_stone_1 fog_stone_2 fog_stone_3 volcano volcano_lava volcano_smoke" }, ["grand_ways"]);
+wait({ "adventure/things": "willow_way_shut willow_way_open willow_way_light arch_way_shut arch_way_open arch_way_light fog_stone_1 fog_stone_2 fog_stone_3 volcano volcano_lava volcano_smoke keep_way_shut keep_way_open keep_torch" }, ["grand_ways"]);
 /** The steps out of the Ifrit's crater. PixelLab's flight 1 (Chris's pick). In the art session's own cut (2026-12-30). */
 wait({ "adventure/things": "crater_gap crater_foot crater_step_1 crater_step_2 crater_step_3 crater_step_4 crater_step_5 crater_step_6 crater_step_7 crater_step_8 crater_chunk_1 crater_chunk_2 crater_chunk_3 crater_chunk_4" }, ["lava_stairs"]);
 /** The Lost Steps' portal (PixelLab, 2026-12-30). */

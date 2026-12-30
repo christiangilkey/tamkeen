@@ -60,7 +60,7 @@ test("from where the cards were answered: a tap on the middle, the top, the side
     if (b.p.breach) Object.assign(b.m, { x: b.p.breach.edge - b.p.breach.side * 14, y: b.p.mouth.y });
     AB.step(b.a, DT); const near = AB.nearThing(b.a); assert.equal(near && near.kind, "enter", `${area}: its button`); assert.ok(b.p.row.way.go, area); AB.usePlaceThing(b.a, near.thing); assert.ok(goesIn(b), `${area} from ${at}: the button`);
     const d = answered(area, at), z = d.p.mouth; if (d.p.breach) Object.assign(d.m, { x: d.p.breach.edge - d.p.breach.side * 14, y: z.y });
-    for (let k = 0; k < 200 && d.p.state === "open"; k++) { const len = Math.hypot(z.x - d.m.x, z.y - d.m.y) || 1; AB.input(d.a, { move: len < 3 && z.to ? z.to : { x: (z.x - d.m.x) / len, y: (z.y - d.m.y) / len } }); d.a.foes = []; AB.step(d.a, DT); }
+    for (let k = 0; k < (d.p.lake && d.p.lake.big ? 420 : 200) && d.p.state === "open"; k++) { const len = Math.hypot(z.x - d.m.x, z.y - d.m.y) || 1; AB.input(d.a, { move: len < 3 && z.to ? z.to : { x: (z.x - d.m.x) / len, y: (z.y - d.m.y) / len } }); d.a.foes = []; AB.step(d.a, DT); }
     assert.notEqual(d.p.state, "open", `${area} from ${at}: dragged in`);
   }
   assert.ok(n >= 30, `${n} ways and spots`);

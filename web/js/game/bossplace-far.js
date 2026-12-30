@@ -48,7 +48,7 @@ export function startFor(a, way, rows, walker, avoid = () => false, stays = (f) 
 const G0 = { type: "grove", species: null }, gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 /** The nearest spot to `q` that is far enough from the start `to` and stands on nobody. */
 function awayFrom(a, q, to, way) {
-  for (let r = 0; r <= 14; r++) for (let i = 0; i < 16; i++) { const p = a.ground.safeSpotNear(a.map, q.x + Math.cos(i * 0.3927) * r * T, q.y + Math.sin(i * 0.3927) * r * T, G0, { from: q }); if (p && gap(p, to) >= LOOSE && gap(p, way) > 90 && a.foes.every((o) => o === q || gap(o, p) > 26)) return p; }
+  for (let r = 0; r <= 24; r++) for (let i = 0; i < 16; i++) { const p = a.ground.safeSpotNear(a.map, q.x + Math.cos(i * 0.3927) * r * T, q.y + Math.sin(i * 0.3927) * r * T, G0, { from: q }); if (p && gap(p, to) >= LOOSE && gap(p, way) > 90 && a.foes.every((o) => o === q || gap(o, p) > 26)) return p; }
   return q;
 }
 /** The start stays where it was: the wandering foes near it (moved off a way in, say) are still put further off. */
@@ -66,4 +66,5 @@ export function startOver(a, to, way, { stays, spot, back }) {
     if (q) Object.assign(f, { x: q.x, y: q.y }, f.home ? { home: { x: q.x, y: q.y } } : {});
     a.foes.push(f);
   }
+  if (move.length && !move.some((f) => dist(f, to) < 430)) { const f = move.reduce((m, q) => (dist(q, to) < dist(m, to) ? q : m)), q = awayFrom(a, { x: to.x, y: to.y }, to, way); if (dist(q, to) >= LOOSE) Object.assign(f, { x: q.x, y: q.y }, f.home ? { home: { x: q.x, y: q.y } } : {}); } // (somebody is a short walk away)
 }

@@ -115,6 +115,7 @@ export const WAYS = {
   /** Two willows with the dark between them. The voice goes out from there in rings; thorns come up on the way in, one with every
    * card: they are hers. */
   big_willow(g, t, now, want, more) { drawGrand(g, "big_willow", t, now, want, more && more.adv && more.adv.place, still()); },
+  big_keep(g, t, now, want, more) { drawGrand(g, "big_keep", t, now, want, more && more.adv && more.adv.place, still()); },
   big_arch(g, t, now, want, more) { drawGrand(g, "big_arch", t, now, want, more && more.adv && more.adv.place, still()); },
   calling_trees(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, sp = want("boss/silat/sprout.png");
@@ -681,6 +682,7 @@ export const OVERS = {
   },
 };
 /** The great ways in: first one is seen going up the steps, then the leaves or the fog close as ever. */
+OVERS.keep = (...q) => OVERS.gate(...q);
 OVERS.volcano = (g, v, p, now, all) => { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.6) : clamp((p.t - 1) / 0.45), "#fb6b1d"); }; // (into the glow at its mouth)
 const later = (p, to) => (p.down ? p : { ...p, t: p.t < 0.95 ? 0 : clamp((p.t - 0.95) / 0.65) * to });
 OVERS.willow = (g, v, p, ...rest) => { const q = later(p, 1.6); if (q.t) OVERS.voice(g, v, q, ...rest); };
