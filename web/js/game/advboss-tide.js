@@ -14,6 +14,7 @@ import { HIT_UP, away, once, pending, row } from "./advmini-kit.js";
 import { TERRAIN, TILE, WATERY } from "./battlemap.js";
 import { levelAt } from "./advheight.js";
 import { LEAP } from "./bossstrips.js";
+import { ISLE, goRound, isleOf, leapFrom, leapWay, ontoSand, round, roundAt, strike, rising } from "./advboss-isle.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const TIDE = {
@@ -155,6 +156,7 @@ function swim(ctx, s) {
 export const TIDE_ROLES = {
   lev: { think(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f);
+    if (s.isle) { strike(ctx, s); return; } // (prototype adv_leviathan_island: advboss-isle.js)
     if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
     swim(ctx, s);
     if (a.drawn && f.face !== s.faced) { if (api.time - (s.turned ?? -9) < TURN_S) f.face = s.faced; else { s.faced = f.face; s.turned = api.time; } } // (it never turns there and back within a picture or two)
@@ -194,7 +196,7 @@ export const TIDE_AFTER = {
     if (s.fly ? s.fly.go : api.canStand(x, y)) api.moveTo(x, y, { slide: !s.fly });
     s.fly = show(f).fly = null;
     s.mode = wetAt(a, s, f.x, f.y) ? "swim" : "dry"; s.at = api.time; s.hits = 0; f.act = null;
-    if (s.mode === "swim") { show(f).splash = { x: f.x, y: f.y, at: api.time }; f.nextAt = Math.max(f.nextAt, api.time + 0.9); return; }
+    if (s.mode === "swim") { if (s.isle) goRound(ctx, s); show(f).splash = { x: f.x, y: f.y, at: api.time }; f.nextAt = Math.max(f.nextAt, api.time + 0.9); return; }
     const up = ashore(ctx, s, f.x, f.y); if (up.x !== f.x || up.y !== f.y) api.moveTo(up.x, up.y);
     f.nextAt = Math.max(f.nextAt, api.time + TIDE.strandS + TIDE.backS + 0.6);
     once(s, "toldDry", () => { if (!a.met.has("tide_leviathan")) api.event({ kind: "say", text: "It has stranded itself on the sand. Now!", taught: "tide_leviathan" }); });
@@ -204,8 +206,15 @@ export const TIDE_TICK = {
   lev(ctx, h = 0) {
     const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time;
     v.now = T;
-    if (s.next && T >= s.nextAt) { s.set = s.next; s.next = null; }
+    if (s.next && (s.isle && a.hazard && a.hazard.parts.tide ? !a.hazard.parts.tide.coming : T >= s.nextAt)) { s.set = s.next; s.next = null; } // (on the island exactly as it is drawn, however long a window was open)
     if (v.splash && T - v.splash.at > 0.7) v.splash = null;
+    if (!s.mode && isleOf(a) && a.place.state === "arena" && T - a.place.fightAt < 1.2) { v.tide = "gone"; f.under = true; f.nextAt = Math.max(f.nextAt, T + 1.2); return true; } // (the picture of it rising behind the island is still to be seen, bossplace-looks.js: never two of it)
+    if (!s.mode && (s.isle = isleOf(a))) { // (prototype adv_leviathan_island: the sea is all round already)
+      lendTide(ctx); if (api.hz.callTide) api.hz.callTide(a.hazard, new Set(), 0); // (the beach's own tide rests meanwhile)
+      { const k = f.hp / f.max; f.max = Math.round(f.max * ISLE.hp); f.hp = f.max * k; }
+      s.mode = "swim"; s.mid = { cx: s.isle.x, cy: s.isle.y - s.isle.ry - 40 }; s.base = new Set(); v.tide = "swim";
+      api.teleport(s.mid.cx, s.mid.cy); goRound(ctx, s);
+    }
     if (!s.mode) { // the foam runs up the sand; it comes in with the water
       lendTide(ctx);
       const at = lay(ctx);
@@ -222,16 +231,18 @@ export const TIDE_TICK = {
       s.mode = "swim"; v.tide = "swim"; f.nextAt = T + 1; // (shown swimming from its first moment: else one frame of the plain figure)
       return true;
     }
+    if (s.isle) rising(ctx, s, (warn) => pour(ctx, s, warn));
     if (s.mode === "dry") {
       v.tide = "dry"; v.t = Math.min(1, (T - s.at) / TIDE.strandS); f.dizzy = Math.max(f.dizzy || 0, 0.12);
       if (T < s.at + TIDE.strandS) return true;
       f.dizzy = 0;
-      if (s.act2) { // the sand it lay on goes with it, for a while
+      if (s.act2 && !s.isle) { // the sand it lay on goes with it, for a while
         s.washed.push({ until: T + TIDE.washS, tiles: oval(a, f.home, f.x, f.y, TIDE.washR, TIDE.washR) });
         pour(ctx, s, 0.6);
       }
+      if (s.isle && s.act2) s.turnSide = true; // (the other side comes up, then this one goes under)
       s.mode = "back"; s.at = T; s.from = { x: f.x, y: f.y }; s.lay = f.face;
-      s.to = waterNear(ctx, s, f.x, f.y) || { x: s.mid.cx, y: s.mid.cy };
+      s.to = s.isle ? roundAt(s.isle, f.x < s.isle.x ? Math.PI : 0) : waterNear(ctx, s, f.x, f.y) || { x: s.mid.cx, y: s.mid.cy };
     }
     if (s.mode === "back") { // it heaves itself off
       const k = Math.min(1, (T - s.at) / (a.drawn ? DRAWN_BACK : TIDE.backS));
@@ -240,21 +251,25 @@ export const TIDE_TICK = {
       api.teleport(x, y);
       const sea = v.sea; v.sea = !!a.drawn && wetAt(a, s, f.x, f.y); if (v.sea && !sea) v.splash = { x: f.x, y: f.y, at: T }; // (over water from here on: it slides in)
       if (k < 1) return true;
+      if (s.isle) goRound(ctx, s);
       s.mode = "swim"; if (!v.sea) v.splash = { x: f.x, y: f.y, at: T }; v.sea = false; s.faced = f.face; s.turned = T;
     }
     v.tide = "swim";
     v.dive = f.act && f.act.move === "lev_leap" ? Math.min(1, f.act.t / 0.5) : 0;
     const z = a.zones.find((q) => q.foe === f.id && !q.landed && q.move === "lev_leap"), left = z ? z.warn - z.t : null, flyS = a.drawn ? LEAP.fly : TIDE.flyS;
+    if (s.isle) { if (z || s.fly) v.isle = null; else if (round(ctx, s, v)) return true; }
     if (z && a.drawn) { // seen whole: under the water to where it will come up, its body where its shape is
       if (!v.leap || v.leap.z !== z.id) {
         z.warn += LONGER; if (f.act) { f.act.warn += LONGER; f.act.dur += LONGER; } f.nextAt += LONGER;
         const x0 = f.x + (v.nudge || 0), at = wetAt(a, s, x0, f.y) && api.canStand(x0, f.y) ? x0 : f.x; api.teleport(at, f.y); s.nudge = v.nudge = 0;
-        const up = comesUp(ctx, s, f, z.x, z.y + HIT_UP); v.leap = { z: z.id, t: 0, warn: z.warn, x0: f.x, y0: f.y, x1: up.x, y1: up.y, hx: z.x, hy: z.y + HIT_UP, wet: wetAt(a, s, z.x, z.y + HIT_UP) }; // (`wet`: its head goes into water there, for the picture)
-         f.face = z.x < up.x ? -1 : 1;
+        if (s.isle) ontoSand(s, z, HIT_UP);
+        const up = s.isle ? leapFrom(f, s, z.x, z.y + HIT_UP) : comesUp(ctx, s, f, z.x, z.y + HIT_UP); if (s.isle) { s.up = up; z.warn += up.more; if (f.act) { f.act.warn += up.more; f.act.dur += up.more; } f.nextAt += up.more; } v.leap = { z: z.id, t: 0, warn: z.warn, x0: f.x, y0: f.y, x1: up.x, y1: up.y, hx: z.x, hy: z.y + HIT_UP, wet: wetAt(a, s, z.x, z.y + HIT_UP) }; // (`wet`: its head goes into water there, for the picture)
+        f.face = z.x < up.x ? -1 : 1;
       }
       const L = v.leap; L.t = z.t; L.warn = z.warn; v.splash = null;
       const k = Math.max(0, Math.min(1, (z.t - LEAP.dive) / Math.max(0.1, z.warn - LEAP.fly - LEAP.swell - LEAP.dive)));
-      api.teleport(L.x0 + (L.x1 - L.x0) * k, L.y0 + (L.y1 - L.y0) * k);
+      if (s.isle) { const p = leapWay(s, s.up, k); api.teleport(p.x, p.y); f.under = z.t > LEAP.dive && z.warn - z.t > flyS; }
+      else api.teleport(L.x0 + (L.x1 - L.x0) * k, L.y0 + (L.y1 - L.y0) * k);
       if (z.warn - z.t > flyS) return true;
     } else if (v.leap && !z) v.leap = null;
     v.under = z ? { t: z.t, till: z.warn - flyS } : null; // (its dive: how long it has been at it, and when it comes up again)
@@ -272,7 +287,7 @@ export const TIDE_TICK = {
     }
     Object.assign(v, parts(ctx, s, h));
     if (s.washed.some((q) => T > q.until) && !s.next) { s.washed = s.washed.filter((q) => T <= q.until); pour(ctx, s, 0.8); }
-    if (!s.act2 && f.hp <= f.max * TIDE.half && !pending(a, f) && !f.act && !api.shielded()) {
+    if (!s.isle && !s.act2 && f.hp <= f.max * TIDE.half && !pending(a, f) && !f.act && !api.shielded()) {
       const at = s.mid, w = f.home, cx = w.x + Math.cos(at.ang) * TIDE.out2, cy = w.y + Math.sin(at.ang) * TIDE.out2;
       s.act2 = true; s.bars = barsIn(ctx, cx, cy); s.mid = { ...at, cx, cy };
       s.base = new Set([...s.base, ...oval(a, w, cx, cy, TIDE.rx2, TIDE.ry2, s.bars)]);
@@ -287,9 +302,10 @@ export const TIDE_HURT = {
   lev(ctx) {
     const { f } = ctx, s = mem(f);
     if (!(ctx.dmg > 0)) return;
-    if (ctx.burn) ctx.dmg *= s.mode === "dry" ? TIDE.dry : TIDE.wet;
+    const wet = s.isle ? ISLE.wet : TIDE.wet; // (round the island it is seldom up: each blow counts for more)
+    if (ctx.burn) ctx.dmg *= s.mode === "dry" ? TIDE.dry : wet;
     else if (s.mode === "dry" || s.mode === "back") { ctx.dmg *= Math.min(TIDE.most, TIDE.dry + TIDE.more * s.hits); s.hits++; show(f).roll = s.hits; }
-    else ctx.dmg *= TIDE.wet;
+    else ctx.dmg *= wet;
     if (f.hp <= ctx.dmg) letGo(ctx);
   },
 };

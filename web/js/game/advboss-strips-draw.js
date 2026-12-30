@@ -133,6 +133,14 @@ export function stripDress({ ctx, want, base }) {
   const FOOT = [["swim_wake", 0, [[18, 27], [97, 124]]], ["swim_wake", 1, [[18, 30], [88, 124]]], ["dive_wake", 5, [[107, 117]]]];
   /** On sand: its row `row` on the ground. `up`: px over it. */
   const onSand = (f, strip, i, x, y, row, up = 0) => P.cell(LEV, strip, i, x, y - up, { face: f.face, row });
+  /** Under water on its way round the island: rings where it went, its shape and lantern, and rings going out where it will come up. */
+  function goingRound(f, q, x, y, now, still) {
+    const m = memo(f), tr = (m.trail = (m.trail || []).filter((p) => now - p.at < 660)), last = tr[tr.length - 1];
+    if (!still && q.part === "under" && (!last || Math.hypot(last.x - x, last.y - y) > 34)) tr.push({ x, y, at: now });
+    for (const p of tr) fx("rings", Math.min(5, Math.floor((now - p.at) / 110)), p.x, p.y, { alpha: 0.8 });
+    if (q.part === "swell") fx("rings", still ? 2 : Math.floor(now / 110) % 6, x, y);
+    fx("under", still && q.part === "under" ? 0 : q.i, x + (f.face > 0 ? -16 : 16), y, { face: f.face });
+  }
   const tide = wrap(LEV, base.tide, (f, now) => {
     const s = f.show, d = doing(f, now, s ? s.tide : null), t = now - d.m.at, still = wantsCalm();
     if (!s) return f.leaving ? as(LEV, { strip: "faint", i: Math.min(3, Math.floor(f.leaveT * 5)) }, 50) : as(LEV, pose(LEV, d, still), 104); // (today's fight, on land)
@@ -140,6 +148,7 @@ export function stripDress({ ctx, want, base }) {
     if (f.leaving) return s.tide === "swim" ? as(LEV, { strip: "dive", i: Math.min(7, Math.floor(clamp(f.leaveT / 0.7) * 8)) }) : as(LEV, { strip: "faint", i: Math.min(3, Math.floor(clamp(f.leaveT / 0.75) * 4)) }, 50);
     if (s.tide === "dry") return t < lasts(LEV, "leap_land") - 110 ? as(LEV, { strip: "leap_land", i: Math.min(7, 1 + Math.floor(t / 110)) }, 60) : as(LEV, { strip: "stranded", i: cellAt(LEV, "stranded", now, still) }, 50);
     if (s.tide === "back") return as(LEV, { strip: "strand", i: Math.max(0, 7 - Math.floor((s.t || 0) * 8)) }, 70);
+    if (s.isle && s.isle.part !== "up") { const tell = s.isle.part === "tell"; return as(LEV, { strip: "dive", i: 7, q: { part: tell ? "swell" : "under", round: true, i: tell ? 4 + (still ? 3 : Math.min(3, Math.floor(s.isle.t * 5))) : Math.floor(now / 130) % 4 } }); } // (prototype adv_leviathan_island)
     if (s.leap) { const q = leapAt(s.leap.t, s.leap.warn); return q.part === "dive" ? as(LEV, { strip: "dive", i: q.i, q }) : q.part === "fly" ? as(LEV, q.i > 7 ? { strip: "leap_land", i: 0, q } : { strip: "leap_up", i: q.i, q }) : as(LEV, { strip: "dive", i: 7, q }); }
     return as(LEV, pose(LEV, { ...d, pre: "w_" }, still));
   }, {
@@ -163,6 +172,7 @@ export function stripDress({ ctx, want, base }) {
       }
       if (s.tide === "back") { if (s.sea) { const o = { face: f.face }; fx("swim_wake", 0, x, y, { ...o, side: "back" }); P.cell(LEV, fr.strip, fr.i, x, y, { ...o, cut: 85 }); fx("swim_wake", 0, x, y, { ...o, side: "front" }); } else onSand(f, fr.strip, fr.i, x, y, lowOf(fr.strip, fr.i)); return fr.tall; } // (`sea`: its middle is over water already)
       const q = fr.q; if (!q || q.part === "dive") return afloat(f, fr, x, y);
+      if (q.round) { goingRound(f, q, x, y, now, still); return 0; }
       const L = s.leap;
       if (q.part !== "fly") { // gone under: rings where it went, and its shape and lantern on their way
         const gone = Math.floor((L.t - LEAP.dive) * 1000 / 110); if (gone < 6) fx("rings", Math.max(0, gone), L.x0, L.y0);

@@ -227,6 +227,7 @@ function wallGap(g, x, y, now, want) { return pic(g, "breach", x, y - 10, now, w
 function lowThing(g, q, want) {
   const x = R(q.x), y = R(q.y);
   if (q.id === "roots") { const img = want("battle/terrain/prop_cave_roots.png"); if (!img) return; g.save(); g.translate(x, y); g.rotate(q.v % 2 ? Math.PI / 2 : -Math.PI / 2); g.drawImage(img, (q.v % 2) * 16, 0, 16, 28, -8, -14, 16, 28); g.restore(); return; }
+  if (q.id.startsWith("flat:")) { const img = want(`battle/terrain/decal_${q.id.slice(5)}.png`); if (img) g.drawImage(img, q.v * 16, 0, 16, 16, x - 8, y - 8, 16, 16); return; } // (shells and such on the leviathan's island)
   if (q.id === "leaf") { const img = want(`adventure/things/leaf_${1 + (q.v % 3)}.png`); if (img) g.drawImage(img, x - 12, y - 7); return; }
   if (q.id === "fern") { // leaves of the same kind, spread low from one foot
     const a = want("adventure/things/leaf_1.png"), b = want("adventure/things/leaf_2.png"); if (!a || !b) return;

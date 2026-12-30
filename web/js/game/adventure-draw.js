@@ -843,6 +843,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       else ctx.drawImage(fr.img, fr.sx, 0, wide, fr.size, -mid, -row, wide, fr.size);
       ctx.restore();
     }
+    if (f.under) return; // (on its way round its island, under the water: no bar, no marks; prototype adv_leviathan_island)
     let tall = own != null ? own + 6 : fr ? fr.size : standInGuardian(f, now); const hx = x + ((fr && fr.own && fr.mid) || 0); // (the Marid's head is beside his place)
     if (fr && fr.own && v && v.adv && v.adv.viewTop != null && y - v.adv.viewTop > 60) tall = Math.min(tall, y - v.adv.viewTop - BAR_IN); // (one that is taller than the picture has room for: its health stays in sight)
     if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(hx, y - tall + 2, f, now, { w: 40 });

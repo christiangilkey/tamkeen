@@ -64,7 +64,7 @@ export function drop(a, events = []) {
 
 /** Every step (advbattle.js): a capsule now and then; opened ones cleared away a moment after. */
 export function tick(a, h, events = []) {
-  if (a.over || a.calm) return events;
+  if (a.over || a.calm || (a.isle && a.place && a.place.crossed && a.place.state === "arena")) return events; // (none on the leviathan's island: its button lay over the fight)
   const now = a.inst ? a.inst.time : 0, rand = randOf(a);
   if (a.capAt == null) a.capAt = now + FIRST[0] + rand() * (FIRST[1] - FIRST[0]);
   if (now >= a.capAt) {
