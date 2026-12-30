@@ -24,8 +24,8 @@ export const stairUp = (l) => ({ x: l.x, foot: l.foot, top: l.foot - VOLCANO.up,
 /** The steps up into each, by `enter`: from the foot to the threshold (px up), as wide as the lane there. */
 export const LANES = { willow: { up: 30, wide: 56, narrow: 40, n: 4 }, archway: { up: 54, wide: 56, narrow: 42, n: 8 }, keep: { up: 16, wide: 40, narrow: 36, n: 2 },
   sunken: { from: 47, up: 117, wide: 48, narrow: 32, n: 7 } }; // (from: its steps begin this far up, behind the basin one wades through)
-/** The sunken gate: `wall` rows of the hall's rock behind it, `deep` rows of its basin on the hall's floor. */
-export const SUNKEN = { half: 5, deep: 5, wall: 8, narrow: 4, front: 2 };
+/** The sunken gate: `wall` rows of the hall's rock behind it, `deep` rows of its basin, in a niche of its own; `front`: rows of free floor before it. */
+export const SUNKEN = { half: 5, deep: 5, wall: 8, narrow: 4, front: 6 };
 /** The lane as way-depth.js wants it; `way`: the way in's own spot. */
 export const laneOf = (enter, way) => { const l = LANES[enter]; return l ? { x: way.x, foot: way.y - (l.from || 0), top: way.y - l.up, wide: l.wide, narrow: l.narrow, n: l.n } : null; };
 /** The row with its great way in, or as it was. */
