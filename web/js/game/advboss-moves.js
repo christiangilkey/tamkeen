@@ -192,13 +192,13 @@ export const BOSS_TICK = {
 /** Its hand comes out of the ground again, and the writing with it. */
 function letGo({ a, f }) { const s = mem(f); if (s.stuck) drop(a, s.stuck.thing); s.stuck = null; show(f).stuck = null; }
 /** One limb folds up against the pillar and is stone again: `limb`, or the next in order. */
-function fold({ a, f, api }, limb = null, read = false) {
+function fold({ a, f, api }, limb = null, read = false, dmg = 0) {
   const v = show(f), id = limb || LIMB_ORDER.find((l) => !v.still.includes(l));
   if (!id || v.still.includes(id)) return;
   letGo({ a, f });
   v.still = [...v.still, id];
   v.foldAt = api.time;
-  api.event({ kind: "limb", limb: id, x: f.x, y: f.y });
+  api.event({ kind: "limb", limb: id, x: f.x, y: f.y, ...(dmg ? { dmg } : {}) });
   api.event({ kind: "say", text: LIMB_SAYS[read ? "read" : "hit"][v.still.length - 1] });
   if (v.still.length === 2) { mem(f).last = null; f.nextAt = Math.max(f.nextAt, api.time + 0.9); }
 }
@@ -206,13 +206,13 @@ function fold({ a, f, api }, limb = null, read = false) {
 function quiet({ a, f }) { const s = mem(f); a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); f.act = null; f.repeat = null; s.disc = null; show(f).roll = null; show(f).disc = true; }
 /** The word has reached it: that limb is stone, and a piece of its health goes with it. */
 function strike(ctx) {
-  const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time, { limb, word } = s.due, fin = a.finish;
+  const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time, { limb, word } = s.due, fin = a.finish, hp = f.hp;
   s.due = null;
   v.struck = { limb, at: T }; v.cut = { ...v.cut, [limb]: word };
   a.finish = false; // (prototype adv_finishers: this is no attack, so no line of its health holds it up)
   api.pass(f, Math.min(f.max * WITNESS_TUNE.read, Math.max(0, f.hp - 1)));
   a.finish = fin;
-  fold(ctx, limb, true);
+  fold(ctx, limb, true, Math.round(hp - f.hp));
 }
 /** A piece was read out to it. */
 function hear(ctx, t) {

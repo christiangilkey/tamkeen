@@ -217,7 +217,7 @@ export function cardMarks(el, { words = false, magic = false } = {}) {
         }
       }
       // (El Testigo: a square for each limb, gold once it is stone; while finishing blows are counted, those are there)
-      const stone = !many && v.adv && v.adv.foes.find((f) => f.guardian && f.show && f.show.rig === "witness" && !f.leaving && f.show.pose !== "statue"), limbs = stone ? stone.show.still.length : -1;
+      const stone = !many && v.adv && v.adv.foes.find((f) => f.boss && f.show && f.show.rig === "witness" && !f.leaving && f.show.pose !== "statue"), limbs = stone ? stone.show.still.length : -1;
       if (limbs !== limbsWere) {
         limbsWere = limbs;
         const at = el.querySelector(".lb-card.foe .hud-bar");

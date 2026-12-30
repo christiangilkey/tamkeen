@@ -5,7 +5,7 @@
 //
 // The parts are stand-ins painted by code (advboss-parts.js, advfoes2-golem.js), kept as small canvases, so a frame is
 // a dozen or so small drawImage calls. DRAWN below switches a rig over to the art chat's strips once they are in.
-import { newRig, stepTo, solveRig, setPart, ANGLE_STEP } from "./bossrig.js";
+import { newRig, stepTo, solveRig, solveLimb, setPart, ANGLE_STEP } from "./bossrig.js";
 import { STRIPS, WITNESS, WITNESS_DRAWN, limbFor } from "./advboss-witness.js";
 import { partPicture, disc } from "./advboss-parts.js";
 import { GOLEM_RIG, CHIP_RIG, golemPicture, armOnGround } from "./advfoes2-golem.js";
@@ -359,27 +359,35 @@ export function rigDrawer({ ctx, want }) {
   function cutLight(rig, S, age, calm) {
     (S.still || []).forEach((id, i, all) => {
       if (DRAWN.witness && !WITNESS.limbs[id].back) return; // (its own seams are lit)
-      if (S.cut && S.cut[id]) return; // (the word read is cut there instead)
+      if (DRAWN.witness && !S.peace && !(rig.limbs[id] && rig.limbs[id].fold > 0.5)) return; // (it stands beside him as grey stone, the word cut in it)
       const l = WITNESS.limbs[id], late = i === all.length - 1 ? age : 9, x = Math.round(rig.x + l.side * ((l.back ? 37 : 30) + (rig.def.foldOut || 0)));
       if (late < 0.35) return; // (once it is up against the pillar)
       // (the drawn body: closer together, clear of the word in a stone behind him)
       for (let q = 0; q < 5; q++) { if (!calm && late < 0.35 + q * 0.1) break; const y = Math.round(DRAWN.witness ? rig.y - 12 - q * 6 : rig.y - 16 - q * 9 - (l.back ? 4 : 0)); ctx.fillStyle = LINE; ctx.fillRect(x - 5, y - 1, 10, 4); ctx.fillStyle = late < 1 ? "#fbff86" : GOLD_LIT; ctx.fillRect(x - 4, y, q % 2 ? 5 : 8, 2); }
     });
   }
-  /** Where a limb is when a word strikes it: up its side, or the hand still in the ground. */
-  const limbAt = (f, id) => { const S = f.show, l = WITNESS.limbs[id]; return S.stuck && S.stuck.limb === id ? { x: S.stuck.x, y: S.stuck.y - 8 } : { x: f.x + l.side * (l.back ? 42 : 38), y: f.y - (l.back ? 34 : 24) }; };
-  /** The words read to it, each cut along the limb it turned to stone. */
+  /** Where a word is cut in a limb, and how it lies: along the thigh of one at the back, up the pillar's side for one folded there. */
+  function cutAt(rig, id) {
+    const l = WITNESS.limbs[id], f = rig.limbs[id];
+    if (!l.back) return { x: rig.x + l.side * 24, y: rig.y - 40, a: -Math.PI / 2, w: 24 };
+    const q = solveLimb(rig, id), a = Math.atan2(q.ky - q.hy, q.kx - q.hx);
+    return { x: q.hx + (q.kx - q.hx) * 0.82, y: q.hy + (q.ky - q.hy) * 0.82, a: f.fold > 0.5 ? -Math.PI / 2 : l.side < 0 ? a + Math.PI : a, w: 30 };
+  }
+  /** Where a limb is when a word strikes it: the hand still in the ground, or where the word will be cut. */
+  const limbAt = (f, id) => { const S = f.show, e = live.get(f.id); return S.stuck && S.stuck.limb === id ? { x: S.stuck.x, y: S.stuck.y - 24 } : e && e.rig && e.rig.limbs[id] ? cutAt(e.rig, id) : { x: f.x, y: f.y - 30 }; };
+  /** The words read to it, each cut in the limb it turned to stone. */
   function cutWords(rig, S, calm) {
     for (const [id, word] of Object.entries(S.cut || {})) {
       if (!word || !S.still.includes(id)) continue;
-      const l = WITNESS.limbs[id], age = S.struck && S.struck.limb === id ? (S.now || 0) - S.struck.at : 9;
+      const age = S.struck && S.struck.limb === id ? (S.now || 0) - S.struck.at : 9;
       if (age < 0.35 && !calm) continue; // (once it is up against the pillar)
-      ctx.save(); ctx.translate(Math.round(rig.x + l.side * ((l.back ? 37 : 30) + (rig.def.foldOut || 0) + (l.back ? 4 : 0))), Math.round(rig.y - 26)); ctx.rotate(-Math.PI / 2);
-      wordAt(word, 0, 0, 40, 10, GOLD_LIT, 9); ctx.restore();
+      if (WITNESS.limbs[id].back && rig.limbs[id].fold > 0.5) continue; // (a pillar again: those two are behind him)
+      const c = cutAt(rig, id);
+      ctx.save(); ctx.translate(Math.round(c.x), Math.round(c.y)); ctx.rotate(c.a); wordAt(word, 0, 0, c.w, 10, GOLD_LIT, 9); ctx.restore();
     }
   }
   /** A word on its way from where it was read to the limb it turns to stone, and the gold it breaks into there. */
-  function wordFlies(f, now) {
+  function wordFlies(f) {
     const S = f.show, h = S.heard, T = S.now || 0, calm = wantsCalm();
     if (!calm && h && h.hit && T < h.hit) {
       const to = limbAt(f, h.limb), k = clamp01((T - h.at) / (h.hit - h.at)), at = (q) => { const e = q * q * (3 - 2 * q); return [h.x + (to.x - h.x) * e, h.y - 24 + (to.y - h.y + 24) * e - Math.sin(Math.PI * q) * 22]; };
@@ -455,9 +463,11 @@ export function rigDrawer({ ctx, want }) {
     if (DRAWN.witness) ART.trails(now);
     for (const z of v.zones || []) if (/^alicanto_/.test(z.move || "") && !z.waiting && !(MINI && MINI.fx(z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm, v))) alicantoFx(z, calm); // (its own three)
     for (const z of v.zones || []) if (!z.waiting && !(MINI && MINI.fx(z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm, v))) { const by = /^dokkaebi_/.test(z.move || "") ? dokkaebiFx : /^kui_/.test(z.move || "") ? kuiFx : (BODIES.find((b) => (z.move || "").startsWith(`${b.id}_`)) || {}).fx; if (by) by(ctx, z, clamp01((z.t - z.warn) / 0.5), z.warn - z.t, calm); }
-    for (const f of (v.adv && v.adv.foes) || []) if (f.show && f.show.rig === "witness") { wayTo(v, f, now); wordFlies(f, now); if (f.show.peace && f.show.word) wordAt(f.show.word, f.x, f.y - 9, 50, 15, GOLD_LIT); }
+    for (const f of (v.adv && v.adv.foes) || []) if (f.show && f.show.rig === "witness") { wayTo(v, f, now); if (f.show.peace && f.show.word) wordAt(f.show.word, f.x, f.y - 9, 50, 15, GOLD_LIT); }
     dust = dust.filter((d) => now - d.at < 420);
     for (const d of dust) { const k = (now - d.at) / 420; ctx.fillStyle = k < 0.5 ? ROCK[5] : ROCK[4]; const s = d.big && k < 0.6 ? 2 : 1; ctx.fillRect(Math.round(d.x), Math.round(d.y - k * d.up), s, s); }
   }
-  return { foe, thing, fx, marks, eyesOnly, has: hasRig };
+  /** Over the dark: the words on their way to the witness. */
+  const bright = (v) => { for (const f of (v.adv && v.adv.foes) || []) if (f.show && f.show.rig === "witness") wordFlies(f); };
+  return { foe, thing, fx, bright, marks, eyesOnly, has: hasRig };
 }

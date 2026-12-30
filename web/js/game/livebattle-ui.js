@@ -1016,6 +1016,7 @@ export function runLiveBattle(setup, vocab) {
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     if (ADVDRAW && ADVDRAW.finish) ADVDRAW.finish.top(blowT += dt);
     if (ADVDRAW) isleMark(now);
+    if (ADVDRAW && v.adv) ADVDRAW.bright(v, now); // (a word read out on its way: gold, never darkened)
     drawEffects(now, dt);
     if (SEALS && SHOWS) SHOWS.stamps(ctx, want);
     if (RAID) paintFog();
@@ -3418,6 +3419,7 @@ export function runLiveBattle(setup, vocab) {
       switch (ev.kind) {
         case "step": play("dust", null, x - (v[ev.side]?.face || 1) * 4, y, { flip: (v[ev.side]?.face || 1) < 0 }); break;
         case "attack": sfx("common"); break;
+        case "limb": if (ev.dmg) numbers.push({ text: `-${ev.dmg}`, x, y: y - 74, t: 0, color: "#fbff86" }); break; // (El Testigo: what a word read to it took, at the moment it strikes)
         case "card-open": if (cards) cards.open(); break; // (Adventure's own: adventure-ui.js)
         case "pickup": float(t("Hint card!"), x, y - 30, "strong"); play("power", null, x, y); sfx("lucky"); break;
         case "meaning": sfx("surprise"); break; // (no banner: it covered the patches; the box at the top says what to do)

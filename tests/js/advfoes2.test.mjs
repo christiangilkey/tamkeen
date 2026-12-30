@@ -197,6 +197,7 @@ test("the witness: a word takes its flight first: then the limb, the health and 
   const ev = run(a, WITNESS_TUNE.strikeS / 2 + 0.1);
   assert.deepEqual([g.show.still, g.show.struck.limb, g.show.cut.br], [["br"], "br", "word"]);
   assert.ok(g.hp < hp);
+  assert.equal(ev.find((e) => e.kind === "limb").dmg, Math.round(hp - g.hp), "its number comes with it");
   for (const k of ["foe-hit", "limb"]) assert.equal(ev.filter((e) => e.kind === k).length, 1, k);
 });
 
