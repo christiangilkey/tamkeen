@@ -12,7 +12,7 @@
 //   half beaten    its ears open wide. Now it hears your steps too, wherever you walk, so never stand still. But a chain
 //                  rattled right beside those ears HURTS it, and falls: have it follow you to one
 // Nothing here stuns it. No card, no jump. No screen code. Drawing: advboss-dress3.js. Today's fight: advfoes.js `dungeon`.
-import { HIT_UP, answer, away, offAxe, once, pending, row } from "./advmini-kit.js";
+import { HIT_UP, answer, away, offAxe, once, pending, row, say } from "./advmini-kit.js";
 import { SHOW, showing, toShow } from "./bossshows.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
@@ -137,7 +137,7 @@ export const HEAR_TICK = {
           c.state = "falls"; v.ache = { x: c.x, y: c.y, at: T }; f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); f.nextAt = Math.max(f.nextAt, T + 1);
           s.ear = { x: c.x, y: c.y, at: T, what: "chain" }; s.loud = null;
           const n = away(f, c) || 1, x = f.x + ((f.x - c.x) / n) * 26, y = f.y + ((f.y - c.y) / n) * 26; if (api.canStand(x, y)) api.moveTo(x, y);
-          api.pass(f, f.max * HEAR.hurt);
+          api.pass(f, f.max * HEAR.hurt); once(s, "toldRang", () => say(api, "The chain rang right in its ears. That hurt it!"));
         } else { s.loud = { until: T + HEAR.rattleS }; sound(ctx, s, c.x, c.y, "chain"); }
       }
       s.pull = null;

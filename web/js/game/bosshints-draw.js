@@ -18,7 +18,7 @@ export function lightNow(now) {
   return up * up * (3 - 2 * up) * (0.85 + 0.15 * Math.sin(((now - since) / SLOW) * Math.PI * 2));
 }
 /** The ground round (x, y) brightened, its own drawing still to be seen through it. */
-function soft(ctx, { x, y, r }, k, strong = false) {
+export function soft(ctx, { x, y, r }, k, strong = false) {
   const R = r * (strong ? 2.4 : 1.7), g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
   for (const [at, a] of FALL) g.addColorStop(at, `rgba(255, 246, 214, ${(a * k).toFixed(3)})`);
   ctx.save();

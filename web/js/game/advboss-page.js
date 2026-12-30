@@ -144,7 +144,7 @@ export const PAGE_TICK = {
       e.done = true;
       v.fresh = { w: e.w, at: T, x: e.x, y: e.y, echo: true };
       fill(f, f.hp - e.dmg, e.w, true);
-      api.pass(f, e.dmg);
+      api.pass(f, e.dmg, true);
     }
     if (s.echoes.length) s.echoes = s.echoes.filter((e) => !e.done);
     if (v.fresh && T - v.fresh.at > 1) v.fresh = null;

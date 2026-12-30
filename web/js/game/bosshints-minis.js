@@ -73,12 +73,11 @@ export const MINI_HINTS = {
   karkadann: {
     mini: true, name: "Karkadann",
     start: "Its hide is thick. What here is harder than its hide?",
-    steps: ["It charges long and straight, and it can't stop.", "A standing stone it runs into comes down on its back.", "Get a standing stone behind you. When it charges, step aside, and it runs into the stone!"],
+    steps: ["It charges long and straight, and it can't stop.", "A standing stone it runs into comes down on its back and breaks its hide.", "Get a standing stone behind you. When it charges, step aside, and it runs into the stone!"],
     lost: "Its hide is thick. Next time, let it run into the standing stones.",
-    found: "A stone it runs into hurts it more than any blow.",
-    open: () => false, // (the falling stone is the blow)
-    hold: () => false,
-    weak: () => true,
+    found: "A stone it runs into breaks its hide. While it is down, every blow counts double.",
+    open: (f) => f.adv.mode === "broken",
+    weak: (f) => f.adv.mode !== "broken",
     /** A stone brought down on it, but for the first, which it finds by itself; its horn in you. */
     after(f, e, was) { const n = f.adv.stones || 0; if (hurtBy(e, "karkadann_charge")) return -1; if (n > (was.stones || 0)) { was.stones = n; return n > 1 ? 1 : 0; } return 0; },
     /** The nearest stone that still stands. */

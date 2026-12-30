@@ -22050,6 +22050,11 @@
   "f": "web/js/game/advboss-mumbler.js"
  },
  {
+  "id": "2447025c",
+  "k": "The chain rang right in its ears. That hurt it!",
+  "f": "web/js/game/advboss-mumbler.js"
+ },
+ {
   "id": "7a5c32f8",
   "k": "It can't see you, only hear you. Strike, then step away!",
   "f": "web/js/game/advboss-mumbler.js"
@@ -26730,6 +26735,11 @@
   "f": "web/js/game/advmini-amphisbaena-fight.js"
  },
  {
+  "id": "b86bd5d9",
+  "k": "The woken head bit the other! Now that one sleeps: hit it too.",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
   "id": "98e9e5fc",
   "k": "Kick the fish into its mouth, then get off the bed!",
   "f": "web/js/game/advmini-berberoka-fight.js"
@@ -26777,6 +26787,11 @@
  {
   "id": "24592723",
   "k": "All the water it drank comes out over the pool's bed. Get off the bed; hop it if you are late.",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "afa98ba5",
+  "k": "The fish went down the wrong way! That hurts it, and its flood gets smaller.",
   "f": "web/js/game/advmini-berberoka-fight.js"
  },
  {
@@ -26920,6 +26935,21 @@
   "f": "web/js/game/advmini-karkadann-fight.js"
  },
  {
+  "id": "1ed40744",
+  "k": "Its hide is broken! Strike now!",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "9b1f1da7",
+  "k": "Its hide has closed again. Bring down another stone!",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "b07d9fc9",
+  "k": "No stone is left. Step off its line, and strike it after each charge!",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
   "id": "ae60d41c",
   "k": "Dokkaebi",
   "f": "web/js/game/advmini2.js"
@@ -27025,6 +27055,11 @@
   "f": "web/js/game/advmini2.js"
  },
  {
+  "id": "f98b1dea",
+  "k": "You have its hat! Each one you take hurts it badly.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
   "id": "6b057eb1",
   "k": "Its step is thunder. Be in the air as each ring comes!",
   "f": "web/js/game/advmini2.js"
@@ -27032,6 +27067,11 @@
  {
   "id": "b52ee330",
   "k": "Its step is thunder. Stand where each ring is open!",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "c8f444cb",
+  "k": "The ring missed you, and its own thunder rolls back into it!",
   "f": "web/js/game/advmini2.js"
  },
  {
@@ -28112,6 +28152,11 @@
  {
   "id": "8842ce64",
   "k": "Now strike!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "87816e49",
+  "k": "Its hide turns the blow",
   "f": "web/js/game/advtrick.js"
  },
  {
@@ -30350,8 +30395,8 @@
   "f": "web/js/game/bosshints-minis.js"
  },
  {
-  "id": "6c55ccdd",
-  "k": "A standing stone it runs into comes down on its back.",
+  "id": "d40e83bb",
+  "k": "A standing stone it runs into comes down on its back and breaks its hide.",
   "f": "web/js/game/bosshints-minis.js"
  },
  {
@@ -30365,13 +30410,8 @@
   "f": "web/js/game/bosshints-minis.js"
  },
  {
-  "id": "adcbb374",
-  "k": "A stone it runs into hurts it more than any blow.",
-  "f": "web/js/game/bosshints-minis.js"
- },
- {
-  "id": "b07d9fc9",
-  "k": "No stone is left. Step off its line, and strike it after each charge!",
+  "id": "4b2e3100",
+  "k": "A stone it runs into breaks its hide. While it is down, every blow counts double.",
   "f": "web/js/game/bosshints-minis.js"
  },
  {

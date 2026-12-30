@@ -204,7 +204,7 @@ export const SILAT_HURT = {
   },
   silat_bush(ctx) {
     const { a, f, api } = ctx, o = a.foes.find((x) => x.id === f.of), s = o && mem(o);
-    if (!ctx.burn && s && s.mode === "two" && !s.found) { s.found = "bush"; api.pass(o, ctx.dmg * SILAT.bush); if (o.hp <= 0 || o.leave || o.worn) dropBush({ ...ctx, f: o }); }
+    if (!ctx.burn && s && s.mode === "two" && !s.found) { s.found = "bush"; api.pass(o, ctx.dmg * SILAT.bush, true); if (o.hp <= 0 || o.leave || o.worn) dropBush({ ...ctx, f: o }); }
     ctx.dmg = 0;
   },
 };
