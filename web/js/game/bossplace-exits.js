@@ -1,0 +1,34 @@
+// The ways out that rise out of a boss's place and are walked (Chris, 2026-12-30: "the exits need to be logical and actually
+// like aesthetically pleasing and integrated into the world"). One row a way out; bossplaces.js names it (`out.exit`), the rules are
+// bossplace-stair.js, the drawing bossplace-stair-draw.js. A new one is a row here and its pictures:
+//   on      the switch (advbattle.js newArea); off, the place keeps its old way out with its button
+//   mark    the thing's `look` in the world; ends in "_stairs"
+//   lays    the ground under the steps where there was water, lava or wall
+//   shape   what differs from STAIR (bossplace-stair.js): where the top edge lies, the rows its foot may be in
+//   cools   {what, to}: that ground turns into the other from him outward once he is beaten (bossplace-cool.js)
+//   art     its pictures in web/game-art/adventure/things/: `hole` and `foot`, `step` + a, b, c, `chunk` + 1 .. 4 (their measures:
+//           bossplace-stair-draw.js)
+//   look    colours of what is code: `crack` over the wall before it breaks, `spray` at every step, `drift` in the light for
+//           good (`rises`: it goes up), `beam` and `warm` the light, `blows` past the opening, `glow` its light on the dark place,
+//           `fills` the picture as one goes out, `glint` on the last step
+//   sounds  thud, last, roof (game.js sfx)
+export const EXITS = {
+  /** The lake under High pass. */
+  ice: {
+    on: "iceStairs", mark: "ice_stairs", lays: "snow", shape: {},
+    art: { hole: "ice_hole", foot: "ice_foot", step: "ice_step_", chunk: "ice_chunk_" },
+    look: { crack: ["#ffffff", "#8fd3ff"], spray: ["#8fd3ff", "#ffffff", "#c7dcd0"], drift: ["#c7dcd0", "#ffffff"], rises: false, beam: "255, 244, 210", warm: "255, 232, 170", blows: ["#9babb2", "#c7dcd0"], glow: [255, 240, 205], fills: ["#ffffff", "255, 255, 255", "255, 236, 179"], glint: true, bright: 1 },
+    sounds: { thud: "ice_thud", last: "break_stone", roof: "break_crystal" },
+  },
+  /** The Ifrit's crater: his fire goes out of the place, and steps of basalt come up out of the lava, up to its rim. */
+  lava: {
+    on: "lavaStairs", mark: "lava_stairs", lays: "cooled_crust", shape: {}, cools: { what: "lava", to: "cooled_crust" },
+    art: { hole: "crater_gap", foot: "crater_foot", step: "crater_step_", chunk: "crater_chunk_" },
+    look: { crack: ["#fb6b1d", "#ea4f36"], spray: ["#fb6b1d", "#6e6078", "#45293f"], drift: ["#fb6b1d", "#f9c22b"], rises: true, beam: "253, 203, 176", warm: "251, 185, 84", blows: null, glow: [255, 190, 130], fills: ["#fca790", "252, 167, 144", "251, 185, 84"], glint: false, bright: 0.55 },
+    sounds: { thud: "lava_thud", last: "break_stone", roof: "break_stone" },
+  },
+};
+/** The way out of a boss's place (a row of bossplaces.js PLACES) that rises, or null: it has none, or its switch is off. */
+export const exitOn = (a, row) => { const e = row && row.out && EXITS[row.out.exit]; return e && a[e.on] ? e : null; };
+/** Every switch, for newArea. */
+export const exitSwitches = Object.values(EXITS).map((e) => e.on);

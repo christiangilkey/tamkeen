@@ -11,7 +11,9 @@ import { drawPost } from "./advsigns.js";
 import { calm } from "./daylight-ui.js";
 import { ENTER, CLIMB } from "./bossplaces.js";
 import { grabbed } from "./bossplace-grab.js";
-import { iceFiles, iceStairs } from "./bossplace-stair-draw.js"; // (prototype ice_stairs)
+import { drawStairs, stairFiles } from "./bossplace-stair-draw.js"; // (prototypes ice_stairs, lava_stairs)
+import { coolFiles, cooling } from "./bossplace-cool-draw.js";
+import { EXITS } from "./bossplace-exits.js";
 import { FROMS, OUTS, OVERS, WAYS, lookGround } from "./bossplace-looks.js"; // (the Marid's, the Nasnas's and the Tide leviathan's)
 
 const INK = "#2e222f", DARK = "#3e3546", STONE = "#625565", LIT = "#7f708a", PALE = "#9babb2", SKY = "#8fd3ff", BLUE = "#4d9be6", ROSE = "#f68181", VIOLET = "#a884f3", GOLD = "#f9c22b", WOOD = "#966c6c", WOODHI = "#ab947a", WOODLO = "#694f62", SAND = "#fdcbb0", TEAL = "#30e1b9";
@@ -94,7 +96,7 @@ const OUT = {
   },
 };
 const THINGS = {
-  way_out: (g, t, now, want, more) => t.look !== "ice_stairs" && (OUT[t.look] || OUTS[t.look] || OUT.crystal_steps)(g, t, now, want, more),
+  way_out: (g, t, now, want, more) => !/_stairs$/.test(t.look || "") && (OUT[t.look] || OUTS[t.look] || OUT.crystal_steps)(g, t, now, want, more),
   rest_fire(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), img = want("adventure/things/camp_fire.png"), rested = more && more.adv && more.adv.place && more.adv.place.rested;
     glow(g, x, y - 6, 46, "#fb6b1d", still() ? 0.3 : 0.28 + 0.05 * Math.sin(now / 300));
@@ -140,7 +142,8 @@ function rimOf(img) {
 /** On the ground, under everything: the cracks round the way in, one more with every card (STAND-IN), and the floor going. */
 export function placeGround(g, p, now, want, me, adv = null) {
   if (p) lookGround(g, p, now, want, me);
-  if (p && p.stair) iceStairs(g, p.stair, now, want, adv); else if (p && p.stairSoon) iceFiles().forEach(want); // (its pictures are ready before the roof breaks)
+  if (p && p.cooling) cooling(g, p.cooling, now, want); // (prototype lava_stairs)
+  if (p && p.stair) drawStairs(g, p.stair, now, want, adv); else if (p && p.stairSoon) { stairFiles(p.stairSoon).forEach(want); if (EXITS[p.stairSoon].cools) coolFiles().forEach(want); } // (its pictures are ready before the wall breaks)
   if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit) callsIn(g, p.mouth, now); if (p.enter !== "fall") mouthLight(g, p.mouth, now); }
   if (!p || p.enter !== "fall" || p.crossed || !p.got) return;
   const { x, y } = p.way, open = p.state === "open", on = p.state === "enter" || p.broke ? 1 : 0, n = R((p.got / p.need) * 11), calm = still(), img = want && want("adventure/things/floor_break.png");
@@ -187,8 +190,8 @@ export function placeOver(g, v, now, calm, want = () => null, twin = null) {
   if (!p || !m || (p.state !== "enter" && p.state !== "climb")) return;
   const all = (a, col = p.dark || "#1b1420") => { if (a > 0) { g.fillStyle = rgba(col, Math.min(1, a)); g.fillRect(m.x - 700, m.y - 700, 1400, 1400); } };
   if (p.state === "climb" && p.mid && p.stair && !p.down && !calm) { // (prototype ice_stairs: the light at the top of the stair grows until it fills the picture)
-    const k = Math.min(1, p.t / (p.mid.mid * 0.92)), r = 40 + 620 * k * k, lg = g.createRadialGradient(p.stair.x, p.stair.top, 0, p.stair.x, p.stair.top, r);
-    lg.addColorStop(0, "#ffffff"); lg.addColorStop(0.35 + 0.4 * k, `rgba(255, 255, 255, ${0.35 + 0.65 * k})`); lg.addColorStop(1, "rgba(255, 236, 179, 0)");
+    const k = Math.min(1, p.t / (p.mid.mid * 0.92)), r = 40 + 620 * k * k, lg = g.createRadialGradient(p.stair.x, p.stair.top, 0, p.stair.x, p.stair.top, r), F = EXITS[p.stair.look].look.fills;
+    lg.addColorStop(0, F[0]); lg.addColorStop(0.35 + 0.4 * k, `rgba(${F[1]}, ${0.35 + 0.65 * k})`); lg.addColorStop(1, `rgba(${F[2]}, 0)`);
     g.fillStyle = lg; g.fillRect(m.x - 700, m.y - 700, 1400, 1400); all((k - 0.72) / 0.28); return;
   }
   if (p.state === "climb" && p.mid) { all(p.t < p.mid.mid ? (p.t - p.mid.mid * 0.4) / (p.mid.mid * 0.55) : 1 - (p.t - p.mid.mid) / (p.mid.end - p.mid.mid)); return; } // (prototype ice_stairs: into the light)

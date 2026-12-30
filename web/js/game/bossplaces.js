@@ -45,6 +45,8 @@ import { BAND, WALL } from "./advfloors.js";
 import { reachable } from "./advsealed.js";
 import { WATERY } from "./battlemap.js";
 import * as ICE from "./bossplace-stair.js"; // (prototype ice_stairs)
+import { EXITS, exitOn } from "./bossplace-exits.js"; // (which way out rises where: ice_stairs, lava_stairs)
+import { COOL, coolsAt, hotTiles } from "./bossplace-cool.js"; // (prototype lava_stairs)
 import * as SEA from "./bossplace-tide.js"; // (prototype tide_walk)
 import * as CW from "./advcrew.js";
 import { KIND } from "./advcanyon.js";
@@ -200,7 +202,7 @@ Object.assign(PLACES, {
     },
     enter: "crater", hail: 2.5,
     arena: { room: "crater_heart", rows: 30, name: "Inside the crater", see: 130, veil: 0.55, still: { fire: "flares", t: 0, vents: [] }, stir: (s, k) => { s.t = Math.min(0.99, k); } },
-    out: { look: "cooled_way", say: "His fire is out, and the lava has gone hard. Walk out over it.", button: "Walk out of the crater", dark: "#45293f" },
+    out: { look: "cooled_way", say: "His fire is out, and the lava has gone hard. Walk out over it.", button: "Walk out of the crater", dark: "#45293f", exit: "lava", stair: "His fire has gone out of the ground. Up the steps, out of the crater!", climb: "Climb out of the crater" },
     road: { room: "ash_road", rows: 24, from: "crater", name: "The ash slope", hour: 17, say: "Cool air. Two ways on.", sayOne: "Cool air. The road goes on." },
   },
   // Down a stair in the dark, and the hall's names said over and over, more of them and louder with every step. Below: nothing.
@@ -336,7 +338,7 @@ Object.assign(PLACES, {
     },
     enter: "icefall", hail: RISE.up,
     arena: { room: "ice_lake", rows: 30, name: "The lake under the ice", light: "dim", ambient: [150, 172, 205], air: false, still: { tide: "gone", t: 0 } },
-    out: { look: "roof_hole", say: "The roof has broken in. Climb the snow, up into the daylight.", button: "Climb the snow", dark: "#c7dcd0", stair: "Climb the stairs into the daylight." },
+    out: { look: "roof_hole", say: "The roof has broken in. Climb the snow, up into the daylight.", button: "Climb the snow", dark: "#c7dcd0", exit: "ice", stair: "Climb the stairs into the daylight." },
     road: { room: "pass_road", rows: 24, from: "snow_hole", name: "Over the pass", hour: 13, say: "Daylight. Two ways on.", sayOne: "Daylight. The road goes on." },
   },
 });
@@ -523,7 +525,7 @@ export const ROOMS = {
   },
   /** Inside the crater: a floor of ash, a rim of hard crust, lava all round it, and four old kilns to stand behind. `dry`: what
    * the lava turns to once he is beaten: the way out, off to the right. */
-  crater_heart(cols, rows, rand) {
+  crater_heart(cols, rows, rand, from) {
     const p = paper(cols, rows, "red_cave_wall"), cx = Math.floor(cols / 2) - 2, cy = Math.floor(rows / 2), rx = 20, ry = 13.6, a1 = rand() * 6.28, a2 = rand() * 6.28, dry = [];
     const d = (x, y) => { const th = Math.atan2((y - cy) / ry, (x - cx) / rx); return Math.hypot((x - cx) / rx, (y - cy) / ry) / (1 + 0.03 * Math.sin(3 * th + a1) + 0.02 * Math.sin(5 * th + a2)); };
     for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) { const q = d(x, y); if (q < 1) p.set(x, y, q > 0.87 ? "lava" : q > 0.76 ? "cooled_crust" : "ash"); }
@@ -534,12 +536,13 @@ export const ROOMS = {
     for (const [dx, dy] of [[-12, -6], [11, -6], [-12, 7], [11, 7]]) { p.put("kiln", cx + dx, cy + dy, { solid: true, flip: dx > 0 }); p.lights.push({ ...px(cx + dx + 0.5, cy + dy - 1), r: 52 }); }
     for (let k = 0; k < 20; k++) { const th = (k / 20) * 6.2832; p.lights.push({ ...px(cx + Math.cos(th) * rx * 0.94, cy + Math.sin(th) * ry * 0.94), r: 56 }); }
     close(p, cx - 3, cy + 2);
+    const whole = !!(from && from.exit); // (prototype lava_stairs: no notch, the way out rises; it is dug only where no steps fit)
     for (let x = cx + 12; x <= cx + 25; x++) for (let y = cy - 1; y <= cy + 1; y++) { // the notch in the wall, lava lying in it
       if (x > cx + 23 && y !== cy) continue;
-      if (p.at(x, y) === p.fill) p.set(x, y, "lava");
+      if (p.at(x, y) === p.fill) { if (whole) { dry.push([x, y, "cooled_crust"]); continue; } p.set(x, y, "lava"); }
       if (p.at(x, y) === "lava") dry.push([x, y, "cooled_crust"]);
     }
-    p.lights.push({ ...px(cx + 22, cy), r: 60 });
+    if (!whole) p.lights.push({ ...px(cx + 22, cy), r: 60 });
     return { p, dry, land: px(cx, cy + 3), boss: px(cx - 1, cy - 1), out: px(cx + 23, cy), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
   },
   /** The Mumbler's hall: walls, pillars two and two (his rush stops at them), dry flagstones to go quietly on, and four basins
@@ -940,7 +943,7 @@ export function begin(a, boss, api) {
   if (row.way.room) siteFor(a, way, row.way.room, row.way.solid);
   if (a.calm) return calmBegin(a, way, row);
   const map = a.map, h0 = a.height, floor0 = map.floors ? map.floors.length : 1, rand = seeded((Number(a.seedNo) || map.seedNum || 1) ^ 0x9e0de);
-  const from = { map, dir: spot ? spot.dir : 1, rows: floorEnd(map), start: { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, x: spot ? spot.tx : Math.floor(way.x / T), y: Math.floor((way.y + 18) / T) };
+  const from = { map, dir: spot ? spot.dir : 1, rows: floorEnd(map), start: { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, x: spot ? spot.tx : Math.floor(way.x / T), y: Math.floor((way.y + 18) / T), exit: exitOn(a, row) };
   if (spot) Object.assign(way, { x: spot.x, y: spot.y });
   const arena = ROOMS[row.arena.room](map.cols, row.arena.rows, rand, from), road = ROOMS[row.road.room](map.cols, row.road.rows, rand);
   if (row.road.hole) road.hole = { x: road.hole.x + row.road.hole[0] * T, y: road.hole.y + row.road.hole[1] * T };
@@ -1213,7 +1216,8 @@ function walksOut(a, h, events, api) {
 const AFTER_S = 1;
 /** Where the arrow at the picture's edge points while a way in stands open: "none" (hidden), a spot, or null (as ever). */
 function arrowOf(a) {
-  const p = a.place; if (p.crossed || p.state !== "open") return null;
+  const p = a.place; if (p.state === "won" && p.stair && p.stair.st === "up") return { x: p.stair.x, y: p.stair.y - 24 }; // (the way out out of sight)
+  if (p.crossed || p.state !== "open") return null;
   if (p.walks) { if (!p.ready || p.stoodAt) return "none"; return p.nearIt ? { x: isleAt(p).x, y: isleAt(p).y } : null; }
   return !a.walkIn ? null : p.ready ? { x: p.mouth.x, y: p.mouth.y } : "none";
 }
@@ -1422,10 +1426,11 @@ export function won(a, doors, sealed, f, events) {
   pave(a.map, p.road, p.yr, n, a.ground);
   a.sealedShown = !!sealed;
   a.roadsUp = true;
-  if (p.row.out.stair && a.iceStairs) p.stair = { st: "waits", t: 0, from: { x: f.x, y: f.y } }; // (prototype ice_stairs: after a quiet moment a staircase rises, stairTick)
+  const exit = exitOn(a, p.row);
+  if (exit) p.stair = { st: "waits", t: 0, from: { x: f.x, y: f.y }, ...(exit.cools ? { hot: hotTiles(a.map.advTiles || a.map.tiles, a.map.cols, p.ya, p.ya + p.row.arena.rows, exit.cools.what, f) } : {}) }; // (prototypes ice_stairs, lava_stairs: after a quiet moment a staircase rises, stairTick)
   else oldWayOut(a, f);
   events.push({ kind: "place-won", boss: p.boss, x: f.x, y: f.y }, repaint(f)); // (the second: for the road, now that it is known how many ways it forks)
-  openGate(a);
+  if (!exit) openGate(a);
   if (p.arena.rubs) redraw(a, f);
   for (const [dx, dy] of p.row.out.solid || []) { // (its pillars stand there now, unless somebody does)
     const x = Math.floor(p.arena.out.x / T) + dx, y = Math.floor(p.arena.out.y / T) + p.ya + dy;
@@ -1440,13 +1445,13 @@ function oldWayOut(a, f) { const p = a.place; a.things.push({ id: ++a.seq, kind:
 // ---------- the staircase out of the lake (prototype ice_stairs; bossplace-stair.js has its rules) ----------
 /** Its place is chosen and the ground made ready; the scene begins. */
 function raise(a, events) {
-  const p = a.place, map = a.map, cols = map.cols, m = me(a), from = p.stair.from;
+  const p = a.place, map = a.map, cols = map.cols, m = me(a), { from, hot = null } = p.stair, exit = exitOn(a, p.row);
   const free = (x, y) => !(map.propTiles && map.propTiles[y * cols + x]) && !WATERY.has(map.tiles[y * cols + x]) && a.ground.canStand(map, x * T + 8, y * T + 8, walker);
   const reach = (cells) => { const off = new Set(cells.map(([x, y]) => y * cols + x)), got = reachable(cols, map.rows, T, (x, y) => !off.has(Math.floor(y / T) * cols + Math.floor(x / T)) && a.ground.canStand(map, x, y, walker), m); return (x, y) => !!got[y * cols + x]; };
-  const s = ICE.plan({ spot: from, mid: down(p.arena.mid, p.ya), y0: p.ya, clear: [m], free, reach });
-  if (!s) { p.stair = null; oldWayOut(a, from); events.push({ kind: "place-won", boss: p.boss, x: from.x, y: from.y, again: true }); return; }
-  p.stair = { ...s, st: a.stillPicture ? "up" : "rises", t: a.stillPicture ? ICE.RISES.ends : 0, at: a.inst.time, on: false, said: -99 };
-  const wet = ICE.walked(s).filter(([x, y]) => !free(x, y)).map(([x, y]) => [y * cols + x, "snow"]);
+  const s = ICE.plan({ spot: from, mid: down(p.arena.mid, p.ya), y0: p.ya, clear: [m], free, reach, shape: exit.shape });
+  if (!s) { if (hot) harden(a, hot, exit); p.stair = null; openGate(a); events.push(repaint(m)); oldWayOut(a, from); events.push({ kind: "place-won", boss: p.boss, x: from.x, y: from.y, again: true }); return; }
+  p.stair = { ...s, st: a.stillPicture ? "up" : "rises", t: a.stillPicture ? ICE.RISES.ends : 0, at: a.inst.time, on: false, said: -99, ...(hot ? { hot, from } : {}) };
+  const wet = ICE.walked(s).filter(([x, y]) => !free(x, y)).map(([x, y]) => [y * cols + x, exit.lays]);
   p.stair.wet = wet;
   if (p.stair.st === "up") layGround(a, events); // (else once the steps lie over it: its snow would show before them)
   map.propTiles = map.propTiles.slice();
@@ -1454,11 +1459,29 @@ function raise(a, events) {
   for (const [x, y] of ICE.shut(s)) if (!map.propTiles[y * cols + x]) map.propTiles[y * cols + x] = "pillar"; // (nothing is drawn for it but the stair)
   let k = 0;
   for (const d of [...a.drops, ...a.things]) if (!d.gone && ICE.under(s, d, 2)) { d.x = s.x + (((k % 5) - 2) * 15); d.y = s.y + 14 + Math.floor(k / 5) * 10; k += 1; } // (what lay there lies before its foot now)
-  a.things.push({ id: ++a.seq, kind: "way_out", look: "ice_stairs", x: s.x, y: s.y - 4, from, at: a.inst.time });
+  a.things.push({ id: ++a.seq, kind: "way_out", look: exit.mark, x: s.x, y: s.y - 4, from, at: a.inst.time });
   if (p.stair.st === "up") events.push({ kind: "place-stairs", boss: p.boss, x: s.x, y: s.y });
 }
 /** The floor under the staircase where there was water or wall. */
-function layGround(a, events) { const s = a.place.stair, wet = s.wet || []; s.wet = null; if (wet.length) { change(a, wet); events.push(repaint(me(a))); } }
+function layGround(a, events) {
+  const s = a.place.stair, wet = s.wet || [], hot = s.hot && !s.cold; s.wet = null;
+  if (hot) { s.cold = true; harden(a, s.hot, exitOn(a, a.place.row)); }
+  if (wet.length) change(a, wet);
+  if (wet.length || hot) events.push(repaint(me(a)));
+}
+/** What was lava is hard ground, and its light is out (prototype lava_stairs). */
+function harden(a, hot, exit) {
+  change(a, hot.map(([x, y]) => [y * a.map.cols + x, exit.cools.to])); dim(a, hot, 99);
+}
+/** The lights that lay on the lava go out with it, the nearest to him first; `t`: seconds since he was beaten. */
+function dim(a, hot, t) {
+  if (!a.hazard || !a.hazard.lights || !hot.length) return;
+  const on = new Set(hot.map(([x, y]) => `${x},${y}`)), from = a.place.stair.from, far = (q) => Math.hypot(q.x - from.x, q.y - from.y), lo = far({ x: hot[0][0] * T + 8, y: hot[0][1] * T + 8 }), z = hot[hot.length - 1], hi = far({ x: z[0] * T + 8, y: z[1] * T + 8 });
+  a.hazard.lights = a.hazard.lights.filter((l) => {
+    if (l.hot == null) { if (l.until !== Infinity && l.until != null || !on.has(`${Math.floor(l.x / T)},${Math.floor(l.y / T)}`)) return true; l.hot = l.r; }
+    const k = clamp01((t - coolsAt(far(l), lo, hi)) / 0.7); l.r = l.hot * (1 - k); return k < 1;
+  });
+}
 /** What is worth having and still lies in his room: "letters", "chest", or a Muffle's id. */
 function leftHere(a) {
   const p = a.place, here = (q) => q.y > p.ya * T && q.y < (p.ya + p.row.arena.rows) * T;
@@ -1470,6 +1493,7 @@ function leftHere(a) {
 /** true while the world stands still for it. */
 function stairTick(a, h, events, api) {
   const p = a.place, s = p.stair, m = me(a);
+  if (s.hot && !s.cold && s.st !== "up") { if (s.st === "waits" && s.t < COOL.from && s.t + h >= COOL.from) events.push({ kind: "place-cool", boss: p.boss, x: s.from.x, y: s.from.y }); dim(a, s.hot, cooledFor(s)); }
   if (s.st === "waits") {
     s.t += h;
     if (s.t < ICE.RISES.quiet || a.seal || a.picking || a.jump || a.finishing || (a.inst.quiz && !a.over) || !m || m.fainted) return false;
@@ -1503,10 +1527,14 @@ export function settled(a) {
   const p = a.place; if (p && p.walks && p.state === "open" && !p.ready) { ebb(a); p.o = p.sea.ends; p.ready = true; }
   const s = a.place && a.place.stair;
   if (s && s.n && s.n !== (s.y - s.top) / ICE.ICE.step) { // (saved with the staircase as it was before 2026-12-30, narrowing and shut above: the old way out stands at its foot, with its button)
-    a.things = a.things.filter((t) => t.look !== "ice_stairs"); a.place.stair = null; oldWayOut(a, { x: s.x, y: s.y + 14 }); return;
+    a.things = a.things.filter((t) => !/_stairs$/.test(t.look || "")); a.place.stair = null; oldWayOut(a, { x: s.x, y: s.y + 14 }); return;
   }
   if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; layGround(a, []); }
 }
+/** Seconds the ground has been cooling. */
+const cooledFor = (s) => (s.st === "waits" ? s.t : s.st === "rises" ? ICE.RISES.quiet + s.t : 99);
+/** The button beside a staircase that has one: where it sends the creature, out through the opening; else null. */
+export const stairWay = (a, id) => { const s = a.place && a.place.stair, t = a.things.find((q) => q.id === id); return s && t && t.kind === "way_out" && usable(a, t) ? { x: s.x, y: s.top - 8 } : null; };
 /** A tap on the staircase walks up it. */
 export const tapStair = (a, to) => { const s = a.place && a.place.state === "won" && a.place.stair; return s && s.st === "up" ? ICE.tapped(s, to) : null; };
 /** Whether the creature is on its steps (a little slower there), and how high it is shown. */
@@ -1530,7 +1558,7 @@ function comeOut(a, api, events) {
 // ---------- what stands there ----------
 const KINDS = { way_out: "climb", rest_fire: "rest", road_hole: null, shop_place: null };
 export const isOurs = (t) => !!t && Object.hasOwn(KINDS, t.kind);
-export const usable = (a, t) => (t.kind === "way_out" ? !!a.place && a.place.state === "won" && !a.place.stair : t.kind === "rest_fire" ? !!a.place && a.place.state === "road" && !a.place.rested : false);
+export const usable = (a, t) => (t.kind === "way_out" ? !!a.place && a.place.state === "won" && (!a.place.stair || (a.place.stair.st === "up" && !!a.place.row.out.climb)) : t.kind === "rest_fire" ? !!a.place && a.place.state === "road" && !a.place.rested : false);
 /** What the button offers there (advbattle.js nearThing). */
 export const nearOf = (a, t) => ({ thing: t.id, kind: t.way ? "enter" : KINDS[t.kind], letters: 0, cards: 0, can: true, why: null });
 /** The button pressed there: up the way out, or a rest at the fire. */
@@ -1546,13 +1574,19 @@ export function use(a, id, api) {
 /** What creature `i` has for the run's next area: without what the fire showed it, which every run gets between areas. */
 export const hpOf = (a, i) => { const f = a.inst.mine[i], k = a.place && a.place.healed ? a.place.healed[i] || 0 : 0; return k ? Math.max(1, f.hp - k) : f.hp; };
 
+/** The cover over the lava while it goes hard, and a moment longer: until the ground under it is painted anew. */
+function coolingOf(a) {
+  const s = a.place.stair; if (!s || !s.hot || a.stillPicture) return null;
+  const since = s.st === "up" ? a.inst.time - s.at : 0, left = 1 - clamp01((since - 1.4) / COOL.melts);
+  return left > 0 ? { hot: s.hot, from: s.from, t: cooledFor(s) + (s.st === "up" ? since : 0), left } : null;
+}
 /** For the screen (view().adv.place). */
 export function view(a) {
   const p = a.place, r = p.row, way = a.things.find((t) => t.kind === "waystone"), g = p.crossed ? a.foes.find((f) => f.id === a.guardian) : null;
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
   const off = room && r.out.look === "raft" ? a.things.find((t) => t.kind === "way_out") : null;
   return { boss: p.boss, state: p.state, t: p.t, o: p.o || 0, arrow: arrowOf(a), lit: !!a.walkIn, open: p.state === "open", ready: openNow(a), broke: !!p.broke, mouth: p.mouth && !p.crossed ? p.mouth : null, hop: p.hop || null, enter: r.enter, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })).filter((q) => !p.arena.isle || !drowned(a, q)) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
-    stair: room && p.stair && p.stair.st !== "waits" ? { ...p.stair, now: a.inst.time, high: ICE.climbed(p.stair, me(a)) } : null, stairSoon: !!room && !!a.iceStairs && !!r.out.stair, mid: p.stair && p.stair.go ? ICE.climbS(p.stair) : null, dark: p.stair ? "#ffffff" : r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), walk: p.walks && p.sea && p.ebbed ? { line: p.line, sea: p.sea, t: p.ready ? p.sea.ends : p.o, shuts: p.state === "open" ? p.shuts : p.sea.shore, isle: isleAt(p), tiles: a.map.advTiles || a.map.tiles, still: !!a.stillPicture } : null, run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
+    stair: room && p.stair && p.stair.st !== "waits" ? { ...p.stair, look: r.out.exit, now: a.inst.time, high: ICE.climbed(p.stair, me(a)) } : null, stairSoon: room && exitOn(a, r) ? r.out.exit : null, cooling: room ? coolingOf(a) : null, mid: p.stair && p.stair.go ? ICE.climbS(p.stair) : null, dark: p.stair ? EXITS[r.out.exit].look.fills[0] : r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), walk: p.walks && p.sea && p.ebbed ? { line: p.line, sea: p.sea, t: p.ready ? p.sea.ends : p.o, shuts: p.state === "open" ? p.shuts : p.sea.shore, isle: isleAt(p), tiles: a.map.advTiles || a.map.tiles, still: !!a.stillPicture } : null, run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
     breach: p.breach && !p.crossed ? { ...p.breach, broken: !!p.broken } : null, guide: p.guide && !p.crossed ? p.guide : null, climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,
     bare: p.ebbed && (p.state === "enter" || p.state === "open" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },

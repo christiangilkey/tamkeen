@@ -1,7 +1,8 @@
 // The way out of the lake under High pass: a staircase that rises (prototype ice_stairs; Chris, 2026-12-29: "after you defeat
 // the Leviathan, there should be like an animation to where the staircase rises up dramatically from the location where you
 // beat him to where you can exit out of the top of the hole", and "it should like click up step by step"). The rules only; the
-// drawing is bossplace-stair-draw.js, the place itself bossplaces.js.
+// drawing is bossplace-stair-draw.js, the place itself bossplaces.js. Since 2026-12-30 other places have one too, each a row of
+// bossplace-exits.js (its pictures, its ground, its sounds): what is said of ice here goes for basalt as well.
 //
 // In plain words. He is beaten and it is quiet for a moment (`waits`: the world goes on). Then the world stands still for
 // about three seconds (`rises`): broad steps of ice and snow push up one after the other, from the floor nearest to where he
@@ -38,14 +39,15 @@ export function outOf(k, n, t) {
 /** The staircase for one beaten at `spot`: {x (its middle), y (its foot), top, n}, px on the sheet, or null.
  * `free(tx, ty)`: dry floor with nothing on it; `clear`: spots it must keep off; `reach(cells)`: with those tiles shut, whether
  * the creature can still walk to a tile, as (tx, ty) => boolean. */
-export function plan({ spot, mid, y0, clear = [], free, reach }) {
+export function plan({ spot, mid, y0, clear = [], free, reach, shape = null }) {
+  const S = { ...ICE, ...shape };
   const cx = Math.floor(mid.x / T), list = [];
-  for (let r = ICE.rows[0]; r <= ICE.rows[1] + ICE.more; r++) for (let x0 = cx - ICE.side - 2; x0 <= cx + ICE.side - 2; x0++) {
-    const s = { x: (x0 + 2) * T, y: (y0 + r + 1) * T, top: y0 * T + ICE.top }; s.n = (s.y - s.top) / ICE.step;
+  for (let r = S.rows[0]; r <= S.rows[1] + S.more; r++) for (let x0 = cx - S.side - 2; x0 <= cx + S.side - 2; x0++) {
+    const s = { x: (x0 + 2) * T, y: (y0 + r + 1) * T, top: y0 * T + S.top }; s.n = (s.y - s.top) / ICE.step;
     if (clear.some((q) => Math.abs(q.x - s.x) < ICE.half + T + 9 && q.y > s.top - 8 && q.y < s.y + 14)) continue;
     let good = true;
     for (let ty = y0 + r; ty <= y0 + r + 2 && good; ty++) for (let tx = x0; tx < x0 + ICE.wide; tx++) if (!free(tx, ty)) { good = false; break; }
-    if (good) list.push({ s, d: Math.hypot(s.x - spot.x, s.y - spot.y) + (r > ICE.rows[1] ? 1000 : 0) });
+    if (good) list.push({ s, d: Math.hypot(s.x - spot.x, s.y - spot.y) + (r > S.rows[1] ? 1000 : 0) });
   }
   list.sort((p, q) => p.d - q.d);
   for (const { s } of list.slice(0, 12)) if (reach(shut(s))(Math.floor(s.x / T), s.y / T - 1)) return s;

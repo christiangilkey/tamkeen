@@ -9,7 +9,7 @@ import * as RS from "../../web/js/game/advresume.js";
 import { reachable } from "../../web/js/game/advsealed.js";
 import { eye } from "../../web/js/game/bossplace-stair.js";
 import fs from "node:fs";
-import { iceFiles, iceStairs, stepName } from "../../web/js/game/bossplace-stair-draw.js";
+import { drawStairs, stairFiles, stepName } from "../../web/js/game/bossplace-stair-draw.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { walkIn } from "./helpers-places.mjs";
@@ -117,18 +117,18 @@ test("the timing: about three seconds, later steps faster; the picture starts an
   const s = { st: "rises", x: 100, y: 300, top: 100, n, t: IC.RISES.ends }, m = { x: 180, y: 320 }; for (const t of [0, IC.RISES.ends]) { const e = eye({ ...s, t }, m); assert.ok(Math.hypot(e.x - m.x, e.y - m.y) < 0.01); }
   let last = eye({ ...s, t: 0 }, m); for (let t = 0; t <= IC.RISES.ends; t += 1 / 60) { const q = eye({ ...s, t }, m); assert.ok(Math.hypot(q.x - last.x, q.y - last.y) < 14, `${t}`); last = q; }
   const q = { x: 100, y: 48 + 8 * 16, top: 48, n: 8 }; let high = 0; for (let k = 0; k < 8; k++) { const e2 = IC.stepAt(q, k); assert.equal(e2.low, high); high += e2.deep; assert.ok(IC.liftAt(q, { x: 100, y: q.y - e2.low - 0.01 }) < 0.1); } assert.equal(high, q.y - q.top, "the last one ends at the hole");
-  const names = (m) => Array.from({ length: m }, (_, k) => stepName(m - 1 - k, m)).join("").replace(/ice_step_/g, ""); assert.deepEqual([names(8), names(9)], ["aaabbbcc", "aaabbbccc"]);
+  const names = (m) => Array.from({ length: m }, (_, k) => stepName(m - 1 - k, m)).join("").replace(/ /g, ""); assert.deepEqual([names(8), names(9)], ["aaabbbcc", "aaabbbccc"]);
   const size = (f) => { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-  for (const f of iceFiles()) assert.ok(size(f)[0] === (/chunk/.test(f) ? 16 : 112), f);
+  for (const f of stairFiles("ice")) assert.ok(size(f)[0] === (/chunk/.test(f) ? 16 : 112), f);
 });
 
 test("every moment of it can be drawn, and the drawing is left as it was found", () => {
   let depth = 0, pics = 0;
   const g = new Proxy({ globalAlpha: 1, save: () => depth++, restore: () => depth--, drawImage: () => pics++, createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }) }, { get: (o, k) => (k in o ? o[k] : () => {}) });
   const seen = new Set(), want = (f) => { seen.add(f); return { width: /chunk/.test(f) ? 16 : 112, height: 24 }; }, s = { x: 100, y: 300, top: 172, n: 8, at: 0, now: 5, high: 0.5 };
-  for (let t = 0; t <= IC.RISES.ends; t += 1 / 30) { iceStairs(g, { ...s, st: "rises", t }, t * 1000, want, {}); assert.equal(depth, 0, `${t}`); }
-  iceStairs(g, { ...s, st: "up", t: 9 }, 9000, want, {}); assert.equal(depth, 0); assert.ok(pics > 0);
-  for (const f of iceFiles()) if (!/ice_step_[abc]/.test(f)) assert.ok(seen.has(f), f);
+  for (let t = 0; t <= IC.RISES.ends; t += 1 / 30) { drawStairs(g, { ...s, st: "rises", t }, t * 1000, want, {}); assert.equal(depth, 0, `${t}`); }
+  drawStairs(g, { ...s, st: "up", t: 9 }, 9000, want, {}); assert.equal(depth, 0); assert.ok(pics > 0);
+  for (const f of stairFiles("ice")) if (!/ice_step_[abc]/.test(f)) assert.ok(seen.has(f), f);
 });
 test("on the steps nobody is told of a wall: the ground's line says nothing of what one can't stand in", async () => {
   const { TERRAIN } = await import("../../web/js/game/battlemap.js"), { readFileSync } = await import("node:fs");
