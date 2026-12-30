@@ -6,6 +6,7 @@
 // (CELL.at). Every strip faces left; facing right the whole picture is mirrored, lamp and smoke too (the owner: his smoke
 // must be seen to come out of the spout). With nothing else to do he swings round over the lamp first (TURN_S). A row for
 // each state of wear. Worn down: his smoke is thinner and darker, the lamp rattles.
+import { lowPose } from "./advstun.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
 import { artPlayer, BOSS_ART, HIT_GAP, lightAt, litOf, SCENES, sceneFrame } from "./bossart.js";
@@ -102,7 +103,7 @@ export function maridDress({ ctx, want, base, flying, jag }) {
       if (inside && f.leaving) return own("hurt", 2, wearOf(f), memo(f).face);
       const k = scene(f);
       if (k != null) { const m = memo(f); if (!f.leaving) m.face = f.face; m.turnAt = -1e9; return own("rise", k, 0, m.face) || (base.frame && base.frame(f, now)); }
-      const d = doing(f, now), p = maridPose({ show: f.show, ...d, moving: f.moving }, now, wantsCalm());
+      const d = doing(f, now), low = lowPose("marid", f.fin, now, wantsCalm()), p = low || maridPose({ show: f.show, ...d, moving: f.moving }, now, wantsCalm());
       const t = facing(f, now, p.strip === "idle" || p.strip === "move");
       if (t.k != null) { const fr = own("turn", t.k === 1 ? 1 : 0, wearOf(f), t.face, d.lit, t.k === 1 ? 0 : 0.5); if (fr) return fr; }
       return own(p.strip, p.i, wearOf(f), t.face, d.lit) || (base.frame && base.frame(f, now));

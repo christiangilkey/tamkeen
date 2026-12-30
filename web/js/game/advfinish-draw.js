@@ -11,6 +11,8 @@
 //
 // It runs on the fight's own clock (`time`), so the hold on contact holds all of it.
 
+import { RING, stunDrawer } from "./stundraw.js";
+
 const INK = "#2e222f", BONE = "#ffffff", SHADE = "#c7dcd0", GOLD = "#f9c22b";
 // The skull and crossbones while the art chat's picture loads (ui/finish_skull.png, two 16 x 16 frames side by side).
 const SKULL = [
@@ -24,6 +26,7 @@ const out = (k) => 1 - (1 - clamp01(k)) ** 2; // fast, then easing out
 /** How big a blow is: 1 for one foe, more for each after it in a group, a guardian's opening, a guardian's fall. */
 export const blowSize = (ev) => (ev.guardian ? (ev.more ? 1.5 : 2.4) : ev.mini ? 1.7 : 1 + Math.min(3, ev.k || 0) * 0.25);
 
+const GAP = 10; // px between the top of its head and the ring over it: the stars go round there
 export function finishDrawer({ ctx, want, colours, still }) {
   const FILTERS = "filter" in ctx;
   let mine = null; // the stand-in, drawn once
@@ -41,21 +44,22 @@ export function finishDrawer({ ctx, want, colours, still }) {
     }
     return { img: mine, n: 1 };
   }
-  /** Over a worn-down foe, its foot at y: the skull, and under it the gold bar that runs down till it gets its breath
-   * back. Drawn by top(), over the light: it reads in a dark cave too. Returns how high it reaches. */
+  const STUNNED = stunDrawer({ ctx, want, still });
+  /** Over a worn-down foe, the top of its head at y: stars round its head, and over them the skull in the gold ring that runs out
+   * till it gets its breath back. Drawn by top(), over the light: it reads in a dark cave too. Returns how high it reaches. */
   const marks = [];
   function skull(x, y, f, now, { w = 24 } = {}) {
     marks.push({ x, y, f, now, w });
-    over.set(f.id, { x, y: y - 3 - SKULL_PX });
-    return SKULL_PX + 5;
+    over.set(f.id, { x, y: y - GAP - RING - SKULL_PX / 2 });
+    return GAP + RING * 2 + 4;
   }
   /** Something that goes over the skull (a crown, the aim arrow): drawn after it. */
   const late = (draw) => { marks.push(draw); };
   function mark({ x, y, f, now, w }) {
     const calm = still(), low = f.fin.worn < 0.3 && !calm, beat = !calm && Math.floor(now / (low ? 160 : 500)) % 2; // (its two frames, 500 ms each; quicker as its time runs out; less movement: the first)
-    ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
-    ctx.fillStyle = low && beat ? BONE : GOLD; ctx.fillRect(x - w / 2, y, Math.round(w * f.fin.worn), 2);
-    const art = skullArt(), s = SKULL_PX, top = y - 3 - s - (beat && art.n < 2 ? 1 : 0);
+    if (calm || !(f.fin.down < 0.25)) STUNNED.stars(x, y + 3, now, { rx: w >= 40 ? 28 : w >= 32 ? 22 : 13, n: w >= 40 ? 5 : w >= 32 ? 4 : 3 }); // (they come out as it goes down)
+    const cy = Math.round(y - GAP - RING), art = skullArt(), s = SKULL_PX, top = cy - s / 2 - (beat && art.n < 2 ? 1 : 0);
+    STUNNED.ring(Math.round(x), cy, f.fin.worn, low && beat);
     ctx.drawImage(art.img, (art.n > 1 && beat ? 1 : 0) * SKULL_PX, 0, SKULL_PX, SKULL_PX, Math.round(x - s / 2), Math.round(top), s, s);
   }
   /** A finishing blow has landed (advcombat.js's "finish" event). */
@@ -172,5 +176,5 @@ export function finishDrawer({ ctx, want, colours, still }) {
       ctx.restore();
     }
   }
-  return { skull, late, hit, thrown, around, white, top };
+  return { skull, stunned: STUNNED.around, late, hit, thrown, around, white, top };
 }

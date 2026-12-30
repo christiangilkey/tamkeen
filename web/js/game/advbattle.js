@@ -76,6 +76,8 @@ export const LEASH = 430;          // ...and gives up past this
 export const ENGAGE = 230;         // px: the nearest foe this close is the one the player's moves aim at
 export const PICK_KEEP = 600;      // px: a foe the player tapped stays the one aimed at while it is this near (adventure_target)
 const FOLLOW_S = 0.4;              // s: how often the creature's path to a tapped foe is drawn again, as it moves
+/** A tap on a foe this large (px) from this near walks to the spot tapped, not to its middle: the bosses, the mini bosses. */
+export const BIG_FOE = 64, BIG_NEAR = 90;
 export const KEEP_OFF = 64;        // px: while the shield is up, foes keep this far away
 export const RIPPLE_S = 0.3;       // a hit landing on the shield: its ripple is drawn this long
 export const POP_S = 1;            // after the cards close: this long more with nothing able to hurt
@@ -1278,6 +1280,7 @@ function foeThink(a, f, h, events) {
     return;
   }
   if (f.sagged) { f.sagged = false; if (!(statsOf(f) || {}).wornTick) MB.sag(f, false); }
+  if (f.upAt != null) { if (a.inst.time >= f.upAt) f.upAt = null; else if (!(statsOf(f) || {}).wornTick) return; } // (getting up: advstun.js)
   const tick = hookOf(f, "TICK", "tick"); // (every moment, chasing or not: sleep, auras; true = it does nothing else now)
   if (tick && tick(foeCtx(a, f), h) === true) return;
   if (f.hidden) return; // (hidden: burrowed, asleep as a statue; its own tick brings it back)
@@ -2086,7 +2089,7 @@ export function input(a, cmd = {}) {
   if (cmd.goTo && cmd.focus == null && a.place) { const to = PL.tapStair(a, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (prototype ice_stairs)
   if (cmd.goTo && cmd.focus == null && a.floors && m) { const to = FL.tappedOut(a.floors.links, FL.floorAt(a.map, m.y), m, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (a tap on the light of a way out, or under it, walks out)
   const tapped = cmd.focus != null && a.target ? a.foes.find((f) => f.id === cmd.focus && !f.leave && !f.hidden) : null;
-  if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; a.followAt = -1; cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; }
+  if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; const big = (statsOf(tapped).size || 32) >= BIG_FOE && m && dist(m, tapped) <= BIG_NEAR; a.followAt = big ? Infinity : -1; if (!big) cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; } // (a big one fills half the picture: from close by the walk goes to the very spot tapped, from far off to it as ever. Walking to its middle, every tap round it left the creature where it stood: Chris's freeze in El Testigo's fight, 2026-12-30)
   // (prototype adv_floors: just arrived by a stairway, the creature stands on it until it has stepped off. A tap on that
   // stairway, a walk asked to where it stands, is the player asking for it: it takes them back without the step away)
   if (a.floors && a.floors.cool && cmd.goTo && m && dist(cmd.goTo, a.floors.cool) <= FL.STAIR_R + 8 && dist(m, a.floors.cool) <= FL.STAIR_R) { a.floors.cool = null; a.floors.dwell = 0; }
@@ -2860,10 +2863,10 @@ function nearer(a, h) {
   if (!f) {
     if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
     const cost = foeCost(a.nextKind, !!a.nextElite) * ((a.roles && (roleRow(a.nextKind) || {}).costK) || 1);
-    if (a.points < Math.min(cost, 40) - NR.NEAR.debt) return; // (a dear one is paid for afterwards: saving up for it, nobody else could come)
+    if (!c.late && a.points < Math.min(cost, 40) - NR.NEAR.debt) return; // (a dear one is paid for afterwards: saving up for it, nobody else could come; and nobody is left alone for long over it)
     f = spawn(a, a.nextKind, false, c.at, a.nextElite || null);
     if (!f) return;
-    a.points -= cost; a.nextKind = null; a.nextElite = null;
+    a.points = Math.max(-NR.NEAR.debt * 2, a.points - cost); a.nextKind = null; a.nextElite = null;
   }
   if ((statsOf(f) || {}).rooted) { f.x = c.at.x; f.y = c.at.y; f.home = { ...c.at }; } else NR.amble(f, c.at, m, a.inst.time);
   f.cameAt = a.inst.time; c.came();
@@ -2942,7 +2945,7 @@ function foeView(a, f) {
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / CB.leaveS(f, LEAVE_S), 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
-           moving: !f.act && !f.leave && f.state === "chase", act };
+           moving: !f.act && !f.leave && !f.worn && f.upAt == null && f.state === "chase", act };
   if (w) out.fin = w; if (coat) { out.coat = coat; out.coatLeft = clamp((f.coat.until - a.inst.time) / CO.COAT_S, 0, 1); } if (f.dazed) out.dazed = true; if (f.under) out.under = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
   return out;
 }
@@ -2981,7 +2984,7 @@ export function view(a) {
   if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
     const w = CB.target(a);
-    v.adv.blows = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)) } : null; // (the marks at its bar, while a blow is on its way too)
+    v.adv.blows = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)), ...(CB.moreOf(w, statsOf(w)) ? { more: true } : {}) } : null; // (`more`: a guardian's, and not its last. The marks at its bar, while a blow is on its way too)
     v.adv.finish = a.finishing ? null : v.adv.blows;
     if (w) v.moves = v.moves.map((x) => (x.kind === "attack" ? { ...x, finish: true, ready: !v.quiz, why: v.quiz ? "busy" : null, left: 0, inRange: true } : x));
   }

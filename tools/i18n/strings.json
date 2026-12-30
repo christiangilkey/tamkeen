@@ -32410,23 +32410,28 @@
   "f": "web/js/game/cardwords.js"
  },
  {
+  "id": "8f147190",
+  "k": "Stunned! 1 finishing blow, 1 flashcard.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "8bb862b8",
+  "k": "Stunned! {0} finishing blows left, 1 flashcard each.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "b674382e",
+  "k": "Stunned! 1 finishing blow left, 1 flashcard.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
+  "id": "666f3fe7",
+  "k": "Stunned! 1 flashcard finishes it.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
   "id": "852be94b",
   "k": "Each move asks 1 flashcard.",
-  "f": "web/js/game/cardwords.js"
- },
- {
-  "id": "5d9d79d9",
-  "k": "Worn down! 1 flashcard finishes it.",
-  "f": "web/js/game/cardwords.js"
- },
- {
-  "id": "5da78361",
-  "k": "Last finishing blow: 1 flashcard.",
-  "f": "web/js/game/cardwords.js"
- },
- {
-  "id": "1701b81c",
-  "k": "Worn down! {0} finishing blows, 1 flashcard each.",
   "f": "web/js/game/cardwords.js"
  },
  {
@@ -32485,8 +32490,8 @@
   "f": "web/js/game/cardwords.js"
  },
  {
-  "id": "0d10e908",
-  "k": "A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs {0} of them each time, 1 flashcard each.",
+  "id": "d41ef445",
+  "k": "A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs one at each mark, and {0} at the last, 1 flashcard each.",
   "f": "web/js/game/cardwords.js"
  },
  {
@@ -40935,13 +40940,8 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "57249e2e",
-  "k": "Worn down: finish it!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "24af9a80",
-  "k": "Worn down",
+  "id": "56a73a51",
+  "k": "Stunned!",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -42073,6 +42073,41 @@
   "id": "a7419509",
   "k": "Filled",
   "f": "web/js/game/ordercard.js"
+ },
+ {
+  "id": "9919720a",
+  "k": "Tap or drag to walk.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "292ea629",
+  "k": "Walk with the left stick or the D-pad.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "b223d7fb",
+  "k": "Walk with W A S D or the arrow keys, or click where to go.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "09b55b91",
+  "k": "Extra cards: read a word in a sentence.",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "57f3c959",
+  "k": "Hints in fights",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "251d9978",
+  "k": "Hint for this place",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "a60cd3ed",
+  "k": "The ground here",
+  "f": "web/js/game/pausepage.js"
  },
  {
   "id": "a6f13d62",

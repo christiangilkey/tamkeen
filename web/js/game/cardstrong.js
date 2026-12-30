@@ -24,6 +24,8 @@ export const PER_S = 12;
 export const OUT_S = 0.45;
 /** Game pixels it may stand out over the sheet, and how far in the frame's middle lies. */
 export const EDGE = 5, IN = 4;
+/** Where the head line lies on the sheet (css/stone.css .pc-band), kept clear. */
+const BAND = { x: 8, y: 7, h: 21 };
 
 const hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 /** Round a frame of `w` by `h`: how long it is, the place at `d` along it {x, y, nx, ny: outwards}, and how far that is from the nearest corner. */
@@ -143,6 +145,7 @@ export function strongBorder(card, name, { calm = false, clock = () => performan
       c.style.width = `${c.width * s}px`; c.style.height = `${c.height * s}px`; c.style.top = `${-EDGE * s}px`;
     } else g.clearRect(0, 0, c.width, c.height);
     drawBorder(g, EDGE + IN, EDGE + IN, w - 2 * IN, h - 2 * IN, look, calm ? 1.2 : (clock() - t0) / 1000);
+    g.clearRect(EDGE + BAND.x, EDGE + BAND.y, w - 2 * BAND.x, BAND.h); // (no leaf or star over the head line's words)
   }
   function tick() {
     if (done) return;

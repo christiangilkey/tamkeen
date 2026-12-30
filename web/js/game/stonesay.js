@@ -7,7 +7,7 @@
 //
 //   the slot is a thing's button's (el.dataset.slot, adventure-ui.js) or a card is open: at the picture's foot too
 //
-//   newSay(el, {free}) -> {show(text, ms, icon, short), up(), stop()}   `short`: said instead where the whole needs more than two lines
+//   newSay(el, {free}) -> {show(text, ms, icon, short), hush(text), holds(text), up(), stop()}   `short`: said instead where the whole needs more than two lines
 //     `el`: .live-wrap; `free()`: px of the picture's foot nothing important is in
 import { h } from "../app.js";
 
@@ -66,6 +66,10 @@ export function newSay(el, { free = () => 0, clock = () => performance.now() } =
   return {
     show(text, ms = 1800, icon = null, short = "") { note = { text, icon, short, left: ms, since: 0 }; put(); },
     up: () => !box.hidden,
+    /** Is this what is said, or waits to be? */
+    holds: (text) => !!note && note.text === text,
+    /** Takes this one away, if it is still what is said (or waits). */
+    hush(text) { if (note && note.text === text) gone(); },
     stop() { gone(); seen.disconnect(); box.remove(); },
   };
 }

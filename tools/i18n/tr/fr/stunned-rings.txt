@@ -1,0 +1,17 @@
+76a0429f Il t'a perdu, et un anneau de mots part te chercher. Saute par-dessus ou reste bien à l'écart.
+e0093dcd Il se cabre, puis un anneau de foudre se propage. Saute par-dessus ou reste bien à l'écart.
+979f0d3a Il prend son élan, puis balaie tout autour avec sa chaîne. Un côté reste ouvert : place-toi là, ou saute.
+abe5eb0a Le sable devient mer et un anneau d'eau se propage. Saute par-dessus.
+325899f5 Un anneau de mots marmonnés se propage. Saute par-dessus ou reste bien à l'écart.
+b52ee330 Son pas est tonnerre. Place-toi là où chaque anneau s'ouvre !
+c57abdd5 Saute par-dessus l'anneau ! Il revient et le blesse !
+4461a4e6 Chaque anneau a un côté ouvert. Reste là quand il passe. Il revient et le blesse !
+8bb862b8 Étourdi ! Encore {0} coups finaux, 1 carte à réviser chacun.
+b674382e Étourdi ! Encore 1 coup final : 1 carte à réviser.
+666f3fe7 Étourdi ! 1 carte à réviser l'achève.
+56a73a51 Étourdi !
+8db4d7eb Un anneau de mots embrouillés part de l'Oubli. Un côté reste ouvert : place-toi là, ou reste bien à l'écart.
+dc304f74 La flamme de lanterne volée jaillit en un anneau de feu. Un côté reste ouvert : place-toi là.
+712321cd Les fourrés se referment en anneau autour du boss. Un côté reste ouvert : place-toi là.
+10fcabce La tempête rentre dans la bouteille en un anneau qui se resserre. Un côté reste ouvert : place-toi là.
+e2734b00 Saute par-dessus l'anneau !

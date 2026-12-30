@@ -173,7 +173,8 @@ test("one card finishes every ordinary foe, a big one and a Haze-crowned one too
     assert.equal(a.inst.answers.cards, 1);
   }
   assert.equal(CB.cardsOf({}, { mini: true }), FIN.miniCards);
-  assert.equal(CB.cardsOf({ guardian: true }, {}), FIN.breakCards);
+  assert.equal(CB.cardsOf({ guardian: true }, {}), 1);
+  assert.deepEqual([0, 1, 2, 3].map((brk) => CB.cardsOf({ guardian: true, brk }, {})), [1, 1, 1, 4]); // (Chris, 2026-12-29: "they stagger for far too long")
 });
 
 test("the blow: a wind-up, the move, contact, the throw; over in under 0.9 s, the same however the card was marked", () => {
@@ -198,7 +199,7 @@ test("the blow: a wind-up, the move, contact, the throw; over in under 0.9 s, th
   assert.ok(FIN.hitS + FIN.allS + FIN.leaveS <= 1.05, "a whole group too, or nearly");
 });
 
-test("a guardian is worn down four times, four blows each of one press and one card, and only the last beats it", () => {
+test("a guardian is worn down four times: one blow each, four the last time, each one press and one card, and only the last beats it", () => {
   const a = area();
   const m = meOf(a);
   a.foes.length = 0; a.points = -1e9;
@@ -215,20 +216,20 @@ test("a guardian is worn down four times, four blows each of one press and one c
     a.engaged = g.id; g.x = m.x + 60; g.y = m.y;
     wear(a, g);
     assert.equal(g.hp, Math.max(1, Math.round(g.max * FIN.breaks[k])));
-    for (let i = 0; i < FIN.breakCards; i++) {
+    for (let i = 0; i < CB.breakBlows(k); i++) {
       assert.ok(g.worn, `down for blow ${i + 1}`);
       press(a, strikes(m)[i % strikes(m).length]); // (another card of the hand each time)
-      assert.deepEqual([a.inst.quiz.got, a.inst.quiz.need], [i, FIN.breakCards]);
+      assert.deepEqual([a.inst.quiz.got, a.inst.quiz.need], [i, CB.breakBlows(k)]);
       assert.ok(AB.cardAnswer(a, { ms: 2000 }).some((e) => e.kind === "card-answer"));
       assert.equal(a.inst.quiz, null, "one press, one card");
       const ev = run(a, i === 1 ? FIN.wornS - 1 : 1, hold(a)); // (its breath begins anew with every blow)
-      assert.equal(ev.filter((e) => e.kind === "finish-blow").length, i < FIN.breakCards - 1 ? 1 : 0);
+      assert.equal(ev.filter((e) => e.kind === "finish-blow").length, i < CB.breakBlows(k) - 1 ? 1 : 0);
       assert.ok(!ev.some((e) => e.kind === "card-open"), "no card opens by itself");
     }
   }
   assert.ok(g.leave > 0 || !a.foes.includes(g));
   assert.notEqual(a.phase, "guardian");
-  assert.equal(a.inst.answers.cards, FIN.breaks.length * FIN.breakCards);
+  assert.equal(a.inst.answers.cards, CB.bossBlows());
 });
 
 test("free attacks earn nothing: a minute of hitting and never finishing leaves no letters, items or beaten foes", () => {
