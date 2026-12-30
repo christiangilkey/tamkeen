@@ -452,7 +452,7 @@ export function runLiveBattle(setup, vocab) {
   if ((map.hazards || []).length) want(HAZARDS.axe.art);
   want("fx/shadow_m.png");
   want("ui/digits.png");
-  const NEWPROPS = ADV && feature("adv_new_props") ? propsDrawer({ map, want, calm }) : null; // (newprops.js: the same props in new pictures)
+  const NEWPROPS = feature("adv_new_props") && (ADV || feature("new_ground")) ? propsDrawer({ map, want, calm }) : null; // (newprops.js: the same props in new pictures; with new_ground in every fight, not only in Adventure)
   const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want: (f) => (NEWPROPS && NEWPROPS.swap(f)) || want(f), bossFrame, twin }) : null; // (Adventure's own pictures)
   const LOOK = ADV && NET.look ? NET.look() : null; // (prototype adv_light: the area's own look decides its light and weather, advlight.js; null: as before)
   const warmGlow = () => warmAt(LOOK ? LOOK.glow : map && map.glow); // (the look's own share of the glow, else the map's, else all of it)

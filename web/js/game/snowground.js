@@ -4,6 +4,7 @@
 //   1. Snow lies over a path's edge in uneven tongues, no line of even width and no dark row (LIPS: which ground, how far).
 //   2. Frozen water: a snowy bank, its shadow, frost thinning out, then ice, darker in the middle.
 //   3. In the open snow a trail of paw prints or a twig now and then. Nothing green.
+//   4. Dry straw tips right at the foot of some trunks, posts, lamps, signs and walls, nowhere else.
 import { hash, roll, soft } from "./groundrules.js";
 
 const T = 16, S0 = 0xe6eef8, S1 = 0xcad8ec, S2 = 0xa8bedc, WHITE = 0xffffff, FROST = 0xc2e0f2, FROST_2 = 0xe8f6fc;
@@ -59,6 +60,18 @@ const PAW = [[-2, 0, S2], [0, 0, S2], [2, 0, S2], [-1, 2, S2], [0, 2, 0x72a6d4],
 const TWIGS = [[[-2, -2, 0x855341], [-1, -1, 0x855341], [0, -1, 0x855341], [2, -1, 0x855341], [1, 0, 0x855341]], [[1, -2, 0x855341], [-1, -1, 0x855341], [0, -1, 0x855341], [0, 0, 0x4c3e24]]];
 const TURN = [[1, 0], [0.7071, 0.7071], [0, 1], [-0.7071, 0.7071], [-1, 0], [-0.7071, -0.7071], [0, -1], [0.7071, -0.7071]];
 const CELL = 40;
+const Y1 = 0xd4ac6a, Y2 = 0xab947a, STRAW = [[[-1, -2, Y1], [2, -2, Y1], [0, -1, Y1], [1, -1, Y2], [0, 0, Y2]], [[0, -1, Y1], [-1, 0, Y1], [0, 0, Y2]], [[-1, -1, Y1], [1, -1, Y1], [0, 0, Y2]]];
+const STANDS = /^(tree|pine|frost_(pine|spruce|sapling)|snow_ghost|hoarfrost|lamp|sign|banner|mooring|milestone)/, WALLS = new Set(["fence", "house_wall", "hall_wall"]);
+/** The feet dry straw may stand at, px ([x, y], a trunk's or post's middle, a wall's lowest row): kept on the plan. */
+export function feetOf(plan) {
+  if (plan.feet) return plan.feet;
+  const { map, cols, rows } = plan, out = [];
+  if (map) {
+    for (const p of map.props || []) if (STANDS.test(p.adv || p.id)) out.push([p.x * T + (p.w || 1) * T / 2, (p.y + 1) * T]);
+    for (let i = 0; i < cols * (rows - 1); i++) if (WALLS.has(map.tiles[i]) && !WALLS.has(map.tiles[i + cols])) out.push([(i % cols) * T + T / 2, (Math.floor(i / cols) + 1) * T]);
+  }
+  return (plan.feet = out);
+}
 
 /** The ice's own colours, each a step darker: the middle of frozen water, laid from the ice's picture (no picture of its own). */
 const DEEPER = new Map([[0xc2e0f2, 0x98c4e4], [0x98c4e4, 0x72a6d4]]);
@@ -109,6 +122,10 @@ export function winterOver(plan, x0, y0, w, h, { lows, deep, get, put }) {
       const cx = Math.floor((gx + roll(s + 302, gx, gy)) * CELL), cy = Math.floor((gy + roll(s + 303, gx, gy)) * CELL);
       if (r >= 0.26) { lay(TWIGS[hash(s + 306, gx, gy) & 1], cx, cy); continue; }
       const [ca, sa] = TURN[hash(s + 305, gx, gy) & 7]; for (let i = 0; i < 5; i++) { const side = i % 2 ? 3 : -3; lay(PAW, Math.floor(cx + i * 8 * ca - side * sa * 0.7), Math.floor(cy + i * 8 * sa * 0.7 + side * ca)); }
+    }
+    for (const [fx, fy] of feetOf(plan)) { // (six feet in ten, one or two tips)
+      if (fx < x0 - 12 || fy < y0 - 6 || fx > x0 + w + 12 || fy > y0 + h + 6 || roll(s + 311, fx, fy) >= 0.6) continue;
+      for (let k = roll(s + 312, fx, fy) < 0.5 ? 1 : 2; k > 0; k--) lay(STRAW[hash(s + 313 + k, fx, fy) % 3], Math.floor(fx + (roll(s + 320 + k, fx, fy) - 0.5) * 14), fy + 1 + (hash(s + 330 + k, fx, fy) & 1));
     }
   }
   return true;

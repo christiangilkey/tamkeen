@@ -9,7 +9,7 @@ import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { icon as lineIcon } from "../icons.js";
 import { landPicture, newLand } from "./landlook.js";
-import { pieceOf } from "./newprops.js";
+import { pieceOf, rockOf, shadeUnder } from "./newprops.js";
 import { DECALS, PROPS, SHEETS, TILE, drawCorners, propCell, tileAt } from "./battlemap.js";
 import { motionLength, motionPose, startMotion } from "./attackmotion.js";
 import { PLACE_LIGHT, PLACE_LIGHT_DARK, ROOM, WADES, eggCrack, eggLean, growShare, hatchShare, newActor, order, placeMap, showFits, stepActor, windowOf, zoomOf } from "./creatureplaces.js";
@@ -115,8 +115,8 @@ async function groundOf(map, win, light = null) {
 async function propsOf(map, win, light = null) {
   const near = (map.props || []).filter((p) => PROPS[p.id] && (p.x + p.w + 4) * TILE > win.x0 && (p.x - 4) * TILE < win.x0 + win.w && (p.y + 1) * TILE > win.y0 - 8 && (p.y - 7) * TILE < win.y0 + win.h);
   const out = await Promise.all(near.map(async (p) => { // (their pictures asked for together, not one after another)
-    const info = PROPS[p.id], piece = pieceOf(p.id, false, { x: p.x, y: p.y, flip: p.flip, alt: p.alt, theme: map.theme }), pic = piece && await loadImage(piece.file).catch(() => null);
-    if (pic) return { p, img: lit(pic, light), fw: pic.width / piece.looks, baseY: (p.y + 1) * TILE + piece.under };
+    const info = PROPS[p.id], piece = pieceOf(p.id, false, { x: p.x, y: p.y, flip: p.flip, alt: p.alt, theme: map.theme }) || rockOf(p.id, false, p), pic = piece && await loadImage(piece.file).catch(() => null);
+    if (pic) return { p, shade: piece.shade, img: lit(pic, light), fw: pic.width / piece.looks, baseY: (p.y + 1) * TILE + piece.under };
     const img = await loadImage(p.alt && info.alt ? info.alt : info.art).catch(() => null);
     return img ? { p, img: lit(img, light), fw: img.width / ((info.frames || 1) * (info.variants || 1)), baseY: (p.y + 1) * TILE } : null;
   }));
@@ -194,6 +194,7 @@ function scene(g, zoom = ZOOM_CARD) {
     ctx.save();
     if (faint) ctx.globalAlpha = SEE_THROUGH;
     ctx.translate(Math.round((o.p.x + o.p.w / 2) * TILE) - win.x0, o.baseY - win.y0);
+    if (o.shade) shadeUnder(ctx, o.shade);
     if (o.p.flip) ctx.scale(-1, 1);
     ctx.drawImage(o.img, col * o.fw, 0, o.fw, o.img.height, -Math.round(o.fw / 2), -o.img.height, o.fw, o.img.height);
     ctx.restore();
