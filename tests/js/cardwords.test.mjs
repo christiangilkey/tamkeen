@@ -111,4 +111,4 @@ test("a held card is still at first and jogs more toward the end; a person's hol
   assert.equal(HOLD_S, 0.4);
 });
 
-test("the words are released with the big update; the living border waits behind its own switch", () => { assert.equal(PROTOTYPES.card_words.released, true); assert.equal(PROTOTYPES.card_magic.released, false); });
+test("the words are released with the big update; so is the living border, on a switch of its own", () => { assert.equal(PROTOTYPES.card_words.released, true); assert.equal(PROTOTYPES.card_magic.released, true); });
