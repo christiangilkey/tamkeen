@@ -110,7 +110,8 @@ export default {
     const mx = me.x - s.c.x, my = me.y - s.c.y, m = Math.hypot(mx, my);
     const lean = m < AMPHISBAENA.coils + 2 && s.flat != null && s.mode !== "roll"; s.lean = lean ? (s.lean || 0) + h : Math.max(0, (s.lean || 0) - h); if (s.lean > AMPHISBAENA.climb) { s.lean = 0; s.climb = T + AMPHISBAENA.climbS; }
     if (!(T < s.climb) && m < AMPHISBAENA.coils && m > 0.5 && s.mode !== "roll" && !me.dash && !me.air && !(a.jump && a.jump.who === me)) { const x = s.c.x + (mx / m) * AMPHISBAENA.coils, y = s.c.y + (my / m) * AMPHISBAENA.coils; if (api.canStand(x, y)) { me.x = x; me.y = y; } }
-    v.awake = true; v.dizzy = false; v.pose = null; v.sleeper = headAt(s, -1, api);
+    v.awake = true; v.dizzy = false; v.pose = null; v.stir = s.flat != null && (v.turnK != null || !!(f.act && f.act.move === "amphisbaena_coil") || T < (s.lie || 0) - AMPHISBAENA.lieS + 0.6); // (both heads are up for the while: no Zzz)
+    v.sleeper = headAt(s, -1, api);
     if (s.mode === "roll") { v.sleeper = null; put(); if (!f.act && T > s.at + 2.4) s.mode = "up"; return false; }
     if (s.mode === "swap") { // the woken head snaps at the other, and that one sulks and sleeps
       v.pose = "bite"; v.biteK = Math.min(1, (T - s.at) / AMPHISBAENA.biteS); v.sleeper = null; put();

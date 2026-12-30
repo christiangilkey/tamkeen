@@ -122,7 +122,7 @@ export function hatPrints(ctx, show, time, calm = false, art = null) { // (`art(
     const x = R(p.x), y = R(p.y), w = p.limp ? 8 : 14, h = p.limp ? 5 : 8, l = x - (w >> 1), t = y - (h >> 1);
     ctx.globalAlpha = p.last ? 1 : Math.max(0.25, Math.min(1, 1.9 - age));
     const img = art && art(p.last);
-    if (img) { ctx.save(); ctx.translate(x, y); ctx.rotate((before[p.row].way * Math.PI) / 2); ctx.drawImage(img, p.limp ? 28 : 0, 0, 28, 20, -14, -10, 28, 20); ctx.restore(); } else {
+    if (img) { ctx.save(); ctx.translate(x, y); ctx.rotate((before[p.row].way * Math.PI) / 2); ctx.translate(0, p.left ? -5 : 5); ctx.drawImage(img, p.limp ? 28 : 0, 0, 28, 20, -14, -10, 28, 20); ctx.restore(); } else {
     ctx.fillStyle = LINE; ctx.fillRect(l - 3, t - 1, w + 6, h + 2); ctx.fillRect(l - 1, t - 3, w + 2, h + 6);
     ctx.fillStyle = p.last ? "#ffffff" : "#fbff86"; ctx.fillRect(l - 2, t, w + 4, h); ctx.fillRect(l, t - 2, w, h + 4);
     ctx.fillStyle = "#2e222f"; ctx.fillRect(l, t, w, h); }
