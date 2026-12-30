@@ -7,7 +7,8 @@ import { paintStone } from "./stonelook.js";
 import { pickRoad } from "./roadfork-run.js";
 import { shownFile } from "./artgate.js";
 import * as AB from "./advbattle.js";
-import { generateMap } from "./battlemap.js";
+import * as battlemap from "./battlemap.js";
+import { registerGround, registerProps } from "./advareas.js";
 import { calm } from "./daylight-ui.js";
 import { feature } from "../prototype.js";
 
@@ -32,7 +33,8 @@ const STYLE = `
 const AR = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 let plain = null;
 /** The ground the fork is laid on: grass, made once, a copy each time. */
-function ground() { plain = plain || generateMap(11, { theme: "meadow", cols: 50, rows: 40 }); const all = (v) => plain.tiles.map(() => v); return { ...plain, tiles: all("grass"), under: all(null), advTiles: all("grass"), propTiles: all(null), props: [], advProps: [], decals: [], ornaments: [], hazards: [], secrets: [], roofs: [], light: "day" }; }
+function ground() { const art = feature("adv_level_art"); registerGround(battlemap, art); registerProps(battlemap, art); // (every zone's own ground and pictures, not their stand-ins: no area may have been made yet)
+  plain = plain || battlemap.generateMap(11, { theme: "meadow", cols: 50, rows: 40 }); const all = (v) => plain.tiles.map(() => v); return { ...plain, tiles: all("grass"), under: all(null), advTiles: all("grass"), propTiles: all(null), props: [], advProps: [], decals: [], ornaments: [], hazards: [], secrets: [], roofs: [], light: "day" }; }
 /** The choice as the battle screen plays it: an area with nothing on it but the fork (advbattle.js `fork`). */
 export const forkArea = ({ run, roads, labels, ...o }) => AB.newArea({ area: "willow", ...o, run: JSON.parse(JSON.stringify(run)), map: ground(), cardMode: feature("adv_cards"), fork: { roads, labels, still: calm() } });
 /** Puts them on the battle screen `net` runs on; they go with it. `cards`: advdoors-ui.js doorCards, in the roads' order. */
