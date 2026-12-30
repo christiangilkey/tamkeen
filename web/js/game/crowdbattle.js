@@ -22,6 +22,7 @@
 // Events carry `player` (whose battle it came from; "boss" for the boss's own).
 
 import * as LB from "./livebattle.js";
+import * as RG from "./advring.js";
 import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, PATTERN_WARN_S, PATTERN_STEP_S, TRAIL_STEP_S, HALF_REACH, SPIRAL_R0, SPIRAL_MAX, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
@@ -35,6 +36,8 @@ export const CARD_SHIELD_S = 12;
 export const CARD_TIME_S = 600;
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
 export const SHOW_S = 0.5;          // a landed zone stays on screen this long
+/** How long this one rolls: Adventure's rings bring their own time (`roll`, advring.js). */
+export const waveOf = (z) => z.roll || WAVE_S;
 export const WAVE_S = 0.8;          // a ring wave or a sweep runs this long after its warning
 export const BOSS_BODY = 30;        // px: players' creatures are kept this far from the boss's middle
 export const BOSS_REACH = 120;      // px: the boss walks until the player it is after is this close
@@ -358,7 +361,12 @@ export function openZones(b, moveId) {
       for (const s of spots) put({ kind: "circle", x: s.x, y: s.y, r: z.r });
       break;
     }
-    case "ring": put({ kind: "ring", x: boss.x, y: boss.y, r0: z.r0, r1: z.r1, gap: z.gap, gapAt: Math.atan2(main.f.y - boss.y, main.f.x - boss.x) + Math.PI * (0.5 + b.rand()) }); break;
+    case "ring": { // (its way through: a bite of a quarter and more, a few steps from whom it is aimed at: advring.js)
+      const from = (f) => ({ ang: Math.atan2(f.y - boss.y, f.x - boss.x), d: Math.hypot(f.x - boss.x, f.y - boss.y) }), gap = z.gap > 0 ? RG.biteOf(z) : 0;
+      put({ kind: "ring", x: boss.x, y: boss.y, r0: z.r0, r1: z.r1, gap, gapAt: RG.biteAt(z, gap, from(main.f), b.rand, { others: targets.filter((t) => t !== main).map((t) => from(t.f)),
+        ok: (x, y) => boss.x + x > 8 && boss.x + x < b.width - 8 && boss.y + y > 8 && boss.y + y < b.height - 8 }) });
+      break;
+    }
     case "line": {
       if (z.across) { // a wall across the players' middle, square to the boss (Lantern Wall)
         const d = unit(mid.x - boss.x, mid.y - boss.y), u = { x: -d.y, y: d.x };
@@ -489,7 +497,7 @@ export function inside(z, f, b) {
       return a <= z.half || (a - z.half < Math.PI / 2 && d * Math.sin(a - z.half) <= HIT_R);
     }
     case "ring": {
-      const k = clamp((z.t - z.warn) / WAVE_S, 0, 1), r = z.r0 + (z.r1 - z.r0) * k, d = Math.hypot(dx, dy);
+      const k = clamp((z.t - z.warn) / waveOf(z), 0, 1), r = z.r0 + (z.r1 - z.r0) * k, d = Math.hypot(dx, dy);
       if (Math.abs(d - r) > 4 + HIT_R) return false; // (the wave is drawn 8 px wide)
       if (!z.gap) return true;
       const off = Math.abs(((Math.atan2(dy, dx) - z.gapAt + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);

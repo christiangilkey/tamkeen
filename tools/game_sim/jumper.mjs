@@ -9,7 +9,7 @@
 // Two other players, each a named option and never the default: `mash` presses Jump on every step without looking (the
 // game's own waits decide how often that is a jump); `clumsy` (0 to 1) mistimes the jumps it decides on, each pressed
 // up to 0.35 s x clumsy early or late, so some are over before the attack lands and some come too late.
-import { inside, WAVE_S } from "../../web/js/game/crowdbattle.js";
+import { inside, waveOf } from "../../web/js/game/crowdbattle.js";
 import * as IT from "../../web/js/game/advitems.js";
 import * as AB from "../../web/js/game/advbattle.js";
 
@@ -29,7 +29,7 @@ export function jumper(share, rand, { mash = false, clumsy = 0 } = {}) {
     const lands = (z, lead) => {
       const waves = z.kind === "ring" || z.kind === "sweep";
       const t = z.t + lead;
-      return t >= z.warn && t <= z.warn + (waves ? WAVE_S : 0.05) && inside({ ...z, t }, m, a);
+      return t >= z.warn && t <= z.warn + (waves ? waveOf(z) : 0.05) && inside({ ...z, t }, m, a);
     };
     const whistle = a.ist.relic === "wayfarers_whistle" && IT.relicWait(a.ist, a.inst.time) === 0;
     for (const z of a.zones) {
