@@ -23135,11 +23135,6 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
-  "id": "2906e650",
-  "k": "Too quick to count: take a moment with each card.",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
   "id": "735b3a00",
   "k": "The seals hold. Pick a road, or try the seals again.",
   "f": "web/js/game/advdoors-ui.js"
@@ -38232,11 +38227,6 @@
  {
   "id": "068e173d",
   "k": "A Legendary or better fights back: one or two more right answers in a row to land it. If it breaks free it stays in that pond all day, and the next fish you hook there is it.",
-  "f": "web/js/game/fishscreen.js"
- },
- {
-  "id": "22fa76d4",
-  "k": "An answer given too fast to have been read lands a Common fish at most.",
   "f": "web/js/game/fishscreen.js"
  },
  {

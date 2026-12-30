@@ -3,7 +3,7 @@
 // you are learning (its meaning under it), the sign of most foes there, its weather, and how many chests the stone
 // remembers. Now and then one road is still under fog: where it goes is hidden, but it holds more and its guardian is
 // harder. Once a run a third arch stands sealed: three real cards open it, onto a hidden place (the Quiet Market or the
-// Lost Steps). The cards count right or wrong, and one answered too fast doesn't count (adventure.js newSeal).
+// Lost Steps). The cards count right or wrong, however quick (adventure.js newSeal).
 //
 //   showDoors(container, { doors, sealed }, { lookup, lang, appLang, onPick, words, rest, sealHere })
 //     (advareas.js doorsFor gives the doors)
@@ -221,10 +221,9 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     say.textContent = t("Answer {0} cards to break the seals.", c.cards);
     const { dockReview } = await import("./reviewplay.js");
     const tell = (ans) => {
-      const was = seal.fast;
       const full = A.sealAnswer(seal, ans);
       if (sealPic) { sealPic.seals = Math.round((seal.got / seal.need) * 3); if (full) sealPic.open(); } // (a seal breaks per card's share)
-      const text = full ? "" : seal.fast > was ? t("Too quick to count: take a moment with each card.") : t("Seals: {0} of {1}", seal.got, seal.need);
+      const text = full ? "" : t("Seals: {0} of {1}", seal.got, seal.need);
       if (full) setTimeout(() => pick(c.door), 700);
       return { text };
     };

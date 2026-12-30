@@ -497,41 +497,14 @@ test("with the switch on and nobody leaving early, a run plays the very same", (
 
 // ---------- spot checks wait until the thing is done (the owner, 2026-12-23) ----------
 
-const SPOT = await import("../../web/js/game/spotcheck.js");
 const RP = read("game/reviewplay.js");
 
-test("a spot check that falls due while a thing's cards are open is owed: one at a time, never dropped, asked in turn", () => {
-  const owed = [];
-  assert.equal(SPOT.owedCheck(owed), null);
-  assert.equal(SPOT.oweCheck(owed, { uid: "a" }), true);
-  assert.equal(SPOT.oweCheck(owed, { uid: "b" }), false, "a second while one is owed does not pile up");
-  assert.equal(SPOT.oweCheck(owed, { uid: "c" }), false);
-  assert.deepEqual(owed, [{ word: { uid: "a" } }]);
-  assert.deepEqual(SPOT.owedCheck(owed), { word: { uid: "a" } }, "asked once the thing is done");
-  assert.equal(SPOT.owedCheck(owed), null, "and only once");
-  assert.equal(SPOT.oweCheck(owed, { uid: "d" }), true, "then the next may be owed");
-  // walked away with one owed: the list is the run screen's, so it is still owed at the next thing
-  assert.equal(owed.length, 1);
-  assert.equal(SPOT.oweCheck(null, { uid: "x" }), false);
-  assert.equal(SPOT.oweCheck(owed, null), false);
-});
-
-test("the cards under a thing: held checks are never asked mid-way, and settle() asks the one owed before the cards close", () => {
+test("the cards that open a thing never bring a spot check, among them or after: a find is one flashcard", () => {
   const answered = RP.slice(RP.indexOf("  function answered(a) {"), RP.indexOf("/** The time left on the box"));
-  assert.match(answered, /if \(a\.remembered && !a\.check && wantsCheck\(\)\) \{ if \(hold\) oweCheck\(hold\.owed, a\.word\); else checks\.push\(\{ word: a\.word, at: answers \+ CHECK_AFTER \}\); \}/);
-  assert.match(answered, /if \(!checking && !hold\) \{ const c = dueCheck\(checks, answers\); if \(c\) setTimeout\(\(\) => ask\(c\.word\), 450\); \}/);
-  const handle = RP.slice(RP.indexOf("  return { close: () => { if (!closed) handle.close(); }"));
-  assert.match(handle, /settle: \(\) => new Promise\(\(r\) => \{\n {6}const c = hold && !closed && !checking && covers === 0 \? owedCheck\(hold\.owed\) : null;\n {6}if \(c\) ask\(c\.word\);/);
-  assert.match(RP, /evenLuck = false, hold = null, same = null, look = "", moves = null, say: sayLine = null, count = null \}\) \{/, "nothing is held unless the game asks: the pond and the farm are as they were");
-  // the run's screen: the list lives for the visit to the area, only with the switch; the thing's cards hold, the
-  // fight's single card does not; done, the cards close after the check that waited
-  assert.match(UI, /\nconst OWED = \[\];\nfunction makeHud\(/, "one list for the whole visit, not one for each area");
-  assert.match(UI, /const owed = prog \? OWED : null;/);
-  assert.match(UI, /hold: owed \? \{ owed \} : null,/);
-  assert.equal(UI.match(/\bhold: owed/g).length, 1, "only the cards that open a thing");
-  const fight = UI.slice(UI.indexOf("  async function fightCard() {"), UI.indexOf("opening = false;", UI.indexOf("  async function fightCard() {")));
-  assert.doesNotMatch(fight, /hold/, "the fight's single card holds nothing");
-  assert.match(UI, /if \(s\.got >= s\.need\) setTimeout\(async \(\) => \{[^\n]*\n {8}const d = dock;\n {8}if \(d && owed\) await d\.settle\(\);\n {8}if \(d && dock === d\) d\.close\(\);\n {6}\}, s\.need > 1 \? 700 : 320\);/);
+  assert.match(answered, /if \(a\.remembered && !a\.check && !hold && wantsCheck\(\)\) checks\.push\(/);
+  assert.match(RP, /evenLuck = false, hold = false, same = null, look = "", moves = null, say: sayLine = null, count = null \}\) \{/, "unless the game asks, they come as before: the pond and the farm");
+  assert.equal(UI.match(/\bhold: true/g).length, 1, "the cards that open a thing (a fight's one card closes before any)");
+  assert.match(UI, /if \(s\.got >= s\.need\) setTimeout\(\(\) => \{[^\n]*\n {8}const d = dock;\n {8}if \(d\) d\.close\(\);\n {6}\}, s\.need > 1 \? 700 : 320\);/);
 });
 
 // ---------- "Step away" (the owner, 2026-12-23) ----------

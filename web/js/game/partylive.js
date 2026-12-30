@@ -431,7 +431,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     step: (bb, dt) => (amHost() ? hostStep(dt) : guestStep(dt)),
     answer: (bb, choice) => (amHost() ? engine.answer(b, me, choice) || [] : guestAnswer(choice)),
     input: (bb, cmd) => (amHost() ? engine.input(b, cmd, me) : guestInput(cmd)),
-    // (raid_cards; `ans` {remembered, ms}: a card marked too quickly is the screen's to turn down, livebattle.js CARD_FAST_MS)
+    // (raid_cards; `ans` {remembered}: however quickly it was marked)
     cardAnswer: (bb, ans) => (amHost() ? engine.cardAnswer(b, ans) || [] : guestCard(true)),
     cardCancel: () => (amHost() ? engine.cardCancel(b) || [] : guestCard(false)),
   };
