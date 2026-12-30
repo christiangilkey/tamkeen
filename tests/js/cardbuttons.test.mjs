@@ -4,10 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { OPEN_MS, TURNED_MS, cardButtonsShown, seen, waitLeft } from "../../web/js/review/cardbuttons.js";
-import { CARD_FAST_MS } from "../../web/js/game/livebattle.js";
-import { FAST_MS } from "../../web/js/game/adventure.js";
-import { FAST_MS_BY } from "../../web/js/game/loot.js";
+import { cardButtonsShown, seen } from "../../web/js/review/cardbuttons.js";
+import { newSeal, sealAnswer } from "../../web/js/game/adventure.js";
 
 const read = (f) => readFileSync(fileURLToPath(new URL(`../../${f}`, import.meta.url)), "utf8");
 const REVIEW = read("web/js/pages/review.js"), CARD = read("web/js/game/battlecard.js"), CSS = read("web/css/review.css");
@@ -37,15 +35,14 @@ test("the end screen leaves the page as the next card is laid, before the card i
   assert.match(REVIEW, /const there = !panel\.hidden && !!panel\.querySelector\(":scope > \.rv-finish"\)/);
 });
 
-test("an answer that can be pressed always counts, in every game's own rule", () => {
-  for (const rule of [CARD_FAST_MS, FAST_MS, FAST_MS_BY.cards]) assert.ok(OPEN_MS >= rule);
-  assert.equal(waitLeft({ open: 1000, turned: TURNED_MS }), 0);
-  assert.equal(waitLeft({ open: 5000, turned: 0 }), TURNED_MS, "one who thought first waits only for the turn");
-  assert.equal(waitLeft({ open: 300, turned: 200 }), 700, "one who turned it at once: the question's whole second");
-  assert.ok(TURNED_MS <= 460);
-  assert.match(REVIEW, /if \(!flipped \|\| busy \|\| !todo\.length \|\| hold\(\) \|\| early\(\) > 0\) return;/, "buttons, keys, controller and swipe all come through grade");
-  assert.match(REVIEW, /if \(decided && !early\(\)\) \{ grade\(/, "a swipe too soon goes back to its place");
-  assert.equal((REVIEW.match(/onAnswer\(\{[^}]*ms: openFor\(\)/g) || []).length, 3, "the time the games judge is the one the buttons wait for");
+test("every answer in a game counts, however quick; only the press that turned the card presses nothing", () => {
+  assert.equal((REVIEW.match(/onAnswer\(\{[^}]*ms: Infinity/g) || []).length, 3, "the games are never told a time to turn down");
+  assert.equal((REVIEW.match(/ms: inGame \? Infinity : /g) || []).length, 2, "nor is a roll lost by it; the Vocab screen is as it was");
+  assert.match(REVIEW, /if \(landing && flipped && performance\.now\(\) - turnedAt >= IN_VIEW_MS\) \{ wanted = rating; return; \}/, "pressed while it lands: kept");
+  assert.match(REVIEW, /if \(wanted !== null\) \{ const r = wanted; wanted = null; grade\(r\); return; \}/, "...and given as it lies flat");
+  const seal = newSeal(3, 0);
+  for (const at of [1, 2, 3]) sealAnswer(seal, { remembered: at === 2 }, at);
+  assert.equal(seal.got, 3, "three answers in three milliseconds");
   for (const f of ["web/js/game/battlecard.js", "web/js/game/reviewplay.js"]) assert.doesNotMatch(read(f), /Too quick/);
 });
 

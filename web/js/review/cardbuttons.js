@@ -18,11 +18,3 @@ export function cardButtonsShown(el, style) {
   const top = el.querySelector(".rv-top .rv-gear"), any = [...el.querySelectorAll(".rv-actions button")];
   return seen(top, style) && any.some((b) => seen(b, style));
 }
-
-/** ms a game's card must have been up, question and answer, for its answer to count: the games' own rule
- *  (game/livebattle.js CARD_FAST_MS, game/loot.js FAST_MS_BY.cards, game/adventure.js FAST_MS). */
-export const OPEN_MS = 1000;
-/** ms from the moment the back is there: the last of the turn (260), and a moment to see it. */
-export const TURNED_MS = 460;
-/** How long until the answers are live: `open`: ms the card has been up; `turned`: ms since its back came. */
-export const waitLeft = ({ open, turned }) => Math.max(0, OPEN_MS - open, TURNED_MS - turned);

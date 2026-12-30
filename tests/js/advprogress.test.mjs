@@ -157,17 +157,15 @@ test("each answer ticks it, the same for either answer; the last one says done, 
   assert.ok(P.DONE_MS >= 1000 && P.DONE_MS <= 2500, "long enough to read, gone soon after");
 });
 
-test("an answer too quick to count, or one taken back, doesn't tick; a practice answer does", () => {
+test("a quick answer ticks and so does a practice answer; one taken back doesn't", () => {
   const a = newArea(13);
   const t = thingAt(a, "shrine");
   AB.openSeal(a, t.id);
   let prev = P.taskOf(a);
   const step = (ans, ms) => { AB.sealAnswer(a, ans, (clock += ms)); const task = P.taskOf(a); const fx = P.change(prev, task); prev = task; return fx; };
   assert.equal(step({ remembered: true }, 9000), "tick");
-  assert.equal(step({ remembered: true }, 200), null, "under a second after the last: not counted, nothing ticks");
-  assert.equal(prev.left, 2);
   assert.equal(step({ remembered: true, redo: true }, 9000), null, "an answer taken back and given again counts once");
-  assert.equal(step({ practice: true }, 9000), "tick", "a practice answer (nothing due) is still study");
+  assert.equal(step({ practice: true }, 200), "tick", "a practice answer (nothing due) is still study");
   assert.equal(step({ remembered: false, again: true }, 9000), "done");
 });
 
@@ -403,13 +401,13 @@ test("answers count once and the chest pays once, on opening: nothing to farm by
   const items = () => Object.values(a.run.items).reduce((s, n) => s + n, 0);
   const had = items();
   const seen = [];
-  // four visits: 3 cards, 0 cards, 4 cards (one of them too quick, one taken back), then the last 3
+  // four visits: 3 cards, 0 cards, 4 cards (one of them quick, one taken back), then the last 3
   AB.openSeal(a, t.id); seen.push(...card(a), ...card(a), ...card(a)); AB.closeSeal(a);
   AB.openSeal(a, t.id); AB.closeSeal(a);
   assert.equal(t.kept, 3, "opening and closing gives nothing and loses nothing");
   AB.openSeal(a, t.id);
-  seen.push(...card(a), ...card(a), ...card(a));
-  seen.push(...AB.sealAnswer(a, { remembered: true }, (clock += 200))); // (under a second after the last: not counted)
+  seen.push(...card(a), ...card(a));
+  seen.push(...AB.sealAnswer(a, { remembered: true }, (clock += 200))); // (however quick: it counts)
   seen.push(...AB.sealAnswer(a, { remembered: true, redo: true }, (clock += 9000))); // (an answer taken back and given again: counted the first time only)
   seen.push(...card(a));
   AB.closeSeal(a);
