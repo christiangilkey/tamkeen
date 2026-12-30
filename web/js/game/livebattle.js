@@ -1361,6 +1361,14 @@ function separate(b) {
   const px = u.x * push * 2 * BODY.rx, py = u.y * push * 2 * BODY.ry;
   if (fits(b, a, a.x - px, a.y - py)) { a.x -= px; a.y -= py; }
   if (fits(b, c, c.x + px, c.y + py)) { c.x += px; c.y += py; }
+  // (Adventure: on its way to a spot straight behind the foe, the push back and the walk on held each other and the
+  // creature stood pinned for seconds: it slips round the side it is already on)
+  const to = b.route && b.ctl.me.dest;
+  if (!to || dist(a, to) < dist(a, c) + 2 * BODY.rx) return;
+  const w = unit(to.x - a.x, to.y - a.y), x = c.x - a.x, y = c.y - a.y;
+  if (w.x * x + w.y * y <= 0) return; // (past it already)
+  const s = w.x * y - w.y * x > 0 ? 1 : -1;
+  for (const k of [s, -s]) if (fits(b, a, a.x + w.y * k, a.y - w.x * k)) { a.x += w.y * k; a.y -= w.x * k; break; }
 }
 
 // ---------- things in flight ----------

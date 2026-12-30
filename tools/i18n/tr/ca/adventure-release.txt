@@ -1,6 +1,6 @@
 1e48242e	Partida guanyada: aquí la boira s'aixeca.
 5214aff1	Els camins següents encara són sota la boira: obre més punts de pesca per recórrer-los.
-ea393e90	Cap a les portes
+123bdb3a	Cap a la cruïlla
 fd1c4c25	Per la porta segellada
 e1faa7c9	{0} està net.
 a87b0456	Ha arribat {0}!

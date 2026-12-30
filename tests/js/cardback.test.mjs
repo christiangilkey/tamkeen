@@ -83,3 +83,15 @@ test("the screen: a thing to use goes before the foe over it", () => {
   const ui = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
   assert.match(ui, /thing = tapped != null \? thingAt\(target\) : null/); assert.match(ui, /else if \(tapped != null && !thing\)/);
 });
+test("El Testigo: a tap on the spot straight behind him goes round him, not against him", () => {
+  // (the walk on and the push that keeps two creatures apart held each other: it stood pinned on him for four seconds)
+  let n = 0;
+  for (const seed of [5, 9, 7]) { const a = fight("wells", seed); for (let k = 0; k < 6; k++) for (const R of [64, 80]) {
+    const g = boss(a), m = me(a), an = (k * Math.PI) / 3 + 0.3, c = Math.cos(an), s = Math.sin(an) * 0.8, p = { x: g.x + c * R, y: g.y + s * R }, from = { x: g.x - c * 50, y: g.y - s * 50 };
+    if (![p, from].every((q) => a.ground.canStand(a.map, q.x, q.y, { type: m.type }))) continue;
+    Object.assign(m, from); run(a, 0.1); if (held(a)) { run(a, 2); continue; }
+    AB.input(a, { goTo: p }); let own = 0; const there = run(a, 8, () => { if (!held(a)) own += DT; return Math.hypot(m.x - p.x, m.y - p.y) < 16; });
+    n++; assert.ok(there !== null && own < 3.5, `seed ${seed}, ${Math.round(c * R)},${Math.round(s * R)}: ${there === null ? "never there" : own.toFixed(1) + " s"}`);
+  } }
+  assert.ok(n >= 20, `${n} tried`);
+});

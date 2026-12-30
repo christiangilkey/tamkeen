@@ -37,7 +37,7 @@ cc1756e2	Ang altar sa pulong: pagkuha og usa
 16546cf5	Nasiga ang parol: {0} sa {1}.
 c878f584	Misiga ang bato sa pulong: {0} sa {1}.
 cf978c56	Gubaa ang mga selyo · {0} ka kard
-18b1ef7f	Padayon ngadto sa mga pultahan
+78cbe4a0	Padayon sa sangang-dalan
 1faad2eb	Nakataas ang taming: tubaga ang {0} ka kard aron gubaon ang mga selyo.
 860a44a6	Usa ka selyadong pultahan ang mitungha diin napukan ang guwardiya. Gubaa ang mga selyo niini, o padayon.
 2867d632	Naguba ang mga selyo, ug naabli ang pultahan.

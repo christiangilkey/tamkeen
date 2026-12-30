@@ -130,3 +130,9 @@ test("every moment of it can be drawn, and the drawing is left as it was found",
   iceStairs(g, { ...s, st: "up", t: 9 }, 9000, want, {}); assert.equal(depth, 0); assert.ok(pics > 0);
   for (const f of iceFiles()) if (!/ice_step_[abc]/.test(f)) assert.ok(seen.has(f), f);
 });
+test("on the steps nobody is told of a wall: the ground's line says nothing of what one can't stand in", async () => {
+  const { TERRAIN } = await import("../../web/js/game/battlemap.js"), { readFileSync } = await import("node:fs");
+  assert.match(readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8"), /here = under && under\.walk === false && under\.shots === false \? null : under/);
+  const quiet = Object.values(TERRAIN).filter((t) => t.walk === false && t.shots === false);
+  assert.ok(quiet.some((t) => t.id === "dungeon_wall")); assert.ok(quiet.every((t) => !/water|ice|grass|sand|floor$/.test(t.id)), quiet.map((t) => t.id).join());
+});

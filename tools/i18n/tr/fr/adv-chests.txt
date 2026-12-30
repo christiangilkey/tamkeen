@@ -37,7 +37,7 @@ cc1756e2	Le sanctuaire des mots : prends-en un
 16546cf5	La lanterne est allumée : {0} sur {1}.
 c878f584	La pierre à mots s'illumine : {0} sur {1}.
 cf978c56	Briser les sceaux · {0} cartes
-18b1ef7f	Continuer vers les portes
+78cbe4a0	Continuer vers l'embranchement
 1faad2eb	Le bouclier est levé : réponds à {0} cartes pour briser les sceaux.
 860a44a6	Une porte scellée se dresse là où le gardien est tombé. Brise ses sceaux, ou continue ta route.
 2867d632	Les sceaux se brisent et la porte s'ouvre.

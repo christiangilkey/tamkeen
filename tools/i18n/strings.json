@@ -22450,8 +22450,8 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
-  "id": "18b1ef7f",
-  "k": "Walk on to the doors",
+  "id": "78cbe4a0",
+  "k": "Walk on to the fork",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -23225,8 +23225,8 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "ea393e90",
-  "k": "On to the doors",
+  "id": "123bdb3a",
+  "k": "On to the fork",
   "f": "web/js/game/adventure-ui.js"
  },
  {

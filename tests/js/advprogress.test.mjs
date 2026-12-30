@@ -504,7 +504,7 @@ test("the cards that open a thing never bring a spot check, among them or after:
   assert.match(answered, /if \(a\.remembered && !a\.check && !hold && wantsCheck\(\)\) checks\.push\(/);
   assert.match(RP, /evenLuck = false, hold = false, same = null, look = "", moves = null, say: sayLine = null, count = null \}\) \{/, "unless the game asks, they come as before: the pond and the farm");
   assert.equal(UI.match(/\bhold: true/g).length, 1, "the cards that open a thing (a fight's one card closes before any)");
-  assert.match(UI, /if \(s\.got >= s\.need\) setTimeout\(\(\) => \{[^\n]*\n {8}const d = dock;\n {8}if \(d\) d\.close\(\);\n {6}\}, s\.need > 1 \? 700 : 320\);/);
+  assert.match(UI, /if \(s\.got >= s\.need\) setTimeout\(\(\) => \{[^\n]*\n {8}const d = dock;\n {8}if \(d\) d\.close\(\);\n {6}\}, 320\);/);
 });
 
 // ---------- "Step away" (the owner, 2026-12-23) ----------

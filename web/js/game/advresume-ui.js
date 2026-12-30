@@ -36,11 +36,11 @@ export function whereOf(run) {
   const way = mid && Array.isArray(mid.way) ? mid.way.map((n) => Math.max(0, Math.floor(Number(n) || 0))) : null;
   const fight = mid && mid.fight, at = fight && (fight.mini ? Object.hasOwn(FOES, fight.mini) && FOES[fight.mini].name : Object.hasOwn(GUARDIANS, fight.boss) && GUARDIANS[fight.boss].name), door = mid && rowOf(mid.door) ? rowOf(mid.door).way : null;
   const row = feature("adv_boss_places") ? rowIn(run.area) : null; // (no Waystone there: its way in, in its own words)
-  const line = run.stage === "doors" ? t("On to the doors")
+  const line = run.stage === "doors" ? t("On to the fork")
     : at ? t("At the boss: {0}", t(at))
     : door ? t(door.open)
     : mid && mid.phase === "guardian" ? t("The guardian is up")
-    : mid && mid.phase === "cleared" ? t("On to the doors")
+    : mid && mid.phase === "cleared" ? t("On to the fork")
     : way ? (row ? t(row.way.line, way[0], way[1]) : t("Waystone {0}/{1}", way[0], way[1]))
     : mid && !mid.way ? t(row ? row.way.find : "Find the Waystone") : t("At its start");
   return { area: t((AREAS[run.area] || AREAS.willow).name), line, letters: run.letters, out: mid && Array.isArray(mid.team) ? mid.team[mid.out] ?? null : null };

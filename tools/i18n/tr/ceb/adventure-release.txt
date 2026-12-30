@@ -1,6 +1,6 @@
 1e48242e	Nadaog ang biyahe: dinhi mawala ang gabon.
 5214aff1	Ang sunod nga mga dalan anaa pa sa baga nga gabon: ablihi ang dugang fishing spot aron malakaw sila.
-ea393e90	Padulong sa mga pultahan
+123bdb3a	Padulong sa sangang-dalan
 fd1c4c25	Agi sa giselyohan nga pultahan
 e1faa7c9	Limpyo na ang {0}.
 a87b0456	Ania na si {0}!

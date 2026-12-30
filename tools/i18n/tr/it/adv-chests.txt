@@ -37,7 +37,7 @@ cc1756e2	Il santuario delle parole: prendine uno
 16546cf5	La lanterna è accesa: {0} di {1}.
 c878f584	La pietra delle parole si illumina: {0} di {1}.
 cf978c56	Spezza i sigilli · {0} carte
-18b1ef7f	Prosegui verso le porte
+78cbe4a0	Prosegui verso il bivio
 1faad2eb	Lo scudo è alzato: rispondi a {0} carte per spezzare i sigilli.
 860a44a6	Una porta sigillata sorge dove è caduto il guardiano. Spezzane i sigilli, o prosegui.
 2867d632	I sigilli si spezzano e la porta si apre.

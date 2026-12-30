@@ -2737,7 +2737,7 @@ export function runLiveBattle(setup, vocab) {
     if (STONE && RAID && !ADV) paintTeam(v);
     // The ground under the player's creature, and what it does: always two lines high (the full text in its
     // title), so the arena above never changes size as the creature walks from one ground to another.
-    const here = TERRAIN[v.me.terrain], tr = here && here.id === "rails" && v.adv && v.adv.place && v.adv.place.crossed ? { ...here, id: "rails_still", text: "No effect." } : here; // (prototype adv_boss_places: no cart runs on the rails of a boss's own room)
+    const under = TERRAIN[v.me.terrain], here = under && under.walk === false && under.shots === false ? null : under, tr = here && here.id === "rails" && v.adv && v.adv.place && v.adv.place.crossed ? { ...here, id: "rails_still", text: "No effect." } : here; // (nobody stands in a wall: on steps that go up over one, or on the way out through one, there is no ground to tell of) (prototype adv_boss_places: no cart runs on the rails of a boss's own room)
     const gk = tr ? tr.id : "";
     if (hud.ground !== gk) {
       hud.ground = gk;

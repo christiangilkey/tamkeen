@@ -1,6 +1,6 @@
 1e48242e	Panalo ang lakbay: dito lumilinaw ang hamog.
 5214aff1	Ang mga susunod na daan ay nasa makapal na hamog pa: magbukas ng mas maraming pangisdaan para malakaran ang mga ito.
-ea393e90	Papunta sa mga pinto
+123bdb3a	Papunta sa sangandaan
 fd1c4c25	Sa selyadong pinto
 e1faa7c9	Malinis na ang {0}.
 a87b0456	Dumating na si {0}!

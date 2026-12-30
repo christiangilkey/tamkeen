@@ -1,6 +1,6 @@
 1e48242e	L'expédition est gagnée : ici, le brouillard se lève.
 5214aff1	Les chemins suivants sont encore dans un épais brouillard : ouvrez plus de coins de pêche pour les parcourir.
-ea393e90	Vers les portes
+123bdb3a	Vers l'embranchement
 fd1c4c25	Par la porte scellée
 e1faa7c9	{0} est dégagé.
 a87b0456	{0} est arrivé !

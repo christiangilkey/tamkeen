@@ -37,7 +37,7 @@ test("tapping a chest you can't afford yet: the line by the button says how many
   // place() puts a "near" line just above the button (it follows the button when the strip wraps or the relic shows)
   assert.match(UI, /say\.style\.top = say\.classList\.contains\("near"\) && !say\.hidden && !btn\.hidden \? `\$\{Math\.max\(0, btn\.offsetTop - say\.offsetHeight - 8\)\}px` : "";/);
   // any other line or item card goes back to its usual place
-  assert.match(UI, /const speak = \(text, ms = 1800, icon = null\) => \{ (?:if \(wrap\.stSay\) \{ wrap\.stSay\(text, ms, icon\); return; \} )?say\.classList\.remove\("has-card", "near", "low", "foot"\);/);
+  assert.match(UI, /const speak = \(text, ms = 1800, icon = null\) => \{ (?:if \(hearing && PUI\.hush\(a, hearing\)\) \{ saidLater = \[text, ms, icon\]; return; \} )?(?:if \(wrap\.stSay\) \{ wrap\.stSay\(text, ms, icon\); return; \} )?say\.classList\.remove\("has-card", "near", "low", "foot"\);/);
   assert.match(UI, /say\.classList\.remove\("near"\); say\.classList\.add\("has-card"\);/);
   // the shake, and only a fade with reduce motion (DESIGN.md)
   assert.match(UI, /\.adv-act\.short \{ animation: adv-short \.36s ease-in-out; \}/);

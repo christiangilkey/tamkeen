@@ -495,7 +495,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
      * the next area at once (the owner's correction to decision 18). The area is recorded here. */
     through: () => { record(); return fork ? !!a.forkTaken : !!(run && (run.stage === "area" ? wentBy : run.stage === "doors" && wentBy === "wagon")); },
     /** The end card's first button: on to the doors while the run goes on, else a new run. */
-    againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : run && run.stage === "area" ? (wentBy === "road" ? t("Through the door") : t("Through the sealed door")) : t("New run")),
+    againLabel: () => (run && run.stage === "doors" ? t("On to the fork") : run && run.stage === "area" ? (wentBy === "road" ? t("Through the door") : t("Through the sealed door")) : t("New run")),
     drawer: (opts) => (pictures = advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null, spot: feature("adv_progress") })),
   };
   /** (prototype adv_boss_places) The boss is beaten and the road out still to walk: the run is saved as won from here, a copy

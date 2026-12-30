@@ -37,7 +37,7 @@ cc1756e2	O santuário das palavras: pegue um
 16546cf5	A lanterna acendeu: {0} de {1}.
 c878f584	A pedra das palavras se ilumina: {0} de {1}.
 cf978c56	Quebre os selos · {0} cartões
-18b1ef7f	Siga para as portas
+78cbe4a0	Siga até a bifurcação
 1faad2eb	O escudo está erguido: responda {0} cartões para quebrar os selos.
 860a44a6	Uma porta selada se ergue onde o guardião caiu. Quebre os selos dela, ou siga em frente.
 2867d632	Os selos se quebram e a porta se abre.

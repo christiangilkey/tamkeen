@@ -53,7 +53,9 @@ test("left at many moments in every area and put back: the same area, and nothin
       share(a).forEach((s, i) => assert.ok(Math.abs(s - share(b)[i]) <= 1 / a.inst.mine[i].max + 1e-6, `${area}: health`));
       const g = a.foes.find((f) => f.id === a.guardian), h = b.foes.find((f) => f.id === b.guardian);
       if (g) assert.ok(h && Math.abs(h.hp - g.hp) < 0.01 && Math.abs(h.max - g.max) < 0.01, `${area}: the guardian's health`);
-      if (!air) assert.deepEqual(differ(dump(a, AGAIN), dump(b, AGAIN)), [], `${area}, moment ${k}`);
+      const parting = a.place && a.place.walks && a.place.state === "open" && !a.place.ready; // (left while the sea parts: on coming back it has parted, bossplaces.js)
+      if (parting) assert.ok(b.place.ready && b.place.state === "open" && !b.place.crossed, `${area}: the path lies open`);
+      else if (!air) assert.deepEqual(differ(dump(a, AGAIN), dump(b, AGAIN)), [], `${area}, moment ${k}`);
       n++;
       w = next;
     }

@@ -1,6 +1,6 @@
 1e48242e	La spedizione è vinta: qui la nebbia si alza.
 5214aff1	Le strade successive sono ancora nella nebbia fitta: apri altri punti di pesca per percorrerle.
-ea393e90	Verso le porte
+123bdb3a	Verso il bivio
 fd1c4c25	Dalla porta sigillata
 e1faa7c9	{0} è libero.
 a87b0456	È arrivato {0}!
