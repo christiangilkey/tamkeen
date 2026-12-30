@@ -46,7 +46,7 @@ for (const [id, area] of Object.entries(HOME)) for (const seed of [5, 6]) {
     else { const out = thing(a, "way_out"); Object.assign(me(a), { x: out.x, y: out.y + 8 }); AB.usePlaceThing(a, out.id); run(a, PL.CLIMB.end + 0.2); }
     assert.equal(a.place.state, "road");
     const road = thing(a, "road"); Object.assign(me(a), { x: road.x, y: road.y }); run(a, DT); AB.takeRoad(a, road.id); run(a, AB.ROAD_ENTER_S + 0.1);
-    const r = AB.result(a); assert.ok(a.over && r.won); if (ALL.wagon) { assert.equal(r.road, null); assert.deepEqual(r.roadsLeft.doors.map((d) => d.area), ["market", "ruins"]); } else assert.equal(r.road.area, "market"); // (prototype road_fork: one wagon; the road is chosen on the way)
+    const r = AB.result(a); assert.ok(a.over && r.won); if (ALL.wagon) { assert.equal(r.road, null); assert.deepEqual(r.roadsLeft.doors.map((d) => d.area), ["market"]); } else assert.equal(r.road.area, "market"); // (prototype road_fork: one wagon; the road is chosen on the way)
   });
 }
 test("a boss beaten in his own place is saved by the resume's own keeper when that is on: a second save beside it would close the screen as \"gone on elsewhere\"", () => {
