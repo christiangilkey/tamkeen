@@ -6,6 +6,7 @@
 // place has grass round it).
 //
 // No flash and nothing that blinks fast: the dark closes in and opens again. With less motion asked for, it only fades.
+import { cleft } from "./bossplace-breach-draw.js";
 import { drawPost } from "./advsigns.js";
 import { calm } from "./daylight-ui.js";
 import { ENTER, CLIMB } from "./bossplaces.js";
@@ -140,7 +141,7 @@ function rimOf(img) {
 export function placeGround(g, p, now, want, me, adv = null) {
   if (p) lookGround(g, p, now, want, me);
   if (p && p.stair) iceStairs(g, p.stair, now, want, adv); else if (p && p.stairSoon) iceFiles().forEach(want); // (its pictures are ready before the roof breaks)
-  if (p && p.ready && p.enter !== "fall" && p.mouth) mouthLight(g, p.mouth, now);
+  if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit) callsIn(g, p.mouth, now); if (p.enter !== "fall") mouthLight(g, p.mouth, now); }
   if (!p || p.enter !== "fall" || p.crossed || !p.got) return;
   const { x, y } = p.way, open = p.state === "open", on = p.state === "enter" || p.broke ? 1 : 0, n = R((p.got / p.need) * 11), calm = still(), img = want && want("adventure/things/floor_break.png");
   if (img) { // the floor, one stage worse for about every three cards; the last two as it goes
@@ -157,6 +158,14 @@ export function placeGround(g, p, now, want, me, adv = null) {
 }
 
 /** An opening one can go into: light comes up out of it, and a thin line lies where it takes you, no wider and no narrower. */
+/** (prototype walk_in_ways) No sign, no button: the opening itself calls. Light lies out of it over the ground, and sparks drift in. */
+function callsIn(g, z, now) {
+  const b = still() ? 0.85 : 0.75 + 0.25 * Math.sin(now / 600), w = z.r || z.hw, x = R(z.x), y = R(z.y), c = g.createRadialGradient(x, y, 3, x, y, w + 34);
+  c.addColorStop(0, rgba(GOLD, 0.75 * b)); c.addColorStop(0.5, rgba(GOLD, 0.36 * b)); c.addColorStop(1, rgba(GOLD, 0));
+  g.save(); g.translate(0, y * 0.35); g.scale(1, 0.65); g.fillStyle = c; g.fillRect(x - w - 34, y - w - 34, 2 * w + 68, 2 * w + 68); g.restore();
+  if (still()) return;
+  for (let k = 0; k < 12; k++) { const u = (now / 2100 + k / 12) % 1, a = k * 2.4, d = (1 - u) * (w + 40); g.fillStyle = rgba(k % 3 ? GOLD : SKY, Math.min(1, u * 3, (1 - u) * 5) * 0.95); const n = k % 4 ? 1 : 2; g.fillRect(R(x + Math.cos(a) * d), R(y + Math.sin(a) * d * 0.62), n, n); }
+}
 function mouthLight(g, z, now) {
   const x = R(z.x), y = R(z.y), b = still() ? 0.8 : 0.7 + 0.3 * Math.sin(now / 700), w = z.r || z.hw, h = z.r ? z.r : 9;
   if (z.r) { // a round hole: the light in it in three steps, strongest at the bottom, a beam that thins out over it, a rim of whole pixels

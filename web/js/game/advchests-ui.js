@@ -38,7 +38,8 @@ export function buttonText(near, have = null) {
     case "sealed": return near.cards === 1 ? t("Break the seals · 1 card") : t("Break the seals · {0} cards", near.cards); // (the sealed door, advsealed.js)
     case "stall": return near.mat ? t("Sit down at the bowls") : t("Look at the stall"); // (prototype adv_shops, advworld-ui.js)
     case "walkon": return t("Walk on to the doors");
-    case "road": return near.road === "fog" ? t("Walk into the fog") : near.road === "portal" ? t("Step through the fog portal")
+    case "road": if (near.wagon) return t("Climb onto the wagon"); // (prototype road_fork)
+      return near.road === "fog" ? t("Walk into the fog") : near.road === "portal" ? t("Step through the fog portal")
       : near.title ? t("Take this road · {0}", near.title) : t("Through the door"); // (a road on, standing in the world: advbattle takeRoad)
     default: return near.cards === 1 ? t("Open the satchel · {0} letters + 1 card", n) : t("Open the satchel · {0} letters + {1} cards", n, near.cards); // (a secret's prize: 1 card)
   }

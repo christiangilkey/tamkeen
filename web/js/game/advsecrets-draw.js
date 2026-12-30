@@ -257,6 +257,12 @@ const still = calm; // (asked many times a frame: daylight-ui.js keeps the answe
 const road = {
   layer: "things",
   draw(g, t, now, want) {
+    if (t.wagon) { // (prototype road_fork: one wagon waits, its lantern lit)
+      const img = want("adventure/things/wagon_roll.png"), x = Math.round(t.x), y = Math.round(t.y) + 8, k = still() ? 1 : 0.8 + 0.2 * Math.sin(now / 420), glow = g.createRadialGradient(x + 23, y - 43, 2, x + 23, y - 43, 40);
+      glow.addColorStop(0, rgba(C.gold, 0.4 * k)); glow.addColorStop(1, "rgba(0, 0, 0, 0)"); g.fillStyle = glow; g.fillRect(x - 17, y - 83, 80, 80);
+      if (img) g.drawImage(img, 0, 0, 72, 64, x - 34, y - 60, 72, 64);
+      return;
+    }
     const key = `${t.id}:${t.x}:${t.y}`, d = t.door || {};
     if (!born.has(key)) born.set(key, now);
     if (t.open && !entered.has(key)) entered.set(key, now);

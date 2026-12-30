@@ -7,6 +7,7 @@ import { carried } from "./bossplace-looks.js";
 import { grabEye } from "./bossplace-grab.js";
 import { eye as stairEye } from "./bossplace-stair.js";
 import { eye as seaEye } from "./bossplace-tide.js";
+import { eye as breachEye } from "./bossplace-breach.js";
 import { ENTER, SLIDE, STEPS, rowIn, skip, calm as onRoad } from "./bossplaces.js";
 
 /** One of his way in's own lines (PLACES way), or null: said as at a Waystone. */
@@ -27,9 +28,12 @@ export function lineOf(a, e) {
     case "place-sea": return { text: t("The sea is taking the edge of the sand back."), ms: 2400, sound: "tick" };
     case "place-open": return { text: r.enter === "fall" ? t(r.way.woke) : r.enter === "ebb" ? t("The sea is pulling back.") : t(r.way.open), ms: 1700, sound: { ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "tick", shelf: "break_wood", follow: "break_stone", icefall: "break_stone", ride: "lucky", upsteps: "lucky" }[r.enter] || "break_stone" };
     case "place-cracks": return { text: t("The floor is cracking under you!"), ms: 1600, sound: "tick" };
+    case "place-breach": return { text: "", sound: "break_stone" }; // (the stone figure goes through the wall)
     case "place-toll": return { text: "", sound: "tide_bell" }; // (prototype tide_walk)
     case "place-shuts": return { text: t("The sea is closing behind you!"), ms: 2000, sound: "cove_wave" };
     case "place-ready": if (a.place.walks) return { text: t("The sea has opened a way."), ms: 3600, sound: "" };
+      if (a.place.breach) return { text: t("Follow him through the wall."), ms: 3600, sound: "" };
+      if (a.walkIn) return { text: "", sound: e.again ? "" : r.enter === "fall" ? "break_stone" : "tick" }; // (prototype walk_in_ways: its light says it)
       return { text: t(r.way.ready), ms: 3600, sound: e.again ? "" : r.enter === "fall" ? "break_stone" : "tick" }; // (it waits: bossplaces.js STEPS)
     case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : STEPS[r.enter] && (r.enter === "fall" || r.enter === "ebb" || r.enter === "crater") || !r.way.woke ? "" : t(r.way.woke), ms: 1300, sound: r.enter === "fall" || r.enter === "ebb" || r.enter === "crater" ? "tick" : { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood", shelf: "tick", follow: "tick", icefall: "tick", ride: "break_wood", upsteps: "tick" }[r.enter] || "break_stone" };
     case "place-land": return { text: "", sound: { fall: "break_crystal", gate: "break_stone", ebb: "cove_wave", cart: "break_wood" }[r.enter] || "tick" };
@@ -46,6 +50,16 @@ export function lineOf(a, e) {
   }
 }
 
+/** What may be said while his entrance plays and as the fight begins; every other line waits (Chris's clip, 2026-12-29: a satchel's
+ * line lay over the sea opening, a Muffle's over the leviathan rising). `hush(a)`: asked at each line; true: hold it. */
+const OWN = /^(place-(?!brought|left|tell)|guardian$|say$)/;
+export function hush(a, kind) {
+  const p = a.place; if (!p) return false;
+  const plays = p.state === "enter" || p.state === "open" && !p.ready || p.state === "climb";
+  if (plays) p.quietTo = a.inst.time + (p.state === "open" ? 3.4 : 5);
+  return a.inst.time < (p.quietTo || 0) && !OWN.test(kind || "");
+}
+
 /** Any press (a finger, a key, a controller's button) skips an entrance seen before. `tick(v)`: called at every picture. */
 export function skipper(a) {
   let on = false, was = true; // (`was`: a button already down as it begins is not a press)
@@ -54,7 +68,7 @@ export function skipper(a) {
   const pad = () => { try { for (const p of pads()) if (p && p.buttons.some((b) => b.pressed)) return true; } catch { /* no controllers here */ } return false; };
   return {
     tick() {
-      const want = !!a.place && (a.place.state === "enter" || (a.place.state === "open" && !a.place.ready)) && (a.place.seen || (a.place.walks && a.place.state === "open"));
+      const want = !!a.place && (a.place.state === "enter" || (a.place.state === "open" && !a.place.ready)) && (a.place.seen || ((a.place.walks || a.place.breach) && a.place.state === "open"));
       if (!want) { off(); was = true; return; }
       if (!on) { on = true; addEventListener("pointerdown", go, true); addEventListener("keydown", key, true); }
       const down = pad();
@@ -88,6 +102,7 @@ export function lightPlace(net, { area, look, sky }) {
     if (p && v.me && p.state === "enter" && p.hop && !p.down && p.t < ENTER.fall && !still() && Math.hypot(p.hop.x - p.mouth.x, p.hop.y - p.mouth.y) >= 8) v.me = { ...v.me, air: { t: Math.max(0, Math.min(1, (p.t - STEPS.fall.go) / (ENTER.fall - STEPS.fall.go))), rise: 0.5, h: 22 } }; // (it hops over the hole, then drops)
     if (p && p.stair && v.me && p.state === "won") p.eye = stairEye(p.stair, v.me); // (prototype ice_stairs: the picture goes up with the steps)
     if (p && p.walk && v.me && p.state === "open" && !p.walk.still && !still()) { const at = seaEye(p.walk.line, p.walk.sea, p.walk.t, v.me); if (at) p.eye = at; } // (prototype tide_walk: out to sea with the water, and back)
+    if (p && p.breach && v.me && p.open && !p.ready && !still()) { const at = breachEye(p.breach, p.guide.from, p.o, v.me); if (at) p.eye = at; } // (prototype walk_in_ways: along with the stone figure, through the wall, and back)
     if (p && p.mid && !p.down && v.me && p.state === "climb") v.me = { ...v.me, moving: p.t < 0.75, speed: 70 };
     const to = p && v.me ? carried(p, v.me) : null;
     if (to) v.me = { ...v.me, ...to };

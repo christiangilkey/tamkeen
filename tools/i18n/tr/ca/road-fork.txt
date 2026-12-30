@@ -1,0 +1,7 @@
+b2224806	Puja al carro
+d292b32c	Canvia les paraules
+6e34d2da	El camí
+bdb69b2d	Quin camí?
+8f0d5558	Ningú no sap on porta. Un cap més difícil.
+9a87d044	1 targeta l'obre
+34d4de7d	{0} targetes l'obren

@@ -1478,7 +1478,8 @@ export function runLiveBattle(setup, vocab) {
 
   /** The rival out of the window: an arrow at the window's edge pointing to it, with its element. */
   function drawRivalPointer(now) {
-    const f = (v.adv && v.adv.guarded && v.adv.guarded.foe) || v.foe; // (beside a watched cage: its nearest guard)
+    const to = v.adv && v.adv.place && v.adv.place.arrow; if (to === "none") return; // (prototypes tide_walk, walk_in_ways: to the open way, or nothing while it opens)
+    const f = to ? { x: to.x, y: to.y + 20, way: true } : (v.adv && v.adv.guarded && v.adv.guarded.foe) || v.foe; // (beside a watched cage: its nearest guard)
     if (!f || (f.fainted && !f.act) || f.waiting || onIsle()) return; // (on the leviathan's island isleMark says where it is)
     const px = f.x - drawn.x, py = f.y - 20 - drawn.y;
     if (px > -6 && px < viewport.w + 6 && py > -30 && py < viewport.h + 20) return; // it can be seen
@@ -1492,7 +1493,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.translate(ax, ay);
     ctx.rotate(a);
     ctx.globalAlpha = 0.75 + 0.25 * Math.sin(now / 160);
-    ctx.fillStyle = "#ff5a5a";
+    ctx.fillStyle = f.way ? "#fbb954" : "#ff5a5a"; // (gold: the way on)
     ctx.strokeStyle = "#1b1420";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1504,7 +1505,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.stroke();
     ctx.fill();
     ctx.restore();
-    const el2 = want(`icon/type_${f.type}.png`);
+    const el2 = !f.way && want(`icon/type_${f.type}.png`);
     if (el2) ctx.drawImage(el2, Math.round(ax - Math.cos(a) * 15 - 8), Math.round(ay - Math.sin(a) * 15 - 8));
   }
 
@@ -1646,7 +1647,7 @@ export function runLiveBattle(setup, vocab) {
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
     if (ADV && tallScene() !== isleSeen) { isleSeen = !isleSeen; fit(); }
-    const me = (v.adv && v.adv.place && v.adv.place.eye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
+    const me = (v.adv && v.adv.fork && v.adv.fork.eye) || (v.adv && v.adv.place && v.adv.place.eye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
     if (map.floors) { // (Adventure's floors: the creature on another floor now: the window is put there at once, and the minimap shows that floor)
       const f = map.floors.find((x) => v.me.y >= x.y0 * TILE && v.me.y < (x.y0 + x.rows) * TILE) || floorNow;
       if (f !== floorNow) { floorNow = f; cam.ready = false; cam.at = null; cam.vx = 0; cam.vy = 0; miniBase = null; mini.height = f.rows * MINI; }
@@ -4528,7 +4529,7 @@ export function runLiveBattle(setup, vocab) {
   fit();
   v = viewNow();
   moveCamera(0);
-  banner(t("Go!"), 900);
+  if (!(NET && NET.quiet)) banner(t("Go!"), 900); // (`quiet`: nothing to fight here, prototype road_fork)
   uncover = coverPage(); // (the page under it sleeps while it runs: coverpage.js)
   requestAnimationFrame(frame);
   return { close, battle: b };

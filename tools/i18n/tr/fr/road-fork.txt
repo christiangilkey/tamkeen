@@ -1,0 +1,7 @@
+b2224806	Monter dans le chariot
+d292b32c	Changer les mots
+6e34d2da	La route
+bdb69b2d	Quelle route ?
+8f0d5558	Personne ne sait où elle mène. Un boss plus difficile.
+9a87d044	1 carte l'ouvre
+34d4de7d	{0} cartes l'ouvrent

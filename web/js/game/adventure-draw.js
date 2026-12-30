@@ -30,6 +30,7 @@ import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { FOE_ART, stripsOf } from "./advfoeart.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
+import { forkGround, forkOver } from "./roadfork-draw.js"; // (prototype road_fork)
 import { placeDots, placeDraw, placeGround, placeOver } from "./bossplace-draw.js";
 import * as WDRAW from "./advworld-draw.js";
 import { COATS } from "./advcombo.js"; // (prototype adv_combos)
@@ -350,6 +351,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
+    if (adv.fork) forkGround(ctx, adv, now, want);
     if (adv.place) placeGround(ctx, adv.place, now, want, v.me, adv); // (prototype adv_boss_places)
     SILAT.ground(v); DRESS.ground(v, now);
     if (WORLD && v.me) WDRAW.ground(ctx, adv, v.me, now, want);
@@ -1123,6 +1125,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(DRESS.clearFog(adv), now, { me: v.me, shine: adv.shine }); // (the dark, fog banks, a bolt: over the world)
+    if (adv && adv.fork) forkOver(ctx, adv, v, now, want);
     if (adv && adv.place) placeOver(ctx, v, now, calm, want, twin); // (prototype adv_boss_places: the floor gives, and he is seen below)
     if (!adv || !v.me || v.me.fainted || MAGIC) return; // (prototype magic_shield: the dome is drawn with the creature, livebattle-ui.js domes)
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)

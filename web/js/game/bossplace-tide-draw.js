@@ -2,7 +2,7 @@
 // itself over the sand is bossplace-looks.js tide(), which asks `coverOf` how far it has drawn back or come in; here: the bell's
 // rings running out over the water, the sea standing on both sides of the path, and the long back that rolls through it once.
 import { calm as still } from "./daylight-ui.js";
-import { BELL, bareTo, onLine, openSide } from "./bossplace-tide.js";
+import { BELL, bareTo, onLine, openSide, sinks } from "./bossplace-tide.js";
 import { STRIPS, fxFile, stripFile } from "./bossstrips.js";
 
 const T = 16, R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), FOAM = "#ffffff", PALE = "#8fd3ff", DEEP = "#323353";
@@ -11,7 +11,7 @@ const alongOf = (w, px, py) => { let m = alongs.get(w.line); if (!m) alongs.set(
 /** Px of water over a spot of the path (over 0: covered), from where its edge is: drawing back, or coming in behind. */
 export function coverOf(w) {
   const bare = still() || w.still ? Infinity : bareTo(w.sea, w.t), wave = (x, y) => Math.sin(x * 0.09) * 4 + Math.sin(y * 0.11 + 2) * 4 + Math.sin(x * 0.31 + 1) * 3 + Math.sin(x * 0.67 + y * 0.2) * 2;
-  return { idle: bare === Infinity && w.shuts == null, at: (tx, ty, px, py, path) => {
+  return { idle: (bare === Infinity && w.shuts == null) || (w.shuts == null && w.t < BELL.parts), left: (px, py) => (w.shuts != null ? 1 : sinks(alongOf(w, px, py), w.t)), at: (tx, ty, px, py, path) => {
     const s = alongOf(w, px, py), out = bare === Infinity ? -Infinity : s - bare, back = w.shuts != null && path ? w.shuts + 8 - s : -Infinity;
     return Math.max(out, back) + wave(px, py);
   } };

@@ -10,7 +10,7 @@
 // water all round, the leviathan rises. No dark, no jump to another place.
 const clamp01 = (v) => Math.max(0, Math.min(1, v)), hypot = Math.hypot;
 /** Seconds of the scene: the three tolls; when the water begins to part. */
-export const BELL = { tolls: [0.15, 1, 1.85], parts: 0.3, looks: 0.95, rolls: 1.15, still: 0.8 };
+export const BELL = { tolls: [0.15, 1, 1.85], parts: 0.45, looks: 0.95, rolls: 1.15, still: 0.8 };
 /** The closing: how far before the island's edge it begins, how far behind the creature, and its speed (px, px a second). */
 export const SHUT = { near: 72, behind: 150, pace: 250 };
 
@@ -44,6 +44,8 @@ export function plan(line, isle) {
 export const bareTo = (s, t) => (t >= s.there ? Infinity : (s.len + 160) * clamp01((t - BELL.parts) / (s.there - BELL.parts)) ** 1.15);
 /** Which side of the path's last stretch is open water: the one it doesn't come from (1 right, -1 left). */
 export const openSide = (line) => (line.length > 2 && line[line.length - 2].x < line[line.length - 3].x ? -1 : 1);
+/** How much of the water still lies over a spot close to the bell, 0 .. 1: that near, where the eye rests, it sinks away at once. */
+export const sinks = (s, t) => { const k = clamp01((s - 150) / 70); return k + (1 - k) * 0.85 * clamp01(1 - (t - BELL.parts) / 0.4); };
 /** What the picture keeps to: out along the way with the water, a look at the back, and home. Null once it is over. */
 export function eye(line, s, t, me) {
   if (t >= s.ends) return null;
