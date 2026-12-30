@@ -14,6 +14,8 @@ export function walks(a, rows, walker, from = a.inst.starts.me, share = FARAWAY.
   const map = a.map, field = walkField(map.cols, rows, (x, y) => a.ground.canStand(map, x, y, walker), from), longest = longestOf(field);
   return { field, longest, far: (x, y) => { const d = field[y * map.cols + x]; return d === undefined ? Infinity : d; }, goal: Math.min(longest * FARAWAY.most, Math.max(FARAWAY.least, longest * share)) };
 }
+/** px: a mini boss or a guard is at least this far from a new start; a wandering foe at least `LOOSE`. */
+const HELD = 262, LOOSE = 232;
 /** Where one starts instead, the way in lying at `way`: null when the walk is long enough as it is. The nearest open spot to
  * the old start with the walk still to go; none of them clear: the farthest that is. `avoid(x, y)`: tiles one never starts on; `stays(f)`: a foe that keeps its spot (a guard, a mini boss). */
 export function startFor(a, way, rows, walker, avoid = () => false, stays = (f) => !!f.guard) {
@@ -29,12 +31,24 @@ export function startFor(a, way, rows, walker, avoid = () => false, stays = (f) 
   const all = []; for (let y = 2; y < rows - 2; y++) for (let x = 2; x < cols - 2; x++) if (W.far(x, y) > now + 60 && W.far(x, y) < Infinity && Math.hypot(x * T + 8 - way.x, y * T + 8 - way.y) > 300 && clear(x, y)) all.push({ x: x * T + 8, y: y * T + 8, d: W.far(x, y) });
   const apart = (p, list, d) => list.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= d);
   const held = a.foes.filter(stays), near = (p) => Math.hypot(p.x - old.x, p.y - old.y); let best = null;
-  for (const [foes, list] of [[250, a.foes], [170, a.foes], [110, a.foes], [150, held]]) { // (in the end the wandering foes there go where the old start was: `startOver`)
-    const ok = all.filter((p) => apart(p, list, foes) && apart(p, a.things, 44) && !behindCrown(map, p.x, p.y)), enough = ok.filter((p) => p.d >= W.goal);
+  for (const [foes, list] of [[250, a.foes], [170, a.foes], [110, a.foes], [HELD, held], [170, held]]) {
+    if (foes < 200 && list === held && (best || now > W.goal * 0.55)) break; // (that near to a mini boss only when there is nothing else at all, and the old start no good either) // (in the end the wandering foes there go where the old start was: `startOver`)
+    const ok = all.filter((p) => apart(p, list, foes) && (foes < 200 && list === held || apart(p, held, HELD)) && apart(p, a.things, 44) && !behindCrown(map, p.x, p.y)), enough = ok.filter((p) => p.d >= W.goal);
     if (enough.length) return enough.reduce((m, p) => (near(p) < near(m) ? p : m));
     for (const p of ok) if (!best || p.d > best.d + 60) best = p;
   }
   return best;
+}
+const G0 = { type: "grove", species: null }, gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+/** The nearest spot to `q` that is far enough from the start `to` and stands on nobody. */
+function awayFrom(a, q, to, way) {
+  for (let r = 0; r <= 14; r++) for (let i = 0; i < 16; i++) { const p = a.ground.safeSpotNear(a.map, q.x + Math.cos(i * 0.3927) * r * T, q.y + Math.sin(i * 0.3927) * r * T, G0, { from: q }); if (p && gap(p, to) >= LOOSE && gap(p, way) > 90 && a.foes.every((o) => o === q || gap(o, p) > 26)) return p; }
+  return q;
+}
+/** The start stays where it was: the wandering foes near it (moved off a way in, say) are still put further off. */
+export function startClear(a, way, stays) {
+  const to = a.inst.starts.me;
+  for (const f of a.foes) if (!stays(f) && !f.show && gap(f, to) < LOOSE) { const q = awayFrom(a, f, to, way); if (q !== f) Object.assign(f, { x: q.x, y: q.y }, f.home ? { home: { x: q.x, y: q.y } } : {}); }
 }
 /** The first foes come along with the start, as if it had been there all the time (advnear.js startSpot): `spot(k)`: where the k-th
  * stands, null when there's no room, and it stays, unless that is right beside the new start: then round the old one, `back(k)`. */
@@ -42,7 +56,7 @@ export function startOver(a, to, way, { stays, spot, back }) {
   const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y), move = a.foes.filter((f) => !stays(f)); let k = 0;
   a.foes = a.foes.filter(stays); // (they keep clear of each other as they are put down)
   for (const f of move) {
-    let q = spot(k); if (q && dist(q, way) < 90) q = spot(k); if (q && dist(q, way) < 90) q = null; if (!q && dist(f, to) < 110) q = back(k); k++;
+    let q = spot(k); if (q && dist(q, way) < 90) q = spot(k); if (q && dist(q, way) < 90) q = null; if (q && dist(q, to) < LOOSE) q = null; if (!q && dist(f, to) < LOOSE) q = back(k); if (q && dist(q, to) < LOOSE) q = awayFrom(a, q, to, way); k++;
     if (q) Object.assign(f, { x: q.x, y: q.y }, f.home ? { home: { x: q.x, y: q.y } } : {});
     a.foes.push(f);
   }

@@ -50,7 +50,7 @@ import * as HS from "./advhillstairs.js";
 import * as CN from "./advcanyon.js";
 import * as PT from "./advpits.js";
 import * as MO from "./advmoments.js";
-import { startFor, startOver } from "./bossplace-far.js";
+import { startClear, startFor, startOver } from "./bossplace-far.js";
 import * as WA from "./wayarrow.js";
 import * as WD from "./advworld.js";
 import * as S2 from "./advsecrets2.js";
@@ -317,6 +317,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
       a.inst.starts = { ...a.inst.starts, me: { x: to.x, y: to.y } }; placeApi(a).moveMe(to);
       startOver(a, to, w, { stays, spot: (k) => (a.near ? NR.startSpot(a, k, to, nearApi(a)) : null), back: (k) => a.ground.safeSpotNear(a.map, old.x + 26 * (k % 3) - 26, old.y, walker("grove"), { from: old }) });
     }
+    else if (w) startClear(a, w, stays);
     if (w) WD.relay(a, w, seed || 1);
   }
   if (sign && a.place && !fork) WA.begin(a); // (prototype way_arrow: after a while an arrow leads to the way in)
