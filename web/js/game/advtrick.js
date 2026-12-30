@@ -19,7 +19,7 @@ export const ASKS = {
   ...Object.fromEntries(Object.keys(ROWS).map((id) => [id, {}])), // (all of them show what to use; the plain line is the third step of their hint row)
   tide_leviathan: { need: true, soft: true, float: "The water softens the blow", bounce: "In the water it is too strong. Lure it onto dry sand.", now: "Stranded! Now strike!" },
   silat: { need: true, soft: true, float: "She knows this attack", now: "Her own face shows. Strike!", with: (f) => f.show.silat === "slip" },
-  geode_warden: { float: PLAIN, now: NOW, deeds: (f) => f.adv.cracked },
+  geode_warden: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.cracked },
   blank_page: { float: PLAIN, now: NOW, with: (f, m) => ROWS.blank_page.open(f, m) },
   marid: { float: PLAIN, now: NOW, deeds: (f) => f.adv.back },
   nasnas: { float: PLAIN, now: NOW },
