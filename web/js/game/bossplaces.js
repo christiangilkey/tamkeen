@@ -48,6 +48,7 @@ import * as ICE from "./bossplace-stair.js"; // (prototype ice_stairs)
 import * as SEA from "./bossplace-tide.js"; // (prototype tide_walk)
 import * as CW from "./advcrew.js";
 import { KIND } from "./advcanyon.js";
+import * as BR from "./bossplace-breach.js";
 
 const T = 16;
 /** The entrance, in seconds: when each part begins. `drop`: the creature is in the boss's room from here on. */
@@ -968,9 +969,11 @@ export function begin(a, boss, api) {
     canyonRows(a, Math.floor(h0 / T));
     Object.assign(way, { x: statue.x, y: statue.y });
     a.place.guide = { from: { x: statue.x, y: statue.y }, to: { x: side, y: (C.temple.y0 + C.temple.h + 0.5) * T } };
+    const br = a.walkIn && BR.planBreach(C.court, C.flip); // (prototype walk_in_ways: he goes through the court's wall, bossplace-breach.js)
+    if (br && BR.rockOf(br).every(([x, y]) => x > 1 && x < map.cols - 2 && C.kind[y * map.cols + x])) Object.assign(a.place, { breach: br, guide: { from: { x: statue.x, y: statue.y }, to: { x: br.edge, y: BR.CLEFT.foot } } });
     for (const t of a.things) if (t.kind === "stone" && t.slab && t.of === -1) { t.x += at.x - statue.x; t.y += at.y - statue.y; }
     Object.assign(statue, at);
-    const gx = side / T, gy = C.temple.y0 + C.temple.h, lies = (q) => !q.landmark && q.x < gx + 3 && q.x + (q.w || 1) > gx - 3 && q.y >= gy && q.y < gy + 4, gone = map.props.filter(lies); // (nothing lies where one follows it round the temple)
+    const gx = side / T, gy = C.temple.y0 + C.temple.h, lies = (q) => (a.place.breach ? !q.landmark && q.y >= BR.CLEFT.from - 1 && q.y <= BR.CLEFT.to + 2 && Math.abs(q.x + 0.5 - br.edge / T) < 6 : !q.landmark && q.x < gx + 3 && q.x + (q.w || 1) > gx - 3 && q.y >= gy && q.y < gy + 4), gone = map.props.filter(lies); // (nothing lies where one follows it round the temple)
     if (gone.length) { map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * map.cols + q.x + k] = null; map.props = map.props.filter((q) => !gone.includes(q)); if (map.advProps) map.advProps = map.advProps.filter((q) => !gone.includes(q)); }
     a.things.push({ id: ++a.seq, kind: "stone_guide", ...a.place.guide.from, secret: true, open: false });
   }
@@ -1082,6 +1085,7 @@ export const GRAB = { rises: 0.25, reaches: 1.39, lifts: 1.72, closes: 1.96, hel
 export function skip(a) {
   const p = a.place;
   if (p && p.walks && p.state === "open" && !p.ready && p.o > 0.3) { p.o = Math.max(p.o, p.sea.ends); return true; } // (prototype tide_walk: also the first time)
+  if (p && p.breach && p.state === "open" && !p.ready && p.o > 0.3) { p.o = Math.max(p.o, opensIn(a)); return true; }
   if (!p || !p.seen) return false;
   if (p.state === "open" && !p.ready) { p.o = Math.max(p.o, STEPS[p.row.enter].s); return true; } // (the opening alone: one still steps in oneself)
   if (p.state !== "enter") return false;
@@ -1147,7 +1151,7 @@ function mouthOf(a) {
     case "ebb": { const s = p.line[0], up = p.line[1].y < s.y ? -1 : 1, y = up > 0 ? (ty + 2) * T : (ty - 1) * T; return { x: s.x, y: y + up * 10, hw: 44, y1: up > 0 ? y : y - 400, y2: up > 0 ? y + 400 : y, to: { x: 0, y: up } }; }
     case "crater": return { x: w.x, y: ty * T - (p.lake.rows.length ? 8 : 4), hw: 24, y1: (ty - 5) * T, y2: ty * T - 1, to: { x: 0, y: -1 } };
     case "gate": return { x: w.x, y: ty * T + 8, hw: 34, y1: ty * T - 2, y2: ty * T + 11, to: { x: 0, y: -1 } };
-    case "follow": { const g = p.guide.to; return { x: g.x, y: g.y - 8, hw: 15, y1: g.y - 40, y2: g.y + 2, to: { x: 0, y: -1 } }; }
+    case "follow": if (p.breach) return BR.mouthIn(p.breach); { const g = p.guide.to; return { x: g.x, y: g.y - 8, hw: 15, y1: g.y - 40, y2: g.y + 2, to: { x: 0, y: -1 } }; }
     case "icefall": case "shelf": return { x: w.x, y: ty * T + 8, hw: 14, y1: ty * T - 2, y2: ty * T + 11, to: { x: 0, y: -1 } };
     case "cart": return { x: w.x, y: ty * T + 9, hw: 11, y1: ty * T - 2, y2: ty * T + 12, to: { x: 0, y: -1 } };
     case "stair": return { x: w.x, y: ty * T + 6, hw: 30, y1: ty * T - 2, y2: ty * T + 9, to: { x: 0, y: -1 } };
@@ -1164,7 +1168,7 @@ function opens(a, events) {
   if (free) { const map = a.map, x = Math.floor(way.x / T), y = Math.floor((way.y - 6) / T); map.propTiles = map.propTiles.slice(); for (const [dx, dy] of free) map.propTiles[(y + dy) * map.cols + x + dx] = null; }
   p.mouth = mouthOf(a);
   if (p.walks) { p.sea = SEA.plan(p.line, isleAt(p)); p.shuts = null; }
-  if (p.guide) { Object.assign(way, { x: p.mouth.x, y: p.mouth.y + 14 }); p.line = [{ x: p.mouth.x, y: p.mouth.y }, { x: p.mouth.x, y: p.mouth.y - 44 }]; } // (the way in is where it went)
+  if (p.guide) { Object.assign(way, { x: p.mouth.x, y: p.mouth.y + 14 }); p.line = p.breach ? [{ x: p.mouth.x, y: BR.CLEFT.foot - 10 }, { x: p.mouth.x + p.breach.side * 30, y: BR.CLEFT.foot - 10 }] : [{ x: p.mouth.x, y: p.mouth.y }, { x: p.mouth.x, y: p.mouth.y - 44 }]; } // (the way in is where it went)
   if (p.row.enter === "fall") way.wide = 60; // (its hole lies before it: the button is there all round the hole)
   events.push({ kind: "place-open", boss: p.boss });
 }
@@ -1213,6 +1217,16 @@ function arrowOf(a) {
   if (p.walks) { if (!p.ready || p.stoodAt) return "none"; return p.nearIt ? { x: isleAt(p).x, y: isleAt(p).y } : null; }
   return !a.walkIn ? null : p.ready ? { x: p.mouth.x, y: p.mouth.y } : "none";
 }
+/** How long the world stands still while it opens (s). */
+const opensIn = (a) => (a.place.breach ? (a.stillPicture ? BR.BREACH.still : BR.BREACH.ends) : STEPS[a.place.row.enter].s);
+/** The stone figure is through the wall: from now on there is ground where it went. */
+function breaks(a) {
+  const p = a.place, map = a.map, cols = map.cols; if (p.broken) return false;
+  p.broken = true;
+  change(a, BR.cleftTiles(p.breach).map(([x, y]) => [y * cols + x, "red_earth"]));
+  const G = map.advTiles || map.tiles; BR.kindsAfter(map.canyon.kind, (i) => G[i] !== "dungeon_wall" && G[i] !== WALL, cols, p.breach);
+  return true;
+}
 /** It opens, then it waits. True: the world stands still this step (while it opens). */
 function standsOpen(a, h, events, api) {
   if (a.place.walks) return walksOut(a, h, events, api);
@@ -1220,8 +1234,9 @@ function standsOpen(a, h, events, api) {
   p.o += h;
   if (p.row.enter === "ebb" && ebb(a)) events.push(repaint(m));
   const on = !!m && inMouth(z, m) < (z.r ? 1.25 : 1);
+  if (p.breach && (p.o >= BR.BREACH.hit || a.stillPicture) && breaks(a)) events.push({ kind: "place-breach", boss: p.boss, x: p.breach.edge, y: BR.CLEFT.foot }, repaint(m));
   if (!p.ready) {
-    if (p.o < STEPS[p.row.enter].s && !(fall && on && p.o >= 0.5)) return true; // (somebody on the spot has the creature back sooner)
+    if (p.o < opensIn(a) && !(fall && on && p.o >= 0.5)) return true; // (somebody on the spot has the creature back sooner)
     p.ready = true; p.away = !on;
     if (fall) { p.broke = !on; p.hold = on ? GRACE : 0; }
     api.halt();
@@ -1530,7 +1545,7 @@ export function view(a) {
   return { boss: p.boss, state: p.state, t: p.t, o: p.o || 0, arrow: arrowOf(a), lit: !!a.walkIn, open: p.state === "open", ready: openNow(a), broke: !!p.broke, mouth: p.mouth && !p.crossed ? p.mouth : null, hop: p.hop || null, enter: r.enter, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })).filter((q) => !p.arena.isle || !drowned(a, q)) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
     stair: room && p.stair && p.stair.st !== "waits" ? { ...p.stair, now: a.inst.time, high: ICE.climbed(p.stair, me(a)) } : null, stairSoon: !!room && !!a.iceStairs && !!r.out.stair, mid: p.stair && p.stair.go ? ICE.climbS(p.stair) : null, dark: p.stair ? "#ffffff" : r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), walk: p.walks && p.sea && p.ebbed ? { line: p.line, sea: p.sea, t: p.ready ? p.sea.ends : p.o, shuts: p.state === "open" ? p.shuts : p.sea.shore, isle: isleAt(p), tiles: a.map.advTiles || a.map.tiles, still: !!a.stillPicture } : null, run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
-    guide: p.guide && !p.crossed ? p.guide : null, climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,
+    breach: p.breach && !p.crossed ? { ...p.breach, broken: !!p.broken } : null, guide: p.guide && !p.crossed ? p.guide : null, climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,
     bare: p.ebbed && (p.state === "enter" || p.state === "open" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },
     name: p.state === "road" ? r.road.name : p.crossed ? r.arena.name : null, hour: p.state === "road" || (p.state === "climb" && p.down) ? r.road.hour : null,
     down: !!p.down, foe: g ? { x: g.x, y: g.y } : null, rested: p.rested };

@@ -19,7 +19,7 @@ const json = (v) => JSON.parse(JSON.stringify(v)), DT = 1 / 30, W = { type: "gro
 const BOSSES = AREAS.filter((id) => !["market", "steps"].includes(id)), STEP_IN = ["grotto", "shore", "ember", "dungeon", "fort", "willow", "mines", "archive", "wells", "pass"], CAUGHT = ["storm", "mistmere"];
 const me = (a) => a.inst.mine[a.inst.me], way = (a) => a.things.find((t) => t.kind === "waystone"), boss = (a) => a.foes.find((f) => f.id === a.guardian && !f.leave);
 /** The stone figure of Cíbola walks off: whoever follows it stands where it went. */
-const follow = (a) => { const p = a.place; if (p && p.guide) Object.assign(me(a), { x: p.mouth.x, y: p.mouth.y + 40, vx: 0, vy: 0 }); };
+const follow = (a) => { const p = a.place; if (p && p.guide) Object.assign(me(a), p.breach ? { x: p.breach.edge - p.breach.side * 24, y: p.mouth.y, vx: 0, vy: 0 } : { x: p.mouth.x, y: p.mouth.y + 40, vx: 0, vy: 0 }); };
 const run = (a, s, out = []) => { for (let t = 0; t < s - 1e-9; t += DT) out.push(...AB.step(a, DT)); return out; };
 let clock = Date.now() + 1e5;
 /** A device: its game, and a run on it, played through advkeep.js as adventure-ui.js does. */

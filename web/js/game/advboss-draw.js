@@ -20,6 +20,8 @@ import BLUECAP from "./advmini-bluecap.js";
 import BERBEROKA from "./advmini-berberoka.js";
 import AMPHISBAENA from "./advmini-amphisbaena.js";
 import { LEAVES } from "./bossplaces.js";
+import { BREACH, strides } from "./bossplace-breach.js";
+import { flying, prints, within } from "./bossplace-breach-draw.js";
 import { block, goRing, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
@@ -220,6 +222,20 @@ export function rigDrawer({ ctx, want }) {
     const l = ctx.createRadialGradient(X, Y, 1, X, Y, 11); l.addColorStop(0, rgba("#fbb954", calm ? 0.5 : 0.42 + 0.12 * Math.sin(now / 400 + i))); l.addColorStop(1, rgba("#fbb954", 0)); ctx.fillStyle = l; ctx.fillRect(X - 11, Y - 11, 22, 22);
     ctx.fillStyle = "#2e222f"; ctx.fillRect(X - 5, Y - 2, 11, 5); ctx.fillStyle = "#fbb954"; ctx.fillRect(X - 4, Y - 1, 9, 3); ctx.fillStyle = "#fbff86"; ctx.fillRect(X - 2, Y - 2, 5, 5); ctx.fillStyle = "#6e2727"; ctx.fillRect(X, Y - 1, 1, 3);
   });
+  /** (prototype walk_in_ways) The figure wakes, strides to the wall and goes through it at its full size (bossplace-breach.js). */
+  function breaksOut(p, t, now) {
+    const { from } = p.guide, calm = wantsCalm(), on = p.open || p.state === "enter", o = !on ? 0 : p.state === "enter" || p.ready ? BREACH.ends : calm ? 0 : p.o, at = strides(p.breach, from, o);
+    slab({ x: from.x, y: from.y }); if (on) prints(ctx, p.breach, from, at.k, now);
+    if (o >= BREACH.gone) return;
+    let rig = statues.get(t.id); if (!rig) { rig = newRig(RIGS.witness.def, { x: from.x, y: from.y, pose: "statue" }); statues.set(t.id, rig); }
+    const pose = !on || o < BREACH.wake ? "statue" : o < BREACH.up ? "wake" : "stand", { x, y } = at;
+    for (const ev of stepTo(rig, now / 1000, { x, y, calm, pose, t: clamp01((o - BREACH.wake) / (BREACH.up - BREACH.wake)), side: p.breach.side })) if (!calm && ev.hard) puff(ev.x, ev.y, 6, 14, now);
+    ctx.save(); within(ctx, p.breach); // (the rock behind the cleft hides him; nothing fades and nothing shrinks)
+    if (pose !== "statue") shade(x, y, 46, 12);
+    paint(rig, RIGS.witness, { lit: on, turn: 0, bowed: false });
+    if (pose === "statue") eyes(x, y, Math.round((10 * p.got) / Math.max(1, p.need)), now, calm);
+    ctx.restore(); if (o > BREACH.hit - 0.05) flying(ctx, p.breach, o, now);
+  }
   const THINGS = {
     sleeping_boss: { layer: "things", draw(g, t, now, w, v) {
       if (t.from && v && v.adv && v.adv.time < t.from) return; // (the witness itself is still folding up there)
@@ -235,6 +251,7 @@ export function rigDrawer({ ctx, want }) {
     stone_guide: { layer: "things", draw(g, t, now, w, v) {
       const p = v && v.adv && v.adv.place; if (!p || p.crossed || !p.guide) return;
       askAll();
+      if (p.breach) { breaksOut(p, t, now); return; }
       const { from, to } = p.guide, on = p.open || p.state === "enter", o = p.state === "enter" ? LEAVES.off : on ? p.o : 0, k = clamp01((o - LEAVES.up) / (LEAVES.off - LEAVES.up)), calm = wantsCalm();
       const x = from.x + (to.x - from.x) * Math.min(1, k * 1.15), y = from.y + (to.y - from.y) * Math.max(0, k * 1.3 - 0.3);
       slab({ x: from.x, y: from.y });

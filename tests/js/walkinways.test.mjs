@@ -14,7 +14,7 @@ function opened(area, how = {}) {
   for (let k = 0; k < 400 && !(p.state === "open" && p.ready); k++) { a.foes = []; AB.step(a, DT); }
   if (p.state !== "open") return null;
   const d = [[0, 60], [0, 48], [40, 40], [-40, 40], [60, 0], [-60, 0]].map(([x, y]) => ({ x: p.mouth.x + x, y: p.mouth.y + y })).find((q) => a.ground.canStand(a.map, q.x, q.y, { type: m.type, species: m.species }));
-  if (d) Object.assign(m, d); if (p.guide) Object.assign(m, { x: p.mouth.x, y: p.mouth.y + 40 }); AB.input(a, { goTo: null }); if (p.row.enter === "fall") p.broke = true; p.away = true; return { a, p, m, w, far: !!d };
+  if (d) Object.assign(m, d); if (p.guide) Object.assign(m, p.breach ? { x: p.breach.edge - p.breach.side * 20, y: p.mouth.y } : { x: p.mouth.x, y: p.mouth.y + 40 }); AB.input(a, { goTo: null }); if (p.row.enter === "fall") p.broke = true; p.away = true; return { a, p, m, w, far: !!d };
 }
 const steps = (o, s) => { for (let k = 0; k < s / DT && !o.a.over; k++) { o.a.foes = o.a.foes.filter((f) => f.id === o.a.guardian); AB.step(o.a, DT); } };
 

@@ -6,6 +6,7 @@
 // place has grass round it).
 //
 // No flash and nothing that blinks fast: the dark closes in and opens again. With less motion asked for, it only fades.
+import { cleft } from "./bossplace-breach-draw.js";
 import { calm } from "./daylight-ui.js";
 import { ENTER, CLIMB } from "./bossplaces.js";
 import { doorLabel } from "./advsecrets-draw.js";
@@ -156,7 +157,7 @@ function rimOf(img) {
 export function placeGround(g, p, now, want, me, adv = null) {
   if (p) lookGround(g, p, now, want, me);
   if (p && p.stair) iceStairs(g, p.stair, now, want, adv); else if (p && p.stairSoon) iceFiles().forEach(want); // (its pictures are ready before the roof breaks)
-  if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit) callsIn(g, p.mouth, now); if (p.enter !== "fall") mouthLight(g, p.mouth, now); }
+  if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit) callsIn(g, p.mouth, now); if (p.enter !== "fall") mouthLight(g, p.mouth, now); }
   if (!p || p.enter !== "fall" || p.crossed || !p.got) return;
   const { x, y } = p.way, open = p.state === "open", on = p.state === "enter" || p.broke ? 1 : 0, n = R((p.got / p.need) * 11), calm = still(), img = want && want("adventure/things/floor_break.png");
   if (img) { // the floor, one stage worse for about every three cards; the last two as it goes

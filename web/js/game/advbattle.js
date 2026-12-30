@@ -3062,7 +3062,7 @@ export function toBoss(a, { hp = [], quiet = 3, door = false, mini = null } = {}
     p.seen = seen; p.skip = false;
     if (!done()) { if (!(door && p.state === "arena")) return false; } // (one of the two that come for the player: no door to stand before)
   }
-  if (door && a.place && a.place.guide) { const q = beside({ x: a.place.mouth.x, y: a.place.mouth.y + 30 }, 0); if (q) placeApi(a).moveMe(q); } // (it walked off: beside where it went)
+  if (door && a.place && a.place.guide) { const b = a.place.breach, q = beside(b ? { x: b.edge - b.side * 44, y: a.place.mouth.y } : { x: a.place.mouth.x, y: a.place.mouth.y + 30 }, 0); if (q) placeApi(a).moveMe(q); } // (it walked off: beside where it went)
   settle(a, { hp: share, quiet });
   fightAgain(a);
   a.fired = ev.filter((e) => ["guardian", "place-fight", "place-ready"].includes(e.kind));
