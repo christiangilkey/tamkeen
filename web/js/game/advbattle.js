@@ -51,6 +51,7 @@ import * as CN from "./advcanyon.js";
 import * as PT from "./advpits.js";
 import * as MO from "./advmoments.js";
 import { startFor, startOver } from "./bossplace-far.js";
+import * as WA from "./wayarrow.js";
 import * as WD from "./advworld.js";
 import * as S2 from "./advsecrets2.js";
 import * as SB from "./advsecretbtn.js";
@@ -171,7 +172,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, secretButtons = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, tideWalk = false, lost = false, walkIn = false, wagon = false, fork = null, near = foesNew } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, tideWalk = false, lost = false, walkIn = false, sign = false, wagon = false, fork = null, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -305,6 +306,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     }
     if (w) WD.relay(a, w, seed || 1);
   }
+  if (sign && a.place && !fork) WA.begin(a); // (prototype way_arrow: after a while an arrow leads to the way in)
   if (fork) { a.jumpOn = false; RF.beginFork(a, fork); return a; } // (the choice itself: a small ground of its own, nothing on it)
   if (a.jumpOn && !auto && ground.findPath === battlemap.findPath) routesOn(a);
   return a;
@@ -2734,6 +2736,7 @@ export function step(a, dt) {
   }
   if (a.endAt && inst.time >= a.endAt) { a.seal = null; end(a, true, events); LB.step(inst, h); return events; } // (through the sealed door)
   if (a.ride) { LB.step(inst, h); WR.drive(a, h); return events; } // (prototype road_fork: up the road on the wagon, nothing else moves)
+  if (a.sign) WA.tick(a, h, events, !!fightOn(a)); // (before the cards: its clock runs on while one is open)
   if (inst.quiz && inst.quiz.card) return events; // (the card fights: while a card is open the clock, foes, hazards and marks all stand still)
   if (a.place && PL.tick(a, h, events, placeApi(a))) return events; // (prototype adv_boss_places: on the way in, or climbing out, the world stands still)
   a.time += h;
@@ -3045,6 +3048,7 @@ export function view(a) {
     relic: a.ist.relic || null, relicWait: IT.relicWait(a.ist, a.inst.time), glyphs: IT.glyphs(a.ist, a.run.items), shellHp: a.shell && a.inst.time < a.shell.until ? a.shell.hp : 0,
     patches: a.patches.map((p) => ({ ...p })), slowTime: a.inst.time < a.until.slow, unseen: a.inst.time < a.until.unseen,
     hazard: a.hazard && HZ.hazardView && !hazardFree(a, me(a)) ? HZ.hazardView(a.hazard) : null,
+    ...(a.sign ? { sign: WA.view(a) } : {}), // (prototype way_arrow)
     ...(a.world ? { world: WD.view(a, a.inst.time < a.until.reveal ? 3 : IT.mapLevel(a.run.items)) } : {}), // (prototype adv_big_areas)
     clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };

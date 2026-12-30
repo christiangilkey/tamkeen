@@ -1183,6 +1183,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (!adv) return [];
     const out = [];
     for (const t of adv.things) {
+      if (t.kind === "waystone" && adv.sign && adv.sign.map) { out.push({ x: t.x, y: t.y, sign: adv.sign }); continue; } // (prototype way_arrow: its own sign, wayarrow-draw.js)
       if (t.kind === "waystone" && adv.world && !adv.world.shown) continue; // (prototype adv_big_areas: not on the map until it has been seen)
       if (t.kind === "waystone") out.push({ x: t.x, y: t.y, c: t.awake ? R64.tealPale : R64.tealHi });
       else if (adv.map >= 1 && chestSeen(t) && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold }); // (a satchel or any chest; a cloaked one once found)
