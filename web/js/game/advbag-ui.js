@@ -4,7 +4,7 @@
 // in its tier frame, its name and ×count, its tier, what it does, how copies stack). A tap outside, ✕ or Esc closes it;
 // the battle holds still while it is open (`hold`, livebattle-ui's lbHold) as it does for the pause box.
 //
-//   openBag({ items, relic, hold, onClose })   the popup; `items` { id: count }, `relic` an id or null, `hold()`
+//   openBag({ items, relic, ground, hold, onClose })   the popup; `items` { id: count }, `relic` an id or null, `hold()`
 //                                             returns a release (called on close, then `onClose`)
 //   (the rows' data: advitems.js bagRows, tested in advbag.test.mjs)
 
@@ -25,6 +25,7 @@ const STYLE = `
 .adv-bag-tier { font-size: var(--fs-12); font-weight: 600; color: var(--tier, var(--ink-2)); }
 .adv-bag-text { font-size: var(--fs-14); line-height: var(--lh-text); }
 .adv-bag-per { font-size: var(--fs-12); color: var(--ink-2); }
+.adv-bag-ground { margin: 0 0 var(--s-12); font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
 .adv-bag-none { margin: 0; color: var(--ink-2); }
 `;
 let styled = false;
@@ -45,7 +46,7 @@ function perLine(r) {
 }
 
 /** The popup. Returns { close }. */
-export function openBag({ items = {}, relic = null, hold = null, onClose = null } = {}) {
+export function openBag({ items = {}, relic = null, ground = "", hold = null, onClose = null } = {}) {
   addStyle();
   const rows = bagRows(items, relic);
   const count = rows.reduce((s, r) => s + (r.relic ? 0 : r.n), 0);
@@ -53,6 +54,11 @@ export function openBag({ items = {}, relic = null, hold = null, onClose = null 
   try { release = typeof hold === "function" ? hold() : null; } catch { release = null; }
   const m = openModal({ title: count === 1 ? t("Your 1 item") : t("Your {0} items", count), cls: "gs-game adv-bag-back",
     onClose: () => { if (release) { release(); release = null; } if (onClose) onClose(); } });
+  if (ground) { // (what the ground under the creature does: in the fight itself only its picture shows)
+    const g = h(`<p class="adv-bag-ground" dir="auto"></p>`);
+    g.textContent = t("The ground here: {0}", ground);
+    m.body.append(g);
+  }
   if (!rows.length) {
     const p = h(`<p class="adv-bag-none" dir="auto"></p>`);
     p.textContent = t("No items yet: open satchels and chests to find some.");

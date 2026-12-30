@@ -1,0 +1,35 @@
+# What a move asks, in words, 2026-12-29
+fb593d28	Salta la scheda
+c8520e95	Colpo finale:
+efcdc173	1 scheda
+4fd559b9	Colpo finale · {0} di {1}
+dc38fc3c	Colpo finale
+1d19b024	Attacco pesante: {0}
+ac2a7f17	In fiamme! {0} le propaga ai nemici vicini.
+36a4a094	Fradicio! {0} schizza i nemici vicini.
+bbd4407e	Coperto di radici! {0} le propaga ai nemici vicini.
+4ec815d4	Coperto di scintille! {0} le propaga ai nemici vicini.
+6ea14e02	Coperto di polvere! {0} la propaga ai nemici vicini.
+fe870a9a	Coperto d'olio! {0} lo propaga ai nemici vicini.
+17d2845d	Olio e fuoco: {0} lo fa divampare.
+08e88de4	Acqua e scintille: {0} lo stordisce.
+f5d5a4cd	Acqua e fuoco: {0} crea vapore, e i nemici dentro mancano il colpo.
+852be94b	Ogni mossa chiede 1 scheda di studio.
+5d9d79d9	Sfinito! 1 scheda di studio lo finisce.
+5da78361	Ultimo colpo finale: 1 scheda di studio.
+1701b81c	Sfinito! {0} colpi finali, 1 scheda di studio ciascuno.
+f5da60da	Gli attacchi sono gratis. Sfiniscilo fino al segno, poi 1 scheda di studio lo finisce.
+2b27211a	Toccare un attacco è gratis. Tenerlo premuto chiede 1 scheda di studio e colpisce il doppio.
+5c73cf3c	Che la ricordi o no, la mossa parte allo stesso modo.
+8d3fb957	il doppio più forte
+a5214460	colpo normale
+3a5e284d	Guardia, cure, potenziamenti, forzieri e ritrovamenti chiedono 1 scheda di studio ciascuno. Svegliare il boss ne chiede {0}.
+0d10e908	Un nemico sfinito fino al segno sulla barra della vita ha bisogno di un colpo finale: 1 scheda di studio. Un boss ne richiede {0} ogni volta, 1 scheda ciascuno.
+f26dba35	Apri · {0} lettere + 1 scheda
+6e4ff117	Apri · 1 scheda
+d4dacd98	Aiuta {0} a ricordare · 1 scheda
+13205b2a	Apertura del forziere
+2ed252fc	{0} sta ricordando
+f7c097be	Santuario delle parole
+2c7267b7	Porta sigillata
+78aceee8	Alla bancarella

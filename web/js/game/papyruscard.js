@@ -16,9 +16,9 @@
 // left of the fire then burns over the attack and holds nothing up. Any press skips to 5. Less movement asked for: the
 // cards fade in and out where they are.
 
-import { CARD_FAST_MS } from "./livebattle.js";
 import { GLOW, PLAIN, frame, part } from "./cardart.js";
 import { dressCard } from "./cardpaper.js";
+import { strongBorder } from "./cardstrong.js";
 import { OVER, drawOver, hasOver, lastsMs } from "./overcard.js";
 
 /** How long each part takes (ms). From the marking to the attack: `wait`, never more than 500. After `shrink` the small card
@@ -105,8 +105,6 @@ export function sealAt(i, n, k) {
 }
 /** How long an upgrade shows on whom the blow hit (ms). */
 export const STAMP_MS = 700;
-/** Whether the card being marked is the attack's last one (`q`: the engine's open question; a finishing move asks more). */
-export const lastCard = (q) => !(q && q.need > (q.got || 0) + 1);
 
 /** Where the pressed control stands on the screen, and how: {x, y} its middle, {w} its width before it is turned (90 at most:
  *  a wide button deals a card, not a plank), {h} the height of one shaped like a card, else 0, {turn} how far it leans in degrees, its parents' lean with it. Any control will do, a leaning card of a hand
@@ -137,6 +135,7 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   element(q)    the element of its attack ("" none); glow(q) the one its border shines in (its creature's, for a plain attack)
  *   name(q)       its name, for the card's band
  *   pic(q)        its move's picture (cardart.js pictureFor), for the small card's face as it comes up
+ *   strong(q)     (prototype card_words) the living border its card wears (cardstrong.js LOOKS), "" none
  *   button(q)     the attack's button, or null
  *   sizeNow(over) how many world pixels one of a small card's is (artPx), or of one in the creature's own pixels
  *   screenOf(at)  a place in the world on the screen {x, y, px} (client px; `px` a game pixel there); worldOf the other way
@@ -149,7 +148,7 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   over(element) the artist's small card of that element in the creature's own pixels is there (overcard.js): it is the one drawn
  *   pads(fn)      gamepad.js onPadInput: any button of a controller; returns its own ending
  */
-export function newCardShow({ quiz, element, glow = element, pic = () => "", name = () => "", back: worn = () => "", button, sizeNow = () => 1, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, morph = null, over = hasOver, paint, sheet = undefined, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
+export function newCardShow({ quiz, element, glow = element, pic = () => "", name = () => "", strong = () => "", back: worn = () => "", button, sizeNow = () => 1, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, morph = null, over = hasOver, paint, sheet = undefined, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
   let cards = [];        // the small ones: {at, turned, joined, dealt}
   let origin = null;     // where the attack's button was, and how it leaned (placeOf)
   let from = null;       // the same in the world
@@ -162,6 +161,16 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
   let flight = null;     // the big card on its way into the small one: {el, at, from, own}, moved by `draw`
   let blaze = null;      // the lit small cards: {lit, n, quiet, own, kind, tint, wax}; it outlives the cards
   let gone = null;       // the dock taken out of the way: {dock, wrap}
+  let border = null, bright = ""; // (card_words) the big card's living border: its stop(), and which one it is
+  const unborder = (into) => { if (border) border(into); border = null; };
+  /** Once the card has come down, in a frame of its own. */
+  const livelier = (card) => {
+    unborder(false);
+    bright = strong(quiz());
+    if (!bright) return;
+    const id = setTimeout(() => { if (big === card && !marked && back < 0 && card.isConnected) border = strongBorder(card, bright, { calm: calm() }); }, 240);
+    border = () => clearTimeout(id);
+  };
   let laid = 0;          // how many cards of this attack have been laid on the table
   let beside = { dx: 0, dy: 0 }, size = 1; // the small card: how far beside the head, and the world pixels in one of its own
   const moving = new Set();
@@ -258,33 +267,27 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
   async function play(m, at) {
     const el = table();
     for (const a of moving) a.finish();
-    if (m.fast) { // (too quick to count: it goes back under the pile, and the small one shows its back again)
-      run(el, [{ transform: at, opacity: 1 }, { transform: calm() ? at : "translateY(14px) scale(.97)", opacity: 0 }], SHOW.fade);
-      await pause(SHOW.fade);
-      const c = next();
-      if (c) c.turned = -1;
-      return;
-    }
     if (!next()) show.small();
     const c = next();
     const light = (quiet, late = 0) => { blaze = { lit: clock() - late, n: cards.length, quiet, own, kind, tint, wax }; cards = []; sound("common"); };
     if (calm()) {
       run(el, [{ opacity: 1 }, { opacity: 0 }], SHOW.fade);
       c.joined = true;
-      if (m.last) light(true);
+      light(true);
       await pause(SHOW.fade);
     } else {
       fly(true);
       if (el) el.classList.add("pc-glow");
       launch(el, at);
-      if (m.last) soon(() => { if (marked === m) clear(el); }); // (after what it measured, and a frame later: the whole screen is styled anew by it, 50 ms on a phone, beside the marking's own work)
+      soon(() => { if (marked === m) clear(el); }); // (after what it measured, and a frame later: the whole screen is styled anew by it, 50 ms on a phone, beside the marking's own work)
       await pause(SHOW.shrink);
       if (el) el.classList.remove("pc-glow");
       land();
       c.joined = true;
-      if (m.last) { light(false, !skipped ? 0 : fine() ? lastsMs("burn") : SHOW.light); await pause(SHOW.wait - SHOW.shrink); } else sound("tick");
+      light(false, !skipped ? 0 : fine() ? lastsMs("burn") : SHOW.light);
+      await pause(SHOW.wait - SHOW.shrink);
     }
-    if (m.last) struck = wax.length ? { at: clock(), list: wax.filter((s) => s.hits) } : null;
+    struck = wax.length ? { at: clock(), list: wax.filter((s) => s.hits) } : null;
   }
 
   const one = (ctx, x, y, k, alpha, paint) => { ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(k, k); paint(); ctx.restore(); };
@@ -294,7 +297,7 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
     if (!from && origin && worldOf) from = worldOf(origin);
     const home = from && { x: from.x, y: Math.min(from.y + (OVER.h * k) / 2, edge + OVER.h * k) }; // (the hand lies under the picture: it comes in over its lower edge at once)
     const place = (i) => ({ x: spot.x + (i - (n - 1) / 2) * OVER.apart * k, y: spot.y });
-    const one = (c, i, element) => drawOver(ctx, c, now, { at: place(i), k, element, me, calm: calmly, from: home, card: { pic: face, kind: sort, own: blaze ? blaze.kind : kind }, paint, ...(sheet && { sheet }) });
+    const one = (c, i, element) => drawOver(ctx, c, now, { at: place(i), k, element, me, calm: calmly, from: home, card: { bright: blaze || back >= 0 ? "" : bright, now, calm: calmly, pic: face, kind: sort, own: blaze ? blaze.kind : kind }, paint, ...(sheet && { sheet }) });
     if (built && (blaze || back >= 0 || now >= built.until)) built = null;
     if (built && cards.length) { // (only what has arrived of it; it hovers from the first)
       const [across, down] = built.grid, w = (OVER.w * k) / across, h = (OVER.h * k) / down, out = 10 * k, x0 = place(0).x - (OVER.w * k) / 2, y0 = spot.y - OVER.h * k;
@@ -332,6 +335,7 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
       show.end();
       const q = quiz();
       own = glow(q);
+      bright = strong(q);
       kind = worn();
       face = pic(q) || "";
       sort = element(q) || "";
@@ -370,6 +374,7 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
     /** The card and its reviewer in their place: dressed, and on its way there. `dealt`: it was counted already. */
     lay(card, dealt = false) {
       dock?.parentElement?.stLay?.(); // (battle_stone: the card's place on the slab first, or it is measured where it doesn't lie yet)
+      livelier(card);
       dressCard(dock, { element: own, seal: element(quiz()), name: name(quiz()) });
       card.querySelector?.(".pc-seals")?.remove();
       const row = wax.length ? sealRow(quiz()) : null;
@@ -402,13 +407,13 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
       for (const a of moving) a.finish();
     },
     /** The card is marked (asked by the reviewer as it takes it off the table, and by battlecard.js): the show starts,
-     *  the same whatever the mark. {ms: how long the word was looked at, fast, last, done: when the attack may go off,
-     *  gone: when battlecard.js has told the engine, over(): it has}. */
+     *  the same whatever the mark. {done: when the attack may go off, gone: when battlecard.js has told the engine,
+     *  over(): it has}. */
     mark(at = "none") {
       if (marked) return marked;
+      unborder(true);
       if (morph) morph.skip();
-      const ms = clock() - turnedAt;
-      const m = { ms, fast: ms < CARD_FAST_MS, last: lastCard(quiz()) };
+      const m = {};
       m.gone = new Promise((r) => { m.over = () => { if (marked === m) { marked = null; skipped = false; listen(false); fly(false); away(false); unclear(); } r(); }; });
       marked = m;
       skipped = false;
@@ -430,6 +435,7 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
     async back() {
       if (back >= 0 || marked) return;
       back = clock();
+      unborder(true);
       if (calm()) return;
       const home = morph && table() === big && morph.back(big, { seal: element(quiz()) });
       if (home && await home) return;
@@ -448,6 +454,7 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
       for (const a of [...moving]) still(a);
       if (morph) morph.end();
       laid = 0;
+      unborder(false);
       flight = null; gone = null; // (the dock goes with the reviewer)
       cards = []; back = -1; marked = null; coming = null; big = null; dock = null; turnedAt = -1e9; skipped = false;
     },

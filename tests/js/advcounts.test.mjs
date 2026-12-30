@@ -53,7 +53,7 @@ test("every chest asks its count on its button and takes just that many, right o
     assert.equal(near.cards, want, who);
     for (const line of [CHUI.buttonText(near, 999), CHUI.shieldLine(near), CHUI.progress(kind, null, 1)]) assert.ok(/\b(1|a) card\b/.test(line) && !/cards/.test(line), `${who}: ${line}`);
     assert.ok(AB.openSeal(a, t.id).ok, who);
-    assert.equal(P.countOf(P.taskOf(a)), "1 more card", who);
+    assert.equal(P.countOf(P.taskOf(a)), `0 of ${want}`, who);
     assert.ok(!t.open, `${who}: still shut`);
     card(a, { remembered: finish });
     assert.ok(P.taskOf(a).done, who);
@@ -101,7 +101,7 @@ test("the stall's shown item asks one card, as its soup and its cup do", () => {
   }
 });
 
-test("a finishing move of several cards shows its count in the pop-up; one of a single card needs none", () => {
+test("no finishing move has a count in the pop-up: each is one card", () => {
   const press = (a) => { const id = me(a).moves.find((x) => moveById(x).kind === "attack"); AB.input(a, { attack: id }); return AB.step(a, 1 / 60); };
   const a = area(true), m = me(a), f = a.foes.find((x) => !x.guardian && !x.fly && !x.hidden && !x.part);
   a.points = -1e9; a.foes = [f]; Object.assign(f, { x: m.x + 40, y: m.y, nextAt: 1e9, guard: undefined }); a.engaged = f.id;
@@ -110,29 +110,27 @@ test("a finishing move of several cards shows its count in the pop-up; one of a 
   assert.ok(a.inst.quiz && a.inst.quiz.finish === f.id);
   assert.equal(P.taskOf(a), null, "one card: nothing to count");
   AB.cardCancel(a);
-  // a guardian's opening: four in a row
+  // a guardian's opening: four blows, a press and a card each, their number at its bar
   const way = a.things.find((t) => t.kind === "waystone");
   a.foes = []; a.engaged = null; Object.assign(m, { x: way.x, y: way.y + 10 });
   assert.ok(AB.openSeal(a, way.id).ok);
   while (a.seal && a.seal.got < a.seal.need) card(a);
   AB.closeSeal(a);
-  const g = a.foes.find((x) => x.guardian);
-  for (let i = 0; i < 40; i++) { g.nextAt = 1e9; AB.step(a, 1 / 30); }
+  const g = a.foes.find((x) => x.guardian), on = (s) => { for (let i = 0; i < s * 30; i++) { g.nextAt = 1e9; AB.step(a, 1 / 30); } };
+  on(1.4);
   Object.assign(g, { x: m.x + 60, y: m.y }); a.engaged = g.id;
   AB.hurtFoe(a, g, 1e9, []);
-  press(a);
-  let prev = null;
   for (let k = 0; k < FIN.breakCards; k++) {
-    const task = P.taskOf(a);
-    assert.deepEqual([task.kind, task.got, task.need], ["finish", k, 4]);
-    assert.equal(P.change(prev, task), prev ? "tick" : "open");
-    assert.equal(P.countOf(task), k < 3 ? `${4 - k} more cards` : "1 more card");
-    assert.ok(P.titleOf(task) && !/\d/.test(P.titleOf(task)));
-    prev = task;
-    if (k === 1) { AB.cardCancel(a); assert.equal(P.change(prev, P.taskOf(a)), "cancel"); press(a); assert.equal(P.taskOf(a).got, 1, "put away and taken up again: the answered one counts"); }
+    press(a);
+    assert.equal(P.taskOf(a), null);
+    assert.deepEqual([a.inst.quiz.got, a.inst.quiz.need], [k, FIN.breakCards]);
+    if (k === 1) { AB.cardCancel(a); on(2); press(a); assert.equal(a.inst.quiz.got, 1, "put away and taken up again: the blow struck counts"); }
     AB.cardAnswer(a, { remembered: k % 2 === 0, ms: 2000 });
+    assert.equal(a.inst.quiz, null);
+    if (k < FIN.breakCards - 1) assert.deepEqual([AB.view(a).adv.blows.got, AB.view(a).adv.finish], [k + 1, null], "on its way");
+    on(0.6);
   }
-  assert.equal(P.taskOf(a), null, "gone before the blow, never over it");
+  assert.equal(g.brk, 1);
 });
 
 test("no count is written into any words of Adventure's", () => {

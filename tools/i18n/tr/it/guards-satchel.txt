@@ -3,3 +3,4 @@
 65080933	Trovala
 5ef10c6b	È aperto
 4ba646a9	Servono altre {0} lettere: sconfiggi nemici per trovarne
+44f9ad4c	Il terreno qui: {0}
