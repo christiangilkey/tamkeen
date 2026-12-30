@@ -453,11 +453,13 @@ export const ROOMS = {
       p.put("geode", cx + dx, cy + dy - 1, { solid: true, flip: dx < 0 });
       p.lights.push({ ...px(cx + dx + 0.5, cy + dy - 1), r: 46 });
     }
-    let edgeAt = 1; while (edgeAt < rows && p.at(cx, edgeAt) === WALL) edgeAt++; // (the floor's first row, in the middle: there the wall stands)
+    const grown = []; let edgeAt = 1; while (edgeAt < rows && p.at(cx, edgeAt) === WALL) edgeAt++; // (the floor's first row, in the middle: there the wall stands)
     for (let x = 2; x < cols - 2; x++) for (let y = 1 + up; y < rows - 2; y++) { // what grows on the wall over the floor: on the wall's own tiles, so it takes no ground
       if (p.at(x, y) !== WALL || p.at(x, y + 1) === WALL || Math.abs(x - cx) < 3) continue;
       const r = rand(); if (up && y < edgeAt) continue; // (not before the wall)
-      if (r < 0.62) p.put(r < 0.24 ? "stalactite" : r < 0.46 ? "glow_thread" : "singing_crystal", x, y, { solid: true });
+      if (r >= 0.62) continue;
+      if (grown.some(([gx, gy]) => Math.abs(gx - x) < 3 && Math.abs(gy - y) < 3)) continue; grown.push([x, y]); // (the new ones are wider than their tile: never one in another)
+      p.put(r < 0.24 ? "stalactite" : r < 0.46 ? "glow_thread" : "singing_crystal", x, y, { solid: true });
     }
     for (let k = 0; k < 18; k++) { const th = (k / 18) * 6.2832; p.lights.push({ ...px(cx + Math.cos(th) * rx * 0.95, cy + Math.sin(th) * ry * 0.95), r: 50 }); }
     if (up) for (const dx of [-13, -7, 0, 7, 13]) for (const dy of [3, 9]) p.lights.push({ ...px(cx + dx, edgeAt - dy), r: 62 }); // (the crystals in the wall shine)

@@ -126,3 +126,13 @@ test("under snow the yard, the village, the trail and the ponds wear the approve
     PROTOTYPES.new_ground.released = false; assert.equal(NP.standIn(trees[0], battlemap.PROPS[trees[0].id], true), null);
   } finally { PROTOTYPES.new_ground.released = was; }
 });
+test("the boss rooms' things (arena_things, 2026-12-30): each its own picture, whole frames, the still one last, books of two kinds, moving ones not in step", () => {
+  const was = PROTOTYPES.arena_things.released;
+  try {
+    PROTOTYPES.arena_things.released = false; for (const id of Object.keys(NP.THINGS)) assert.equal(NP.pieceOf(id), null, id);
+    PROTOTYPES.arena_things.released = true;
+    for (const id of Object.keys(NP.THINGS)) { const q = NP.pieceOf(id, false, { x: 3, y: 4 }); assert.ok(NP.pieceFiles(id).includes(q.file), id); const png = fs.readFileSync(new URL(`../../web/game-art/${q.file}`, import.meta.url)); assert.equal(png.readUInt32BE(16) % q.looks, 0, id); assert.equal(NP.lookNow(q, { x: 3, y: 4 }, 999, true), q.looks - 1); }
+    const kinds = new Set(); for (let x = 0; x < 40; x++) kinds.add(NP.pieceOf("book_stack", false, { x, y: 5 }).file); assert.equal(kinds.size, 2);
+    const c = NP.pieceOf("drowned_candles", false, { x: 1, y: 1 }); assert.notEqual(NP.lookNow(c, { x: 1, y: 1 }, 0), NP.lookNow(c, { x: 2, y: 1 }, 0));
+  } finally { PROTOTYPES.arena_things.released = was; }
+});

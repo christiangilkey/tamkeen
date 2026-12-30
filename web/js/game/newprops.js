@@ -46,7 +46,14 @@ export const RUNES = { word: at("word_stone"), stone: at("standing_stone"), ston
 const glowOf = (f) => f.replace(".png", "_glow.png"), litAt = new Map();
 /** The green trees' own snowy pictures that are in (winterOf). */
 export const SNOWY_IN = new Set(["tree_oak_snow", "tree_leafy_snow", "tree_leafy_b_snow", "tree_leafy_c_snow", "tree_poplar_snow", "tree_tall_snow", "birch_snow", "pine_full_tall_snow"]); // (another: its file in battle/props/ and its name here)
-export const PIECE_FILES = [...new Set([...[...PIECES].map((id) => NAMED[id] || id), ...Object.values(SNOWED), "standing_stone_2", "birch_autumn", "tree_leafy_b", "tree_leafy_c", "tree_weeping_b", ...SNOWY_IN])].map(at).concat(RUNES.word, ...Object.values(RUNES).map(glowOf));
+/** What stands in the boss rooms and the areas round them, in PixelLab's drawings (prototype "arena_things", approved 2026-12-30), larger
+ * than today's: [frames, rows under the foot]. The last frame is the still one. The tiles it blocks stay today's. */
+export const THINGS = { snow_boulder: [1, 0], geode: [1, 0], singing_crystal: [4, 2], stalactite: [1, 0], glow_thread: [1, 0], jar_cart: [1, 0], signal_horn: [1, 0],
+  collector_banner: [1, 0], book_stack: [1, 0], tall_clock: [1, 0], gargoyle_spout: [4, 2], drowned_candles: [4, 2] };
+const thingOf = (id, p) => { const [n, under] = THINGS[id]; return { file: at(id === "book_stack" && p && hash(p.x | 0, p.y | 0) & 1 ? "book_heap" : id), under, snowy: false, looks: n, look: n - 1, moves: n > 1 }; };
+/** Which look of `piece` to show now: the moving ones (candles, water, singing crystals) go round slowly, not all in step. */
+export const lookNow = (piece, p, ms, still = false) => (piece.moves && !still ? (Math.floor(ms / 210) + (p.x | 0) * 3 + (p.y | 0)) % piece.looks : piece.look || 0);
+export const PIECE_FILES = [...new Set([...[...PIECES].map((id) => NAMED[id] || id), ...Object.values(SNOWED), "standing_stone_2", "birch_autumn", "tree_leafy_b", "tree_leafy_c", "tree_weeping_b", ...SNOWY_IN])].map(at).concat(Object.keys(THINGS).map(at), at("book_heap"), RUNES.word, ...Object.values(RUNES).map(glowOf));
 /** Draws rune stone `file` with its foot on (x, foot). `cell`: which of its looks it wears; `key`: whose light it is (lighting up is
  * seen once); false: the picture isn't in, or the switch is off. */
 export function drawRune(g, want, file, { key, lit, cell, x, foot, now, still = false }) {
@@ -66,10 +73,10 @@ export function signStone(g, img, { lit, x, foot }) {
 const UNDER = (id) => FOOT[id] ?? 2, FOOT = { haystack: 0, stall: 3, stall_cloth: 3, stall_bread: 3, tree: 3, tree_autumn: 3, tree_fruit: 3, tree_tall: 3, tree_poplar: 3, tree_round: 0, tree_twisted: 0, tree_willow: 0 };
 /** The new picture of prop `id` ({file, under}), or null: it keeps today's. */
 /** `p`: the prop itself ({x, y, alt, theme}), where a piece has more than one picture. */
-export const pieceOf = (id, snow = false, p = null) => (PIECES.has(id) && feature("new_ground") ? { file: at((snow && SNOWED[id]) || (p && OTHER[id] && OTHER[id](p)) || NAMED[id] || id), under: UNDER(id), snowy: !!(snow && SNOWED[id]), looks: LOOKS[id] || 1, look: LOOKS[id] && p && p.alt ? 1 : 0 } : null);
+export const pieceOf = (id, snow = false, p = null) => (Object.hasOwn(THINGS, id) && feature("arena_things") ? thingOf(id, p) : PIECES.has(id) && feature("new_ground") ? { file: at((snow && SNOWED[id]) || (p && OTHER[id] && OTHER[id](p)) || NAMED[id] || id), under: UNDER(id), snowy: !!(snow && SNOWED[id]), looks: LOOKS[id] || 1, look: LOOKS[id] && p && p.alt ? 1 : 0 } : null);
 const MORE = { tree: ["tree_bare_snowy"], pine: ["pine_snowy"], pine_tall: ["pine_full_tall_snow"], tree_birch: ["birch_autumn"], standing_stone: ["standing_stone_2"], tree_round: ["tree_leafy", "tree_leafy_b", "tree_leafy_c"], tree_willow: ["tree_weeping_b"] };
 /** The files pieces of prop `id` may ask for. */
-export const pieceFiles = (id) => (pieceOf(id) ? [pieceOf(id).file, ...(OTHER[id] ? MORE[id].map(at) : [])] : []);
+export const pieceFiles = (id) => (pieceOf(id) ? [pieceOf(id).file, ...(id === "book_stack" ? [at("book_heap")] : []), ...(OTHER[id] ? MORE[id].map(at) : [])] : []);
 /** The same where nobody fights: the approved rocks too. */
 export const quietFiles = (id) => { const f = pieceFiles(id); return f.length ? f : rockFiles(id); };
 /** Inside the Marid's lamp (map.rooms, bossplaces.js) a hanging oil lamp stands where a stone post and its brazier did: in the
