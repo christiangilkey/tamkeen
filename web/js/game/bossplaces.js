@@ -452,6 +452,17 @@ function drawnGeode(cols, rows) {
   close(p, cx, cy + 4);
   return { p, hall: { x: cx * T + T, y: top * T }, mid: px(cx, cy), land: px(cx, cy + 4), boss: px(cx, cy - 2), out: px(cx, top + 1) };
 }
+/** The floor of a room whose ground is drawn round: every tile whose middle lies in the oval (`rx`, `ry` px, its centre `down` px
+ * below the foot of the steps), and a passage of `neck.half` px to each side from the foot of the steps down into it. */
+export const inRound = ({ down, rx, ry, neck }, dx, dy) => Math.hypot(dx / rx, (dy - down) / ry) < 1 || (!!neck && Math.abs(dx) < neck.half && dy > 0 && dy < down);
+/** (prototype lamp_hall) The Marid's lamp with its mouth in the back wall: a round floor (EXITS.lamp `room`), all else set out from its middle. */
+function drawnLamp(cols, rows) {
+  const R = EXITS.lamp.room, p = paper(cols, rows, "temple_wall"), cx = Math.floor(cols / 2) - 3, foot = rows - 2 - Math.ceil((R.down + R.ry) / T), cy = foot + Math.floor(R.down / T);
+  for (let y = foot; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) { const dx = (x - cx) * T, dy = (y - foot) * T + 8, d = Math.hypot(dx / R.rx, (dy - R.down) / R.ry); if (inRound(R, dx, dy)) p.set(x, y, d > 0.8 && d < 0.92 ? "court_flags" : "temple_floor"); }
+  for (const [dx, dy] of [[-10, -4], [9, -4], [-10, 5], [9, 5]]) { p.put("carved_post", cx + dx, cy + dy, { solid: true }); p.put("temple_brazier", cx + dx + 1, cy + dy, { solid: true }); p.lights.push({ ...px(cx + dx + 0.5, cy + dy - 1), r: 54 }); }
+  close(p, cx - 3, cy + 2);
+  return { p, gate: [], hall: { x: cx * T + 8, y: foot * T }, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx, foot + 1), mid: px(cx, cy), half: { x: R.rx, y: R.ry } };
+}
 export const ROOMS = {
   /** The Geode warden's cave: an oval floor, plain and open in the middle, a ring of crystal round its edge that shines, so
    * the edge is always seen, and four great geodes standing in it. His crystals sprout in a straight line and stop at a
@@ -491,10 +502,11 @@ export const ROOMS = {
   /** The Marid's lamp from inside: a round floor, plain in the middle where his rods come up; four pillars, each with its
    * fire, that stop a bolt; and the spout, up and away to the right, stopped with smoke (`gate`) till he is beaten. */
   lamp_heart(cols, rows, rand, from) {
-    const up = from && from.hall ? 6 : 0, p = paper(cols, rows, "temple_wall"), cx = Math.floor(cols / 2) - 3, cy = Math.floor((rows - up) / 2) + 1 + up, rx = 15.6, ry = 10.6, gate = [];
+    if (from && from.hall) return drawnLamp(cols, rows);
+    const p = paper(cols, rows, "temple_wall"), cx = Math.floor(cols / 2) - 3, cy = Math.floor(rows / 2) + 1, rx = 15.6, ry = 10.6, gate = [];
     const d = (x, y) => Math.hypot((x - cx) / rx, (y - cy) / ry);
     for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) if (d(x, y) < 1) p.set(x, y, d(x, y) > 0.8 && d(x, y) < 0.92 ? "court_flags" : "temple_floor");
-    if (!up) for (let k = 0; k <= 11; k++) for (let h = 0; h < 4; h++) { // the spout: four tiles high, rising as it goes
+    for (let k = 0; k <= 11; k++) for (let h = 0; h < 4; h++) { // the spout: four tiles high, rising as it goes
       const x = cx + 12 + k, y = cy - 4 - Math.floor(k * 0.55) + h;
       if (p.at(x, y) !== p.fill) continue;
       p.set(x, y, "temple_floor"); gate.push([x, y]);
@@ -504,8 +516,7 @@ export const ROOMS = {
       p.lights.push({ ...px(cx + dx + 0.5, cy + dy - 1), r: 54 });
     }
     close(p, cx - 3, cy + 2); // (side by side as they meet: a phone shows all of him, his head too)
-    let top = 1; while (top < rows && p.at(cx, top) === p.fill) top++;
-    return { p, gate, ...(up ? { hall: { x: cx * T + 8, y: top * T } } : {}), land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: up ? px(cx, top + 1) : px(cx + 19, cy - 5), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
+    return { p, gate, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx + 19, cy - 5), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
   },
   /** The Nasnas's marsh: the ground west of the half arch, as it is up there, and beside it the same ground again the other
    * way round, on an island in black water. `from`: {map, x, y} the tile the player stood on. The middle is cleared of

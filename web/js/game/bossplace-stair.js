@@ -116,7 +116,7 @@ export const begins = (s, m) => Math.abs(m.x - s.x) < shapeOf(s).half && m.y < s
  * walks along before them is left alone. `deep`: so far before the foot, px; `up`: how much of the stick must point up; `fast`: px a second. */
 export const TAKES = { beside: 16, deep: 22, up: 0.42, fast: 150 };
 /** Half the width before it that takes one in: the drawn steps' foot and a little more on each side. */
-export const mouthHalf = (s) => { const S = shapeOf(s); return Math.max(S.half, (S.across || 0) / 2) + TAKES.beside; };
+export const mouthHalf = (s) => { const S = shapeOf(s); const room = EXITS[s.look] && EXITS[s.look].room, neck = room && room.neck; return neck ? neck.half : Math.max(S.half, (S.across || 0) / 2) + TAKES.beside; }; // (in a passage: its full width)
 /** How far sideways one is led within `h` seconds; `move`: where it wants to go, {x, y}, 1 long at most, or null. */
 export function takenIn(s, m, move, h) {
   if (!move) return 0;
