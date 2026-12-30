@@ -138,7 +138,7 @@ test("nobody is taken in without stepping in: the way in opens and waits, for as
     a.things = a.things.filter((t) => t.kind === "waystone"); // (somebody else may stand nearer)
     assert.equal(AB.view(a).adv.near && AB.view(a).adv.near.kind, "enter", `${area}: its button, ${JSON.stringify(AB.view(a).adv.near)} ${dist0(a)}`);
   }
-  for (const area of CAUGHT) { const a = make(newStart(area, 3), ON).a; wake(a); run(a, 0.4); assert.equal(a.place.state, "enter", `${area}: he comes for you`); }
+  for (const area of CAUGHT) { const a = make(newStart(area, 3), { ...ON, grand: false }).a; wake(a); run(a, 0.4); assert.equal(a.place.state, "enter", `${area}: he comes for you`); }
 });
 test("the hole takes who stands over it: whoever stays on the cracks falls, whoever steps off doesn't", () => {
   const a = open("grotto", 4, { x: 0, y: 32 }); assert.ok(a.place.ready && !a.place.broke);
