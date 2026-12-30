@@ -67,6 +67,8 @@ export const pieceOf = (id, snow = false, p = null) => (PIECES.has(id) && featur
 const MORE = { tree: ["tree_bare_snowy"], tree_birch: ["birch_autumn"], standing_stone: ["standing_stone_2"], tree_round: ["tree_leafy", "tree_leafy_b", "tree_leafy_c"], tree_willow: ["tree_weeping_b"] };
 /** The files pieces of prop `id` may ask for. */
 export const pieceFiles = (id) => (pieceOf(id) ? [pieceOf(id).file, ...(OTHER[id] ? MORE[id].map(at) : [])] : []);
+/** The same where nobody fights: the approved rocks too. */
+export const quietFiles = (id) => { const f = pieceFiles(id); return f.length ? f : rockFiles(id); };
 /** Inside the Marid's lamp (map.rooms, bossplaces.js) a hanging oil lamp stands where a stone post and its brazier did: in the
  * middle of their two tiles, both of which stay solid. The prop's own piece there, `null` drawn as nothing; undefined: as ever. */
 export function lampPiece(map, p) {
@@ -75,18 +77,31 @@ export function lampPiece(map, p) {
   return id === "temple_brazier" ? null : { file: at("brass_lamp"), under: 0, dx: 8, shade: [14, 5] };
 }
 /** The pictures asked for in place of today's `file`, or just `file` itself. */
-export const nowFor = (file) => { const id = (file.match(/^battle\/terrain\/prop_(\w+)\.png$/) || [])[1], now = id ? pieceFiles(id) : []; return now.length ? now : [file]; };
+export const nowFor = (file) => { const id = (file.match(/^battle\/terrain\/prop_(\w+)\.png$/) || [])[1], now = id ? quietFiles(id) : []; return now.length ? now : [file]; };
+/** The approved rocks wherever nobody fights (the yard, the trail, the hilltop, the cave, the fishing spots, the small views of a
+ * map): one picture of WEARS each, by its place, its shadow drawn under it. Under snow a small one wears today's cap of snow, a
+ * pixel lower. In a fight propsDrawer chooses (a wide one where there is room). */
+const ROCKS = { boulder: ["boulder", "boulder_b"], boulder_mossy: ["boulder_mossy", "boulder_b"], rock_big: ["boulder_c"], rock_big_cracked: ["boulder_c"], rock_big_flat: ["rock_big_flat"], rock_big_cluster: ["rock_big_cluster"] };
+export function rockOf(id, snow = false, p = null) {
+  const list = feature("new_ground") && Object.hasOwn(ROCKS, id) ? ROCKS[id] : null; if (!list) return null;
+  const n = list[p ? hash(p.x | 0, p.y | 0) % list.length : 0], r = SHADE[n][0];
+  return { file: at(n), under: 0, snowy: false, looks: 1, look: 0, shade: [r, Math.max(2, Math.round(r * 0.22))], cap: snow && id === "boulder" ? "battle/terrain/prop_boulder_snow.png" : null };
+}
+const rockFiles = (id) => (rockOf(id) ? ROCKS[id].map(at) : []);
 /** Whether prop `id` keeps today's picture under snow: today's has snow drawn on it (snowmap.js), its new one none yet. */
 const keeps = (id, snow, art) => snow && !SNOWED[id] && !!snowOf(art);
 /** The picture prop `p` (its table entry `info`) is drawn with: its piece, or null for today's `info.art`. */
-export const standIn = (p, info, snow = false) => (keeps(p.id, snow, info.art) ? null : pieceOf(p.id, snow, p));
-/** Draws it, foot on (cx, bottom). */
-export function drawPiece(ctx, img, piece, cx, bottom, { flip = false, alpha = 1 } = {}) {
+export const standIn = (p, info, snow = false) => rockOf(p.id, snow, p) || (keeps(p.id, snow, info.art) ? null : pieceOf(p.id, snow, p));
+/** The shadow under a piece that has none in its picture: `r` px to each side, `h` up and down, round (0, -2). */
+export function shadeUnder(ctx, [r, h]) { ctx.fillStyle = "rgba(20, 10, 38, .43)"; for (let y = -h; y <= h; y++) { const half = Math.round(r * Math.sqrt(1 - (y / (h + 0.5)) ** 2)); ctx.fillRect(-half, y - 2, half * 2, 1); } }
+/** Draws it, foot on (cx, bottom). `cap`: the snow on it (piece.cap's picture), when it has some. */
+export function drawPiece(ctx, img, piece, cx, bottom, { flip = false, alpha = 1, cap = null } = {}) {
   if (!flip && alpha === 1 && !piece.shade) { const w = img.width / (piece.looks || 1); ctx.drawImage(img, (piece.look || 0) * w, 0, w, img.height, Math.round(cx) + (piece.dx || 0) - Math.round(w / 2), bottom + piece.under - img.height, w, img.height); return; } // (nearly all of them: nothing to set up and put back)
   ctx.save(); if (alpha !== 1) ctx.globalAlpha *= alpha; ctx.translate(Math.round(cx) + (piece.dx || 0), bottom + piece.under);
-  if (piece.shade) { const [r, h] = piece.shade; ctx.fillStyle = "rgba(20, 10, 38, .43)"; for (let y = -h; y <= h; y++) { const half = Math.round(r * Math.sqrt(1 - (y / (h + 0.5)) ** 2)); ctx.fillRect(-half, y - 2, half * 2, 1); } }
+  if (piece.shade) shadeUnder(ctx, piece.shade);
   if (flip) ctx.scale(-1, 1);
-  const fw = img.width / (piece.looks || 1); ctx.drawImage(img, (piece.look || 0) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height); ctx.restore();
+  const fw = img.width / (piece.looks || 1); ctx.drawImage(img, (piece.look || 0) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+  if (cap) ctx.drawImage(cap, -Math.round(cap.width / 2), 1 - cap.height); ctx.restore();
 }
 
 /** Flower beds and mushroom groups in the grass (the same switch): each stands where today's map has laid a small flower or

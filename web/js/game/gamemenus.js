@@ -8,7 +8,7 @@ import { openModal } from "../components/modal.js";
 import { loadImage } from "./render.js";
 import { bossPicture } from "./raidpic.js";
 import { landPicture, newLand } from "./landlook.js";
-import { drawPiece, pieceFiles, pieceOf } from "./newprops.js";
+import { drawPiece, pieceOf, quietFiles, rockOf } from "./newprops.js";
 import { drawCorners, generateMap, PROPS, SHEETS, DECALS, TILE } from "./battlemap.js";
 import { fmt } from "./screenparts.js";
 
@@ -95,7 +95,7 @@ export async function paintArena(canvas, { seed = 5, theme = "desert", x = 0, y 
   const files = new Set();
   for (const [, , layers] of cells) for (const l of layers) { const s = SHEETS[l.terrain]; if (s) files.add(l.mask === 15 ? s.fill : s.edges); }
   for (const d of decals) files.add(DECALS[d.id].art);
-  for (const p of props) for (const f of pieceFiles(p.id).length ? pieceFiles(p.id) : [propArt(p)]) files.add(f); // (prototype new_ground: only the new picture)
+  for (const p of props) for (const f of quietFiles(p.id).length ? quietFiles(p.id) : [propArt(p)]) files.add(f); // (prototype new_ground: only the new picture)
   const art = new Map(await Promise.all([...files].map(async (f) => [f, await loadImage(f)])));
   const g = canvas.getContext("2d");
   if (!g) return;
@@ -121,7 +121,7 @@ export async function paintArena(canvas, { seed = 5, theme = "desert", x = 0, y 
     g.restore();
   }
   for (const p of props) {
-    const piece = pieceOf(p.id, false, { x: p.x, y: p.y, flip: p.flip, alt: p.alt, theme: map.theme }), pic = piece && art.get(piece.file);
+    const piece = pieceOf(p.id, false, { x: p.x, y: p.y, flip: p.flip, alt: p.alt, theme: map.theme }) || rockOf(p.id, false, p), pic = piece && art.get(piece.file);
     if (pic) { drawPiece(g, pic, piece, (p.x + p.w / 2) * TILE, (p.y + 1) * TILE, { flip: p.flip }); continue; }
     const info = PROPS[p.id], img = art.get(propArt(p));
     if (!img) continue;

@@ -98,6 +98,18 @@ test("the lumpy old trees and the old stalls are gone with new_ground (the owner
     // the drawers ask for the piece first, and for today's only where there is none
     assert.match(src("habitat.js"), /if \(piece\) \{ noteArt\(view, piece\.file\);[^\n]*continue; \}\n\s+const img = yimg\(PROPS\[p\.id\]\.art\);/);
     assert.match(src("livebattle-ui.js"), /if \(PROPS\[p\.id\] && !pieceFiles\(p\.id\)\.length\) \{ want\(PROPS\[p\.id\]\.art\)/); assert.match(src("livebattle-ui.js"), /if \(piece && !hung && !pic\) return;/);
-    assert.match(src("gamemenus.js"), /pieceFiles\(p\.id\)\.length \? pieceFiles\(p\.id\) : \[propArt\(p\)\]/); assert.match(src("bossplace-looks.js"), /want\(willowArt\(\)\)/);
+    assert.match(src("gamemenus.js"), /quietFiles\(p\.id\)\.length \? quietFiles\(p\.id\) : \[propArt\(p\)\]/); assert.match(src("bossplace-looks.js"), /want\(willowArt\(\)\)/);
+  } finally { PROTOTYPES.new_ground.released = was; }
+});
+
+test("where nobody fights the approved rocks stand too, in summer and in snow (2026-12-29: the yard, the trail and the ponds still drew the old ones)", () => {
+  const was = PROTOTYPES.new_ground.released; const at = { x: 3, y: 4 }, info = battlemap.PROPS;
+  try {
+    PROTOTYPES.new_ground.released = true;
+    for (const id of ["boulder", "boulder_mossy", "rock_big", "rock_big_cracked", "rock_big_flat", "rock_big_cluster"]) for (const snow of [false, true]) {
+      const r = NP.standIn({ id, ...at }, info[id], snow); assert.match(r.file, /^battle\/props\//, id); assert.ok(r.shade[0] > 0); size(r.file.slice(13, -4)); assert.ok(NP.quietFiles(id).includes(r.file));
+    }
+    assert.match(NP.standIn({ id: "boulder", ...at }, info.boulder, true).cap, /boulder_snow/); assert.equal(NP.standIn({ id: "boulder", ...at }, info.boulder, false).cap, null);
+    PROTOTYPES.new_ground.released = false; assert.equal(NP.standIn({ id: "boulder", ...at }, info.boulder), null);
   } finally { PROTOTYPES.new_ground.released = was; }
 });
