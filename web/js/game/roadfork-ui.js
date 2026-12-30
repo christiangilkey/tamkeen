@@ -6,6 +6,10 @@ import { sfx } from "./game.js";
 import { paintStone } from "./stonelook.js";
 import { pickRoad } from "./roadfork-run.js";
 import { shownFile } from "./artgate.js";
+import * as AB from "./advbattle.js";
+import { generateMap } from "./battlemap.js";
+import { calm } from "./daylight-ui.js";
+import { feature } from "../prototype.js";
 
 const STYLE = `
 .live-wrap.fork-on .lb-side, .live-wrap.fork-on .adv-foot, .live-wrap.fork-on .lb-walk, .live-wrap.fork-on .lb-mini, .live-wrap.fork-on .adv-act, .live-wrap.fork-on .adv-jump, .live-wrap.fork-on .st-say { visibility: hidden !important; }
@@ -25,6 +29,11 @@ const STYLE = `
 .rf-row.three .rf-w, .rf-row.four .rf-w { font-size: 18px; } .rf-row.three .rf-w.ar, .rf-row.four .rf-w.ar { font-size: 26px; } .rf-row.three .rf-n, .rf-row.four .rf-n { font-size: 14px; } .rf-row.three :is(.rf-m, .rf-z, .rf-c), .rf-row.four :is(.rf-m, .rf-z, .rf-c) { font-size: 12px; } .rf-row.three .rf-c { flex-direction: column; gap: 0; } .rf-row.four .rf-c img { width: 16px; height: 16px; }
 `;
 const AR = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+let plain = null;
+/** The ground the fork is laid on: grass, made once, a copy each time. */
+function ground() { plain = plain || generateMap(11, { theme: "meadow", cols: 50, rows: 40 }); const all = (v) => plain.tiles.map(() => v); return { ...plain, tiles: all("grass"), under: all(null), advTiles: all("grass"), propTiles: all(null), props: [], advProps: [], decals: [], ornaments: [], hazards: [], secrets: [], roofs: [], light: "day" }; }
+/** The choice as the battle screen plays it: an area with nothing on it but the fork (advbattle.js `fork`). */
+export const forkArea = ({ run, roads, labels, ...o }) => AB.newArea({ area: "willow", ...o, run: JSON.parse(JSON.stringify(run)), map: ground(), cardMode: feature("adv_cards"), fork: { roads, labels, still: calm() } });
 /** Puts them on the battle screen `net` runs on; they go with it. `cards`: advdoors-ui.js doorCards, in the roads' order. */
 export function forkPanel(net, { cards, words }) {
   if (!document.getElementById("rf-style")) { const s = document.createElement("style"); s.id = "rf-style"; s.textContent = STYLE; document.head.append(s); }

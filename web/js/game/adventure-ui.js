@@ -351,12 +351,12 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
   };
   const rest = () => { game.advRun = A.cleanRun(run); saveGame(); toast(t(said(L.SAVED_LINE))); }; // (stop here: carry on later)
   if (feature("road_fork") && (doors.length + (sealed ? 1 : 0)) <= 4) { // (Chris, 2026-12-29: on the wagon to a fork in the road, in the game's own window; no page)
-    const D = await import("./advdoors-ui.js"), team = fighters(game, teamOf(game).map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
+    const [D, { forkArea, forkPanel }] = await Promise.all([import("./advdoors-ui.js"), import("./roadfork-ui.js")]), team = fighters(game, teamOf(game).map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
     const lab = { lang: studyLanguage(), appLang: uiLanguage() }, plain = doors.filter((d) => !d.portal), mid = [...doors.filter((d) => d.portal), ...(sealed ? [{ ...sealed, sealed: true }] : [])], list = plain.length > 1 ? [plain[0], ...mid, ...plain.slice(1)] : [...plain, ...mid];
     const parts = list.map((d) => (d.sealed ? { doors: [], sealed } : { doors: [d], sealed: null })), cards = parts.map((p) => D.doorCards(p, () => null, lab)[0]), labels = parts.map((p) => D.doorLabels(p, () => null, lab)[0]);
-    let taken = null; const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, seed: A.areaSeed(run), fork: { run, roads: list.map((d) => ({ area: d.area, fogged: !!d.fogged, portal: !!d.portal, sealed: !!d.sealed, cards: d.cards })), labels, rest,
-      left: () => { run.stage = "over"; run.won = false; endRun(run); } } });
-    const [{ runLiveBattle }, { forkPanel }] = await Promise.all([import("./livebattle-ui.js"), import("./roadfork-ui.js")]);
+    let taken = null; const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, seed: A.areaSeed(run), fork: { make: (o) => forkArea({ ...o, run, labels, roads: list.map((d) => ({ area: d.area, fogged: !!d.fogged, portal: !!d.portal, sealed: !!d.sealed, cards: d.cards })) }) } });
+    net.leaving = { ask: RU.leaveBox, save: rest, end: () => { run.stage = "over"; run.won = false; endRun(run); } }; // (the X here: leave and save, keep playing, or end the run)
+    const [{ runLiveBattle }] = await Promise.all([import("./livebattle-ui.js"), RU.ready ? RU.ready() : null]);
     runLiveBattle({ mode: "adventure", rival: { id: null, name: t("The road") }, net, again: () => { taken = net.battle.forkTaken; go(taken ? list[net.battle.fork.pick] : null); } }, vocab);
     forkPanel(net, { cards, words });
     return;
@@ -370,12 +370,9 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
  * `adventure: true` tells the screen to draw Adventure's parts with `drawer`; `raid: true` keeps the raids' way of
  * answering while walking on, and their danger zones.
  */
-let plainGround = null;
-/** (prototype road_fork) The ground the fork is laid on: grass, made once, a copy each time. */
-function forkMap() { plainGround = plainGround || generateMap(11, { theme: "meadow", cols: 50, rows: 40 }); return { ...plainGround, tiles: plainGround.tiles.map(() => "grass"), under: plainGround.tiles.map(() => null), advTiles: plainGround.tiles.map(() => "grass"), propTiles: plainGround.tiles.map(() => null), props: [], advProps: [], decals: [], ornaments: [], hazards: [], secrets: [], roofs: [], light: "day" }; }
 export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null, sealed = null, roads = null, seeds = [], fork = null }) {
   let a = null;
-  let hud = null, recorded = !!fork; // (prototype road_fork: `fork`, the choice of the next road alone: {roads, labels, run, rest, left}; nothing of it is an area to write down)
+  let hud = null, recorded = !!fork; // (prototype road_fork: `fork`, the choice of the next road alone: {make}; nothing of it is an area to write down)
   // (prototype adv_resume: the area is saved as it is played, and put back as it was left; advresume-ui.js)
   let shut = () => {};
   const keep = feature("adv_resume") && run ? RU.keeper({ run, team: seeds, say: toast, gone: () => { toast(t(RU.ELSEWHERE_TOAST)); setTimeout(() => shut(), 0); } }) : null; // (not in the middle of a frame)
@@ -405,8 +402,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     connect: async () => ({ players: [] }),
     get battle() { return a; },
     start({ ask = null } = {}) {
-      if (fork) a = AB.newArea({ area: "willow", team, cards, v2, ask, seed, level, run: JSON.parse(JSON.stringify(fork.run)), map: forkMap(), cardMode: feature("adv_cards"), fork: { roads: fork.roads, labels: fork.labels, still: lessMotion() } });
-      else a = newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
+      a = fork ? fork.make({ team, cards, v2, ask, seed, level }) : newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
         jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), wagon: feature("road_fork"), tideWalk: feature("tide_walk"), isle: feature("adv_leviathan_island"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
@@ -465,7 +461,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       RU.laterBox(keep.asking.format).then((again) => { if (hold) hold(); keep.settle(again); if (!again) shut(); });
     },
     /** (prototype adv_resume) What the X and the pause box offer here, or null: today's "Leave the battle". */
-    leaving: fork ? { ask: RU.leaveBox, save: () => fork.rest(), end: () => fork.left() } : keep ? {
+    leaving: keep ? {
       ask: RU.leaveBox,
       save: () => { if (!a.over && keep.stop()) toast(t(RU.SAVED_TOAST)); },
       end: () => {
