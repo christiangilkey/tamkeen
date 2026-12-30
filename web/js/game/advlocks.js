@@ -71,6 +71,8 @@ const lock = (kind, { feet = FLOOR, above = 40, inside = null, open = null, read
     return t;
   },
   near: ({ a, t }) => !holdsKey(a.run, t.key),
+  /** Why it can't open now (prototype secret_buttons): "near", its key is missing; "noswap", nothing to give; "", it can. */
+  why: (ctx) => (!holdsKey(ctx.a.run, ctx.t.key) ? "near" : ready && !ready(ctx) ? "noswap" : ""),
   touch(ctx) {
     const { a, t, api } = ctx, m = api.me;
     return holdsKey(a.run, t.key) && !!m && Math.hypot(m.x - t.x, m.y - (api.hitUp || 0) - (t.y + 8)) < 34 && (!ready || ready(ctx));

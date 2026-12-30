@@ -258,7 +258,7 @@ export function rigDrawer({ ctx, want }) {
     if (pose !== "statue") shade(x, y, 46, 12);
     paint(rig, RIGS.witness, { lit: on, turn: 0, bowed: false });
     if (pose === "statue") eyes(x, y, Math.round((10 * p.got) / Math.max(1, p.need)), now, calm);
-    if (o > BREACH.hit) dark(ctx, p.breach); ctx.restore(); if (o > BREACH.hit - 0.05) flying(ctx, p.breach, o, now);
+    if (o > BREACH.hit) dark(ctx, p.breach); ctx.restore(); if (o > BREACH.hit - 0.05) flying(ctx, p.breach, o, now, want);
   }
   const THINGS = {
     sleeping_boss: { layer: "things", draw(g, t, now, w, v) {

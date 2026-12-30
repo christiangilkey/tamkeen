@@ -48,8 +48,7 @@ test("the leviathan: what the lines say is so, and somebody who does it is left 
       const v = G.H.view(); if (v.open != null) { open1++; if (f.show.tide !== "dry") bad++; }
       if (t > at && f.show && got[f.show.tide]) { at = t + 0.8; const hp = f.hp; AB.hurtFoe(a, f, 10, ev); got[f.show.tide].push(hp - f.hp); f.hp = Math.max(f.hp, f.max * 0.7); }
     });
-    assert.ok(got.swim.length > 20 && got.swim.filter((n) => n >= Math.min(...got.dry)).length <= 1, "in the water it feels less of every blow"); // (one blow may fall in the very moment it comes ashore)
-    assert.ok(open1 > 60 && !bad, "the sign: on the sand, and only there");
+    const late = got.swim.filter((n) => n >= Math.min(...got.dry)); assert.ok(late.length <= 1 && got.swim.length > 20, "in the water it feels less of every blow (one may fall in the very moment it is stranded)"); assert.ok(open1 > 60 && !bad, "the sign: on the sand, and only there");
     assert.ok(G.kept.has("found"), `seed ${seed}: found out`); assert.deepEqual(G.said.map((s) => s.key).filter((k) => k > "0" && k < "9"), [], `seed ${seed}: no step needed`);
   }
 });

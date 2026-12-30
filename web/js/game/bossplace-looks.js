@@ -56,6 +56,12 @@ export const LOOK_ART = {
   cartside: { file: "adventure/things/ride_cart_side.png", w: 48, h: 32, n: 1, foot: [23, 30] },
   wagon: { file: "battle/terrain/prop_hollin_wagon.png", w: 64, h: 64, n: 4, ms: 240, foot: [32, 57] },
   view: { file: "battle/terrain/prop_fog_view.png", w: 96, h: 96, n: 1, foot: [48, 92] },
+  portalwall: { file: "adventure/things/portal_wall_left.png", w: 45, h: 64, n: 1, foot: [93, 66] }, // (the Lost Steps' portal, in parts: all from its foot, the middle of the lowest step)
+  portalwall2: { file: "adventure/things/portal_wall_right.png", w: 64, h: 84, n: 1, foot: [-42, 83] },
+  portalarch: { file: "adventure/things/portal_arch.png", w: 90, h: 89, n: 1, foot: [48, 112] },
+  portalsteps: { file: "adventure/things/portal_steps.png", w: 90, h: 24, n: 1, foot: [48, 23] },
+  portalmist: { file: "adventure/things/portal_mist.png", w: 48, h: 60, n: 4, foot: [25, 81] },
+  portalshut: { file: "adventure/things/portal_shut.png", w: 48, h: 60, n: 1, foot: [25, 81] },
   icefall: { file: "adventure/things/ice_fall.png", w: 112, h: 112, n: 6, foot: [56, 106] }, // (whole, three of cracking, broken, open)
   roofhole: { file: "adventure/things/ice_roof_hole.png", w: 64, h: 96, n: 1, foot: [32, 90] },
   shelf: { file: "adventure/things/jar_shelf.png", w: 160, h: 104, n: 7, foot: [80, 100] }, // (shut and dark, shut and lit, three of sliding, two of standing open)
@@ -142,7 +148,7 @@ export const WAYS = {
   last_steps(g, t, now, want, more) {
     const x = R(t.x) - 8, y = R(t.y), p = more && more.adv && more.adv.place, on = p && (p.open || p.state === "enter"), k = clamp(t.got / Math.max(1, t.need));
     { const m = p && p.march, o = p && p.open ? clamp(p.o / 1.1) : on ? 1 : 0; lastSteps(g, x, y, now, want, on ? 1 - clamp(o * 1.6) : 1, m ? Math.max(0.55 * m.k, m.light) : o > 0 && o < 1 ? 0.85 * Math.sin(Math.PI * o) : 0); } // (shut to the last card; it wakes with light)
-    const left = on ? (p.state === "enter" ? 0 : 0.35 * (1 - clamp(p.o / 1.1))) : 1 - 0.65 * k, up = on ? 46 * clamp(p.o / 1.1) : 0;
+    const left = on ? (p.state === "enter" ? 0 : 0.35 * (1 - clamp(p.o / 1.1))) : 0.5 - 0.4 * k, up = on ? 46 * clamp(p.o / 1.1) : 0;
     if (left > 0) for (let i = 0; i < 22; i++) { const w = still() ? i * 1.7 : now / 2400 + i * 1.7; soft(g, x - 44 + ((i * 37) % 89) + Math.sin(w) * 6, y - 4 - ((i * 23) % 84) - up + Math.cos(w * 0.8) * 3, 20 + (i % 4) * 5, i % 3 ? "#ffffff" : FOG, left * 0.95); }
     if (near(more, t)) ring(g, x, y + 5, now, 42);
   },
@@ -190,29 +196,23 @@ function wagon(g, x, y, k, now, want, more = null) {
   LANTERNS.slice(0, n).forEach(([lx, ly, w, h], i) => { if (n < LANTERNS.length) g.drawImage(img, f * 64 + lx, ly, w, h, x0 + lx, y0 + ly, w, h); glow(g, x0 + lx + w / 2, y0 + ly + h / 2, 13, GLOWC, 0.32 + (still() ? 0 : 0.1 * Math.sin(now / 420 + i * 1.7))); });
   if (n && more && more.adv && more.adv.shine) more.adv.shine.push({ x, y: y - 26, r: 30 + n * 6, k: 0.2 + 0.05 * n });
 }
-/** The arch's opening as a path; its measures: bossplace-ways.js ARCH. */
+/** The portal's opening as a path; its measures: bossplace-ways.js ARCH. */
 function opening(g, x, y) {
-  const O = ARCH.open, l = x - ARCH.foot[0] + O.x0, r = x - ARCH.foot[0] + O.x1, t = y - ARCH.foot[1] + O.top, b = y - ARCH.foot[1] + O.foot;
-  g.beginPath(); g.moveTo(l, b); g.lineTo(l, t + O.round); g.ellipse((l + r) / 2, t + O.round, (r - l) / 2, O.round, 0, Math.PI, 2 * Math.PI); g.lineTo(r, b); g.closePath();
+  const O = ARCH.open; g.beginPath(); g.moveTo(x + O.x0, y + O.y1); g.lineTo(x + O.x0, y + O.y0 + O.round); g.ellipse(x + (O.x0 + O.x1) / 2, y + O.y0 + O.round, (O.x1 - O.x0) / 2, O.round, 0, Math.PI, 2 * Math.PI); g.lineTo(x + O.x1, y + O.y1); g.closePath();
 }
-/** The arch in front of whoever is in it: all of it but the opening and what lies under that. */
-export function archFront(g, x, y, now, want) {
-  g.save(); g.beginPath(); const l = x - ARCH.foot[0], t = y - ARCH.foot[1], O = ARCH.open;
-  g.rect(l, t, ARCH.w, ARCH.h); g.moveTo(l + O.x0, t + ARCH.h); g.lineTo(l + O.x0, t + O.top + O.round); g.ellipse(l + (O.x0 + O.x1) / 2, t + O.top + O.round, (O.x1 - O.x0) / 2, O.round, 0, Math.PI, 2 * Math.PI); g.lineTo(l + O.x1, t + ARCH.h); g.closePath();
-  g.clip("evenodd"); pic(g, "view", x, y, now, want); g.restore();
-}
-/** The arch with the view, and five steps of stone up to it over its low wall, snow on their edges. */
+/** The portal of the last steps, its foot at (x, y): the wall's stumps, the mist (`shut`: how much of it is still the dull one), the arch, the
+ * steps. `glow`: the light in it as it wakes and as one goes in. The mist breathes: each picture fades over into the next. */
 function lastSteps(g, x, y, now, want, shut = 0, glow = 0) {
-  pic(g, "view", x, y, now, want);
-  if (shut > 0 || glow > 0) { // (STAND-IN for the mist in it: dull and still while it is shut; light as it wakes and as one goes in)
-    g.save(); opening(g, x, y); g.clip();
-    const top = y - ARCH.foot[1] + ARCH.open.top, h = ARCH.open.foot - ARCH.open.top;
-    if (shut > 0) { g.fillStyle = rgba("#7f708a", 0.96 * shut); g.fillRect(x - 30, top, 60, h); for (let i = 0; i < 9; i++) soft(g, x - 24 + ((i * 19) % 49), top + 6 + ((i * 23) % (h - 8)), 15 + (i % 3) * 4, i % 3 ? "#9babb2" : "#625565", 0.6 * shut); }
-    if (glow > 0) { g.fillStyle = `rgba(255, 255, 255, ${Math.min(1, glow)})`; g.fillRect(x - 30, top, 60, h); }
-    g.restore();
-  }
-  for (let i = 0; i < 5; i++) { const w = 38 - i * 3, top = y - 3 - i * 5; box(g, x - w / 2 - 1, top - 1, w + 2, 8, INK); box(g, x - w / 2, top, w, 2, i % 2 ? FOG : "#ffffff"); box(g, x - w / 2, top + 2, w, 1, "#9babb2"); box(g, x - w / 2, top + 3, w, 3, i % 2 ? "#7f708a" : "#625565"); }
+  pic(g, "portalwall", x, y, now, want); pic(g, "portalwall2", x, y, now, want);
+  const a0 = g.globalAlpha;
+  if (shut < 1) { const q = still() ? 0 : now / ARCH.breath, i = Math.floor(q) % 4, u = q % 1; pic(g, "portalmist", x, y, now, want, i); if (u > 0) { g.globalAlpha = a0 * u; pic(g, "portalmist", x, y, now, want, (i + 1) % 4); } }
+  if (shut > 0) { g.globalAlpha = a0 * shut; pic(g, "portalshut", x, y, now, want); }
+  g.globalAlpha = a0;
+  if (glow > 0) { g.save(); opening(g, x, y); g.fillStyle = `rgba(255, 255, 255, ${Math.min(1, glow)})`; g.fill(); g.restore(); }
+  pic(g, "portalarch", x, y, now, want); pic(g, "portalsteps", x, y, now, want);
 }
+/** The arch before whoever is in it. */
+export const archFront = (g, x, y, now, want) => pic(g, "portalarch", x, y, now, want);
 /** The frozen waterfall's picture `i`; with `o` (s since it began to break) its pieces come down. */
 function iceFall(g, x, y, i, now, want, o = null) {
   pic(g, "icefall", x, y, now, want, i);
