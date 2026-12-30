@@ -78,7 +78,7 @@ export function lampOver(L, x0, y0, w, h, { floorTex, bandTex, mine, put }) {
     const i = (y + MARGIN) * W + x + MARGIN, inside = big[i], d = away(i, inside), b = bay(X, Y - L.y0); let c, step = 0;
     if (inside) {
       const round = Math.hypot((X - L.cx) / RX, (Y - L.cy) / RY) < 1.03, band = round && d >= 13 && d < 27;
-      if (L.hall) c = d >= 13 && d < 14 ? 0x9e4539 : texel(floorTex, X, Y - L.y0); // (one seam along its edge)
+      if (L.hall) c = texel(floorTex, X, Y - L.y0);
       else c = round && ((d >= 12 && d < 13) || (d >= 27 && d < 28)) ? 0x4c3e24 : band ? texel(bandTex, X, Y - L.y0) : texel(floorTex, X, Y - L.y0);
       if (L.spout) { const g = 1 - Math.hypot(X - L.spout.x, (Y - L.spout.y) * 1.3) / 420; if (g > 0 && g ** 1.6 * 1.5 > b + 0.75) step++; }
       if (!round && d >= 3) step++;

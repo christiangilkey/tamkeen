@@ -969,8 +969,8 @@ const me = (a) => a.inst.mine[a.inst.me];
 const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const walker = { type: "grove", species: null };
 
-/** His row with the hall whose back wall is the way out, once its switch is on (`hall`: what differs). */
-const hallOf = (base, a) => (base && base.hall && a[EXITS[base.hall.out.exit].on] ? { ...base, arena: { ...base.arena, ...base.hall.arena }, out: { ...base.out, ...base.hall.out } } : base);
+/** His row with the hall whose back wall is the way out, once its switch is on (`hall`: what differs; `into`, the old way out's own movement, is never kept). */
+const hallOf = (base, a) => (base && base.hall && a[EXITS[base.hall.out.exit].on] ? { ...base, arena: { ...base.arena, ...base.hall.arena }, out: { ...base.out, into: null, ...base.hall.out } } : base);
 /** The area is made: does its guardian have a place of his own? Then his room and the road are laid under the map, and the
  * Waystone becomes his way in (its cards, its shield and what it pays stay as they are). */
 export function begin(a, boss, api) {
