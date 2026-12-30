@@ -65,3 +65,5 @@ c5a041ec	{0} : {1} jusqu'ici
 39f13ee9	{0} jours de retard
 38350e8c	Dans les temps
 b52d89ad	Vous avez appris {0} nouveaux mots aujourd'hui. La pratique les ancre
+7534e1e0	Retour à l'étang
+8391493b	Retour à la ferme

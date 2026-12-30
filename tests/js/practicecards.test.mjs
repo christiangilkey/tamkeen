@@ -132,3 +132,25 @@ test("Pick from a folder is the games' own setting, and new cards made meanwhile
   assert.match(f, /setBattlePicks\(game, \[\.\.\.battlePicks\(game\), ids\[0\]\]\)/);
   assert.match(f, /deck = KEEP \? \[\] : vocab/, "without the switch every word, as before");
 });
+test("the pond and the farm have the same end screen, on every visit, whatever was shown in a fight or in the other", () => {
+  forget();
+  const open = (place) => keepGoing({ words: () => words("a"), place });
+  assert.equal(open("").asks(), true);
+  const pond = open("fish"), farm = open("farm");
+  assert.equal(pond.asks(), true);
+  assert.equal(farm.asks(), true);
+  assert.equal(pond.asks(), false, "practice goes on without it");
+  pond.pick(["n1"]);
+  assert.equal(pond.asks(), true, "and again once the new cards are done");
+  assert.equal(farm.asks(), false, "the other game isn't asked again for it");
+  assert.equal(open("").asks(), false, "nor are the fights");
+  assert.equal(open("fish").asks(), true, "a new visit");
+});
+test("the pond and the farm stand still under the end screen, and Content leads back to them", () => {
+  const r = read("web/js/game/reviewplay.js"), back = read("web/js/game/fightback.js");
+  assert.match(read("web/js/game/fishing-ui.js"), /rp\.time\(now, busy/);
+  assert.match(read("web/js/game/farmpage.js"), /drawNow\(at\)/);
+  assert.match(r, /offerBack\(kind\)/);
+  for (const w of ["Back to the pond", "Back to the farm"]) assert.ok(back.includes(`t("${w}")`));
+  assert.match(read("web/js/game/fishing-ui.js"), /!canFish\(game, vocab\) && !feature\("practice_cards"\)/, "too few words for the pond's own questions is no dead end");
+});

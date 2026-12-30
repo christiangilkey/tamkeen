@@ -65,3 +65,5 @@ c5a041ec	{0}: {1} finora
 39f13ee9	Indietro di {0} giorni
 38350e8c	In linea
 b52d89ad	Oggi hai imparato {0} parole nuove. La pratica le fissa
+7534e1e0	Torna allo stagno
+8391493b	Torna alla fattoria

@@ -65,3 +65,5 @@ c5a041ec	{0}: {1} hasta ahora
 39f13ee9	{0} días por detrás
 38350e8c	Al día
 b52d89ad	Hoy aprendiste {0} palabras nuevas. La práctica las fija
+7534e1e0	Volver al estanque
+8391493b	Volver a la granja
