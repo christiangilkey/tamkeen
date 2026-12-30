@@ -2,6 +2,7 @@
 // habitat.js: the falling snow, and the snowman by the cottage. The snow lying on the ground is the map itself
 // (snowmap.js). Every picture is hand-drawn in Aseprite (game/art-src/festival/); the code only places them.
 
+import { steadyAt } from "./mufflewalk.js";
 import { calm } from "./daylight-ui.js";
 import { POSE } from "./muffles.js";
 import { snowOf } from "./snowmap.js";
@@ -153,20 +154,23 @@ const VILLAGER_HAT = "festival/muffle_santa_hat.png";
 export const villagerHat = (id, theme, img) => (theme && theme.christmas && HATTED.has(id) && PIECES.has(VILLAGER_HAT) ? img(VILLAGER_HAT) : null);
 
 /** The snowball fight on the open snow below the tavern (snowfight.js), once its ball is drawn (festival/snowball.png: the
- * ball, then its burst's frames, square, side by side). `k`: the Muffles' size here; `shadow`: the one under them;
+ * ball, then its burst's frames, square, side by side). `camX`: the window's left edge, unrounded; `k`: the Muffles' size here; `shadow`: the one under them;
  * `view`: the scene's left and right edge (nothing is drawn while the fight is out of sight). */
 const BALL = "festival/snowball.png";
-export function fightScene(out, { ctx, img, now, k, shadow, view }) {
+const fightPlaces = new Map(); // id -> where it was drawn last (mufflewalk.js steadyAt)
+export function fightScene(out, { ctx, img, now, k, shadow, view, camX = view[0] }) {
   if (!PIECES.has(BALL) || view[1] < 500 || view[0] > 680) return;
   const pic = img(BALL);
   if (!pic) return;
   const s = pic.height, bursts = Math.max(1, Math.floor(pic.width / s) - 1), still = calm();
   const { folk, ball, burst } = fightAt(now, still);
   for (const f of folk) {
+    if (!fightPlaces.has(f.id)) fightPlaces.set(f.id, {});
+    const on = steadyAt(fightPlaces.get(f.id), f.at.x, f.at.y, { x: camX, y: 0 }, f.pose === "walk"); // (still in the window while that glides)
+    if (f.pose === "walk") Object.assign(f, on);
     const strip = img(`muffle/${f.id}.png`);
     if (!strip) continue;
-    const step = Math.floor(now / 170) % 2;
-    const frame = f.pose === "walk" ? POSE.sideWalk[step] : f.pose === "windup" ? POSE.dance[1] : f.pose === "laugh" ? POSE.dance[0] : f.pose === "side" ? POSE.side : POSE.front;
+    const frame = f.pose === "walk" ? [POSE.sideWalk[0], POSE.side, POSE.sideWalk[1], POSE.side][Math.floor(f.gone / 4) % 4] : f.pose === "windup" ? POSE.dance[1] : f.pose === "laugh" ? POSE.dance[0] : f.pose === "side" ? POSE.side : POSE.front;
     out.push({ y: f.y, draw: () => {
       ctx.save();
       ctx.translate(f.x, f.y);

@@ -10,16 +10,23 @@
 /** `on` / `off`: px a second to begin walking, and to stand; `turn`: px the other way before it turns round, and the px over which its
  * heading is smoothed; `hold`: s a
  * Muffle keeps the way it went when it stops; `foot`: px walked for each picture of a four-picture step at a stroll, `run`: how
- * much longer that gets for each px a second. */
-export const GAIT = { on: 10, off: 4, turn: 6, hold: 0.35, foot: 5, run: 0.045 };
-/** Muffles with a walk of their own: muffle/<id>_walk.png, 40 x 40 frames in three rows (side, looking right; towards you; away),
- * as many in a row as the file is wide, one whole step (left foot, right foot) from first to last. The others have two walking
- * pictures in their strip (muffles.js POSE), shown with the standing one between them. */
-export const WALKS = new Set([]);
-export const walkFile = (id) => (WALKS.has(id) ? `muffle/${id}_walk.png` : null);
-const ROWS = { side: 0, front: 1, back: 2 }, OLD = { side: [4, 3, 5, 3], front: [1, 0, 2, 0], back: [7, 6, 8, 6] }, STAND = { side: 3, front: 0, back: 6 };
+ * much longer that gets for each px a second; `whole`, `more`: the same for the whole step of a walk with pictures of its own,
+ * whose shoes lift only a pixel: shorter steps; `breath`: ms for each picture of a breath. */
+export const GAIT = { on: 10, off: 4, turn: 6, hold: 0.35, foot: 5, run: 0.045, whole: 13, more: 0.2, breath: 260 };
+/** The Muffles drawn anew by PixelLab (switch "muffles_new", off until all 24 are there; packed by tools/pack_muffle.py):
+ * muffle/new/<id>.png, a strip like the old one, and muffle/new/<id>_walk.png, 40 x 40 frames in four rows: side (looking right),
+ * towards you, away, each one whole step (left foot, right foot) as many pictures long as the file is wide; then the breath of one
+ * who stands, 4 pictures. The others have two walking pictures in their strip (muffles.js POSE), shown with the standing one between. */
+export const WALKS = new Set(["lampkeeper", "villager1"]);
+const isNew = (id, fresh) => !!fresh && WALKS.has(id);
+export const stripFile = (id, fresh = false) => `muffle/${isNew(id, fresh) ? "new/" : ""}${id}.png`;
+export const walkFile = (id, fresh = false) => (isNew(id, fresh) ? `muffle/new/${id}_walk.png` : null);
+/** What a walk's file holds: {frames: in a step, breath: pictures of the breath}. None (or not loaded yet): the old strip's. */
+export const sheetOf = (img) => (img && img.width >= 40 ? { frames: Math.floor(img.width / 40), breath: img.height >= 160 ? 4 : 0 } : { frames: 0, breath: 0 });
+const ROWS = { side: 0, front: 1, back: 2 }, BREATH_ROW = 3, OLD = { side: [4, 3, 5, 3], front: [1, 0, 2, 0], back: [7, 6, 8, 6] }, STAND = { side: 3, front: 0, back: 6 };
 
-export const newGait = (look = 1) => ({ walking: false, v: 0, hx: look, hy: 0, look, back: 0, row: "front", step: 0, still: 9 });
+/** `own`: it has a walk of its own (sheetOf frames). */
+export const newGait = (look = 1) => ({ own: false, walking: false, v: 0, hx: look, hy: 0, look, back: 0, row: "front", step: 0, still: 9 });
 /** It went (dx, dy) px in `h` seconds. A leap (put somewhere else) is no walk. */
 export function gaitTick(g, dx, dy, h) {
   if (!(h > 0)) return g;
@@ -37,15 +44,16 @@ export function gaitTick(g, dx, dy, h) {
   if (!g.walking) { g.still += h; if (was) g.still = 0; return g; }
   const x = Math.abs(g.hx), y = Math.abs(g.hy), upDown = !was || g.row === "side" ? y > x * 1.6 : y > x * 1.1;
   g.row = upDown ? (g.hy < 0 ? "back" : "front") : "side";
-  g.step = (g.step + d / (4 * (GAIT.foot + GAIT.run * g.v))) % 1; // (a share of one whole step, whatever the number of pictures)
+  g.step = (g.step + d / (g.own ? GAIT.whole + GAIT.more * g.v : 4 * (GAIT.foot + GAIT.run * g.v))) % 1; // (a share of one whole step, whatever the number of pictures)
   return g;
 }
 /** The picture to show: {frame, dir (1 looks right), row, walk}. `frames`: pictures in a row of its own walk's file (0: the old
- * strip): then `row` is that file's row while it walks; -1: the frame is the old strip's. */
-export function gaitShown(g, frames = 0) {
+ * strip): then `row` is that file's row while it walks; -1: the frame is the strip's. `breath`: pictures of its breath there, `now` ms. */
+export function gaitShown(g, frames = 0, breath = 0, now = 0) {
   const dir = g.row === "side" ? g.look : 1;
   if (g.walking) return frames ? { frame: Math.floor(g.step * frames) % frames, row: ROWS[g.row], dir, walk: true } : { frame: OLD[g.row][Math.floor(g.step * 4) % 4], row: -1, dir, walk: true };
-  return g.still < GAIT.hold ? { frame: STAND[g.row], row: -1, dir, walk: false } : { frame: 0, row: -1, dir: 1, walk: false };
+  if (g.still < GAIT.hold) return { frame: STAND[g.row], row: -1, dir, walk: false };
+  return breath ? { frame: Math.floor(now / GAIT.breath) % breath, row: BREATH_ROW, dir: 1, walk: false } : { frame: 0, row: -1, dir: 1, walk: false };
 }
 
 /** Its place on the screen, in whole pixels of the ground's own grid. Both it and the window glide by parts of a pixel, and rounded

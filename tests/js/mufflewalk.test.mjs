@@ -4,7 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { GAIT, STROLL, WALKS, gaitShown, gaitTick, newGait, steadyAt, stroll } from "../../web/js/game/mufflewalk.js";
+import { GAIT, STROLL, WALKS, gaitShown, gaitTick, newGait, sheetOf, steadyAt, stripFile, stroll, walkFile } from "../../web/js/game/mufflewalk.js";
+import { PROTOTYPES } from "../../web/js/prototype.js";
+import { fightAt } from "../../web/js/game/snowfight.js";
 import { measure } from "../../tools/game_sim/muffle-steady.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url)), H = 1 / 60;
@@ -46,7 +48,13 @@ test("a walk of its own: as many pictures as the file is wide, every one shown, 
     const g = newGait(1), seen = new Set(); for (let i = 0; i < 200; i++) { gaitTick(g, 0.5, 0, H); const s = gaitShown(g, n); if (s.walk) { seen.add(s.frame); assert.equal(s.row, 0); } }
     assert.equal(seen.size, n);
   }
-  for (const id of WALKS) { const b = readFileSync(new URL(`../../web/game-art/muffle/${id}_walk.png`, import.meta.url)); assert.equal(b.readUInt32BE(20), 120); assert.equal(b.readUInt32BE(16) % 40, 0); }
+  for (const id of WALKS) { // (packed by tools/pack_muffle.py)
+    const size = (f) => { const b = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+    assert.deepEqual(size(walkFile(id, true)), [320, 160]); assert.deepEqual(size(stripFile(id, true)), size(stripFile(id)));
+    assert.deepEqual([walkFile(id), stripFile(id)], [null, `muffle/${id}.png`], "the switch off: the Muffles of today");
+  }
+  assert.equal(walkFile("nobody", true), null);
+  assert.equal(PROTOTYPES.muffles_new.released, WALKS.size >= 24, "on for everyone once all 24 are drawn");
 });
 
 test("in the window it moves by whole pixels and keeps its place; standing it is fixed to the ground", () => {
@@ -83,4 +91,30 @@ test("two behind you never read as one body: a body's room between them, walking
     for (const { list: [p, q] } of frames) { const o = Math.abs(p.rx - q.rx) < 22 && Math.abs(p.ry - q.ry) < 26; over += o; run = o ? run + 1 : 0; longest = Math.max(longest, run); }
     assert.ok(over / frames.length < 0.25 && longest < 90, `${kinds} at ${v}: ${Math.round((100 * over) / frames.length)}% of the time, ${longest} frames on end`); // (only as you walk back through them; before: 99%)
   }
+});
+
+test("standing, one drawn anew breathes: four pictures by turns; the old strip stands", () => {
+  const g = newGait(1), has = sheetOf({ width: 320, height: 160 }), at = (now) => gaitShown(g, has.frames, has.breath, now);
+  assert.deepEqual([0, 1, 2, 3, 4].map((i) => at(i * GAIT.breath).frame), [0, 1, 2, 3, 0]);
+  assert.equal(at(0).row, 3);
+  assert.deepEqual([gaitShown(g).frame, gaitShown(g).row, sheetOf(null).breath], [0, -1, 0]);
+});
+
+test("the snowball fight's children: a shuffle of a few px turns nobody round", () => {
+  for (let ms = 0; ms < 200000; ms += 50) {
+    const a = fightAt(ms).folk, b = fightAt(ms + 50).folk;
+    a.forEach((f, i) => { if (f.pose === "walk" && f.dir !== { child1: 1, child2: 1, basket: -1 }[f.id]) assert.ok(b[i].pose !== "walk" || b[i].dir === f.dir); });
+  }
+});
+
+test("the snowball children keep still in the window while it glides: no pixel to and fro", async () => {
+  const src = readFileSync(new URL("../../web/js/game/theme-ui.js", import.meta.url), "utf8");
+  assert.match(src, /steadyAt\(fightPlaces\.get\(f\.id\), f\.at\.x, f\.at\.y, \{ x: camX, y: 0 \}, f\.pose === "walk"\)/);
+  let shakes = 0; const p = {}; let last = null, was = null;
+  for (let i = 0; i < 1800; i++) {
+    const ms = i * 16.7, cam = 400 + 60 * Math.sin(ms / 900), f = fightAt(ms).folk[0], q = steadyAt(p, f.at.x, f.at.y, { x: cam, y: 0 }, f.pose === "walk"), x = (f.pose === "walk" ? q.x : f.x) - Math.round(cam);
+    if (was !== null && f.pose === "walk" && x !== was) { const d = Math.sign(x - was); if (last && last.d === -d && i - last.i <= 6) shakes++; last = { d, i }; }
+    was = x;
+  }
+  assert.ok(shakes <= 3, `${shakes} in 30 s`);
 });
