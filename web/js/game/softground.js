@@ -107,7 +107,7 @@ const ROCK = { red_cave_wall: "red_cave_wall", dungeon_wall: "cave_rock" }, REAL
 /** What stands behind a name of this file's own. */
 export const realOf = (id) => REAL[id] || id;
 /** Inside the lamp nothing is laid in tiles: its floor and its wall are one picture (softrooms.js lampOver). */
-const LAMP = new Set(["lamp_floor", "lamp_plate", "lamp_wall"]);
+const LAMP = new Set(["lamp_floor", "lamp_plate", "lamp_wall", "court_calm"]);
 /** A natural cave: Echo mines, the Crystal grotto, the cave arena, the boss rooms in them. */
 export const isCave = (map) => map.theme === "cave";
 
