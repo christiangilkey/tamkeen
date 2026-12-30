@@ -2887,8 +2887,9 @@ export function view(a) {
   if (a.chosen) v.adv.chosen = CM.view(); // (prototype adv_card_moments)
   if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
-    const w = a.finishing ? null : CB.target(a);
-    v.adv.finish = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)) } : null;
+    const w = CB.target(a);
+    v.adv.blows = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)) } : null; // (the marks at its bar, while a blow is on its way too)
+    v.adv.finish = a.finishing ? null : v.adv.blows;
     if (w) v.moves = v.moves.map((x) => (x.kind === "attack" ? { ...x, finish: true, ready: !v.quiz, why: v.quiz ? "busy" : null, left: 0, inRange: true } : x));
   }
   if (a.jumpOn) { // (prototype adv_jump: the button's state, the jumps left, the test spots)

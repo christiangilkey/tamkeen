@@ -101,11 +101,10 @@ test("free attacks stay free in that second; a finishing move's cards already an
   const need = c.inst.quiz.need;
   if (need > 1) {
     AB.cardAnswer(c, { remembered: true, ms: 3000 });
-    const got = c.inst.quiz.got;
-    AB.cardCancel(c);
+    assert.equal(c.inst.quiz, null);
     for (let i = 0; i < 40; i++) AB.step(c, 1 / 30);
     assert.ok(opened(press(c, s.move)));
-    assert.equal(c.inst.quiz.got, got);
+    assert.equal(c.inst.quiz.got, 1);
   }
   assert.ok(f);
 });

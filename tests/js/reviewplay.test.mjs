@@ -68,7 +68,7 @@ test("one answer: the reviewer records it through one shared step, the same dock
   assert.match(grade, /recordAnswer\(\{ cards, log, uid, rating, ms: cardWatch\.ms\(\), now: Date\.now\(\), today: dayNumber\(\) \}\)/);
   assert.match(grade, /send\(uid, entry\);\n {4}noteAnswer\(log\[uid\], day\);/, "sent and timed for the day's goal");
   assert.match(grade, /const earned = reward\(\{ type: "review", quiet: true, cleared, fresh: !before \}\);/, "the same XP and glow");
-  assert.match(grade, /const lucky = rollCard\(\{ correct: remembered, ms: Math\.max\(entry\[3\], tableWatch\.ms\(\)\) \+ carryMs, uid, due: !extras\.has\(uid\), extra: extras\.has\(uid\)(?:, even: evenLuck)? \}\);/, "the same roll");
+  assert.match(grade, /const lucky = rollCard\(\{ correct: remembered, ms: Math\.max\(entry\[3\] \+ carryMs, openFor\(\)\), uid, due: !extras\.has\(uid\), extra: extras\.has\(uid\)(?:, even: evenLuck)? \}\);/, "the same roll");
   assert.doesNotMatch(grade, /\bdock\b/, "no docked-only branch in an answer");
   assert.ok(grade.indexOf("onAnswer(") > grade.indexOf("rollCard("), "the game hears of it only after all that is done");
   assert.ok(grade.indexOf("onAnswer(") > grade.indexOf("reward("));
@@ -503,7 +503,7 @@ test("Keep playing on a phone is one height for every question: long text steps 
 
 test("Keep playing's compact box on the farm page: the field is fitted again to the room it gets (the owner, 2026-11-29)", () => {
   const js = src("js/game/reviewplay.js");
-  assert.match(js, /export async function dockReview\(\{ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null(?:, again = null)?(?:, evenLuck = false)?(?:, hold = null)?(?:, same = null)?(?:, look = "", moves = null)?(?:, say: sayLine = null)? \}\)/);
+  assert.match(js, /export async function dockReview\(\{ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null(?:, again = null)?(?:, evenLuck = false)?(?:, hold = null)?(?:, same = null)?(?:, look = "", moves = null)?(?:, say: sayLine = null)?(?:, count = null)? \}\)/);
   assert.equal(js.match(/if \(relaid\) requestAnimationFrame\(\(\) => \{ if \(!closed\) relaid\(\); \}\);/g).length, 2, "when practice starts and when it ends");
   assert.match(src("js/game/farmpage.js"), /relaid: \(\) => \{ if \(alive\) fit\(\); \},/);
   const css = src("css/review.css");
