@@ -4055,7 +4055,7 @@ export function runLiveBattle(setup, vocab) {
     // (all cards done: the picture above the card says that the fight waits; with others the shield's own sign is there)
     const waits = ALONE && !b.over && !!el.querySelector(".rp-dock .rv-panel:not([hidden]) > .rv-finish");
     if (waits) waited = true;
-    else if (waited && !(b.quiz && b.quiz.card) && !el.querySelector(":scope > .rp-dock")) { waited = false; windows.rest(now); w.still = true; } // (after so long away from the fight: a moment before anything on its way lands)
+    else if (waited && !(b.quiz && b.quiz.card) && !el.querySelector(":scope > .rp-dock:not(.lb-quiz)")) { waited = false; windows.rest(now); w.still = true; } // (after so long away from the fight: a moment before anything on its way lands)
     const says = !ALONE || b.over ? "" : waits ? t("Paused") : w.still && !w.open ? t("Ready") : "";
     if (says !== (sign ? sign.lastElementChild.textContent : "")) {
       if (sign) { sign.remove(); sign = null; }
