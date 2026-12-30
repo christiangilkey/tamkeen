@@ -11,7 +11,7 @@
 import { api, h, toast } from "../app.js";
 import { detectLanguage, setLang, studyLanguage } from "../languages.js";
 import { FOLK, knownKeys, lineFor, lineWords, poseOf, readLine } from "./muffles.js";
-import { gaitShown, gaitTick, newGait, steadyAt, stroll, walkFile } from "./mufflewalk.js";
+import { gaitShown, gaitTick, newGait, sheetOf, steadyAt, stripFile, stroll, walkFile } from "./mufflewalk.js";
 import { seenOf } from "../lexicon/seen.js";
 import { COUNTER_SPOT, HALL_DOOR_SPOT, HALL_WALK, hallBlocked, hallMap, tapHall } from "./hall.js";
 import { championOn, championScene, hideChampion, openChampion, placeChampion } from "./champion-ui.js";
@@ -1053,10 +1053,10 @@ export function habitat() {
     // The Muffles: at their stalls and doors, two walking about; drawn at the creature's outdoor size, bobbing a little
     // (each picture is a strip of frames, muffles.js POSE: busy at something, walking side on, away or towards you)
     for (const f of folkHere()) {
-      const img = yimg(`muffle/${f.id}.png`);
+      const fresh = feature("muffles_new"), img = yimg(stripFile(f.id, fresh));
       if (!img) continue;
-      const file = f.act ? null : walkFile(f.id), own = file ? yimg(file) : null; // (a walk of its own, more pictures: mufflewalk.js)
-      const pose = f.act || !f.walk ? poseOf(f, now) : gaitShown(f.gait, own ? Math.max(1, Math.floor(own.width / 40)) : 0), walks = !f.act && f.gait.walking;
+      const file = f.act ? null : walkFile(f.id, fresh), own = file ? yimg(file) : null, has = sheetOf(own); // (a walk of its own, more pictures: mufflewalk.js)
+      const pose = f.act || (!f.walk && !own) ? poseOf(f, now) : gaitShown(f.gait, has.frames, has.breath, now + f.phase * 1000), walks = !f.act && f.gait.walking;
       const frame = img.width >= 80 ? pose.frame : 0, pic = pose.row >= 0 ? own : img, down = pose.row > 0 ? pose.row * 40 : 0;
       const sit = f.act === "eat", hat = villagerHat(f.id, themeNow(), yimg); // (a Santa hat on some, at Christmas)
       out.push({ y: f.y, draw: () => {
@@ -1066,9 +1066,10 @@ export function habitat() {
         ctx.translate(at.x, at.y);
         ctx.scale(k * pose.dir * (f.act || f.walk ? 1 : f.dir), k);
         if (art.shadow_m && !sit) ctx.drawImage(art.shadow_m, -Math.round(art.shadow_m.width / 2), -Math.floor(art.shadow_m.height / 2));
-        const bob = f.act || walks ? 0 : Math.floor(now / 520 + f.phase) % 2; // (standing: a little breath; the frames move by themselves)
+        f.gait.own = has.frames > 0;
+        const bob = f.act || walks || pose.row >= 0 ? 0 : Math.floor(now / 520 + f.phase) % 2; // (standing: a little breath; the frames move by themselves)
         ctx.drawImage(pic, frame * 40, down, 40, 40, -20, -37 - bob, 40, 40);
-        if (hat && pic === img) ctx.drawImage(hat, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
+        if (hat) ctx.drawImage(hat, (pose.row >= 0 ? [3, 0, 6, 0][pose.row] : frame) * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
         ctx.restore();
       } });
       const festNote = f.id === FEST_HOST.id && festOn() && !festivalOrder(game).done; // (the festival's order, at its table)
@@ -1101,7 +1102,7 @@ export function habitat() {
       }
     }
     if (intro && inYard()) intro.scene(out, { ctx, now, img: yimg, k: creatureScale(), shadow: art.shadow_m, pet: { x: isEgg() ? YARD_EGG.x : pet.x, head: pet.head || feetNow() - 30 } }); // (the knock's scene)
-    if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()), only: homePic() ? (p) => p.x > (COTTAGE.x0 + COTTAGE.w) * TILE : null }); fightScene(out, { ctx, img: yimg, now, k: creatureScale(), shadow: art.shadow_m, view: [cam(), cam() + W] }); } // (the snowman by the cottage; the windows lit)
+    if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()), only: homePic() ? (p) => p.x > (COTTAGE.x0 + COTTAGE.w) * TILE : null }); fightScene(out, { ctx, img: yimg, now, k: creatureScale(), shadow: art.shadow_m, view: [cam(), cam() + W], camX }); } // (the snowman by the cottage; the windows lit)
     if (inYard() && treeUp(themeNow())) treeScene(out, { ctx, img: yimg, now }); // (the square's Christmas tree)
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)

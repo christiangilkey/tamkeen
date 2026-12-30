@@ -12,3 +12,4 @@ b6add0b9	Rispondi a una carta per spezzare i sigilli.
 582a7adb	La bancarella: rispondi a una carta
 8fdbe743	Rispondi a una carta per ridare le parole.
 2404c4bd	Nessun nemico in vista
+6574c4f3	Uscita

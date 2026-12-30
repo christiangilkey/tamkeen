@@ -32,7 +32,7 @@ export function throwOf(n) {
   return { by, at: by === 2 ? (hash(n, 32) < 0.5 ? 0 : 1) : 2, hit: hash(n, 33) < 0.55 };
 }
 
-/** The whole fight at `ms`: folk [{id, x, y, pose, dir, dy, squash, hand}] (`pose`: stand, side, walk, windup, laugh;
+/** The whole fight at `ms`: folk [{id, x, y, pose, gone (px of its shuffle so far), at (its place unrounded), dir, dy, squash, hand}] (`pose`: stand, side, walk, windup, laugh;
  * `dy` px up; `squash` ducking; `hand`: a ball held), ball {x, y, up} or null (`up`: above the ground at y), burst
  * {x, y, up, k} or null (k 0 to 1). `still` (reduce motion): they stand facing each other, nothing thrown. */
 export function fightAt(ms, still = false) {
@@ -40,8 +40,8 @@ export function fightAt(ms, still = false) {
   const folk = FIGHTERS.map((f, i) => {
     const a = spot(i, still ? 0 : n), b = spot(i, still ? 0 : n + 1), k = still ? 0 : glide((t - THROW.laugh) / (THROW.round - THROW.laugh));
     const walking = k > 0 && k < 1 && (a.x !== b.x || a.y !== b.y);
-    const dir = walking && a.x !== b.x ? Math.sign(b.x - a.x) : f.side;
-    return { id: f.id, x: Math.round(a.x + (b.x - a.x) * k), y: Math.round(a.y + (b.y - a.y) * k), pose: walking ? "walk" : now || still ? "side" : "stand", dir, dy: 0, squash: false, hand: false };
+    const far = Math.abs(b.x - a.x), dir = walking && far >= 6 ? Math.sign(b.x - a.x) : f.side; // (a shuffle of a few px is no reason to turn round)
+    return { id: f.id, x: Math.round(a.x + (b.x - a.x) * k), y: Math.round(a.y + (b.y - a.y) * k), gone: Math.hypot(b.x - a.x, b.y - a.y) * k, at: { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }, pose: walking ? "walk" : now || still ? "side" : "stand", dir, dy: 0, squash: false, hand: false };
   });
   let ball = null, burst = null;
   if (now) {

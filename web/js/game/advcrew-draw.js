@@ -3,7 +3,7 @@
 // Muffle's strip (game-art/muffle/<art>.png, 40 x 40 frames) with its tool drawn here by code, and the cage, the mound
 // and the tapping are code too. When a kind has its own strip, its row in advcrew.js KINDS names it and its tool goes.
 import { isCrew, KINDS } from "./advcrew.js";
-import { gaitShown, steadyAt, walkFile } from "./mufflewalk.js";
+import { gaitShown, sheetOf, steadyAt, stripFile, walkFile } from "./mufflewalk.js";
 import { drawTell, wobbleOf, FAR } from "./advworldtells.js";
 
 const INK = "#2e222f", GOLD = "#f9c22b", PALE = "#fbff86", TEAL = "#30e1b9", WOOD = "#9e4539", BLADE = "#e6904e", BLADE_HI = "#fbb954",
@@ -14,8 +14,9 @@ const SIZE = 40, FOOT = 38; // (a strip's frame, and the row its boots stand on)
 const FRONT = 0, SIDE = 3, SIT = 9;
 const tapAt = (t, now) => (now / 1100 + t.id * 0.37) % 1; // (a buried one: tap, tap, and a rest)
 
-export function crewDrawer({ ctx, want }) {
-  const strip = (kind) => want(`muffle/${KINDS[kind].art}.png`);
+/** `fresh`: the Muffles drawn anew (mufflewalk.js WALKS). */
+export function crewDrawer({ ctx, want, fresh = false }) {
+  const strip = (kind) => want(stripFile(KINDS[kind].art, fresh));
   const shadow = (x, y, rx) => { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(x + 1, y + 1, rx, 3, 0, 0, Math.PI * 2); ctx.fill(); };
   /** One frame, its feet at x, y; only its top `rows` when given (one in the ground up to there). */
   function frame(kind, i, x, y, dir = 1, rows = SIZE, own = null, row = 0) {
@@ -97,7 +98,8 @@ export function crewDrawer({ ctx, want }) {
     if (o.dim) ctx.globalAlpha = 0.4; // (on a danger mark: the mark shows through)
     shadow(x, y, 9);
     if (o.winded) { frame(o.kind, SIT, x, y + 2, o.face); ctx.restore(); dizzy(x, y - 34, now); return; }
-    const file = walkFile(KINDS[o.kind].art), own = file ? want(file) : null, s = gaitShown(o.gait, own ? Math.max(1, Math.floor(own.width / SIZE)) : 0);
+    const file = walkFile(KINDS[o.kind].art, fresh), own = file ? want(file) : null, has = sheetOf(own), s = gaitShown(o.gait, has.frames, has.breath, now);
+    o.gait.own = has.frames > 0;
     const look = o.act !== null ? o.face : o.gait.look;
     ctx.translate(0, -Math.round(o.hop));
     if (o.act !== null) frame(o.kind, SIDE, x, y, o.face); else frame(o.kind, s.frame, x, y, s.dir, SIZE, s.row < 0 ? null : own, Math.max(0, s.row)); // (the side frames look right)
