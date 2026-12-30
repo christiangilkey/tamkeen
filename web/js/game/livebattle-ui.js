@@ -4273,6 +4273,7 @@ export function runLiveBattle(setup, vocab) {
   function frameNow(now) {
     if (!el.isConnected) { close(); return; } // its screen was taken away without closing it (another battle opened): stop
     if (now - lastTs < FRAME_MIN_MS) return; // (60 a second at most: lighting.js)
+    if (SHOWS && SHOWS.laying()) return; // (a card is laid or cleared in this one: its work, and `fit` draws the picture in its new size after it)
     drew();
     lastTs = now;
     readWindows(now);
@@ -4325,7 +4326,7 @@ export function runLiveBattle(setup, vocab) {
     paintHud();
     if (DRAG && !DRAG.on() && el.dataset.stone === "fight" && !b.quiz && v.time > 15) teachOnce(el);
     if (stone) stone.tick(now, v);
-    if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (w.style.fontSize !== "0.6em" && w.scrollWidth > w.clientWidth) fitOne(w); } // (the pixel font can come in after the last measure: a name is never left cut with …)
+    if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (w.style.fontSize !== "0.6em" && w.scrollWidth > w.clientWidth) { fitted.delete(w); fitOne(w); } } // (the pixel font can come in after the last measure: a name is never left cut with …)
     paintExtra();
     if (cards) cards.place();
   }

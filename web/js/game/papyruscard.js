@@ -183,7 +183,8 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
     if (wake) wake();
   };
   /** In the next frame (a heavy step kept out of this one); at once where there are no frames. */
-  const soon = (fn) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(fn) : fn());
+  let heavy = 0; // (how many such steps the next frame has: the battle's own picture stands still for it, livebattle-ui.js frameNow)
+  const soon = (fn) => { if (typeof requestAnimationFrame !== "function") { fn(); return; } heavy++; requestAnimationFrame(() => { heavy--; fn(); }); };
   let coming = null; // the card that is laid in the next frame
   let offPad = null;
   const listen = (on) => {
@@ -423,6 +424,8 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
     /** The word card isn't there yet (cards_morph): a press only skips to it. */
     waits: () => !!coming || (!!morph && morph.waits()),
     leaving: () => back >= 0,
+    /** This frame lays the table or clears it: that is its work, and the battle's picture is drawn again with its new size. */
+    laying: () => heavy > 0,
     /** Cancelled: both cards go back into the button. */
     async back() {
       if (back >= 0 || marked) return;
