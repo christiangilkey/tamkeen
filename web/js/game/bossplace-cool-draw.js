@@ -4,7 +4,7 @@
 import { calm as still } from "./daylight-ui.js";
 import { COOL, coolsAt } from "./bossplace-cool.js";
 
-const T = 16, B = 2, N = T / B, FILE = "battle/surface/cooled_crust.png", R = Math.round;
+const T = 16, B = 2, EDGE = 8,  FILE = "battle/surface/cooled_crust.png", R = Math.round; // (`EDGE`: the lava's glowing shore lies up to so many px beyond its tiles)
 export const coolFiles = () => [FILE];
 const roll = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263 + 11, 1274126177); h ^= h >>> 13; return ((Math.imul(h, 1103515245) >>> 8) & 1023) / 1023; };
 /** Soft hills of chance, 12 px wide, so that the edge runs in tongues and not in dust. */
@@ -15,11 +15,14 @@ function hills(x, y) {
 let kept = null; // {key, c, d, x0, y0, bits, dark, hard}
 function cover(hot, from) {
   const key = `${hot.length}|${hot[0]}|${R(from.x)}|${R(from.y)}`; if (kept && kept.key === key) return kept;
-  const xs = hot.map((q) => q[0]), ys = hot.map((q) => q[1]), x0 = Math.min(...xs) * T, y0 = Math.min(...ys) * T, c = document.createElement("canvas");
-  c.width = (Math.max(...xs) + 1) * T - x0; c.height = (Math.max(...ys) + 1) * T - y0;
-  const far = (x, y) => Math.hypot(x - from.x, y - from.y), ds = hot.map(([x, y]) => far(x * T + 8, y * T + 8)), lo = Math.min(...ds), hi = Math.max(...ds), n = hot.length * N * N, at = new Float32Array(n), px = new Uint16Array(n), py = new Uint16Array(n);
+  const xs = hot.map((q) => q[0]), ys = hot.map((q) => q[1]), x0 = Math.min(...xs) * T - EDGE, y0 = Math.min(...ys) * T - EDGE, c = document.createElement("canvas");
+  c.width = (Math.max(...xs) + 1) * T + EDGE - x0; c.height = (Math.max(...ys) + 1) * T + EDGE - y0;
+  const far = (x, y) => Math.hypot(x - from.x, y - from.y), ds = hot.map(([x, y]) => far(x * T + 8, y * T + 8)), lo = Math.min(...ds), hi = Math.max(...ds), wide = c.width / B, is = new Uint8Array(wide * (c.height / B));
+  for (const [tx, ty] of hot) for (let y = ty * T - EDGE; y < ty * T + T + EDGE; y += B) for (let x = tx * T - EDGE; x < tx * T + T + EDGE; x += B) if (Math.hypot(Math.max(tx * T - x - B, 0, x - tx * T - T), Math.max(ty * T - y - B, 0, y - ty * T - T)) < EDGE - 1) is[((y - y0) / B) * wide + (x - x0) / B] = 1;
+  let n = 0; for (const q of is) n += q;
+  const at = new Float32Array(n), px = new Uint16Array(n), py = new Uint16Array(n);
   let k = 0;
-  for (const [tx, ty] of hot) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++, k++) { const x = tx * T + i * B, y = ty * T + j * B; at[k] = coolsAt(far(x, y), lo, hi) + COOL.spread * (0.8 * hills(x, y) + 0.2 * roll(x, y)); px[k] = x - x0; py[k] = y - y0; }
+  for (let q = 0; q < is.length; q++) if (is[q]) { const x = x0 + (q % wide) * B, y = y0 + Math.floor(q / wide) * B; at[k] = coolsAt(far(x, y), lo, hi) + COOL.spread * (0.8 * hills(x, y) + 0.2 * roll(x, y)); px[k] = x - x0; py[k] = y - y0; k++; }
   const order = Uint32Array.from({ length: n }, (_, i) => i).sort((p, q) => at[p] - at[q]);
   return (kept = { key, c, d: c.getContext("2d"), x0, y0, at, px, py, order, n, dark: 0, hard: 0 });
 }

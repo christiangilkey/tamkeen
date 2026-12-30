@@ -1254,7 +1254,7 @@ function walksOut(a, h, events, api) {
 const AFTER_S = 1;
 /** Where the arrow at the picture's edge points while a way in stands open: "none" (hidden), a spot, or null (as ever). */
 function arrowOf(a) {
-  const p = a.place; if (p.state === "won" && p.stair && p.stair.st === "up") return { x: p.stair.x, y: p.stair.y - 24 }; // (the way out out of sight)
+  const p = a.place; if (p.state === "won" && p.stair && p.stair.st === "up") return ICE.stepOf(p.stair, me(a)) >= 0 ? "none" : { x: p.stair.x, y: p.stair.y - 24 }; // (the way out out of sight)
   if (p.crossed || p.state !== "open") return null;
   if (p.walks) { if (!p.ready || p.stoodAt) return "none"; return p.nearIt ? { x: isleAt(p).x, y: isleAt(p).y } : null; }
   return !a.walkIn ? null : p.ready ? { x: p.mouth.x, y: p.mouth.y } : "none";

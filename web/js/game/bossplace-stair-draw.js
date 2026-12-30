@@ -41,7 +41,7 @@ export function drawStairs(g, s, now, want, adv = null) {
     const full = hole.width, w = R(full * open), H = hole.height, h = R(H * (0.4 + 0.6 * open)), sx = R((full - w) / 2), sy = H - h, hy = R(s.top) - H;
     g.drawImage(hole, sx, sy, w, h, x - full / 2 + sx, hy + sy, w, h);
   }
-  if (day > 0) shaft(g, s, x, day, L);
+  if (day > 0 && !L.sky) shaft(g, s, x, day, L);
   if (A.flight) flight(g, s, x, t, pic(A.flight), A.foot);
   // the steps, from the back of the picture to its front: each comes up from under its own lower edge
   for (let k = A.flight ? -1 : s.n - 1; k >= 0; k--) {
@@ -55,8 +55,9 @@ export function drawStairs(g, s, now, want, adv = null) {
   const heap = !A.flight && pic(A.foot), hu = clamp((t - RISES.first) / 0.25);
   if (heap && hu > 0) { const h = Math.max(1, R(24 * hu)); g.drawImage(heap, 0, 0, W, h, x - W / 2, s.y, W, h); }
   if (day > 0) {
+    g.save(); if (L.sky) { g.beginPath(); g.rect(x - 400, s.top, 800, 800); g.clip(); }
     g.globalAlpha = fade * 0.4; shaft(g, s, x, day, L); g.globalAlpha = fade; // (and a little of it over the steps)
-    warm(g, s, x, day, now, calm, L);
+    warm(g, s, x, day, now, calm, L); g.restore();
     if (adv) { adv.glows = [{ x, y: s.top - 16, r: 120, k: 1.5 * day * fade, rgb: L.glow }]; for (let y = s.top + 40; y <= s.y + 8; y += 40) adv.glows.push({ x, y, r: 92, k: 1.1 * day * fade, rgb: L.glow }); } // (its own light in the dark cave)
   }
   if (!calm) {
