@@ -258,7 +258,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
   a.redGround = !!info.redGround; // (its floor is red and orange: marks, loose letters and red foes are drawn with pale edges there, view().adv.redGround)
   a.pace = (info.pace > 0 ? info.pace : 1) * (a.finish ? CB.FIN.spawn : 1); // (prototype adv_finishers: foes come faster, each one is a card) (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
-  a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
+  a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || A.FIND_CARDS)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
   if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")) && !(flightsOf(a) && SW.inKeep(a.floors.flights, Math.floor(x / battlemap.TILE), Math.floor(y / battlemap.TILE))), joined: (p, q) => joined(a, p, q.x, q.y, (x, y) => ground.canStand(shared, x, y, walker("grove"))), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
@@ -2413,16 +2413,16 @@ export function nearThing(a) {
   a.nearKeep = best ? best.id : null;
   const cleared = a.phase === "cleared" && a.sealedShown && !a.roadsUp && !a.endAt; // (only the sealed door stands: walk on from anywhere else)
   if (!best) return cleared ? { thing: 0, kind: "walkon", letters: 0, cards: 0, can: true, why: null } : null;
-  if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: best.need - best.got, can: true, why: null };
+  if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null };
   if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
     title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
   if (PL.isOurs(best) || (best.way && best.awake)) return a.endAt ? null : PL.nearOf(a, best);
-  if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items), a.finish ? CB.FIN : null) })) }; // (openWare)
+  if (best.kind === "stall") return a.endAt ? null : { thing: best.id, kind: "stall", ...(best.mat ? { mat: true } : {}), letters: 0, cards: 0, can: true, why: null, wares: best.wares.map((w) => ({ ...w, ...SHOP.priceOf(w, fog(a), IT.costMult(a.run.items)) })) }; // (openWare)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
   if (CW.isCrew(best)) return CW.offer(best);
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
-    const price = CH.priceOf(best, fog(a), IT.costMult(a.run.items), a.finish ? CB.FIN : null), letters = price.letters;
+    const price = CH.priceOf(best, fog(a), IT.costMult(a.run.items)), letters = price.letters;
     // (prototype adv_progress, the owner 2026-12-23: a thing left before its last card keeps the cards answered, closeSeal;
     // what it asks now is the rest, never fewer than one. `of`: its whole price, `kept`: the cards already in it)
     const kept = a.keepCards ? Math.min(price.cards - 1, Math.max(0, Math.floor(best.kept) || 0)) : 0, cards = price.cards - kept;
@@ -2430,7 +2430,7 @@ export function nearThing(a) {
     return { thing: best.id, kind: best.kind, ...(best.look ? { look: best.look } : {}), letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
              ...(kept ? { kept, of: price.cards } : {}) };
   }
-  return { thing: best.id, kind: "waystone", letters: 0, cards: best.need - best.got, can: true, why: null };
+  return { thing: best.id, kind: "waystone", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null };
 }
 /** The real cards open for a satchel or the Waystone: the shield goes up and the clock stops. */
 export function openSeal(a, thingId) {

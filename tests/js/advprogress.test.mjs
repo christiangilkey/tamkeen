@@ -46,8 +46,13 @@ let clock = Date.now() + 60000;
 const card = (a, ans = { remembered: true }) => AB.sealAnswer(a, ans, (clock += 9000));
 
 // every thing in a run that takes real cards, and how many: the pop-up shows each of them
+// (Every find asks one card since 2026-12-29. The pop-up's counting, and a thing keeping the cards answered, are for things
+// of several cards, so they are tried here with the counts chests had before: the rows are put back to them.)
+const MANY = 10;
+for (const kind of ["satchel", "cloaked", "big", "cart"]) CH.CHEST_KINDS[kind].cards = MANY;
+CH.CHEST_KINDS.vault.cards = 15; CH.CHEST_KINDS.shrine.cards = 3;
 const CHESTS = [
-  ["satchel", A.SATCHEL_CARDS, {}], ["cloaked", A.SATCHEL_CARDS, { found: true }], ["big", A.SATCHEL_CARDS, {}], ["cart", A.SATCHEL_CARDS, { cart: "small" }],
+  ["satchel", MANY, {}], ["cloaked", MANY, { found: true }], ["big", MANY, {}], ["cart", MANY, { cart: "small" }],
   ["vault", 15, {}], ["shrine", 3, {}], ["stone", 1, {}], ["lantern", 1, {}], ["capsule", 1, {}], ["altar", 1, {}], ["cracked_jar", 1, {}],
 ];
 
@@ -134,7 +139,7 @@ test("each answer ticks it, the same for either answer; the last one says done, 
     let prev = null;
     const look = () => { const task = P.taskOf(a); const fx = P.change(prev, task); seen.push([fx, task && task.got, task && task.left, task && P.countOf(task)]); prev = task; };
     look();
-    for (let k = 1; k <= A.SATCHEL_CARDS; k++) { card(a, ans(k)); look(); }
+    for (let k = 1; k <= MANY; k++) { card(a, ans(k)); look(); }
     AB.closeSeal(a);
     look();
     look();
@@ -166,7 +171,7 @@ test("an answer too quick to count, or one taken back, doesn't tick; a practice 
   assert.equal(step({ remembered: false, again: true }, 9000), "done");
 });
 
-test("the Waystone: 10 cards, and it keeps the ones answered when the cards close early", () => {
+test("the Waystone: 5 cards, and it keeps the ones answered when the cards close early", () => {
   const a = newArea(15);
   const way = atWaystone(a);
   assert.equal(AB.openSeal(a, way.id).ok, true);
@@ -174,22 +179,22 @@ test("the Waystone: 10 cards, and it keeps the ones answered when the cards clos
   assert.equal(P.titleOf(P.taskOf(a)), "Waking the Waystone");
   for (let k = 0; k < 3; k++) card(a, { remembered: k === 1 });
   const before = P.taskOf(a);
-  assert.deepEqual([before.got, before.left], [3, 7]);
+  assert.deepEqual([before.got, before.left], [3, 2]);
   AB.closeSeal(a); // (closed early)
   assert.equal(P.taskOf(a), null);
   assert.equal(P.change(before, null), "cancel", "closed early: gone at once");
   AB.openSeal(a, way.id);
   const again = P.taskOf(a);
-  assert.deepEqual([again.got, again.need, again.left, again.done], [3, 10, 7, false], "back at it: the three still count");
+  assert.deepEqual([again.got, again.need, again.left, again.done], [3, 5, 2, false], "back at it: the three still count");
   assert.equal(P.change(null, again), "open");
-  assert.equal(P.countOf(again), "7 more cards");
-  for (let k = 0; k < 6; k++) card(a);
+  assert.equal(P.countOf(again), "2 more cards");
+  for (let k = 0; k < 1; k++) card(a);
   assert.equal(P.taskOf(a).left, 1);
   assert.equal(P.countOf(P.taskOf(a)), "1 more card");
   const ev = card(a);
   assert.ok(ev.some((e) => e.kind === "waystone"), "the Waystone wakes");
   const last = P.taskOf(a);
-  assert.deepEqual([last.got, last.left, last.done], [10, 0, true]);
+  assert.deepEqual([last.got, last.left, last.done], [5, 0, true]);
   assert.equal(P.doneOf(last), "The Waystone is awake.");
   assert.equal(P.spoken(last), "The Waystone is awake.");
 });

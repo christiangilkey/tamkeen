@@ -56,7 +56,7 @@ export function shieldLine(near) {
     case "altar": return t("The shield is up: answer a card at the Fog altar.");
     case "cracked_jar": return t("The shield is up: answer a card to open the cracked jar.");
     case "sealed": return near.cards === 1 ? t("The shield is up: answer a card to break the seals.") : t("The shield is up: answer {0} cards to break the seals.", near.cards);
-    case "stall": return t("Answer {0} cards, and it is yours.", near.cards);
+    case "stall": return near.cards === 1 ? t("Answer a card, and it is yours.") : t("Answer {0} cards, and it is yours.", near.cards);
     default: return near.cards === 1 ? t("The shield is up: answer a card to open the satchel.") : t("The shield is up: answer {0} cards to open the satchel.", near.cards);
   }
 }
@@ -65,18 +65,18 @@ export function progress(kind, got, need) {
   if (kind === "crew") return CWUI.progress(kind, got, need);
   if (got === null) {
     switch (kind) {
-      case "big": return t("Big chest: answer {0} cards", need);
-      case "vault": return t("Vault: answer {0} cards", need);
+      case "big": return need === 1 ? t("Big chest: answer a card") : t("Big chest: answer {0} cards", need);
+      case "vault": return need === 1 ? t("Vault: answer a card") : t("Vault: answer {0} cards", need);
       case "cart": return need === 1 ? t("Muffle cart: answer a card") : t("Muffle cart: answer {0} cards", need);
       case "cloaked": return need === 1 ? t("Cloaked chest: answer a card") : t("Cloaked chest: answer {0} cards", need);
-      case "shrine": return t("Word shrine: answer {0} cards", need);
+      case "shrine": return need === 1 ? t("Word shrine: answer a card") : t("Word shrine: answer {0} cards", need);
       case "stone": return t("Word stone: answer a card");
       case "lantern": return t("Lantern: answer a card");
       case "capsule": return t("Letter capsule: answer a card");
       case "altar": return t("Fog altar: answer a card");
       case "cracked_jar": return t("Cracked jar: answer a card");
-      case "sealed": return t("Answer {0} cards to break the seals.", need);
-      case "stall": return t("The stall: answer {0} cards", need);
+      case "sealed": return need === 1 ? t("Answer a card to break the seals.") : t("Answer {0} cards to break the seals.", need);
+      case "stall": return need === 1 ? t("The stall: answer a card") : t("The stall: answer {0} cards", need);
       default: return need === 1 ? t("Satchel: answer a card") : t("Satchel: answer {0} cards", need);
     }
   }

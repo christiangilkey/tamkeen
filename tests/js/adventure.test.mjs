@@ -76,7 +76,7 @@ test("a run: foes roam and fight, letters drop, a satchel opens with letters and
   Object.assign(m, { x: sat.x, y: sat.y });
   assert.equal(AB.openSeal(a, sat.id).ok, true);
   assert.equal(AB.view(a).adv.shield, true, "the shield is up while the cards are open");
-  let ev = []; // (SATCHEL_CARDS cards: 10 since the owner's 2026-12-13 "chest should take 10 cards to open")
+  let ev = []; // (SATCHEL_CARDS: 1 since 2026-12-29)
   for (let k = 1; k <= A.SATCHEL_CARDS; k++) ev = AB.sealAnswer(a, { remembered: true }, Date.now() + 5000 + 3000 * k);
   assert.ok(ev.some((e) => e.kind === "satchel") && ev.some((e) => e.kind === "item"));
   assert.ok(a.run.letters < 999);

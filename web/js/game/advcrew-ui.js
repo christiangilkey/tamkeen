@@ -10,7 +10,7 @@ const nameOf = (who) => (KINDS[who] ? KINDS[who].name : "");
 export const guardedText = () => t("Beat its guards first");
 export const buttonText = (near) => (near.cards === 1 ? t("Help {0} remember · 1 card", nameOf(near.who)) : t("Help {0} remember · {1} cards", nameOf(near.who), near.cards));
 export const shieldLine = (near) => t("The shield is up: each card you answer gives {0} a word back.", nameOf(near.who));
-export const progress = (kind, got, need) => (got === null ? t("Answer {0} cards to give the words back.", need) : t("{0} of {1} words are back", got, need));
+export const progress = (kind, got, need) => (got === null ? (need === 1 ? t("Answer a card to give the words back.") : t("Answer {0} cards to give the words back.", need)) : t("{0} of {1} words are back", got, need));
 
 /** What walking with this one means, in a line. */
 export const joinLine = (who) => ({
