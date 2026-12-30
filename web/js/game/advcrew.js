@@ -87,8 +87,9 @@ export function begin(a, seed, api) {
   for (let k = 0; k < 4; k++) a.rand();
   try {
     const free = CREW_IDS.filter((id) => !run.crew.includes(id) && !run.crewHome.includes(id));
-    const ways = ["cage", "buried"].filter((w) => a.rand() < CREW.chance[w]);
-    if (!ways.length && !(run.cleared > 0) && !run.crew.length) ways.push(a.rand() < 0.5 ? "cage" : "buried"); // (the first area: always one to find)
+    let ways = ["cage", "buried"].filter((w) => a.rand() < CREW.chance[w]);
+    if (a.peaceful) ways = ways.filter((w) => w !== "cage"); // (prototype hidden_foes)
+    if (!a.peaceful && !ways.length && !(run.cleared > 0) && !run.crew.length) ways.push(a.rand() < 0.5 ? "cage" : "buried"); // (the first area: always one to find)
     for (const way of ways) {
       if (!free.length) break;
       const at = api.area.spotAt({ min: 300, quiet: true, apart: 170 }) || api.area.spotAt({ min: 180, quiet: true, apart: 110 });

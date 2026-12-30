@@ -55,6 +55,8 @@
 .live-wrap.stone.stone.stone :is(.st-say, .adv-act, .adv-hud) { font-variant-ligatures: none; }
 .live-wrap.stone.stone.stone .st-say.slim { font-family: var(--ui-font); letter-spacing: -.01em; }
 .live-wrap.stone.stone.stone .st-say .adv-i { display: inline-block; width: 12px; height: 12px; margin-inline-end: var(--s-4); vertical-align: -2px; background-repeat: no-repeat; }
+.live-wrap.stone.stone.stone .st-say.has-icon { display: flex; align-items: center; justify-content: center; gap: var(--s-8); text-align: start; }
+.live-wrap.stone.stone.stone .st-say.has-icon > img.st-ico { flex: none; width: calc(16 * var(--art)); height: calc(16 * var(--art)); margin-block: calc(0px - var(--s-4)); object-fit: contain; image-rendering: pixelated; }
 .live-wrap.stone.stone.stone .st-say.at-vine { left: var(--frieze-x); bottom: calc(100% - var(--frieze-y) - var(--frieze-h)); width: var(--frieze-w); min-height: var(--frieze-h); }
 .live-wrap.stone.stone.stone .st-say.at-foot { bottom: calc(100% - var(--pic-y) - var(--pic-h) + var(--s-8)); translate: -50% 0; width: max-content; min-height: 44px; }
 /* the ground's own tablet: only where the ground does something, its name for two seconds, then its colour alone */

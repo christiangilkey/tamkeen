@@ -23370,6 +23370,16 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "8cd30bba",
+  "k": "A quiet place. Nobody attacks you here.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "24a94deb",
+  "k": "The Lost Steps are quiet again.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "950c2915",
   "k": "The Waystone is awake.",
   "f": "web/js/game/adventure-ui.js"
@@ -23487,6 +23497,16 @@
  {
   "id": "474c9ec1",
   "k": "Waystone {0}/{1}",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "001884b8",
+  "k": "{0} left",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "ddd305b1",
+  "k": "Way on is open",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -50617,11 +50637,6 @@
  {
   "id": "fcd76105",
   "k": "Again",
-  "f": "web/js/pages/review.js"
- },
- {
-  "id": "001884b8",
-  "k": "{0} left",
   "f": "web/js/pages/review.js"
  },
  {

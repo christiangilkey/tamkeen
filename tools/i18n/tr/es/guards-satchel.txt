@@ -13,3 +13,6 @@ b6add0b9	Responde una tarjeta para romper los sellos.
 8fdbe743	Responde una tarjeta para devolver las palabras.
 2404c4bd	Ningún enemigo a la vista
 6574c4f3	Salida
+ddd305b1	El camino está abierto
+8cd30bba	Un lugar tranquilo. Aquí nadie te ataca.
+24a94deb	Los Escalones Perdidos vuelven a estar en calma.

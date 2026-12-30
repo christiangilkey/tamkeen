@@ -13,3 +13,6 @@ b6add0b9	Réponds à une carte pour briser les sceaux.
 8fdbe743	Réponds à une carte pour rendre les mots.
 2404c4bd	Aucun ennemi en vue
 6574c4f3	Sortie
+ddd305b1	La voie est libre
+8cd30bba	Un endroit calme. Personne ne t'attaque ici.
+24a94deb	Les Marches perdues ont retrouvé le calme.

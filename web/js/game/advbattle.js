@@ -64,6 +64,7 @@ import { inkOf } from "./advboss-page.js";
 import { hiddenAt, shownAt } from "./advsight.js";
 import { joined } from "./advreach.js";
 import * as MB from "./advminiboss.js";
+import * as LOST from "./advlost.js";
 import * as CW from "./advcrew.js";
 import * as PL from "./bossplaces.js";
 import * as NR from "./advnear.js";
@@ -163,7 +164,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, tideWalk = false, near = foesNew } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, tideWalk = false, lost = false, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -255,6 +256,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.shop = null;
   if (shops && !map) { const s = SHOP.shopFor(a, seed, spotAt); if (s) a.things.push((a.shop = { id: ++a.seq, ...s })); } // (prototype adv_shops: the shuttered stall)
   a.crewOn = !!crew; // (prototype adv_crew: Muffles who walk with the run, and the ones to find here; advcrew.js)
+  a.peaceful = !!lost && LOST.PEACEFUL.has(area); // (prototype hidden_foes: nobody fights in the Quiet Market, so no cage there has guards)
   if (a.crewOn) CW.begin(a, seed, crewApi(a));
   if (a.floors && floorPlan) for (const t of a.things) if (t.kind === "grate") t.pic = true; // (its picture waits for the same switch; advsecrets-draw.js)
   if (a.floors && floorPlan) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
@@ -271,6 +273,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
   if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")) && !(flightsOf(a) && SW.inKeep(a.floors.flights, Math.floor(x / battlemap.TILE), Math.floor(y / battlemap.TILE))) && !(a.hillStairs && HS.nearStair(a.hillStairs, x, y)), joined: (p, q) => joined(a, p, q.x, q.y, (x, y) => ground.canStand(shared, x, y, walker("grove"))), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
+
+  if (lost && a.calm) LOST.place(a, seed, { me: () => me(a), spawn: (kind, at, elite) => spawn(a, kind, true, at, elite), spotAt: (near, o) => spotAt(a, near, o) }); // (prototype hidden_foes: who waits in a hidden place, a fixed number, advlost.js)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
   if (a.high) for (const hl of a.high.hills) if (hl.prize === "letters" && feetOk(a, hl.x, hl.y)) a.drops.push({ id: ++a.seq, kind: "letters", n: HILL_LETTERS, x: hl.x, y: hl.y, t: 1, shape: 0 }); // (loose letters on a hill worth the climb: a very top, a far end)
@@ -2764,6 +2768,7 @@ export function step(a, dt) {
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }
   secretsTick(a, h, events);
+  if (a.lost) LOST.tick(a, events);
   if (a.world) WD.tick(a, h, events, shielded(a) || a.phase !== "explore");
   if (a.shop) SHOP.tick(a, events);
   if (a.crewOn) CW.tick(a, h, events, crewApi(a)); // (prototype adv_crew)
@@ -2965,7 +2970,7 @@ export function view(a) {
     shell: a.shell && a.inst.time < a.shell.until && a.shell.hp > 0,
     foes: a.foes.map((f) => foeView(a, f)), engaged: foe ? foe.id : null, target: a.target, picked: a.picked,
     things: a.things.map((t) => ({ ...t })), drops: a.drops.map((d) => ({ ...d })), rings: a.rings.map((r) => ({ ...r })), puddles: a.puddles.map((p) => ({ ...p })),
-    brambles: a.brambles.map((b) => ({ ...b })), near,
+    brambles: a.brambles.map((b) => ({ ...b })), near, ...(a.lost ? { lost: LOST.view(a) } : {}),
     trails: a.trails || [], nests: (a.nests || []).map((n) => ({ id: n.id, x: n.x, y: n.y, state: n.state, pages: n.pages })),
     logs: (a.logs || []).map((g) => ({ id: g.id, x: g.x, y: g.y })),
     crossings: (a.crossings || []).map((c) => ({ id: c.id, kind: c.kind, x: c.x, y: c.y, rock: a.inst.time < (c.rockUntil || 0), tip: a.inst.time < (c.tipUntil || 0) ? c.tip : 0 })), seal: a.seal ? { kind: a.seal.kind, got: a.seal.got, need: a.seal.need, x: sealT ? sealT.x : 0, y: sealT ? sealT.y : 0 } : null,
