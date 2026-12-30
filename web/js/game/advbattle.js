@@ -523,7 +523,7 @@ function changeFloor(a, to, by, events, from = null, walked = null) {
   LB.input(a.inst, { goTo: null }, "me");
   for (let i = a.zones.length - 1; i >= 0; i--) if (!a.zones[i].landed) a.zones.splice(i, 1);
   a.engaged = null; a.picked = null;
-  Object.assign(fl, { at: Math.max(0, FL.floorAt(a.map, to.y)), fadeT: FL.FADE_S, dwell: 0, cool: by === "stairs" ? { x: to.x, y: to.y } : null });
+  Object.assign(fl, { at: Math.max(0, FL.floorAt(a.map, to.y)), fadeT: FL.FADE_S, dwell: 0, cool: by === "stairs" ? { x: to.x, y: to.y } : null, outTold: true });
   a.park = parkSpot(a, fl.at, to); // (the stand-in rests in a far corner of this floor, as it does in a one-floor area)
   freeMe(a, m);
   const asleep = fl.at > 0 && a.phase === "explore" && a.things.some((t) => t.kind === "waystone" && !t.awake); // (so nobody searches this floor for the Waystone: said the first time, and after a fall)
@@ -567,6 +567,12 @@ function flightTick(a, h, events, m) {
   }
   fl.dark = want > (fl.dark || 0) ? want : Math.max(want, (fl.dark || 0) - h * 5);
 }
+/** While the guardian is up the fog holds the links shut on the guardian's own floor; from another floor the way back to it is open. */
+export function guardianShuts(a, m) {
+  if (a.phase !== "guardian" || PL.waiting(a)) return false;
+  const g = a.foes.find((f) => f.id === a.guardian && !f.leave);
+  return !g || floorOf(a, g) === floorOf(a, m);
+}
 /** Whether a point is on a floor the area's hazard doesn't reach (FLOOR_AREAS `hazard`: "first"). */
 const hazardFree = (a, p) => !!a.floors && a.floors.plan.hazard === "first" && !!p && FL.floorAt(a.map, p.y) !== 0;
 /** Each moment: the fade runs down, the foes that follow by the stairs arrive, and the creature standing on a stairway
@@ -591,10 +597,23 @@ function floorsTick(a, h, events) {
   fl.at = Math.max(0, FL.floorAt(a.map, m.y));
   if (a.jump || shielded(a)) { fl.dwell = 0; if (fl.dark) fl.dark = Math.max(0, fl.dark - h * 5); return; }
   if (fl.flights && fl.flights.length) flightTick(a, h, events, m);
+  // (told of once as one comes near it, not as one comes in by it)
+  const near = FL.outNear(fl.links, fl.at, m);
+  if (!near || near.d > FL.OUT_SAY + 24) fl.outTold = false;
+  else if (near.d <= FL.OUT_SAY && !fl.outTold) { fl.outTold = true; events.push({ kind: "way-out", x: near.link.down.x, y: near.link.down.y }); }
+  // the opening itself: one's own step down into it goes out at once, whatever one came in by; pushed into it, after a moment
+  const out = FL.outAt(fl.links, fl.at, m);
+  if (out) {
+    if (guardianShuts(a, m)) { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
+    const c = a.inst.ctl && a.inst.ctl.me, own = c && (c.move ? c.move.y > 0.01 : !!c.dest) && !m.dash && !m.thrown && !m.air && !(m.stun > 0);
+    fl.dwell += h;
+    if (own || fl.dwell >= FL.STAIR_S) changeFloor(a, out.to, "stairs", events, out.here);
+    return;
+  }
   const st = FL.onStairs(fl.links, fl.at, m);
   if (!st) { fl.dwell = 0; if (fl.cool && dist(m, fl.cool) > FL.STAIR_OFF) fl.cool = null; return; }
   if (fl.cool && dist(st.here, fl.cool) < 2) return;
-  if (a.phase === "guardian" && !PL.waiting(a)) { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
+  if (guardianShuts(a, m)) { if (a.inst.time - fl.told > 3) { fl.told = a.inst.time; events.push({ kind: "floor-shut", x: m.x, y: m.y }); } return; }
   fl.dwell += h;
   if (fl.dwell >= FL.STAIR_S) changeFloor(a, st.to, "stairs", events, st.here);
 }
@@ -2065,6 +2084,7 @@ export function input(a, cmd = {}) {
   if (cmd.goTo || (cmd.move && (cmd.move.x || cmd.move.y))) a.picked = null;
   if (cmd.goTo && cmd.focus == null && flightsOf(a)) { const to = SW.tapped(a.floors.flights, cmd.goTo); if (to && !(SW.flightAt(a.floors.flights, m) && a.floors.coming)) cmd = { ...cmd, goTo: to }; } // (prototype walk_stairs: a tap on a stairway walks through it)
   if (cmd.goTo && cmd.focus == null && a.place) { const to = PL.tapStair(a, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (prototype ice_stairs)
+  if (cmd.goTo && cmd.focus == null && a.floors && m) { const to = FL.tappedOut(a.floors.links, FL.floorAt(a.map, m.y), m, cmd.goTo); if (to) cmd = { ...cmd, goTo: to }; } // (a tap on the light of a way out, or under it, walks out)
   const tapped = cmd.focus != null && a.target ? a.foes.find((f) => f.id === cmd.focus && !f.leave && !f.hidden) : null;
   if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; a.followAt = -1; cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; }
   // (prototype adv_floors: just arrived by a stairway, the creature stands on it until it has stepped off. A tap on that
