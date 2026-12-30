@@ -4,7 +4,7 @@
 // code here, and is a STAND-IN for the art chat (side-session-notes boss-art-needed.md lists every one).
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { SHEETS, sheets } from "./advboss-art.js";
-import { geodeBody, geodeFx } from "./advboss-geode-look.js";
+import { DIR, STRIPS, geodeBody, geodeFx } from "./advboss-geode-look.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), TURN = Math.PI * 2;
 const INK = "#2e222f", PALE = "#ffffff", SKY = "#8fd3ff", IRON = "#7f708a", STEEL = "#c7dcd0", GOLD = "#f9c22b"; // (Resurrect 64)
@@ -142,6 +142,7 @@ export function dressMore({ ctx, cut, want, puff }) {
       },
     },
     geode: {
+      early: () => { for (const n of Object.keys(STRIPS)) want(`${DIR}${n}.png`); },
       body: (f, now, x, y) => shell(f, now, x, y) ?? dome(f, now, x, y), // (his own pictures: prototype adv_geode_look, or the stand-in)
       ground(f, now, v) {
         const s = f.show, dark = (v.zones || []).some((z) => z.move === "geode_dark" && !z.landed);

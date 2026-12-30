@@ -1222,13 +1222,13 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       relic.setAttribute("aria-label", wait > 0 ? t("{0}: ready in {1} s", t(rl.name), wait) : t("Use {0}: {1}", t(rl.name), t(rl.text)));
     }
     near = by;
-    const key = near && near.kind === "secret" ? near.key : null; if (secretUp.key !== key) secretUp = { key, at: performance.now(), said: secretUp.said };
-    const aside = !!key && !!near.info && performance.now() < secretUp.said; // ("Look closer" was pressed: its line has the button's place while it is read)
+    const at = near && near.kind === "secret" ? near.key : null; if (secretUp.key !== at) secretUp = { key: at, at: performance.now(), said: secretUp.said };
+    const aside = !!at && !!near.info && performance.now() < secretUp.said; // ("Look closer" was pressed: its line has the button's place while it is read)
     show(btn, near && !dock && !aside);
     if (SLOT) { const on = near && !dock && !aside ? "use" : ""; if ((wrap.dataset.slot || "") !== on) { if (on) wrap.dataset.slot = on; else delete wrap.dataset.slot; } }
     if (near) {
       btn.classList.toggle("cant", !near.can);
-      btn.textContent = (key && SBUI.actText(near)) || (feature("card_words") && findWords(near, near.who ? CWUI.nameOf(near.who) : "")) || (near.kind === "guarded" ? CWUI.guardedText() : near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters));
+      btn.textContent = (at && SBUI.actText(near)) || (feature("card_words") && findWords(near, near.who ? CWUI.nameOf(near.who) : "")) || (near.kind === "guarded" ? CWUI.guardedText() : near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters));
       if (feature("card_words")) btn.textContent = asksWords(btn.textContent, near);
       const said = btn.textContent, cut = said.indexOf(" · ");
       if (SLOT) {
