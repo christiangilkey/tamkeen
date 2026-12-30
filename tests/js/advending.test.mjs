@@ -8,10 +8,11 @@ import * as BM from "../../web/js/game/battlemap.js";
 import { AREAS } from "../../web/js/game/advareas.js";
 import { bestPiece, laySheet, PIECE } from "../../web/js/game/advending-land.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
+import { furnish } from "../../web/js/game/advending-room.js";
 import { rng } from "../../web/js/game/genome.js";
 
 const DT = 1 / 30;
-function hall({ on = true, still = false, words = 5 } = {}) {
+function hall({ on = true, still = false, words = 5, study = true } = {}) {
   const run = { ...A.newRun({ first: "archive" }), words: Array.from({ length: words }, (_, i) => ({ t: `w${i}`, m: `m${i}`, a: "willow" })) };
   const a = AB.newArea({ area: "archive", team: fighters(null, wildTeam(rng(6), 3)), cards: 20, seed: 5, level: 1, run, cardMode: true, bossIdeas: true, places: false });
   a.ends = on; a.stillPicture = still;
@@ -19,6 +20,7 @@ function hall({ on = true, still = false, words = 5 } = {}) {
   a.seal = { thing: w.id, kind: "waystone", letters: 0, ...A.newSeal(1, 0) }; AB.sealAnswer(a, { word: { text: "<b>bayt</b>", meaning: "house" } }); a.seal = null;
   for (let i = 0; i < 60; i++) AB.step(a, DT);
   const f = a.foes.find((o) => o.guardian); assert.equal(f.boss, "word_collector"); a.points = -1e9;
+  if (on && study) { const x = Math.floor(f.x / 16) - 4, y = Math.floor(f.y / 16) - 5; a.map.props.push(...[-14, -1, 3, 7, 11].map((d) => ({ id: "study_shelf", x: x + d, y, w: 3 }))); furnish(a); assert.equal(a.study.jars.length, 14); }
   return { a, f };
 }
 const kill = (a, f) => { const ev = []; f.hp = 1; for (let k = 0; k < 20 && !f.leave; k++) AB.hurtFoe(a, f, 999, ev); return ev; };
@@ -27,18 +29,18 @@ const play = (a, s) => { const ev = []; for (let k = 0; k < s / DT; k++) ev.push
 test("his fall plays in its three parts, every jar bursts, and the area ends won, once", () => {
   const { a, f } = hall(), ev = kill(a, f);
   assert.ok(a.ending && !a.over); assert.deepEqual(ev.filter((e) => /^(foe-down|ending)$/.test(e.kind)).map((e) => e.kind), ["foe-down", "ending"], "the win is told before the ending begins");
-  const jars = a.ending.jars.length, total = EN.PARTS.reduce((s, p) => s + p[1], 0); assert.ok(jars >= 2, `${jars} jars`);
+  const jars = a.ending.jars.length, total = a.ending.lens.reduce((s, p) => s + p, 0); assert.ok(jars >= 2, `${jars} jars`);
   ev.push(...play(a, total - 0.5)); assert.ok(!a.over); assert.ok(AB.view(a).adv.ending); ev.push(...play(a, 1));
   assert.ok(a.over && a.won); assert.equal(ev.filter((e) => e.kind === "ending-jar").length, jars); assert.equal(ev.filter((e) => e.kind === "end").length, 1); assert.equal(ev.filter((e) => e.kind === "foe-down" && e.guardian).length, 1);
   assert.equal(ev.filter((e) => e.kind === "say" && e.flee).length, 1, "his line, once"); assert.equal(AB.result(a).won, true);
 });
 test("a tap goes on one part, a held press ends it; no attack or step of the creature gets through", () => {
-  const { a, f } = hall(); kill(a, f); const m = a.inst.mine[a.inst.me], x = m.x; AB.input(a, { goTo: { x: x + 80, y: m.y } }); play(a, 0.5); assert.equal(m.x, x);
+  const { a, f } = hall({ study: false }); kill(a, f); const m = a.inst.mine[a.inst.me], x = m.x; AB.input(a, { goTo: { x: x + 80, y: m.y } }); play(a, 0.5); assert.equal(m.x, x);
   AB.endingOn(a); assert.equal(EN.PARTS[a.ending.part][0], "bursts"); AB.endingOn(a); assert.ok(a.ending.jars.every((j) => j.burst)); AB.endingOn(a); AB.step(a, DT); assert.ok(a.over && a.won);
   const b = hall(); kill(b.a, b.f); AB.endingOn(b.a, true); assert.ok(b.a.over && b.a.won);
 });
 test("off, he falls as today", () => { const { a, f } = hall({ on: false }); kill(a, f); assert.ok(!a.ending && a.over && a.won); assert.equal(AB.result(a).words, undefined); });
-test("with less movement it is the same ending, its jars open at once", () => { const { a, f } = hall({ still: true }); kill(a, f); play(a, EN.PARTS[0][1] + 0.3); assert.ok(a.ending.jars.every((j) => j.burst)); play(a, 13); assert.ok(a.over && a.won); });
+test("with less movement it is the same ending, its jars open at once", () => { const { a, f } = hall({ still: true }); kill(a, f); play(a, a.ending.lens[0] + 0.3); assert.ok(a.ending.jars.every((j) => j.burst)); play(a, 20); assert.ok(a.over && a.won); });
 test("the words answered on the run are kept, clean and once each, and go on to the save", () => {
   const { a } = hall({ words: 2 }); assert.deepEqual(a.run.words.at(-1), { t: "bayt", m: "house", a: "archive" });
   AB.sealAnswer; EN.learned(a, { text: "w0", meaning: "again" }); assert.equal(a.run.words.length, 3); assert.equal(a.run.words.at(-1).m, "again");
@@ -46,8 +48,19 @@ test("the words answered on the run are kept, clean and once each, and go on to 
   const run = A.newRun({ first: "willow" }), seed = A.areaSeed(run); A.areaDone(run, { ...AB.result(a), won: true, minutes: 4 }); assert.deepEqual(run.walked, [{ a: "willow", s: seed, m: 4, b: 1 }]);
   const back = A.cleanRun(JSON.parse(JSON.stringify(run))); assert.deepEqual(back.words, run.words); assert.deepEqual(back.walked, run.walked);
 });
-test("two words never lie over each other", () => {
-  for (const still of [false, true]) for (let t = 0; t < 8; t += 0.05) { const l = Array.from({ length: 12 }, (_, i) => at(i, t, still)).filter(Boolean); for (const [i, p] of l.entries()) for (const q of l.slice(i + 1)) assert.ok(Math.abs(p.x - q.x) > 90 || Math.abs(p.y - q.y) >= 33, `${still} ${t.toFixed(2)}: ${JSON.stringify([p, q])}`); }
+test("two words never lie over each other; each comes from its own jar, and the jars go quicker and quicker", () => {
+  for (const still of [false, true]) {
+    const { a, f } = hall({ still, words: 30 }); kill(a, f); const e = a.ending, mid = { x: e.x, y: e.y - 69 }; assert.equal(e.words.length, 12);
+    for (let t = 0; t < e.lens[1]; t += 0.05) { const l = e.words.map((w, i) => at(w, i, t, mid, still)).filter((p) => p && p.out >= 1); for (const [i, p] of l.entries()) for (const q of l.slice(i + 1)) assert.ok(Math.abs(p.x - q.x) > 90 || Math.abs(p.y - q.y) >= 33, `${still} ${t.toFixed(2)}: ${JSON.stringify([p, q])}`); }
+    for (const w of e.words) assert.ok(e.jars.some((q) => q.x === w.x && q.y === w.y && w.at >= q.at)); const g = e.jars.slice(1).map((q, i) => q.at - e.jars[i].at); assert.ok(g[0] > g.at(-1) * 2); assert.ok(e.jars.at(-1).at < e.tears);
+  }
+});
+test("the blow throws him to the window in one move of the view, wherever he was; your creature comes to stand beside him; light follows the last jar", () => {
+  const { a, f } = hall(); f.x += 150; f.y += 120; kill(a, f); const e = a.ending, seen = []; let was = EN.eyeOf(e);
+  for (let k = 0; k < (e.lens[0] - 0.1) / DT; k++) { AB.step(a, DT); const q = EN.eyeOf(e); assert.ok(Math.hypot(q.x - was.x, q.y - was.y) < 26, "no jump"); was = q; seen.push(f.x); }
+  assert.equal(seen[1], e.from.x, "the blow holds a moment"); assert.ok(seen.some((x) => x < e.from.x - 20 && x > e.x + 20), "he is seen flying"); assert.deepEqual([f.x, f.y], [e.x, e.y]);
+  const m = a.inst.mine[a.inst.me]; assert.ok(Math.abs(Math.abs(m.x - e.x) - 54) < 10 && Math.abs(m.y - e.y) < 12, `${m.x - e.x} ${m.y - e.y}`);
+  play(a, e.lens[1] - 0.3); assert.equal(e.part, 1); assert.ok(e.sun > 0.9 && e.torn === 1 && e.jars.every((j) => j.burst)); assert.equal(AB.view(a).adv.study.jars.length, 14);
 });
 const { wordAt: at } = await import("../../web/js/game/advending-draw.js");
 test("a piece of every area can be cut out and laid by day, its middle clear", () => {
@@ -83,7 +96,7 @@ test("the way home: the areas where a boss fell and the longest was spent, each 
 test("the final form's strips are in, and each moment has its picture", async () => {
   const { STRIPS, stormPose } = await import("../../web/js/game/bossstrips.js"), fs = await import("node:fs"), S = STRIPS.collector_storm;
   for (const [n, [k]] of Object.entries(S.s)) { const b = fs.readFileSync(new URL(`../../web/game-art/${S.dir}${n}.png`, import.meta.url)); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [k * S.w, S.h], n); }
-  assert.deepEqual(stormPose({ left: 900, since: 700 }), { strip: "attack", i: 2 }); assert.notEqual(stormPose({ left: 900, since: 500 }).i, stormPose({ left: 700, since: 700 }).i, "never frozen"); assert.deepEqual(stormPose({ past: 0 }), { strip: "attack", i: 4 }); assert.equal(stormPose({ past: 900, now: 330 }).strip, "idle"); assert.equal(stormPose({ opens: 0 }).i, 0); assert.equal(stormPose({ opens: 0 }, true).i, 7);
+  assert.deepEqual(stormPose({ left: 900, since: 700 }), { strip: "body_hold", i: 2 }); assert.notEqual(stormPose({ left: 900, since: 500 }).i, stormPose({ left: 700, since: 700 }).i, "never frozen"); assert.deepEqual(stormPose({ past: 0 }), { strip: "body_strike", i: 0 }); assert.equal(stormPose({ past: 900, now: 330 }).strip, "body_idle"); assert.equal(stormPose({ opens: 0 }).i, 0); assert.equal(stormPose({ opens: 0 }, true).i, 7);
 });
 
 test("no road, sealed ones included, goes on from the Archive: the ending is always the run's end", async () => {

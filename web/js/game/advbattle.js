@@ -1749,7 +1749,7 @@ function beaten(a, f, events) {
       addItem(a, id, events);
     }
   }
-  if (f.guardian) { a.phase = "cleared"; if (EN.ends(a, f)) { EN.begin(a, f, events, { spots: hallJars(a, f), still: !!a.stillPicture }); return; } if (!roadsRise(a, f, events)) end(a, true, events); } // (prototype last_ending: the run's ending first)
+  if (f.guardian) { a.phase = "cleared"; if (EN.ends(a, f)) { EN.begin(a, f, events, { spots: hallJars(a, f), still: !!a.stillPicture, stand: (x, y) => a.ground.canStand(a.map, x, y, { type: "stone" }) }); return; } if (!roadsRise(a, f, events)) end(a, true, events); } // (prototype last_ending: the run's ending first)
 }
 /** (prototype last_ending) The shelves and jars standing in the hall round `f`, nearest first: they burst too. */
 function hallJars(a, f) {
@@ -2709,7 +2709,7 @@ export function step(a, dt) {
   }
   if (a.endAt && inst.time >= a.endAt) { a.seal = null; end(a, true, events); LB.step(inst, h); return events; } // (through the sealed door)
   if (a.home) { a.endAt = 0; a.time += h; LB.step(inst, h); if (HM.homeTick(a, h, events)) end(a, true, events); return events; } // (prototype last_ending)
-  if (a.ending) { a.time += h; LB.step(inst, h); if (EN.tick(a, h, events, { leaveS: LEAVE_S, line: "Words always find their way home... but I collect faster." })) endingOver(a, events); return events; } // (prototype last_ending: the world stands still for it)
+  if (a.ending) { a.time += h; LB.step(inst, h); if (EN.tick(a, h, events, { leaveS: LEAVE_S, line: "Words always find their way home... but I collect faster.", brighten: (o) => { if (a.hazard) HZ.brighten(a.hazard, o); } })) endingOver(a, events); return events; } // (prototype last_ending: the world stands still for it)
   if (a.ride) { LB.step(inst, h); WR.drive(a, h); return events; } // (prototype road_fork: up the road on the wagon, nothing else moves)
   if (inst.quiz && inst.quiz.card) return events; // (the card fights: while a card is open the clock, foes, hazards and marks all stand still)
   if (a.place && PL.tick(a, h, events, placeApi(a))) return events; // (prototype adv_boss_places: on the way in, or climbing out, the world stands still)
@@ -3044,8 +3044,9 @@ export function view(a) {
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
   if (a.place) v.adv.place = PL.view(a); // (prototype adv_boss_places)
+  if (a.study) v.adv.study = a.study; // (prototype last_ending: the jars and the window of his study)
   if (a.home) { v.adv.home = HM.homeView(a); if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; const up = HM.gladAt(a.home); if (up && v.me) { v.me.sortY = v.me.y; v.me.y -= up; } } // (prototype last_ending)
-  if (a.ending) { v.adv.ending = EN.view(a); if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; } // (prototype last_ending)
+  if (a.ending) { v.adv.ending = EN.view(a); const up = EN.gladAt(a.ending); if (up && v.me) { v.me.sortY = v.me.y; v.me.y -= up; } if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; } // (prototype last_ending)
   if (a.ride) v.adv.ride = { ...a.ride }; // (prototype road_fork)
   if (a.fork) { v.adv.fork = { ...a.fork, now: a.inst.time }; if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; } // (prototype road_fork)
   if (a.floors && !PL.away(a)) v.adv.floors = { at: a.floors.at, n: a.place ? a.place.floor0 : a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian" && !PL.waiting(a), links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)

@@ -14,20 +14,21 @@ export const STRIPS = {
   // (his final form, prototype collector_forms: Chris picked design B, 2026-12-30: a spiral of pages and ink round a fanged book, two
   // arms with claws of glass. It faces the viewer, so it is never turned. PixelLab's strips)
   collector_storm: { dir: "boss/collector_storm/", w: 256, h: 192, at: [128, 176], tall: 136, shade: 78,
-    s: { idle: [8, 110, "loop"], attack: [8, 120], change: [8, 130], collapse: [8, 200], worn_in: [8, 90], worn: [4, 500, "loop"], hit: [3, 110] } },
+    s: { body_idle: [8, 110, "loop"], body_raise: [4, 120], body_hold: [8, 110, "loop"], body_strike: [8, 110], body_hit: [3, 110], storm_back: [8, 110, "loop"], storm_front: [8, 110, "loop"], // (the storm is a picture of its own, behind and before the body: advstorm-draw.js keeps its clock)
+      change: [8, 130], collapse: [8, 200], collapse_worn: [8, 200], worn_in: [8, 90], worn: [4, 500, "loop"] } },
   tide_leviathan: { dir: "boss/lantern_eel/", w: 128, h: 128, at: [62, 84], tall: 74, shade: 0, // (`at`: the waterline, in the water; on sand GROUND)
     s: { swim: [8, 150, "loop"], w_warn: [8, 120], w_attack_slam: [6, 120], w_attack_tail: [8, 110], w_attack_spit: [8, 110], w_hit: [3, 110], dive: [8, 120], leap_up: [8, 100], leap_land: [8, 110], strand: [8, 120], stranded: [4, 200, "loop"], faint: [4, 260],
       idle: [8, 150, "loop"], warn: [8, 120], attack_slam: [6, 120], attack_tail: [8, 110], attack_spit: [8, 110], hit: [3, 110] } }, // (the last six: its whole body, where it fights on land)
 };
-/** Which strip the final form wears, and which picture: as `pose`; `opens`: ms into its change (null: not changing). In "attack" the
- * claws rise (0, 1), are held high as long as the warning lasts (2, 3), strike as it lands (4), and come back (5 to 7). */
+/** Which strip the final form's body wears, and which picture: as `pose`; `opens`: ms into its change (null: not changing). The claws
+ * rise, are held high as long as the warning lasts, strike as it lands and stay planted a moment. */
 export function stormPose({ left = null, past = null, since = 0, hit = null, now = 0, opens = null }, calm = false) {
-  const B = "collector_storm";
+  const B = "collector_storm", up = lasts(B, "body_raise");
   if (opens != null && opens < lasts(B, "change")) return { strip: "change", i: calm ? 7 : cellAt(B, "change", opens) };
-  if (left != null) return { strip: "attack", i: calm ? 3 : since < 130 ? 0 : since < 260 ? 1 : 2 + (Math.floor((since - 260) / 170) % 2) }; // (held, it goes on moving)
-  if (past != null && past < 480) return { strip: "attack", i: 4 + Math.floor(past / 120) };
-  if (hit != null && !calm && hit < lasts(B, "hit")) return { strip: "hit", i: cellAt(B, "hit", hit) };
-  return { strip: "idle", i: cellAt(B, "idle", now, calm) };
+  if (left != null) return calm ? { strip: "body_hold", i: 0 } : since < up ? { strip: "body_raise", i: cellAt(B, "body_raise", since) } : { strip: "body_hold", i: cellAt(B, "body_hold", since - up) };
+  if (past != null && past < lasts(B, "body_strike")) return { strip: "body_strike", i: cellAt(B, "body_strike", past) };
+  if (hit != null && !calm && hit < lasts(B, "body_hit")) return { strip: "body_hit", i: cellAt(B, "body_hit", hit) };
+  return { strip: "body_idle", i: cellAt(B, "body_idle", now, calm) };
 }
 /** The row its body lies on, on sand: standing, and on its back. */
 export const GROUND = { stands: 113, lies: 117 };

@@ -9,7 +9,7 @@ import { feature } from "../prototype.js";
 import { collectorArt } from "./collectorart.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), TURN = Math.PI * 2;
-const INK = "#2e222f", PALE = "#ffffff", PAPER = "#c7dcd0", PLUM = "#6b3e75", VIOLET = "#a884f3", GOLD = "#f9c22b"; // (Resurrect 64)
+const INK = "#2e222f", PALE = "#ffffff", PAPER = "#c7dcd0", PLUM = "#6b3e75", VIOLET = "#a884f3", GOLD = "#f9c22b", TEAL = "#30e1b9", MINT = "#8ff8e2"; // (Resurrect 64)
 const NEW = feature("adv_boss_art"), row0 = (img) => (img ? { img, sx: 0, size: 127 } : null); // (the Marid's strip has a row for each state of wear)
 /** The picture each guardian comes out of its jar in (the Geode warden has none yet, and Static's is an old one). */
 const FACE = { tide_leviathan: "boss/tide_leviathan/idle.png", silat: "boss/silat/idle.png", ifrit: "boss/ifrit/idle.png", marid: "boss/marid/idle.png", ...(feature("adv_boss_art") ? { tide_leviathan: "boss/lantern_eel/idle.png", silat: "boss/silat_willow/idle.png", ifrit: "boss/ifrit_mane/idle.png", marid: "boss/marid_free/idle.png" } : {}), nasnas: "boss/nasnas/idle.png", blank_page: feature("adv_boss_art") ? "boss/papyrus_serpent/stand.png" : "boss/blank_page_idle.png", mumbler: "boss/mumbler_idle.png" };
@@ -53,7 +53,7 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
     tale: {
       ground(f, now) {
         const s = f.show, T = s.now || 0, k = s.trick, calm = wantsCalm();
-        for (const j of s.jars) if (j.state === "burst") for (let q = 7; q > 0; q--) puff(j.x, j.y, q * 11, q % 2 ? GOLD : "#fdcbb0", 0.035); // (its light stays in the hall)
+        for (const j of s.jars) if (j.state === "burst") for (let q = 7; q > 0; q--) puff(j.x, j.y, q * 11, q % 2 ? TEAL : MINT, 0.035); // (its light stays in the hall: what is freed is teal, what is his is violet)
         if (!k || f.leaving) return;
         const grow = clamp((T - k.began) / 0.4);
         for (const p of k.pools || []) { if (ROOM && ROOM.pool(p, grow, now)) continue; ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(R(p.x), R(p.y), p.r * grow, 0, TURN); ctx.fill(); ctx.fillStyle = "#484a77"; ctx.beginPath(); ctx.arc(R(p.x), R(p.y), (p.r - 4) * grow, 0, TURN); ctx.fill(); ctx.fillStyle = VIOLET; for (let q = 0; q < 3; q++) ctx.fillRect(R(p.x - 12 + q * 9), R(p.y - 8 + q * 7 + (calm ? 0 : Math.sin(now / 300 + q) * 2)), 8, 1); }
@@ -98,8 +98,8 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
       const t = (T - w.at) / 2.4; if (t < 0 || t > 1) continue;
       const up = 8 + 26 * clamp(t * 3) + 90 * Math.max(0, t - 0.4) ** 1.6, x = w.x + (wantsCalm() ? 0 : Math.sin(t * 5 + w.x) * 5), y = w.y - up, h = w.big ? 18 : 14;
       ctx.save(); ctx.globalAlpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
-      if (w.w) { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(w.w, x - 45 + dx, y - h + dy, 90, h, { mid: true }); ink(w.w, x - 45, y - h, 90, h, { mid: true, colour: w.big ? GOLD : PALE }); }
-      else for (let q = 0; q < 5; q++) { ctx.fillStyle = INK; ctx.fillRect(R(x + (q - 2) * 8) - 1, R(y - (q % 2) * 5) - 1, 6, 7); ctx.fillStyle = q % 2 ? GOLD : PALE; ctx.fillRect(R(x + (q - 2) * 8), R(y - (q % 2) * 5), 4, 5); }
+      if (w.w) { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(w.w, x - 45 + dx, y - h + dy, 90, h, { mid: true }); ink(w.w, x - 45, y - h, 90, h, { mid: true, colour: w.big ? TEAL : MINT }); }
+      else for (let q = 0; q < 5; q++) { ctx.fillStyle = INK; ctx.fillRect(R(x + (q - 2) * 8) - 1, R(y - (q % 2) * 5) - 1, 6, 7); ctx.fillStyle = q % 2 ? TEAL : MINT; ctx.fillRect(R(x + (q - 2) * 8), R(y - (q % 2) * 5), 4, 5); }
       ctx.restore();
     }
     void now;

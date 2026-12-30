@@ -1,60 +1,66 @@
-// The run's ending in the Archive, drawn (prototype last_ending; its parts: advending.js). The pictures are PixelLab's: the lit
-// hall and the small old man (adventure/ending/), the great jar bursting (boss/collector_room/). Light and dark are code.
-import { FLEE, WORDS } from "./advending.js";
+// The run's ending in the Archive, drawn (prototype last_ending; its parts: advending.js; the room: advending-room.js). It adds to the
+// room of the fight and never covers it with another. The pictures are PixelLab's (adventure/ending/). Light and dark are code.
+import { BLOW, FLEE, JARS, manAt } from "./advending.js";
 import { HOME_S, gladAt } from "./advending-home.js";
-import { ROOM_ART, ROOM_DIR } from "./collectorart.js";
+import { STUDY_ART } from "./advending-room.js";
+import { drawPiece, rainAt, trailAt } from "./advstorm-draw.js";
 
-export const ENDING_ART = ["adventure/ending/hall_lit.png", "adventure/ending/collector_flee.png", "adventure/ending/fog_bank.png"];
-const HALL = { w: 224, h: 178, floor: 157, me: 150 }, MAN = { size: 48, x: 24, y: 40, n: 8, ms: 115 };
-const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), ease = (k) => k * k * (3 - 2 * k), DARK = "46, 34, 47", GOLD = "#f9c22b", PALE = "#ffffff", INK = "#2e222f";
-let rounds = null;
-/** A soft round of warm light. */
-function round() { if (rounds) return rounds; rounds = document.createElement("canvas"); rounds.width = rounds.height = 64; const g = rounds.getContext("2d"), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, "rgba(251, 185, 84, 1)"); q.addColorStop(0.5, "rgba(251, 185, 84, .4)"); q.addColorStop(1, "rgba(251, 185, 84, 0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return rounds; }
-const glow = (g, x, y, r, a) => { if (a <= 0) return; g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha *= Math.min(1, a); g.drawImage(round(), x - r, y - r, 2 * r, 2 * r); g.restore(); };
-/** Where word `i` is, `t` s into its part, from the middle of the window: null while it isn't there. Two columns, so that two
- * words never lie over each other; with less movement they stand still, one after another. */
-export function wordAt(i, t, still = false) {
-  const k = (t - WORDS.from - i * WORDS.gap) / WORDS.lasts; if (k < 0 || k >= 1) return null;
-  if (still) return { x: i % 2 ? 58 : -58, y: -62 + (Math.floor(i / 2) % 3) * 40, a: Math.min(1, k * 6, (1 - k) * 6) };
-  return { x: (i % 2 ? 58 : -58) + Math.sin(i * 2.4) * 5, y: 40 - 122 * k, a: Math.min(1, k * 7, (1 - k) * 4) };
+/** The small old man, frames of 48 x 48 in a row, his place on the ground at (24, 40): kneeling, taking the jar, looking back at the creature with it, going. */
+const MAN = { size: 48, x: 24, y: 40, kneels: ["old_man_kneel", 2, 420], takes: ["old_man_take", 4, 170], looks: ["old_man_look", 2, 520], goes: ["collector_flee", 8, 115] };
+const manFile = (n) => `adventure/ending/${n}.png`;
+export const ENDING_ART = [...["kneels", "takes", "looks", "goes"].map((k) => manFile(MAN[k][0])), ...STUDY_ART, "adventure/ending/fog_bank.png"];
+const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), ease = (k) => k * k * (3 - 2 * k), DARK = "46, 34, 47", PALE = "#ffffff", INK = "#2e222f", TEAL = "#30e1b9", MINT = "#8ff8e2"; // (teal: what is free, violet: what is trapped)
+const HUE = { teal: "48, 225, 185", violet: "168, 132, 243", gold: "251, 185, 84" }, rounds = {};
+/** A soft round of light. */
+function round(hue) { if (rounds[hue]) return rounds[hue]; const c = (rounds[hue] = document.createElement("canvas")); c.width = c.height = 64; const g = c.getContext("2d"), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); if (q) { q.addColorStop(0, `rgba(${HUE[hue]}, 1)`); q.addColorStop(0.5, `rgba(${HUE[hue]}, .4)`); q.addColorStop(1, `rgba(${HUE[hue]}, 0)`); g.fillStyle = q; g.fillRect(0, 0, 64, 64); } return c; }
+const glow = (g, x, y, r, a, hue = "teal") => { if (a <= 0) return; g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha *= Math.min(1, a); g.drawImage(round(hue), x - r, y - r, 2 * r, 2 * r); g.restore(); };
+/** The jars' faint light, all through the fight. */
+export function studyGlow(g, v, now) {
+  const S = v.adv.study, e = v.adv.ending; S.jars.forEach((j, i) => { const q = e && e.jars.find((o) => o.x === j.x && o.y === j.y); if (q && q.since != null) return; glow(g, j.x, j.y - 6, j.big ? 15 : 12, 0.34 + 0.08 * Math.sin(now / 700 + i * 1.7), "violet"); });
 }
-/** After the dark and every light, over everything in the window. `ink`: the word writer (advboss-dress.js); `twin`: the
- * player's creature's picture now; `view`: {x, y, w, h}, the window on the world. */
-export function drawEnding(g, v, now, { want, ink, twin = null, view }) {
+/** Where word `w` (the `i`th) is, `t` s into its part, from the middle (`mid`) of the picture: null while it isn't there. Out of its
+ * jar, to one of two columns, up and away, so that two words never lie over each other; with less movement they stand still. */
+export function wordAt(w, i, t, mid, still = false) {
+  const side = i % 2 ? 56 : -56;
+  if (still) { const k = (t - 0.3 - i * 0.7) / 2; return k < 0 || k >= 1 ? null : { x: side, y: -46 + (Math.floor(i / 2) % 3) * 40, a: Math.min(1, k * 6, (1 - k) * 6), out: 1 }; }
+  const s = t - w.at; if (s < 0 || s >= JARS.lasts) return null;
+  const u = ease(clamp(s / JARS.out)), k = s / JARS.lasts, x0 = w.x - mid.x, y0 = w.y - 8 - mid.y, x1 = side + Math.sin(i * 2.4) * 5, y1 = 58 - 128 * k;
+  return { x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u, a: Math.min(1, (1 - k) * 4), out: u };
+}
+/** After the dark and every light, over everything in the window. `ink`: the word writer (advboss-dress.js); `view`: {x, y, w, h},
+ * the window on the world. */
+export function drawEnding(g, v, now, { want, ink, view }) {
   const e = v.adv && v.adv.ending; if (!e) return;
-  const mx = view.x + view.w / 2, my = view.y + view.h / 2, fill = (style) => { g.fillStyle = style; g.fillRect(view.x - 4, view.y - 4, view.w + 8, view.h + 8); };
+  const mid = { x: view.x + view.w / 2, y: view.y + view.h / 2 }, fill = (style) => { g.fillStyle = style; g.fillRect(view.x - 4, view.y - 4, view.w + 8, view.h + 8); }, falls = e.part === "falls";
   for (const f of ENDING_ART) want(f); // (asked for as he falls, so that they are in)
   g.save(); g.imageSmoothingEnabled = false;
-  if (e.part === "falls") { // (the picture closes round him)
-    const k = ease(clamp(e.t / 1.2)) * 0.62, q = g.createRadialGradient(e.x, e.y - 34, 40, e.x, e.y - 34, 170); q.addColorStop(0, `rgba(${DARK}, 0)`); q.addColorStop(1, `rgba(${DARK}, ${k})`); fill(q);
+  // pages torn off him on his way across the room, and those that rain down as he comes apart: they lie there to the end
+  const all = falls ? e.t : 99; if (e.fly && !e.still) for (const q of trailAt(all - BLOW.holds, e.from, e, e.fly)) drawPiece(g, want, q.p, now, q.x, q.y, q.lies);
+  if (all > e.apart) for (const q of rainAt(all - e.apart, e.still)) drawPiece(g, want, q.p, now, e.x + q.x, e.y + q.y, q.lies);
+  if (falls) {
+    const quiet = ease(clamp((e.t - BLOW.holds) / 0.5)) * (1 - 0.6 * ease(clamp((e.t - e.apart) / BLOW.over))) * 0.5, q = g.createRadialGradient(e.x, e.y - 50, 50, e.x, e.y - 50, 190); if (q && !e.still) { q.addColorStop(0, `rgba(${DARK}, 0)`); q.addColorStop(1, `rgba(${DARK}, ${quiet})`); fill(q); } // (the picture closes round him)
+    const white = e.still ? 0 : Math.max(e.t < BLOW.holds ? 0.75 : 0.75 * (1 - (e.t - BLOW.holds) / 0.22), e.t > e.apart ? 0.4 * (1 - (e.t - e.apart) / 0.2) : 0); if (white > 0) fill(`rgba(255, 255, 255, ${white})`); // (the blow, and as he bursts)
   }
-  if (e.part === "bursts" || (e.part === "flees" && e.t < FLEE.wakes + FLEE.light)) {
-    const all = Math.max(1, e.jars.length), open = e.part === "flees" ? all : e.jars.filter((j) => j.since != null).length;
-    g.save(); g.globalCompositeOperation = "lighter"; fill(`rgba(158, 69, 57, ${(0.26 * open) / all})`); g.restore(); // (the hall grows light, jar by jar)
-    const jar = want(`${ROOM_DIR}great_jar.png`), A = ROOM_ART.great_jar;
-    for (const j of e.jars) { const s = e.part === "flees" ? 9 : j.since; if (s == null) continue; glow(g, j.x, j.y - 24, 46, 0.5 * Math.max(0.35, 1 - s)); if (!j.own && jar && s < 0.32 && !e.still) g.drawImage(jar, 3 * A.w, 0, A.w, A.h, R(j.x) - A.at[0], R(j.y) - A.at[1] + 10, A.w, A.h); }
+  if (e.sun > 0) { // the daylight: through the window, then further and further over the floor of the room
+    const wx = e.x, foot = e.y - 58, far = foot + 6 + 150 * e.sun, a = 0.3 * e.sun; g.save(); g.globalCompositeOperation = "lighter";
+    const q = g.createRadialGradient(wx, foot - 50, 8, wx, foot - 50, 40 + 300 * e.sun); if (q) { q.addColorStop(0, `rgba(251, 185, 84, ${0.42 * e.sun})`); q.addColorStop(0.55, `rgba(205, 104, 61, ${0.26 * e.sun})`); q.addColorStop(1, "rgba(158, 69, 57, 0)"); fill(q); }
+    for (const [l, r] of [[-17, -2], [2, 17]]) { g.fillStyle = `rgba(251, 185, 84, ${a})`; g.beginPath(); g.moveTo(wx + l, foot - 66); g.lineTo(wx + r, foot - 66); g.lineTo(wx + r * 2.6 + 34 * e.sun, far); g.lineTo(wx + l * 2.6 + 34 * e.sun, far); g.closePath(); g.fill(); } // (two shafts, one for each half of the window)
+    g.restore();
   }
-  if (e.part === "bursts") {
-    e.words.forEach((w, i) => {
-      const p = wordAt(i, e.t, e.still); if (!p) return; const x = R(mx + p.x), y = R(my + p.y); g.save(); g.globalAlpha = p.a; glow(g, x, y + 4, 40, 0.35);
-      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1]]) ink(w.t, x - 56 + dx, y - 12 + dy, 112, 20, { mid: true, colour: INK });
-      ink(w.t, x - 56, y - 12, 112, 20, { mid: true, colour: GOLD });
-      if (w.m) { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(w.m, x - 56 + dx, y + 11 + dy, 112, 10, { mid: true, colour: INK }); ink(w.m, x - 56, y + 11, 112, 10, { mid: true, colour: PALE }); }
-      g.restore();
-    });
-  }
+  for (const j of e.jars) if (j.since != null && j.since < 0.9) glow(g, j.x, j.y - 7, 14 + 30 * Math.min(1, j.since * 3), 0.9 * (1 - j.since / 0.9)); // (free: from violet to teal)
+  if (e.part === "bursts") e.words.forEach((w, i) => {
+    const p = wordAt(w, i, e.t, mid, e.still); if (!p) return; const x = R(mid.x + p.x), y = R(mid.y + p.y);
+    if (!e.still) for (let k = 5; k > 0; k--) { const q = wordAt(w, i, e.t - k * 0.07, mid); if (q) { g.globalAlpha = p.a * (1 - k / 7); g.fillStyle = k % 2 ? TEAL : MINT; g.fillRect(R(mid.x + q.x) + (k % 3) * 3 - 3, R(mid.y + q.y) + 6, 2, 2); } } // (its trail)
+    if (p.out < 1) { g.globalAlpha = 1; glow(g, x, y + 7, 15, 0.9); g.fillStyle = MINT; g.fillRect(x - 2, y + 5, 5, 5); g.fillStyle = PALE; g.fillRect(x - 1, y + 6, 3, 3); return; } // (out of its jar it flies as a light; where it can be read, it opens)
+    g.save(); g.globalAlpha = p.a; glow(g, x, y + 2, 40, 0.3);
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) ink(w.t, x - 56 + dx, y - 12 + dy, 112, 20, { mid: true, colour: INK });
+    ink(w.t, x - 56, y - 12, 112, 20, { mid: true, colour: e.t - w.at < JARS.out + 0.15 ? MINT : TEAL });
+    if (w.m) { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1]]) ink(w.m, x - 56 + dx, y + 11 + dy, 112, 10, { mid: true, colour: INK }); ink(w.m, x - 56, y + 11, 112, 10, { mid: true, colour: PALE }); }
+    g.restore();
+  });
   if (e.part === "flees") {
-    const man = want("adventure/ending/collector_flee.png"), hall = want("adventure/ending/hall_lit.png"), lit = ease(clamp((e.t - FLEE.wakes) / FLEE.light));
-    const walk = (x, y, step, a = 1) => { if (!man || a <= 0) return; g.save(); g.globalAlpha *= a; g.drawImage(man, (e.still ? 0 : Math.floor(step) % MAN.n) * MAN.size, 0, MAN.size, MAN.size, R(x) - MAN.x, R(y) - MAN.y, MAN.size, MAN.size); g.restore(); };
-    if (lit < 1) walk(e.x + (e.still ? 0 : Math.max(0, e.t - 0.5) * 22), e.y + 4, Math.max(0, e.t - 0.5) * 1000 / MAN.ms, clamp(e.t / 0.4)); // (out of the cloak that lies there)
-    if (lit > 0) {
-      g.globalAlpha = lit; fill(INK);
-      if (hall) {
-        const x0 = R(mx - HALL.w / 2), y0 = R(my - HALL.h / 2); g.drawImage(hall, x0, y0);
-        const mine = twin && twin(now, false, e.still); if (mine && mine.img) { g.fillStyle = "rgba(46, 34, 47, .4)"; g.beginPath(); g.ellipse(x0 + 52, y0 + HALL.me + 1, 15, 4, 0, 0, Math.PI * 2); g.fill(); g.drawImage(mine.img, x0 + 52 - (mine.img.width >> 1), y0 + HALL.me - mine.tall); }
-        const s = e.t - FLEE.wakes; g.save(); g.beginPath(); g.rect(x0, y0, HALL.w, HALL.h); g.clip(); walk(x0 + (e.still ? 150 : FLEE.from + Math.max(0, s) * FLEE.speed), y0 + HALL.floor, (s * 1000) / MAN.ms, e.still ? clamp((3.2 - s) * 1.5) : 1); g.restore();
-      }
-    }
+    const m = manAt(e.t), [name, n, ms] = MAN[m.does], img = want(manFile(name)), since = (e.t - { kneels: 0, takes: FLEE.takes, looks: FLEE.looks, goes: FLEE.goes }[m.does]) * 1000, i = e.still ? (m.does === "takes" ? n - 1 : 0) : m.does === "takes" ? Math.min(n - 1, Math.floor(since / ms)) : Math.floor(since / ms) % n;
+    const x = e.x + (e.still ? 0 : m.x), a = Math.min(1, e.t / 0.35, e.still ? (FLEE.goes + 1 - e.t) * 2 : 1); if (img && a > 0) { g.globalAlpha = a; g.fillStyle = `rgba(${DARK}, .4)`; g.beginPath(); g.ellipse(R(x), R(e.y) + 1, 11, 3, 0, 0, Math.PI * 2); g.fill(); g.drawImage(img, i * MAN.size, 0, MAN.size, MAN.size, R(x) - MAN.x, R(e.y) - MAN.y, MAN.size, MAN.size); if (m.does === "looks" || m.does === "goes") glow(g, x + 4, e.y - 16, 10, 0.4, "violet"); g.globalAlpha = 1; }
   }
   g.restore();
 }
@@ -87,7 +93,7 @@ export function homeOver(g, h, now, { want, ink, view }) {
   if (h.zone) {
     const z = h.zones[h.part], w = z.word, end = { x: z.at.x, y: z.at.y - 46 }, u = h.still ? 1 : clamp((h.t - (HOME_S.says - HOME_S.flies)) / HOME_S.flies);
     if (w && u > 0) { const e = ease(u), from = { x: view.x + view.w * (h.part % 2 ? 0.86 : 0.14), y: view.y + 24 }, x = from.x + (end.x - from.x) * e, y = from.y + (end.y - from.y) * e - Math.sin(e * Math.PI) * 14, say = u >= 1;
-      glow(g, x, y, say ? 44 : 30, 0.4); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1]]) ink(w.t, R(x) - 64 + dx, R(y) - 12 + dy, 128, 22, { mid: true, colour: INK }); ink(w.t, R(x) - 64, R(y) - 12, 128, 22, { mid: true, colour: say ? GOLD : PALE });
+      glow(g, x, y, say ? 44 : 30, 0.4); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1]]) ink(w.t, R(x) - 64 + dx, R(y) - 12 + dy, 128, 22, { mid: true, colour: INK }); ink(w.t, R(x) - 64, R(y) - 12, 128, 22, { mid: true, colour: TEAL });
       if (say && w.m) { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ink(w.m, R(x) - 64 + dx, R(y) - 24 + dy, 128, 10, { mid: true, colour: INK }); ink(w.m, R(x) - 64, R(y) - 24, 128, 10, { mid: true, colour: PALE }); } }
     fill("#6b3e75", clamp((h.t - (h.of - 0.35)) / 0.35));
   } else fill(LAST_COLOUR, ease(clamp((h.t - (h.of - HOME_S.fades)) / (HOME_S.fades - 0.15))));

@@ -4348,17 +4348,19 @@ export function runLiveBattle(setup, vocab) {
   // owner: the camera stays the same distance from the creature the entire fight). A new size of the screen only
   // changes how much of the arena shows; the zoom is picked again only if it would leave too small a window on the
   // world (a phone turned on its side).
-  let zoom = 0, isleZoom = null, isleSeen = false;
+  let zoom = 0, cineWas = 0, isleZoom = null, isleSeen = false;
   function fit() {
     const stage = $(".lb-stage");
     const sw = stage.clientWidth, sh = stage.clientHeight;
     if (!sw || !sh) return;
     const dpr = window.devicePixelRatio || 1;
-    const dw = sw * dpr, dh = sh * dpr;
+    const dw = sw * dpr, dh = sh * dpr, cine = Number(el.dataset.cine) || 0;
+    if (cine) zoom = cine; else if (cineWas) zoom = 0; // (prototype last_ending: the picture alone on the screen)
+    cineWas = cine;
     // (Adventure's cards open beside the arena: the same zoom in what is left of it. On a phone held sideways that is a thin
     // strip, and the arena shrank to a quarter of its size for it and then stayed so for the rest of the fight)
     const cards = (ADV || SAME) && zoom && !!el.closest(".rp-on");
-    if (!zoom || (!cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
+    if (!zoom || (!cine && !cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
       let best = null;
       for (let px = 1; px <= 10; px++) {
         const w = Math.floor(dw / px), h = Math.floor(dh / px);
@@ -4382,7 +4384,7 @@ export function runLiveBattle(setup, vocab) {
     }
     // (on the leviathan's island a small phone's view steps back, so that its shores are seen; and closer again afterwards)
     if (isleZoom != null) { zoom = isleZoom; isleZoom = null; }
-    if (ADV && v && tallScene() && Math.floor(dh / zoom) < 200) { isleZoom = zoom; while (Math.floor(dh / zoom) < 200 && zoom > Math.max(1, Math.round(dpr))) zoom--; }
+    if (ADV && v && !cine && tallScene() && Math.floor(dh / zoom) < 200) { isleZoom = zoom; while (Math.floor(dh / zoom) < 200 && zoom > Math.max(1, Math.round(dpr))) zoom--; }
     const fullW = Math.floor(dw / zoom), fullH = Math.floor(dh / zoom);
     // never more than the arena (and the strip above it): then it all shows, centred
     const w = Math.min(fullW, W), h = Math.min(fullH, H + TOP);

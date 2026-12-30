@@ -33,6 +33,7 @@ import * as RU from "./advresume-ui.js";
 import * as LT from "./advlight.js";
 import { lightFloors } from "./advfloorlight.js";
 import * as PUI from "./bossplace-ui.js";
+import { furnish } from "./advending-room.js";
 import { endingKeys } from "./advending-ui.js"; // (prototype last_ending)
 import * as HM from "./advending-home.js";
 import * as LAND from "./advending-land.js";
@@ -312,14 +313,15 @@ function homeSoon(run, words, net) {
 }
 /** The way home on the battle screen, as the fork in the road plays; then the run's end card. */
 export async function playHome(vocab, run) { // (exported for the phone checks)
-  const ready = homeReady; homeReady = null; loreCover();
+  if (!homeReady) homeSoon(run, null, null); // (put back in the middle of it: cut now)
+  const ready = homeReady; loreCover();
   try {
-    await ready.job;
+    await ready.job; homeReady = null;
     const village = battlemap.generateMap((run.seed || 1) >>> 0, { theme: "village" }), map = LAND.laySheet([...ready.pieces, { map: village, at: LAND.bestPiece(village, battlemap) }], village, battlemap);
     const game = getGame(), team = fighters(game, teamOf(game).map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
     const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, seed: 5, fork: { make: (o) => AB.newArea({ area: "willow", ...o, run: A.newRun({ first: "willow" }), map, cardMode: feature("adv_cards"), home: { zones: ready.zones, still: lessMotion() } }) } });
     net.quiet = true; net.sky = () => ({ hour: HM.hourAt(net.battle && net.battle.home), rain: false, indoor: false }); net.through = () => false; net.leaving = null;
-    net.finish = async (won, lines) => { if (lines) ready.told(lines); }; net.againLabel = () => t("New run");
+    net.finish = async (won, lines) => { if (lines && ready.told) ready.told(lines); }; net.againLabel = () => t("New run");
     const { runLiveBattle } = await import("./livebattle-ui.js");
     runLiveBattle({ mode: "adventure", rival: { id: null, name: t("The road") }, net, again: () => startAdventure(vocab) }, vocab);
   } catch (e) { console.error("Adventure: the way home couldn't be shown:", e); toast(t("The run is won: the fog lifts here.")); startAdventure(vocab); }
@@ -445,7 +447,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), showings: feature("boss_hints") && wantsShowing((GUARDIANS[AB.guardianKey(area, feature("adv_bosses_new"))] || {}).boss, getGame()), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), places: feature("adv_boss_places"), drawn: feature("adv_boss_art"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
         routesLater: true, keep: feature("adv_progress") }); setTimeout(() => AB.readyRoutes(a, (f) => setTimeout(f, 12)), 60); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       a.forms = feature("collector_forms"); // (the Word Collector's body changes with every act: advboss-collector.js)
-      a.ends = feature("last_ending"); // (the run's words are kept, and its last boss's fall is an ending: advending.js)
+      a.ends = feature("last_ending"); if (a.ends && area === "archive") furnish(a); // (the run's words are kept, and its last boss's fall is an ending: advending.js)
       a.roomArt = feature("adv_collector_room"); // (the ink counts where its drawn pools are: collectorart.js)
       a.miniArt = feature("adv_mini_art"); // (the Alicanto stands beside its gold to eat, its beak on it: advminiboss.js)
       a.stillPicture = lessMotion(); // (prototype ice_stairs: with less movement they are simply there)
@@ -1012,7 +1014,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   };
   const speak = (text, ms = 1800, icon = null) => { if (hearing && PUI.hush(a, hearing)) { saidLater = [text, ms, icon]; return; } if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low", "foot"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
-  const endKeys = endingKeys({ wrap, scene: () => (a.over ? null : a.ending || a.home), next: () => AB.endingOn(a), skip: () => AB.endingOn(a, true), seen: L.flagsOf(getGame()).has("ending-seen") }); // (prototype last_ending)
+  const endKeys = endingKeys({ wrap, scene: () => (a.over ? null : a.ending || a.home), next: () => AB.endingOn(a), skip: () => AB.endingOn(a, true) }); // (prototype last_ending)
   const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
   pressNow(btn, () => use());
   if (a.world) WUI.wayTap(line.querySelector(".adv-way"), pressNow, () => { if (!stopped && !dock && !a.over && AB.callLight(a)) speak(t("A small light comes. Follow it."), 2400); }); // (prototype adv_big_areas)
@@ -1154,12 +1156,15 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "secret-wrong": if (LINES[e.what] && LINES[e.what].wrong) speak(t(LINES[e.what].wrong), 1600); sfx("surprise"); break;
         case "limb": sfx("break_stone"); break; // (El Testigo: a limb of its turns to stone; the line comes with it)
         case "boss-form": sfx("roar"); setTimeout(() => { if (!stopped) sfx("break_crystal"); }, 700); break; // (prototype collector_forms)
-        case "ending": if (e.part === "falls") sfx("roar"); else if (e.part === "flees") sfx("cove_bell"); break;
+        case "ending": if (e.part === "falls") sfx("roar"); break;
+        case "ending-lands": sfx("break_stone"); break;
+        case "ending-apart": sfx("cove_wave"); break;
+        case "ending-light": sfx("cove_bell"); break;
         case "home-word": sfx("lucky"); break;
         case "home-near": L.setFlag(getGame(), "ending-seen"); saveGame(); break; // (seen to its last picture: from now on it has a Skip button from the start)
         case "home-glad": sfx("jackpot"); break; // (prototype last_ending)
         case "ending-jar": sfx("break_crystal"); break;
-        case "say": if (e.text) speak(t(e.text), e.flee ? 3200 : 2400); break; // (a guardian's line: a new phase, the Collector fleeing)
+        case "say": if (e.text && a.ending) { endKeys.line(t(e.text)); break; } if (e.text) speak(t(e.text), e.flee ? 3200 : 2400); break; // (a guardian's line: a new phase, the Collector fleeing)
         case "chain": if (e.first) { // (prototype adv_combos: found for the first time ever: what it is, once; the Item book keeps it)
           const game = getGame(), has = cleanBook(game.adventure).chains;
           if (!(has && has[e.chain])) speak(t("New chain effect: {0}", t(CHAINS[e.chain].name)) + " · " + t(CHAINS[e.chain].line), 4200);

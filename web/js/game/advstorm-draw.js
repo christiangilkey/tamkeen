@@ -5,24 +5,53 @@
 import { calm as wantsCalm } from "./daylight-ui.js";
 
 const DIR = "boss/collector_storm/", TURN = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => v * v * (3 - 2 * v);
-/** Each kind's strip: `size` of a picture, how many there are is read from the strip; `ms` each. STAND-INS cut out of his own
- * strips until PixelLab's are in (same names). */
-export const BITS = { page: { file: `${DIR}bit_page.png`, size: 32, ms: 150 }, jar: { file: `${DIR}bit_jar.png`, size: 32, ms: 170 }, shard: { file: `${DIR}bit_shard.png`, size: 16, ms: 130 }, spark: { file: `${DIR}bit_spark.png`, size: 16, ms: 190 } };
+const CELL = 32, F = (n) => `${DIR}${n}.png`, SCRAPS = [1, 2, 3, 4, 5, 6].map((n) => F(`page_scrap_${n}`));
+/** The pictures of the pieces (PixelLab), all in cells of 32 x 32. */
+export const BITS = [...SCRAPS, F("page_tumble"), F("jar_turn"), F("jar_broken_1"), F("jar_broken_2"), F("shard_1"), F("shard_2"), F("shard_3"), F("spark_s"), F("spark_m"), F("spark_l")];
+const OVER = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1], GLINT = ["s", "m", "l", "m"]; // (a page turns over and back; a spark swells and shrinks)
+/** The picture of piece `p` at `ms` of the pieces' own clock: [file, which cell, turned round]. `lies`: on the floor. */
+export function pictureOf(p, ms, lies = false) {
+  const k = ms + p.i * 370;
+  if (p.kind === "page") return lies || p.i % 4 === 2 ? [SCRAPS[p.i % 6], 0, !lies && Math.floor(k / 420) % 2 > 0] : [F("page_tumble"), OVER[Math.floor(k / 105) % OVER.length], p.i % 3 === 0];
+  if (p.kind === "jar") return lies ? [F(`jar_broken_${(p.i % 2) + 1}`), 0, false] : [F("jar_turn"), Math.floor(k / 170) % 4, false];
+  if (p.kind === "shard") return [F(`shard_${(p.i % 3) + 1}`), 0, !lies && Math.floor(k / 260) % 2 > 0];
+  return [F(`spark_${GLINT[Math.floor(k / 170) % 4]}`), 0, false];
+}
+/** Piece `p`'s picture with its middle on (x, y). */
+export function drawPiece(g, want, p, ms, x, y, lies = false) {
+  const [file, i, turned] = pictureOf(p, ms, lies), img = want(file); if (!img) return;
+  g.save(); g.translate(Math.round(x), Math.round(y)); if (turned) g.scale(-1, 1); g.drawImage(img, i * CELL, 0, CELL, CELL, -CELL / 2, -CELL / 2, CELL, CELL); g.restore();
+}
 const ORDER = ["page", "shard", "page", "jar", "page", "spark", "page", "shard", "page", "jar", "spark", "page", "shard", "page", "spark", "jar", "page", "shard"];
 export const MANY = ORDER.length, FEW = 9, SLOW_MS = 26; // how many; how many on a slow phone, and from which time for one frame it is slow
 const part = (i, k) => ((i + 1) * k) % 1; // (the same for each piece every time)
 /** The pieces, each with its path: how wide, how flat, how tilted, how high, how fast, and where it comes to lie (never in the middle 40 px, where the old man will stand). */
 export const PIECES = ORDER.map((kind, i) => { const side = i % 2 ? 1 : -1; return { kind, i, from: part(i, 0.618) * TURN, rx: 68 + part(i, 0.755) * 34, ry: 12 + part(i, 0.569) * 12, tilt: (part(i, 0.414) - 0.5) * 0.7, up: 46 + part(i, 0.324) * 50, speed: 1.35 + part(i, 0.871) * 0.6, lieX: side * (38 + part(i, 0.732) * 78), lieY: part(i, 0.236) * 14 - 6 }; });
 
+/** Torn pages raining down through the room as he comes apart, `t` s after it: [{p, x, y, lies}] from his place on the ground. */
+export function rainAt(t, still = false) {
+  const out = [];
+  for (let i = 0; i < 16; i++) {
+    const p = { kind: i % 5 === 4 ? "shard" : "page", i: i + 20 }, at = 0.15 + part(i, 0.618) * 1.5, k = still ? 1 : (t - at) / (1.1 + part(i, 0.755) * 0.8); if (k < 0) continue;
+    const x = (i % 2 ? 1 : -1) * (34 + part(i, 0.414) * 82), foot = part(i, 0.236) * 22 - 6, u = Math.min(1, k); out.push({ p, x: x + (u < 1 ? Math.sin(t * 3 + i) * 9 * (1 - u) : 0), y: foot - 150 * (1 - u), lies: u >= 1 });
+  }
+  return out;
+}
+/** Pages torn off him as he is thrown from `a` to `b` in `over` s: each where he passed, sinking to the floor. */
+export function trailAt(t, a, b, over) {
+  const out = [];
+  for (let i = 0; i < 12; i++) { const u = (i + 0.5) / 12, s = t - u * over; if (s < 0) continue; const e = 1 - (1 - u) ** 2, up = Math.max(0, 70 - part(i, 0.569) * 40 - s * 62), lies = up <= 0; out.push({ p: { kind: i % 4 === 3 ? "spark" : "page", i: i + 40 }, x: a.x + (b.x - a.x) * e + Math.sin(s * 3 + i) * (lies ? 0 : 6) + (part(i, 0.755) - 0.5) * 40, y: a.y + (b.y - a.y) * e - up, lies }); }
+  return out.filter((q) => !(q.lies && q.p.kind === "spark"));
+}
 /** What they do now, from the fight: "gather" (`t` 0 to 1), "rush", "flung", "down", "over", "swirl". */
 export function moodOf(f, m = {}, now = 0) {
-  if (f.leaving) return { is: "over" };
+  if (f.leaving) return { is: f.leaveT < 0.02 ? "hangs" : "over" }; // (the moment of quiet after the last blow: all of it hangs in the air)
   if (f.fin && f.fin.worn != null) return { is: "down" };
   const s = f.show; if (s && s.tale === "opens" && s.t < 0.75) return { is: "gather", t: clamp(s.t / 0.75) };
   if (f.act && f.act.kind === "attack" && f.act.warnEnd > f.act.t) return { is: "rush" };
   return { is: m.landed != null && now - m.landed < 260 ? "flung" : "swirl" };
 }
-const WANTS = { gather: [1.5, 1, 0], rush: [2.3, 1.22, 0], flung: [1.9, 1.5, 0], swirl: [1, 1, 0], down: [0, 1.05, 1], over: [0, 1.35, 1] }; // turning, how wide, lying
+const WANTS = { gather: [1.5, 1, 0], rush: [2.3, 1.22, 0], flung: [1.9, 1.5, 0], swirl: [1, 1, 0], down: [0, 1.05, 1], hangs: [0, 1.06, 0], over: [0, 1.35, 1] }; // turning, how wide, lying
 /** One frame on. `st`: {turn, spin, wide, lies, last, slow, n}, kept from frame to frame: `turn` only ever grows. */
 export function step(st, mood, now, still = false) {
   const [spin, wide, lies] = WANTS[mood.is], dt = st.last == null ? 0 : Math.max(0, Math.min(0.05, (now - st.last) / 1000));
@@ -30,7 +59,7 @@ export function step(st, mood, now, still = false) {
   st.last = now;
   if (still) { Object.assign(st, { spin: 0, wide: 1, lies }); return st; }
   const go = (a, b, rate) => a + (b - a) * (1 - Math.exp(-dt * rate));
-  st.spin = go(st.spin, spin, 4); st.wide = go(st.wide, wide, mood.is === "flung" ? 14 : 3.2); st.lies = go(st.lies, lies, lies ? 2.6 : 3.4); st.turn += dt * st.spin;
+  st.spin = go(st.spin, spin, 4); st.wide = go(st.wide, wide, mood.is === "flung" ? 14 : 3.2); st.lies = go(st.lies, lies, lies ? 2.6 : 3.4); if (mood.is === "hangs") st.spin *= Math.exp(-dt * 9); st.turn += dt * st.spin;
   return st;
 }
 export const begin = () => ({ turn: 0, spin: 1, wide: 1, lies: 0, last: null, ms: 16, n: 0, few: false });
@@ -52,12 +81,12 @@ export function stormDraw({ ctx, want }) {
     const jars = (f.show && f.show.jars) || [], shudder = !still && m.hitAt != null && now - m.hitAt < 260 ? 1 : 0;
     for (const p of PIECES) {
       if (st.few && p.i >= FEW) break;
-      const B = BITS[p.kind], j = jars[p.i % 3], from = p.i % 2 && j ? { x: j.x - x, y: j.y - y - 50 } : { x: (p.i % 4 < 2 ? -1 : 1) * (120 + p.i * 4), y: -128 };
+      const j = jars[p.i % 3], from = p.i % 2 && j ? { x: j.x - x, y: j.y - y - 50 } : { x: (p.i % 4 < 2 ? -1 : 1) * (120 + p.i * 4), y: -128 };
       const at = placeOf(p, st, mood, still ? null : from); if (!at || at.front !== (side === "front") || (at.lies && p.kind === "spark")) continue;
-      const img = want(B.file); if (!img) continue;
-      const n = Math.max(1, Math.round(img.width / B.size)), i = still || at.lies ? p.i % n : (p.i + Math.floor((st.turn * 620 + now * 0.4) / B.ms)) % n, dx = shudder ? (Math.floor(now / 40 + p.i) % 2 ? 2 : -2) : 0;
-      ctx.drawImage(img, i * B.size, 0, B.size, B.size, Math.round(x + at.x) + dx - B.size / 2, Math.round(y + at.y) - B.size / 2, B.size, B.size);
+      drawPiece(ctx, want, p, still ? 0 : st.turn * 620 + now * 0.4, x + at.x + (shudder ? (Math.floor(now / 40 + p.i) % 2 ? 2 : -2) : 0), y + at.y, at.lies);
     }
   }
-  return { draw, few: (f) => !!(live.get(f.id) || {}).few };
+  /** Which picture of the storm's own strips shows now. */
+  const cell = (f) => Math.floor(((live.get(f.id) || { turn: 0 }).turn * 1000) / 110) % 8;
+  return { draw, cell, few: (f) => !!(live.get(f.id) || {}).few };
 }
