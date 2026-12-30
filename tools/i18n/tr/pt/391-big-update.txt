@@ -170,7 +170,7 @@ da5bd307	Sentar junto às tigelas
 31c6e4fe	O escudo está ativo: responda um cartão para abrir o baú grande.
 04316324	O escudo está ativo: responda um cartão para quebrar o selo de palavra do cofre.
 33ac6ff3	O escudo está ativo: responda um cartão no santuário das palavras.
-aa828649	O escudo está ativo: leia as palavras para ele.
+bd22413b	O escudo fica ativo enquanto você lê.
 f8720593	Responda {0} cartões e é seu.
 d3fba343	A barraca: responda {0} cartões
 0384d608	A barraca: {0} de {1}

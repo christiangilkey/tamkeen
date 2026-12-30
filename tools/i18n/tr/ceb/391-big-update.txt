@@ -170,7 +170,7 @@ da5bd307	Lingkod sa mga yahong
 31c6e4fe	Nakaalsa ang taming: tubaga ang usa ka card aron maablihan ang dakong kaban.
 04316324	Nakaalsa ang taming: tubaga ang usa ka card aron mabungkag ang selyo sa bodega.
 33ac6ff3	Nakaalsa ang taming: tubaga ang usa ka card sa altar sa pulong.
-aa828649	Nakaalsa ang taming: basaha kaniya ang mga pulong.
+bd22413b	Nakaalsa ang taming samtang nagbasa ka.
 f8720593	Tubaga ang {0} ka card, ug imo na.
 d3fba343	Puwesto: tubaga ang {0} ka card
 0384d608	Puwesto: {0} sa {1}

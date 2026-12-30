@@ -170,7 +170,7 @@ da5bd307	S'asseoir devant les bols
 31c6e4fe	Bouclier levé : réponds à une carte pour ouvrir le grand coffre.
 04316324	Bouclier levé : réponds à une carte pour briser le sceau de mot de la chambre forte.
 33ac6ff3	Bouclier levé : réponds à une carte au sanctuaire des mots.
-aa828649	Bouclier levé : lis-lui les mots.
+bd22413b	Le bouclier est levé pendant que tu lis.
 f8720593	Réponds à {0} cartes, et c'est à toi.
 d3fba343	L'étal : réponds à {0} cartes
 0384d608	L'étal : {0} sur {1}

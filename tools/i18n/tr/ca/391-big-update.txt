@@ -170,7 +170,7 @@ da5bd307	Seu als bols
 31c6e4fe	L'escut és actiu: respon una targeta per obrir el cofre gran.
 04316324	L'escut és actiu: respon una targeta per trencar el segell de paraula de la volta.
 33ac6ff3	L'escut és actiu: respon una targeta al santuari de paraules.
-aa828649	L'escut és actiu: llegeix-li les paraules.
+bd22413b	L'escut està actiu mentre llegeixes.
 f8720593	Respon {0} targetes i és teu.
 d3fba343	La parada: respon {0} targetes
 0384d608	La parada: {0} de {1}

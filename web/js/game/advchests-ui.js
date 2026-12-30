@@ -52,7 +52,7 @@ export function shieldLine(near) {
     case "cart": return near.cards === 1 ? t("The shield is up: answer a flashcard to uncover the cart.") : t("The shield is up: answer {0} flashcards to uncover the cart.", near.cards);
     case "cloaked": return near.cards === 1 ? t("The shield is up: answer a flashcard to open the cloaked chest.") : t("The shield is up: answer {0} flashcards to open the cloaked chest.", near.cards);
     case "shrine": return near.cards === 1 ? t("The shield is up: answer a flashcard at the word shrine.") : t("The shield is up: answer {0} flashcards at the word shrine.", near.cards);
-    case "stone": return near.look === "limb" ? t("The shield is up: read it the words.") : t("The shield is up: answer a flashcard to light the word stone.");
+    case "stone": return near.look === "limb" ? t("The shield is up while you read.") : t("The shield is up: answer a flashcard to light the word stone.");
     case "lantern": return t("The shield is up: answer a flashcard to light the lantern.");
     case "capsule": return t("The shield is up: answer a flashcard to open the capsule.");
     case "altar": return t("The shield is up: answer a flashcard at the Fog altar.");

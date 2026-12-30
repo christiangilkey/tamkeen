@@ -170,7 +170,7 @@ da5bd307	Zu den Schalen setzen
 31c6e4fe	Der Schild ist aktiv: Beantworte eine Karte, um die große Truhe zu öffnen.
 04316324	Der Schild ist aktiv: Beantworte eine Karte, um das Wortsiegel des Gewölbes zu brechen.
 33ac6ff3	Der Schild ist aktiv: Beantworte eine Karte am Wortschrein.
-aa828649	Der Schild ist aktiv: Lies ihm die Worte vor.
+bd22413b	Der Schild ist aktiv, während du liest.
 f8720593	Beantworte {0} Karten, und es gehört dir.
 d3fba343	Der Stand: {0} Karten beantworten
 0384d608	Der Stand: {0} von {1}

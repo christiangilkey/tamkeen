@@ -170,7 +170,7 @@ da5bd307	Umupo sa mga mangkok
 31c6e4fe	Nakataas ang kalasag: sumagot ng isang card para buksan ang malaking baul.
 04316324	Nakataas ang kalasag: sumagot ng isang card para basagin ang selyo ng silid-yaman.
 33ac6ff3	Nakataas ang kalasag: sumagot ng isang card sa dambana ng salita.
-aa828649	Nakataas ang kalasag: basahin sa kanya ang mga salita.
+bd22413b	Nakataas ang kalasag habang nagbabasa ka.
 f8720593	Sumagot ng {0} card, at sa iyo na.
 d3fba343	Puwesto: sumagot ng {0} card
 0384d608	Puwesto: {0} sa {1}

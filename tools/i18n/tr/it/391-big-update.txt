@@ -170,7 +170,7 @@ da5bd307	Siediti alle ciotole
 31c6e4fe	Lo scudo è attivo: rispondi a una carta per aprire il forziere grande.
 04316324	Lo scudo è attivo: rispondi a una carta per spezzare il sigillo di parola della cripta.
 33ac6ff3	Lo scudo è attivo: rispondi a una carta al santuario delle parole.
-aa828649	Lo scudo è attivo: leggigli le parole.
+bd22413b	Lo scudo è attivo mentre leggi.
 f8720593	Rispondi a {0} carte, ed è tuo.
 d3fba343	La bancarella: rispondi a {0} carte
 0384d608	La bancarella: {0} su {1}

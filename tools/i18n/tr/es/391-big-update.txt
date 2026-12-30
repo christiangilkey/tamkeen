@@ -170,7 +170,7 @@ da5bd307	Sentarse ante los cuencos
 31c6e4fe	Hay escudo: responde una tarjeta para abrir el cofre grande.
 04316324	Hay escudo: responde una tarjeta para romper el sello de palabra de la cámara.
 33ac6ff3	Hay escudo: responde una tarjeta en el santuario de palabras.
-aa828649	Hay escudo: léele las palabras.
+bd22413b	El escudo está activo mientras lees.
 f8720593	Responde {0} tarjetas y es tuyo.
 d3fba343	El puesto: responde {0} tarjetas
 0384d608	El puesto: {0} de {1}
