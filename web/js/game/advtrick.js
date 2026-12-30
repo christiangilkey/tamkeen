@@ -21,7 +21,7 @@ export const ASKS = {
   silat: { need: true, soft: true, float: "She knows this attack", now: "Her own face shows. Strike!", with: (f) => f.show.silat === "slip" },
   geode_warden: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.cracked },
   blank_page: { need: true, float: PLAIN, now: NOW, with: (f, m) => ROWS.blank_page.open(f, m) },
-  marid: { float: PLAIN, now: NOW, deeds: (f) => f.adv.back },
+  marid: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.back },
   nasnas: { float: PLAIN, now: NOW },
   static: { float: PLAIN, now: NOW, with: (f, m) => ROWS.static.open(f, m) || (f.adv.mode === "spark" && !f.adv.lying.length) },
   mumbler: { float: PLAIN, now: NOW, with: (f) => !!f.show.free },
