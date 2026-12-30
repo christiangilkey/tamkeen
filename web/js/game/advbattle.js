@@ -3044,6 +3044,7 @@ export function view(a) {
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
   if (a.place) v.adv.place = PL.view(a); // (prototype adv_boss_places)
+  if (a.forms && v.me) { const f = a.foes.find((o) => o.boss === "word_collector" && !o.leave && o.show && o.show.tale === "opens" && o.show.act > 0); if (f) v.adv.formEye = { x: f.x + (v.me.x - f.x) * 0.3, y: f.y - 34 + (v.me.y - f.y + 34) * 0.3 }; } // (prototype collector_forms: the picture turns to him while his shape changes)
   if (a.study) v.adv.study = a.study; // (prototype last_ending: the jars and the window of his study)
   if (a.home) { v.adv.home = HM.homeView(a); if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; const up = HM.gladAt(a.home); if (up && v.me) { v.me.sortY = v.me.y; v.me.y -= up; } } // (prototype last_ending)
   if (a.ending) { v.adv.ending = EN.view(a); const up = EN.gladAt(a.ending); if (up && v.me) { v.me.sortY = v.me.y; v.me.y -= up; } if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; } // (prototype last_ending)
