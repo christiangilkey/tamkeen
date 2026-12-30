@@ -616,6 +616,7 @@ export function pressNow(el, fn) {
 /** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
 const OWED = [];
 function makeHud(a, pictures = () => null, windowNow = () => null) { // (`windowNow`: what the window shows now, in the arena's px)
+  let hearing = null, held = null; // (the event a line belongs to; a line held back while a boss's entrance plays: PUI.hush)
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
   if (!arena) return null;
@@ -964,7 +965,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  let hearing = null, held = null; // (the event a line belongs to; a line held back while a boss's entrance plays: PUI.hush)
   const speak = (text, ms = 1800, icon = null) => { if (hearing && PUI.hush(a, hearing)) { held = [text, ms, icon]; return; } if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low", "foot"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
