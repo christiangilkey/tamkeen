@@ -6,13 +6,13 @@ import { BELL, bareTo, onLine, openSide } from "./bossplace-tide.js";
 import { STRIPS, fxFile, stripFile } from "./bossstrips.js";
 
 const T = 16, R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), FOAM = "#ffffff", PALE = "#8fd3ff", DEEP = "#323353";
-const alongs = new WeakMap(); // (how far along the way each tile lies, worked out once a way)
-const alongOf = (w, x, y) => { let m = alongs.get(w.line); if (!m) alongs.set(w.line, (m = new Map())); const k = y * 4096 + x; let s = m.get(k); if (s === undefined) m.set(k, (s = onLine(w.line, w.sea, { x: x * T + 8, y: y * T + 8 }).s)); return s; };
+const alongs = new WeakMap(); // (how far along the way each spot lies, worked out once a way: by the tile it broke into blocks at the bends)
+const alongOf = (w, px, py) => { let m = alongs.get(w.line); if (!m) alongs.set(w.line, (m = new Map())); const x = Math.floor(px / 2), y = Math.floor(py / 2), k = y * 32768 + x; let s = m.get(k); if (s === undefined) m.set(k, (s = onLine(w.line, w.sea, { x: x * 2 + 1, y: y * 2 + 1 }).s)); return s; };
 /** Px of water over a spot of the path (over 0: covered), from where its edge is: drawing back, or coming in behind. */
 export function coverOf(w) {
   const bare = still() || w.still ? Infinity : bareTo(w.sea, w.t), wave = (x, y) => Math.sin(x * 0.09) * 4 + Math.sin(y * 0.11 + 2) * 4 + Math.sin(x * 0.31 + 1) * 3 + Math.sin(x * 0.67 + y * 0.2) * 2;
   return { idle: bare === Infinity && w.shuts == null, at: (tx, ty, px, py, path) => {
-    const s = alongOf(w, tx, ty) + (px - tx * T - 8) * 0 + (py - ty * T - 8), out = bare === Infinity ? -Infinity : s - bare, back = w.shuts != null && path ? w.shuts + 8 - s : -Infinity;
+    const s = alongOf(w, px, py), out = bare === Infinity ? -Infinity : s - bare, back = w.shuts != null && path ? w.shuts + 8 - s : -Infinity;
     return Math.max(out, back) + wave(px, py);
   } };
 }

@@ -10,7 +10,7 @@
 // water all round, the leviathan rises. No dark, no jump to another place.
 const clamp01 = (v) => Math.max(0, Math.min(1, v)), hypot = Math.hypot;
 /** Seconds of the scene: the three tolls; when the water begins to part. */
-export const BELL = { tolls: [0.15, 1, 1.85], parts: 0.7, looks: 0.95, rolls: 1.15, still: 0.8 };
+export const BELL = { tolls: [0.15, 1, 1.85], parts: 0.3, looks: 0.95, rolls: 1.15, still: 0.8 };
 /** The closing: how far before the island's edge it begins, how far behind the creature, and its speed (px, px a second). */
 export const SHUT = { near: 72, behind: 150, pace: 250 };
 
@@ -47,7 +47,7 @@ export const openSide = (line) => (line.length > 2 && line[line.length - 2].x < 
 /** What the picture keeps to: out along the way with the water, a look at the back, and home. Null once it is over. */
 export function eye(line, s, t, me) {
   if (t >= s.ends) return null;
-  const ease = (k) => { const u = clamp01(k); return u * u * (3 - 2 * u); }, end = pointAt(line, s, s.len), far = { x: end.x + openSide(line) * 62, y: end.y - 28 }, mix = (p, q, k) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k });
+  const ease = (k) => { const u = clamp01(k); return u * u * (3 - 2 * u); }, end = pointAt(line, s, s.len), far = { x: end.x + openSide(line) * 95, y: end.y - 80 }, mix = (p, q, k) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k });
   if (t < BELL.looks) return mix(me, line[0], ease(t / BELL.looks) * 0.6);
   if (t < s.there) { const k = ease((t - BELL.looks) / (s.there - BELL.looks)); return mix(mix(mix(me, line[0], 0.6), pointAt(line, s, s.len * k), Math.min(1, k * 4)), far, ease((k - 0.7) / 0.3)); } // (at the end a little aside, to where the back will roll)
   if (t < s.back) return far;
