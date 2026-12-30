@@ -2,3 +2,14 @@ e5bce55c	Busca la puerta hundida
 4307cb8b	La puerta hundida está en el piso de arriba.
 40c27963	Busca el torreón
 c05319bf	El torreón está en el piso de arriba.
+6085831b	Abriendo las puertas
+1ee42afb	Abrir las puertas · {0} tarjetas
+416231c7	Hay escudo: responde {0} tarjetas para abrir las puertas.
+bdd905dc	Hay escudo: responde 1 tarjeta para abrir las puertas.
+e43789da	Las puertas están abiertas.
+cd265dbc	Las puertas se cierran. ¡Corre!
+6672dd74	Estas puertas se cierran detrás de quien entra, y desde dentro no se abren.
+b7d21443	Estas puertas se cierran detrás de quien entra: abre antes tus cofres.
+175e0dc7	Sube los escalones. ¡Sin ruido!
+5aab9df1	Abrir las puertas · 1 tarjeta
+132f67a0	Los nombres callan y la reja está abierta. ¡Sube los escalones!

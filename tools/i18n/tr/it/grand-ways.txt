@@ -2,3 +2,14 @@ e5bce55c	Trova la porta sommersa
 4307cb8b	La porta sommersa è al piano di sopra.
 40c27963	Trova il mastio
 c05319bf	Il mastio è al piano di sopra.
+6085831b	Apertura del portone
+1ee42afb	Apri il portone · {0} carte
+416231c7	Lo scudo è attivo: rispondi a {0} carte per aprire il portone.
+bdd905dc	Lo scudo è attivo: rispondi a 1 carta per aprire il portone.
+e43789da	Il portone è aperto.
+cd265dbc	Il portone si chiude. Corri!
+6672dd74	Questo portone si chiude alle spalle di chi entra, e da dentro non si apre.
+b7d21443	Questo portone si chiude alle spalle di chi entra: apri prima i forzieri.
+175e0dc7	Su per i gradini. Piano!
+5aab9df1	Apri il portone · 1 carta
+132f67a0	I nomi tacciono e la grata è aperta. Su per i gradini!

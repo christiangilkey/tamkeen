@@ -2,3 +2,14 @@ e5bce55c	Ache o portão submerso
 4307cb8b	O portão submerso está no andar de cima.
 40c27963	Ache a torre do forte
 c05319bf	A torre do forte está no andar de cima.
+6085831b	Abrindo as portas
+1ee42afb	Abrir as portas · {0} cartões
+416231c7	O escudo está ativo: responda {0} cartões para abrir as portas.
+bdd905dc	O escudo está ativo: responda 1 cartão para abrir as portas.
+e43789da	As portas estão abertas.
+cd265dbc	As portas estão se fechando. Corra!
+6672dd74	Estas portas se fecham atrás de quem entra e não abrem por dentro.
+b7d21443	Estas portas se fecham atrás de quem entra: abra os baús antes.
+175e0dc7	Suba os degraus. Em silêncio!
+5aab9df1	Abrir as portas · 1 cartão
+132f67a0	Os nomes se calaram e a grade está aberta. Suba os degraus!

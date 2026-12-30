@@ -2,3 +2,14 @@ e5bce55c	Hanapin ang lumubog na tarangkahan
 4307cb8b	Nasa palapag sa itaas ang lumubog na tarangkahan.
 40c27963	Hanapin ang kuta
 c05319bf	Nasa palapag sa itaas ang kuta.
+6085831b	Binubuksan ang mga pinto
+1ee42afb	Buksan ang mga pinto · {0} card
+416231c7	Nakataas ang kalasag: sumagot ng {0} card para buksan ang mga pinto.
+bdd905dc	Nakataas ang kalasag: sumagot ng 1 card para buksan ang mga pinto.
+e43789da	Bukas na ang mga pinto.
+cd265dbc	Nagsasara ang mga pinto. Takbo!
+6672dd74	Nagsasara ang mga pintong ito sa likod ng pumapasok, at hindi nabubuksan mula sa loob.
+b7d21443	Nagsasara ang mga pintong ito sa likod ng pumapasok: buksan muna ang mga baul.
+175e0dc7	Paakyat sa mga baitang. Dahan-dahan!
+5aab9df1	Buksan ang mga pinto · 1 card
+132f67a0	Tahimik na ang mga pangalan, at bukas na ang rehas. Paakyat sa mga baitang!

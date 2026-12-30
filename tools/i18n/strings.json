@@ -21260,6 +21260,11 @@
   "f": "web/js/game/advareas.js"
  },
  {
+  "id": "20b768dc",
+  "k": "Broken column",
+  "f": "web/js/game/advareas.js"
+ },
+ {
   "id": "3772e22c",
   "k": "Carved post",
   "f": "web/js/game/advareas.js"
@@ -21272,11 +21277,6 @@
  {
   "id": "e451721e",
   "k": "Fallen block",
-  "f": "web/js/game/advareas.js"
- },
- {
-  "id": "20b768dc",
-  "k": "Broken column",
   "f": "web/js/game/advareas.js"
  },
  {
@@ -31295,6 +31295,51 @@
   "f": "web/js/game/bossplace-grand.js"
  },
  {
+  "id": "6085831b",
+  "k": "Pulling the doors open",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "1ee42afb",
+  "k": "Pull the doors open · {0} cards",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "5aab9df1",
+  "k": "Pull the doors open · 1 card",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "416231c7",
+  "k": "The shield is up: answer {0} flashcards to pull the doors open.",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "bdd905dc",
+  "k": "The shield is up: answer a flashcard to pull the doors open.",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "e43789da",
+  "k": "The doors are open.",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "cd265dbc",
+  "k": "The doors are closing. Run!",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "6672dd74",
+  "k": "These doors fall shut behind whoever goes in, and nobody opens them from inside.",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "b7d21443",
+  "k": "These doors fall shut behind whoever goes in, and nobody opens them from inside: open your chests first.",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
   "id": "e5bce55c",
   "k": "Find the sunken gate",
   "f": "web/js/game/bossplace-grand.js"
@@ -31312,6 +31357,11 @@
  {
   "id": "0a0f8d5c",
   "k": "The gate: {0} of {1} flashcards",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "175e0dc7",
+  "k": "Up the steps. Quietly!",
   "f": "web/js/game/bossplace-grand.js"
  },
  {
@@ -32002,6 +32052,11 @@
  {
   "id": "53e2c262",
   "k": "Follow the water out",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "132f67a0",
+  "k": "The names are quiet, and the grate is open. Up the steps!",
   "f": "web/js/game/bossplaces.js"
  },
  {

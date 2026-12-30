@@ -2,3 +2,14 @@ e5bce55c	Pangitaa ang nalunod nga ganghaan
 4307cb8b	Naa sa salog sa taas ang nalunod nga ganghaan.
 40c27963	Pangitaa ang kastilyo
 c05319bf	Naa sa salog sa taas ang kastilyo.
+6085831b	Giablihan ang mga pultahan
+1ee42afb	Ablihi ang mga pultahan · {0} ka card
+416231c7	Nakaalsa ang taming: tubaga ang {0} ka card aron maablihan ang mga pultahan.
+bdd905dc	Nakaalsa ang taming: tubaga ang 1 ka card aron maablihan ang mga pultahan.
+e43789da	Abli na ang mga pultahan.
+cd265dbc	Nanira ang mga pultahan. Dagan!
+6672dd74	Manira kining mga pultahan luyo sa mosulod, ug dili maablihan gikan sa sulod.
+b7d21443	Manira kining mga pultahan luyo sa mosulod: ablihi una ang mga baul.
+175e0dc7	Saka sa mga ang-ang. Hinay-hinay!
+5aab9df1	Ablihi ang mga pultahan · 1 ka card
+132f67a0	Hilom na ang mga ngalan, ug abli na ang rehas. Saka sa mga ang-ang!

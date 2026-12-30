@@ -65,3 +65,10 @@ test("what a run's line says to find is what stands there: the sunken gate, the 
   assert.equal(PL.rowSaid("dungeon", { grand: true }).way.find, "Find the sunken gate"); for (const o of [{}, { grand: true, plain: true }]) assert.equal(PL.rowSaid("dungeon", o).way.find, "Find the whispering stair");
   assert.equal(PL.rowSaid("market", { grand: true }).way.find, "Find Hollin's wagon"); assert.equal(PL.rowSaid("shore", { grand: true }), PL.rowIn("shore")); assert.equal(PL.rowSaid("nowhere", { grand: true }), null);
 });
+
+test("the fort's doors are pulled open and close behind one, and the sunken gate's steps go up; the old ways in keep their words", () => {
+  const w = (id, more) => make(id, 131, more).place.row.way, keep = w("fort"), old = w("fort", { grand: false });
+  assert.deepEqual([keep.wake, keep.open, keep.woke], ["Pull the doors open · {0} cards", "The doors are open.", "The doors are closing. Run!"]); assert.deepEqual([old.open, old.woke], ["The gate is up.", "The gate is slipping. Run!"]);
+  for (const k of ["title", "wake", "wake1", "shield", "shield1", "open", "woke", "tell", "tellChests"]) assert.doesNotMatch(keep[k], /gate|rope|wind/i, k);
+  assert.equal(PL.rowSaid("dungeon", { grand: true }).way.woke, "Up the steps. Quietly!"); assert.equal(PL.rowSaid("dungeon").way.woke, "Down the stair. Quietly!");
+});

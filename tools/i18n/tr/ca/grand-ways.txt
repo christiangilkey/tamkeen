@@ -2,3 +2,14 @@ e5bce55c	Troba la porta enfonsada
 4307cb8b	La porta enfonsada és al pis de dalt.
 40c27963	Troba la torre del castell
 c05319bf	La torre del castell és al pis de dalt.
+6085831b	Obrint les portes
+1ee42afb	Obre les portes · {0} targetes
+416231c7	L'escut és actiu: respon {0} targetes per obrir les portes.
+bdd905dc	L'escut és actiu: respon 1 targeta per obrir les portes.
+e43789da	Les portes són obertes.
+cd265dbc	Les portes es tanquen. Corre!
+6672dd74	Aquestes portes es tanquen darrere de qui entra, i per dins no s'obren.
+b7d21443	Aquestes portes es tanquen darrere de qui entra: obre abans els cofres.
+175e0dc7	Puja els graons. En silenci!
+5aab9df1	Obre les portes · 1 targeta
+132f67a0	Els noms callen i la reixa és oberta. Amunt pels graons!

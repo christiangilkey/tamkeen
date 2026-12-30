@@ -2,3 +2,14 @@ e5bce55c	Trouve la porte engloutie
 4307cb8b	La porte engloutie est à l'étage du dessus.
 40c27963	Trouve le donjon du fort
 c05319bf	Le donjon du fort est à l'étage du dessus.
+6085831b	Ouvrir les portes
+1ee42afb	Ouvrir les portes · {0} cartes
+416231c7	Bouclier levé : réponds à {0} cartes pour ouvrir les portes.
+bdd905dc	Bouclier levé : réponds à 1 carte pour ouvrir les portes.
+e43789da	Les portes sont ouvertes.
+cd265dbc	Les portes se referment. Cours !
+6672dd74	Ces portes se referment derrière qui entre, et ne s'ouvrent pas de l'intérieur.
+b7d21443	Ces portes se referment derrière qui entre : ouvre d'abord tes coffres.
+175e0dc7	Monte les marches. Sans bruit !
+5aab9df1	Ouvrir les portes · 1 carte
+132f67a0	Les noms se taisent, et la grille est ouverte. Monte les marches !

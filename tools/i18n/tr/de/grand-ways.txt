@@ -2,3 +2,14 @@ e5bce55c	Finde das versunkene Tor
 4307cb8b	Das versunkene Tor ist ein Stockwerk höher.
 40c27963	Finde den Burgturm
 c05319bf	Der Burgturm ist ein Stockwerk höher.
+6085831b	Die Torflügel aufziehen
+1ee42afb	Torflügel aufziehen · {0} Karten
+416231c7	Der Schild ist aktiv: Beantworte {0} Karten, um die Torflügel aufzuziehen.
+bdd905dc	Der Schild ist aktiv: Beantworte 1 Karte, um die Torflügel aufzuziehen.
+e43789da	Die Torflügel sind offen.
+cd265dbc	Die Torflügel gehen zu. Lauf!
+6672dd74	Diese Torflügel fallen hinter jedem zu, der hineingeht, und von innen gehen sie nicht auf.
+b7d21443	Diese Torflügel fallen hinter jedem zu, der hineingeht: Öffne erst deine Truhen.
+175e0dc7	Die Stufen hinauf. Leise!
+5aab9df1	Torflügel aufziehen · 1 Karte
+132f67a0	Die Namen sind still, und das Gitter ist offen. Die Stufen hinauf!
