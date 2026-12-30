@@ -1,4 +1,5 @@
 // The run's ending in the Archive (prototype last_ending): its parts, the words, tapping on and skipping, the save.
+import fs from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
