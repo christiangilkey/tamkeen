@@ -21,6 +21,8 @@ test("the sign: two frames of 25 x 18, behind the switch, nothing until its pict
   assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [50, 18]); assert.deepEqual(artSwitches("adventure/fx/open_sign.png"), ["boss_hints"]);
   const at = (now) => { const B = board(); openSign(B.ctx, 100, 100, () => "img", now); return B.log[0]; };
   assert.deepEqual(at(0), ["drawImage", "img", 0, 0, 25, 18, 88, 64, 25, 18]); assert.equal(at(600)[2], 25);
+  const under = (top) => { const B = board(); openSign(B.ctx, 100, 100, () => "img", 0, top); return B.log[0].slice(6); };
+  assert.deepEqual(under(60), [88, 64, 25, 18]); assert.deepEqual(under(80), [126, 91, 25, 18], "no room over the bar: beside it, whole");
   const B = board(); openSign(B.ctx, 100, 100, () => null, 0); assert.equal(B.log.length, 0);
 });
 

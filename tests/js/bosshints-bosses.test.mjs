@@ -88,7 +88,7 @@ test("Static's spark: struck in the piece it hides in, that piece breaks; struck
   const strip = (G) => { let k = 0; while (G.f.adv.on.length && k++ < 200) { const s = [[-44, 4], [-40, 0], [-52, 2]].map(([u, v]) => ({ x: G.f.x + u, y: G.f.y + v })).find((q) => stands(G, q.x, q.y)); if (s) place(G, s.x, s.y); blow(G, [], 20, k % 2 ? "tackle" : "ember"); } }; // (all from one side: the bare side wears the rest down too)
   const G = open("static", 2), mv = other(); let stripped = false, at = 0;
   play(G, 170, (t, ev) => { const f = G.f, s = f.adv; if (t > 1 && !stripped) { stripped = true; strip(G); } if (!stripped || s.mode !== "spark") return; f.hp = Math.max(f.hp, f.max * 0.3); if (!s.hid && t > at) { at = t + 1; blow(G, ev, 2, mv()); } }); helped(G, { start: false, steps: ["4", "5", "6"] });
-  const R = open("static", 3); let ready = false, n = 0; play(R, 60, (t, ev) => { const s = R.f.adv; if (t > 1 && !ready) { ready = true; strip(R); } if (!ready || s.mode !== "spark") return; if (s.hid) { const left = s.lying.length; blow(R, ev, 2, mv()); assert.equal(s.lying.length, left - 1); n++; } });
+  const R = open("static", 1); let ready = false, n = 0; play(R, 60, (t, ev) => { const s = R.f.adv; if (t > 1 && !ready) { ready = true; strip(R); } if (!ready || s.mode !== "spark") return; if (s.hid) { const left = s.lying.length; blow(R, ev, 2, mv()); assert.equal(s.lying.length, left - 1); n++; } });
   assert.equal(n, 4); alone(R);
 });
 

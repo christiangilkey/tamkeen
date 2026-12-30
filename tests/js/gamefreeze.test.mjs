@@ -54,7 +54,7 @@ test("no scene's frame loop asks the page whether it is hidden; only away.js and
     for (const a of allowed) js = js.replace(a, "");
     assert.doesNotMatch(js, /document\.hidden|visibilityState/, `${f} asks document.hidden outside the moment of hiding (use away.js appAway)`);
   }
-  assert.match(src("game/livebattle-ui.js"), /const paused = \(\) => pausedBy > 0;/, "the battle is held only by its own boxes");
+  assert.match(src("game/livebattle-ui.js"), /const paused = \(\) => pausedBy > 0 \|\| still;/, "the battle is held only by its own boxes and by a window over it (safewindow.js)");
 });
 
 test("the clocks and the keys ask away.js afresh", () => {
@@ -90,7 +90,7 @@ test("every scene loop books its next frame before drawing, so one frame's error
   }
   const lb = src("game/livebattle-ui.js"), farm = src("game/farmpage.js");
   assert.match(lb, /try \{ frameNow\(now\); \} catch \(err\) \{ if \(!frameFailed\) \{ frameFailed = true; console\.error\("Battle frame failed:", err\); \} \}/);
-  assert.match(farm, /try \{ drawNow\(now\); \} catch \(err\) \{ if \(!drawFailed\) \{ drawFailed = true; console\.error\("Farm frame failed:", err\); \} \}/);
+  assert.match(farm, /try \{ drawNow\(at\); if \(at < now\) framePrev = 0; \} catch \(err\) \{ if \(!drawFailed\) \{ drawFailed = true; console\.error\("Farm frame failed:", err\); \} \}/);
   assert.doesNotMatch(body(lb, "frameNow"), /requestAnimationFrame\(frame\)/, "booked once a frame, not twice");
   assert.doesNotMatch(body(farm, "drawNow"), /requestAnimationFrame\(draw\)/);
   // a farm whose screen was taken away (a live battle opening over it removes it) stops instead of drawing for ever

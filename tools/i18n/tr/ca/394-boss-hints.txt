@@ -163,7 +163,7 @@ e13a6cd1	El matoll no es mou. Ella no pot.
 80339dd3	Pica la que no fa ombra!
 edcb89b6	Ha après el teu atac. La pròxima, canvia'ls i pica quan es vegi la seva cara.
 145f352f	No fa ombra, i se li veu la cara després de copiar-te.
-6ea54598	Un dibuix gastat: un gegant en flames i algú petit. Entre ells, el terra esquerdat treu vapor.
+2af9b036	Un dibuix gastat: un gegant en flames, algú petit i una esquerda que treu vapor entre ells. Sobre l’esquerda, el seu foc s’apaga.
 4c6e61db	Crema dia i nit. Però on el terra fumeja, mai no he vist flames.
 85d66624	És tot foc. Què apaga el foc?
 3e913869	S'han obert respiradors a terra. Un bull quan ell s'acosta.

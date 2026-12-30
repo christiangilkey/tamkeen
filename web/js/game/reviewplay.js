@@ -35,8 +35,11 @@ import { plan, states } from "../review/deck.js";
 import { dayNumber } from "../review/fsrs.js";
 import { sortFolders } from "../review/vocabedit.js";
 import { practiceDeck } from "../review/practice.js";
+import { keepGoing } from "../review/keepgoing.js";
+import { hideBack, offerBack } from "./fightback.js";
+import { SETTLE_S } from "./safewindow.js";
 import { picksName } from "../review/folderpicks.js";
-import { battlePicks, setWords } from "./rules.js";
+import { battlePicks, setBattlePicks, setWords } from "./rules.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { answerPart } from "./answersay.js";
 import { CALLS_LUCK_MAX, CALLS_MIN, CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, callsOf, checkFor, clockWhile, dueCheck, nextPractice, noteCall,
@@ -101,6 +104,11 @@ export async function cardsWaiting() {
  *   look                optional: a class of the dock's, for a look of its own ("papyrus": review.css .rp-dock.papyrus)
  *   moves               optional {in, out, wait}: the game deals the cards in and takes them off (pages/review.js cardMoves); `wait()`: one is
  *                       still on its way in, and nothing on it can be pressed yet
+ *   say(text)           optional (prototype practice_cards): a fight's own place for the one line "All cards done. Now practice."
+ *                       (and `wrap.lbLeaveTo`: a fight's own way of being left for another page of the app, livebattle-ui.js)
+ * With prototype practice_cards the cards never run out: words already learned follow as practice (review/keepgoing.js).
+ * Their answers play the game's moment as any card's do, whatever the mark (at the pond and the farm the smaller
+ * practice catches and harvests, PRACTICE_TOP_TIER); under a second they don't count.
  * Resolves to {close, reviewing}, or to null when the words couldn't be loaded.
  */
 /** A game's step for an answer went wrong: the cards go on as before, and the console says why (the owner's farm,
@@ -120,16 +128,24 @@ export function chosenSet(vocab, game, folders = []) {
   return { title: picksName(picks, nameOf, t("Not in a folder")), words, own: true };
 }
 
-export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = null, same = null, look = "", moves = null }) {
+export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = null, same = null, look = "", moves = null, say: sayLine = null }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
-  const p = plan(vocab, states(log), dayNumber(), newPerDay());
+  const folders = sortFolders(Array.isArray(fl) ? fl : []);
+  // (practice_cards) With folders chosen as the games' words the cards come from them: due, new and practice alike (the
+  // owner, 2026-12-29: "pick from a folder"). `deck`: those words; without the switch, or a choice, every word.
+  const KEEP = feature("practice_cards"), deck = KEEP ? [] : vocab;
+  let chosen = null;
+  const fillDeck = () => {
+    chosen = KEEP || feature("practice_again") ? chosenSet(vocab, getGame(), folders) : null;
+    if (deck !== vocab) { deck.length = 0; for (const v of chosen ? chosen.words : vocab) deck.push(v); }
+  };
+  fillDeck();
+  const p = plan(deck, states(log), dayNumber(), newPerDay());
   if (!wrap.isConnected || document.querySelector(".rv")) return null;
   const waiting = p.due.length + p.fresh.length; // (none: the reviewer says "All caught up")
-  const folders = sortFolders(Array.isArray(fl) ? fl : []);
   // The game's chosen folders (prototype "practice_again"): with nothing due, the cards keep to them as a practice round
-  const chosen = feature("practice_again") ? chosenSet(vocab, getGame(), folders) : null;
-  const practiseChosen = Boolean(chosen && !waiting);
+  const practiseChosen = Boolean(chosen && !waiting && !KEEP);
   const player = snippetPlayer();
   const say = cardSayer(player.playSnippet, { popup: false }); // (never a popup over the play: voiceplay.js)
   /** Once a spot check (or a practice question) is answered, right, wrong or out of time, the word is said as its card
@@ -166,6 +182,62 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   let checking = null;    // the check on screen: {q, word, buttons, done, timer, shownAt}
   let moments = Promise.resolve(); // the game's moments, one after another
   let practising = practiseChosen; // a "Practise again" round is on (practice_again): no spot checks, no luck to show
+  let turnedAt = 0;       // when the card on the table was turned up
+  if (KEEP) hideBack(); // (a game is on again: the way back to the one that was left goes)
+  // (Content opened from the end screen of the pond or the farm, which keep all they have: a button brings the player back)
+  const leaveTo = !KEEP ? null : wrap.lbLeaveTo ? (hash) => wrap.lbLeaveTo(hash, () => handle.close())
+    : kind === "adventure" ? null : (hash) => { handle.close(); location.hash = hash; offerBack(kind); };
+  const going = KEEP ? keepGoing({ icon: { fish: "fishing", farm: "basket" }[kind], place: kind === "adventure" ? "" : kind, words: () => vocab, pool: () => (chosen ? chosen.words : null),
+    began: () => { const line = t("All cards done. Now practice."); if (sayLine) sayLine(line); else doing(line); },
+    note: kind === "adventure" ? t("Your fight is saved until you are back.") : wrap.lbLeaveTo ? t("Content ends this battle: it can't be saved.") : "" }) : null;
+  /** Words that came in meanwhile (synced from another device, added in another window): looked for now and then in practice. */
+  let looked = 0;
+  function lookForWords() {
+    if (++looked % 8) return;
+    api("/vocab").then((list) => {
+      if (closed || !Array.isArray(list)) return;
+      const have = new Set(vocab.map((v) => String(v.uid || v.id)));
+      for (const v of list) if (!have.has(String(v.uid || v.id))) vocab.push(v);
+      if (vocab.length > have.size) fillDeck();
+    }).catch(() => {});
+  }
+  /** The folders the cards come from, for the end screen's "Pick from a folder": the same setting as Game words. */
+  const pickFolder = {
+    now: () => (chosen ? battlePicks(getGame()) : []),
+    /** False: nothing in it is due or was ever learned, so its new words are what there is. */
+    set(id) {
+      const game = getGame();
+      if (id) { setBattlePicks(game, [id]); game.battleMode = "folder"; } else if (game.battleMode === "folder") game.battleMode = "last100"; // (the usual choice; the cards then come from every word)
+      saveGame();
+      fillDeck();
+      const cards = states(log), due = plan(deck, cards, dayNumber(), 0).due.length > 0;
+      if (due) going.again();
+      return due || deck.some((v) => cards.has(String(v.uid || v.id)));
+    },
+    /** New cards made while folders are chosen: their folder is one of them from now on, or they would never come back. */
+    added(cards) {
+      const game = getGame(), ids = cards.length ? cards[0].folders || [] : [];
+      if (chosen && ids.length && !battlePicks(game).some((x) => ids.includes(x))) { setBattlePicks(game, [...battlePicks(game), ids[0]]); saveGame(); }
+      fillDeck();
+      api("/vocab/folders").then((list) => { if (Array.isArray(list)) folders.splice(0, folders.length, ...sortFolders(list)); }).catch(() => {});
+    },
+  };
+  // (practice_cards) The pond and the farm wait while the end screen is up, as the fights do, and a moment after it
+  // (livebattle-ui.js readWindows): the picture stands still under "Paused", then "Ready". A card turned ends the moment.
+  let settleAt = 0, stoodAt = 0, sign = null;
+  function gameTime(now, moving) {
+    if (!KEEP || closed) return now;
+    const up = !!dock.querySelector(".rv-panel:not([hidden]) > .rv-finish");
+    if (up) settleAt = now + SETTLE_S * 1000;
+    const waits = up || now < settleAt, says = up ? (moving ? "" : t("Paused")) : waits ? t("Ready") : "";
+    if (says !== (sign ? sign.lastElementChild.textContent : "")) {
+      if (sign) sign.remove();
+      sign = says ? h(`<div class="lb-paused${up ? "" : " ready"}" role="status"><i aria-hidden="true"></i><span></span></div>`) : null;
+      if (sign) { sign.lastElementChild.textContent = says; wrap.querySelector(".fish-stage, .farmp-stage").append(sign); }
+    }
+    stoodAt = waits && !moving ? stoodAt || now : 0;
+    return stoodAt || now;
+  }
   let covers = 0;         // game moments that have the whole screen (a big catch): the cards and the spot checks wait under them
 
   /** What the game is doing, whole and in a place of one size: a longer line in smaller letters (review.css .rp-doing). */
@@ -203,12 +275,21 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     dock.classList.remove("rp-full"); // (a card answered: back under the game, if typing had taken it full screen)
     if (a.again) { // a practice round's answer: a moment that gives nothing, and never a spot check
       if (!practising) { practising = true; paintCalls(); }
+      if (KEEP) {
+        lookForWords();
+        if (a.redo) return;
+        if (kind !== "adventure" && performance.now() - turnedAt < 1000) { doing(t("Too quick to count: take a moment with each card.")); return; } // (the fights say so themselves)
+        const step = kind === "adventure" ? () => again(a) : practiceAct ? () => practiceAct({ right: true, late: false, word: a.word }) : () => act({ ...a, practice: true }, 1);
+        moments = moments.then(() => (closed ? null : step())).then((r) => { if (r && r.text) doing(r.text); }).catch((e) => stepFailed(kind, e));
+        return;
+      }
       if (!a.redo && again) {
         moments = moments.then(() => (closed ? null : again(a))).then((r) => { if (r && r.text) doing(r.text); })
           .catch((e) => stepFailed(kind, e));
       }
       return;
     }
+    if (KEEP && practising) { practising = false; paintCalls(); } // (a card due again took over)
     if (!a.redo) {
       const luck = callsLuck(getGame()) * (sharp ? SHARP_LUCK : 1);
       moments = moments.then(() => (closed ? null : act(a, luck))).then((r) => {
@@ -497,9 +578,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   // ----- the reviewer, docked: the same one the Vocab page opens -----
   let handle = null;
   handle = openReview({
-    dock, evenLuck, words: vocab, allWords: vocab, log, playSnippet: player.playSnippet, say,
+    dock, evenLuck, words: deck, allWords: vocab, log, playSnippet: player.playSnippet, say,
     stopAudio: () => { try { player.stop(); } catch { /* nothing playing */ } stopDevice(); },
-    onDelete: (v) => { const i = vocab.indexOf(v); if (i >= 0) vocab.splice(i, 1); },
+    onDelete: (v) => { const i = vocab.indexOf(v); if (i >= 0) vocab.splice(i, 1); const k = deck.indexOf(v); if (k >= 0) deck.splice(k, 1); },
     folders: () => folders,
     setFolder: async (w, uid, on) => { // (as the Vocab page's Folders tool: vocab.js applyFolder)
       try {
@@ -524,10 +605,11 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     onClose: () => end(),
     first: same ? same.uid : "",
     cardMoves: moves && { in: (card) => moves.in(card, dock), out: moves.out },
-    onTurn: (v) => { try { doing(turn(v)); } catch { /* the cards go on */ } },
+    onTurn: (v) => { turnedAt = performance.now(); settleAt = 0; try { doing(turn(v)); } catch { /* the cards go on */ } },
     onAnswer: answered,
     hold: () => !!checking || !!practice || covers > 0 || !!(moves && moves.wait && moves.wait()),
-    onPractice: feature("practice_round") ? () => startPractice() : null, // ("Keep playing" on the summary)
+    keepGoing: going, pickFolder: KEEP ? pickFolder : null, leaveTo,
+    onPractice: feature("practice_round") && !KEEP ? () => startPractice() : null, // ("Keep playing" on the summary)
     // (prototype "practice_again": a practice round straight away on the chosen folders when nothing is due; and the
     // summary's Practise again offers them first)
     practice: practiseChosen ? chosen : null,
@@ -539,7 +621,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   });
   if (!handle) { end(true); return null; }
   paintCalls();
-  if (waiting) doing(kind === "farm" ? t("Turn a card: each answer tends a plot.") : t("Turn a card: each answer reels a fish in. Bigger fish take more."));
+  if (kind === "adventure") doing(""); // (a fight has its own lines)
+  else if (waiting) doing(kind === "farm" ? t("Turn a card: each answer tends a plot.") : t("Turn a card: each answer reels a fish in. Bigger fish take more."));
   else if (practiseChosen) doing(kind === "farm" ? t("Practice round: nothing is due, so these are your chosen words. Nothing grows from them.")
     : t("Practice round: nothing is due, so these are your chosen words. Nothing is caught."));
 
@@ -564,6 +647,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     if (!quiet) ended();
   }
   return { close: () => { if (!closed) handle.close(); }, reviewing: () => !closed,
+    /** The game's own time for this frame: `now`, or while it waits (the end screen) the moment it stopped at. `moving`:
+     * something is still on its way (the last card's catch, a watering), which plays to its end first. */
+    time: gameTime,
     /** A game moment has the whole screen until `done` settles (a big catch, until it is tapped away): the cards and
      * their clocks wait under it, and no spot check opens. */
     cover(done) {

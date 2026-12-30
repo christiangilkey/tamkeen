@@ -163,7 +163,7 @@ e13a6cd1	Le buisson ne bouge pas. Elle, si.
 80339dd3	Frappe celle qui n'a pas d'ombre !
 edcb89b6	Elle a appris ton attaque. La prochaine fois, varie, et frappe quand son visage paraît.
 145f352f	Elle n'a pas d'ombre, et montre son visage après t'avoir copié.
-6ea54598	Une image usée : un géant en feu et un petit être. Entre eux, le sol fendu fume.
+2af9b036	Une image usée : un géant en feu, un petit être et, entre eux, une fente qui fume. Au-dessus de la fente, son feu s’éteint.
 4c6e61db	Il brûle jour et nuit. Mais là où le sol fume, je n'ai jamais vu de flamme.
 85d66624	Il est tout feu. Qu'est-ce qui éteint un feu ?
 3e913869	Des évents se sont ouverts. L'un bout quand il approche.

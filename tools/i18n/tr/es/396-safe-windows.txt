@@ -1,0 +1,69 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Abrir el mapa
+57e7b048	Mostrar el mapa
+ab478f3e	Mapa
+8fbe8d14	Volver al combate
+1d249694	Esa expedición ha terminado. Empieza otra desde Batalla.
+5e1271c2	¿Buscar palabras nuevas?
+cd87cee7	Tu expedición está guardada. Toca «Volver al combate» cuando tengas tus palabras.
+d23a24a6	Una incursión no se puede guardar. Los demás siguen luchando sin ti.
+df80701d	Esta expedición no se puede guardar aquí. Termina si te vas ahora.
+33025ab3	Esta batalla no se puede guardar. Salir cuenta como derrota.
+490db0f1	Esta batalla no se puede guardar. Termina si te vas ahora, sin perder nada.
+5f220a07	Guardar e ir
+76a732cf	Terminar e ir
+43de71dc	Todas las tarjetas hechas. Ahora, práctica.
+7a50e5af	Tu combate queda guardado hasta que vuelvas.
+cbbd2954	Ir a Contenido termina esta batalla: no se puede guardar.
+d9da27af	Todas las tarjetas hechas
+4d91ec22	Añadir 1 palabra y jugar
+6798ec88	Añadir {0} palabras y jugar
+48ffe02b	No se pudo cargar la lista de palabras.
+371d7500	No se pudieron añadir las palabras. Inténtalo de nuevo.
+a58850c4	Ocultar el mapa
+43d894e5	Elige algunas palabras
+7b194839	Unos {0} repasos en los próximos 2 días
+695034ca	1 palabra más y llegas a la meta de hoy
+25c770cb	{0} palabras más y llegas a la meta de hoy
+1ecf5ab3	Vas 1 día por detrás: con palabras nuevas te pones al día
+185e748d	Vas {0} días por detrás: con palabras nuevas te pones al día
+d2f110c7	Mañana vienen {0} repasos: ahora, sin palabras nuevas
+03a35a76	Hoy fallaste {0} de tus palabras
+d02c9702	¡Meta alcanzada! La práctica las fija
+0281950a	Mañana no hay repasos: hay sitio para palabras nuevas
+795b9477	Mañana solo 1 repaso: hay sitio para palabras nuevas
+954b6cde	Mañana solo {0} repasos: hay sitio para palabras nuevas
+cbf3c250	Mañana, {0} repasos: hoy basta con practicar
+852a5c01	Tus primeras palabras para jugar
+176cf935	Meta de hoy: 1 palabra nueva
+487fb8d0	Meta de hoy: {0} palabras nuevas
+0dc800e2	Meta de hoy: {0} repasos
+a5c213a7	Meta de hoy: {0} minutos
+5ad66297	Buscar tarjetas nuevas
+3cc3ff47	De las listas de palabras
+0a27a9ef	Elegir de una carpeta
+fab260aa	Tus propias carpetas
+b8aac28b	Practicar las mismas tarjetas
+430cb9dd	Palabras que ya sabes
+20a5a86e	Aún sin meta
+67e91806	Poner una meta
+915eac90	Lo mejor para tu meta
+c01e714d	Lo mejor para hoy
+249bfcb2	{0} nuevas
+885700fa	Jugando ahora
+b4e70907	Ya guardadas: {0}
+27f4de0c	Estás sin conexión. Las listas de palabras necesitan internet.
+1a872caf	Cargando las listas de palabras…
+722a4622	Aún no hay lista de palabras para este idioma.
+f92317e3	Cargando la lista de palabras… ({0} MB)
+f81920f8	Cargando la lista de palabras…
+e6d90def	La siguiente para ti
+c5a041ec	{0}: {1} hasta ahora
+608d2295	¡Meta alcanzada!
+615c4657	Esta meta ha terminado
+6cc0b9f5	1 día por detrás
+39f13ee9	{0} días por detrás
+38350e8c	Al día
+b52d89ad	Hoy aprendiste {0} palabras nuevas. La práctica las fija
+7534e1e0	Volver al estanque
+8391493b	Volver a la granja

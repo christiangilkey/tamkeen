@@ -1,0 +1,6 @@
+{
+  "about": "Pixelify Sans's B at weight 700, traced at 1000 px (as pixel-c.json). Its two left corners are cut and its middle bar stops short of the upright, so on a small card it is a G (\"Gody Slam\"): the corners are filled and the bar meets the upright.",
+  "adv": 603, "asc": 920, "desc": 280,
+  "fill": [[61, 552, 149, 638], [61, -11, 149, 74], [188, 246, 237, 381]],
+  "rects": [[149, 552, 453, 638], [61, 501, 542, 552], [61, 381, 188, 501], [414, 381, 542, 501], [61, 331, 188, 381], [237, 331, 542, 381], [61, 297, 188, 331], [237, 297, 453, 331], [61, 246, 188, 297], [237, 246, 542, 297], [61, 125, 188, 246], [414, 125, 542, 246], [61, 74, 542, 125], [149, -11, 453, 74]]
+}

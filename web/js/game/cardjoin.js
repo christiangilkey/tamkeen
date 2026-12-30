@@ -1,4 +1,4 @@
-// Two cards that join (prototype "cards_join"; the owner, 2026-12-28): the show of Adventure's chain effects
+// Two cards that join (each the back of one, solid, since 2026-12-29) (prototype "cards_join"; the owner, 2026-12-28): the show of Adventure's chain effects
 // (advcombo.js, prototype adv_combos). As long as a coat is on a foe, the glowing half of a card stands over it; the attack
 // that sets it off sends the other half there, the two close to one card in both colours, and that burns as the effect.
 //
@@ -24,15 +24,15 @@ export function halvesOf(ev) {
   return of.map((id) => (COATS[id] ? COATS[id].element : "plain"));
 }
 
+const DARK = { dark: true };
 /** The half that waits over a foe, its coat's mark on it: `mark(x, y)` draws that (adventure-draw.js coatMark). */
 export function waitingHalf(ctx, x, y, coat, now, calm, mark) {
   const C = COATS[coat];
   if (!C) return;
   ctx.save();
-  ctx.globalAlpha *= calm ? 0.9 : 0.82 + 0.18 * Math.sin(now / 380);
-  ctx.translate(Math.round(x), Math.round(y));
+  ctx.translate(Math.round(x), Math.round(y) - (calm || now % 760 < 380 ? 0 : 1));
   ctx.scale(smallSize(), smallSize());
-  frame(ctx, "joined_ghost_left", C.element, 0, SMALL.w, -SMALL.w / 2, -SMALL.h);
+  frame(ctx, "joined_half_left", C.element, 0, SMALL.w, -SMALL.w / 2, -SMALL.h, "", DARK); // (solid, as the back of a card is)
   ctx.restore();
   mark(Math.round(x - 3 * smallSize()), Math.round(y - 9 * smallSize()));
 }
@@ -58,15 +58,15 @@ export function newJoins({ clock = () => performance.now(), calm = () => false }
         ctx.save();
         ctx.translate(one.x, one.y);
         ctx.scale(k, k);
-        if (still) { ctx.save(); ctx.globalAlpha *= 1 - t / LONG; frame(ctx, "joined_join", l, 3, 24, j.x - 12, j.y - h, r); ctx.restore(); ctx.restore(); continue; }
+        if (still) { ctx.save(); ctx.globalAlpha *= 1 - t / LONG; frame(ctx, "joined_join", l, 3, 24, j.x - 12, j.y - h, r, DARK); ctx.restore(); ctx.restore(); continue; }
         if (t < JOIN.fly) {
           const k = (t / JOIN.fly) ** 2;
-          frame(ctx, "joined_half_left", l, 0, SMALL.w, j.x - w - 4, j.y - h);
-          frame(ctx, "joined_half_right", "", 0, SMALL.w, j.from.x + (j.x + 4 - j.from.x) * k - w, j.from.y + (j.y - j.from.y) * k - Math.sin(k * Math.PI) * 8 - h, r);
-        } else if (t < JOIN.fly + JOIN.close) frame(ctx, "joined_join", l, Math.floor(((t - JOIN.fly) / JOIN.close) * 4), 24, j.x - 12, j.y - h, r);
+          frame(ctx, "joined_half_left", l, 0, SMALL.w, j.x - w - 4, j.y - h, "", DARK);
+          frame(ctx, "joined_half_right", "", 0, SMALL.w, j.from.x + (j.x + 4 - j.from.x) * k - w, j.from.y + (j.y - j.from.y) * k - Math.sin(k * Math.PI) * 8 - h, r, DARK);
+        } else if (t < JOIN.fly + JOIN.close) frame(ctx, "joined_join", l, Math.floor(((t - JOIN.fly) / JOIN.close) * 4), 24, j.x - 12, j.y - h, r, DARK);
         else {
           const burn = (t - JOIN.fly - JOIN.close) / JOIN.burn; // (up where it is, nothing flying from it)
-          frame(ctx, "joined_burn", l, Math.floor(burn * 8), 22, j.x - 11, j.y - h - 8, r);
+          frame(ctx, "joined_burn", l, Math.floor(burn * 8), 22, j.x - 11, j.y - h - 8, r, DARK);
         }
         ctx.restore();
       }

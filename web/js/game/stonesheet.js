@@ -82,9 +82,16 @@ export const STONE = {
 };
 export const FINE = {
   card_back_crystals: [0, 0, 50, 69],
+  card_back_dusk: [0, 535, 50, 69],
+  card_back_ember: [50, 535, 50, 69],
   card_back_flames: [50, 0, 50, 69],
   card_back_fog: [100, 0, 50, 69],
+  card_back_grove: [100, 535, 50, 69],
   card_back_leaves: [150, 0, 50, 69],
+  card_back_plain: [150, 535, 50, 69],
+  card_back_spark: [200, 535, 50, 69],
+  card_back_stone: [0, 604, 50, 69],
+  card_back_tide: [50, 604, 50, 69],
   card_back_waves: [200, 0, 50, 69],
   card_blank_ready: [0, 69, 50, 69],
   card_blank_resting: [50, 69, 50, 69],

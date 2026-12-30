@@ -12,6 +12,7 @@
 // two of them and from you: the fog half has drunk it (advhazards.js partFog), so it never lies over a warning.
 // No card, no jump. No screen code. Drawing: advboss-dress2.js. Today's: `mistmere`.
 import { HIT_UP, away, once, row, runTo } from "./advmini-kit.js";
+import { SHOW, showing, toShow } from "./bossshows.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const HALVES = {
@@ -68,6 +69,12 @@ function split(ctx, s) {
   Object.assign(b, { x: to.x, y: to.y, of: f.id, hp: f.hp, max: f.max, atk: f.atk, def: f.def, level: f.level, face: to.x > me.x ? -1 : 1, state: "chase", nextAt: api.time + 0.6, slide: { x0: from.x, y0: from.y, t: 0 }, show: { halves: "fog", t: 0 } });
   return b;
 }
+/** Does the leap of `it` through `me` end in `o`? */
+function inLine(it, o, me, api) {
+  const n = away(me, it), u = o.x - it.x, v = o.y - it.y; if (n < 6) return false;
+  const dx = (me.x - it.x) / n, dy = (me.y - it.y) / n, along = u * dx + v * dy;
+  return along > n + 12 && along < HALVES.len && Math.abs(u * dy - v * dx) < HALVES.meet - 6 && !api.blocked(it.x, it.y - HIT_UP, o.x, o.y - HIT_UP);
+}
 /** Both of them: whose turn it is, and what it does. `who`: "flesh" or "fog"; `it` and `o`: this half and the other. */
 function act(ctx, s, boss, who) {
   const { a, f: it, me, d, api } = ctx, o = who === "flesh" ? otherOf(a, boss) : boss;
@@ -81,7 +88,11 @@ function act(ctx, s, boss, who) {
   if (!o || api.time < s.turnAt || s.turn !== who || d > HALVES_ROW.reach || !api.canAttack()) return;
   const move = sits ? "nas_drops" : who === "flesh" && s.act2 ? (s.leapt2 ? "nas_claw" : "nas_leap") : s.n % 3 === 2 ? "nas_claw" : "nas_leap";
   if (who === "flesh" && s.act2) s.leapt2 = move === "nas_leap" && (s.rowOf = (s.rowOf || 0) + 1) % 2 === 0;
+  const shows = move === "nas_leap" && toShow(a, s) && !s.act2;
+  if (shows && !inLine(it, o, me, api)) { if (s.showBy == null) s.showBy = api.time + SHOW.waitS; if (api.time < s.showBy) return; }
+  s.showBy = null;
   api.attack(move); s.n++;
+  if (shows && inLine(it, o, me, api)) showing(a, it, s, SHOW.leapS);
   s.turn = who === "flesh" ? "fog" : "flesh"; s.turnAt = api.time + 1.4 + HALVES.rest;
 }
 export const HALVES_ROLES = {
@@ -101,7 +112,7 @@ function leapt(ctx, s) {
   if (o && along > 24 && along < z.len + 20 && across1 <= HALVES.meet) {
     const x = o.x, y = o.y;
     drop(ctx); if (it === f) api.moveTo(x, y);
-    s.mode = "whole"; s.at = T; s.hits = 0; f.act = null; show(f).met = { x, y, at: T }; show(f).metAt = T;
+    s.mode = "whole"; s.at = T; s.hits = 0; s.shown = !!z.shows; f.act = null; show(f).met = { x, y, at: T }; show(f).metAt = T;
     f.nextAt = Math.max(f.nextAt, T + (s.times ? HALVES.wholeS : HALVES.whole1) + 0.8);
     once(s, "toldWhole", () => { if (!a.met.has("nasnas")) api.event({ kind: "say", text: "They ran into each other. Now!", taught: "nasnas" }); });
     return;

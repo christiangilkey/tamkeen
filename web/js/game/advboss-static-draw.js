@@ -73,6 +73,8 @@ export function swingTo(id, move, u, since) {
   if (id === "shield") return u != null && u < 1 ? -25 * u : since < 0.4 ? 80 : 0;
   return 14 * (u != null && u < 1 ? u : since < 0.8 ? 1 : 0);
 }
+/** How a piece hangs that has come loose (his showing, bossshows.js), degrees: it swings, wide and slow; still, it hangs askew. */
+export const looseAt = (id, T, calm = false) => (id === "horn" ? 12 : 30) * (calm ? 0.7 : Math.sin(T * 5.2));
 /** Broken Alarm's noise laid into its cone: which dot of the 64 px picture belongs at (x, y) from the cone's tip, or -1. */
 const NOISE_L = 63.95, NOISE_A = 0.727;
 export function noiseDot(z, x, y) {
@@ -121,12 +123,12 @@ export function staticDress({ ctx, want, base }) {
     const dt = m.at == null ? 0 : Math.min(0.1, (now - m.at) / 1000), vx = dt > 0 ? (f.x - m.x) / dt : 0; m.at = now;
     const st = s.struck; let kick = null;
     if (st && st.at !== m.struckAt) { m.struckAt = st.at; if (now - m.hitAt >= HIT_GAP) { m.hitAt = now; m.side = st.bare ? null : st.side; } kick = st; }
-    const move = m.act && m.act.move, go = move && NAMES[move] ? move : null;
-    if (calm) { for (const id of IDS) { m.ang[id] = go ? Math.max(-30, Math.min(30, swingTo(id, go, busy ? u : null, since ?? 9))) : 0; m.vel[id] = 0; } m.lean = 0; } else if (dt > 0) {
+    const move = m.act && m.act.move, go = move && NAMES[move] ? move : null, hung = (id) => { const p = on.get(id); return p && p.loose && !go ? looseAt(id, T, calm) : 0; };
+    if (calm) { for (const id of IDS) { m.ang[id] = go ? Math.max(-30, Math.min(30, swingTo(id, go, busy ? u : null, since ?? 9))) : hung(id); m.vel[id] = 0; } m.lean = 0; } else if (dt > 0) {
       const push = -(vx - m.vx) * 0.9 - vx * 0.4, tip = Math.max(-6, Math.min(6, vx * 0.12)) + (go || move === "spark_spits" ? (busy ? -4 : since < 0.3 ? 5 : 0) : 0), h = dt / 4;
       for (const id of IDS) {
         const [K, C] = id === "horn" ? [40, 5] : [26, 2.2]; if (kick) m.vel[id] += (id === kick.side ? 150 : 45) * (id === "door" || id === "shield" ? -1 : 1);
-        for (let q = 0; q < 4; q++) { m.vel[id] += (-K * (go && NAMES[go] === id ? 3 : 1) * (m.ang[id] - swingTo(id, go, busy ? u : null, since ?? 9)) - C * (go && NAMES[go] === id ? 3 : 1) * m.vel[id] + push * (id === "horn" ? 0.3 : 1)) * h; m.ang[id] = Math.max(-80, Math.min(80, m.ang[id] + m.vel[id] * h)); }
+        for (let q = 0; q < 4; q++) { m.vel[id] += (-K * (go && NAMES[go] === id ? 3 : 1) * (m.ang[id] - swingTo(id, go, busy ? u : null, since ?? 9) - hung(id)) - C * (go && NAMES[go] === id ? 3 : 1) * m.vel[id] + push * (id === "horn" ? 0.3 : 1)) * h; m.ang[id] = Math.max(-80, Math.min(80, m.ang[id] + m.vel[id] * h)); }
       }
       for (let q = 0; q < 4; q++) { m.leanV += (-60 * (m.lean - tip) - 9 * m.leanV) * h; m.lean += m.leanV * h; }
     }

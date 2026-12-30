@@ -3,8 +3,8 @@
 // words" (review/startwords.js), so a card is the same wherever it was added.
 
 import { api, platform, saveVoice } from "./app.js";
-import { courseIdOf, courseTitles, courseUrl } from "./coursedata.js";
-import { packStore } from "./coursepacks.js";
+import { cardOf, courseIdOf, courseTitles, courseUrl } from "./coursedata.js";
+import { clipOf, packStore } from "./coursepacks.js";
 
 /** The address of a course's file ("index.json", "es/course.json", "es/audio/u01-….pack"). */
 export const courseFileUrl = (name) => courseUrl(name, { platform, host: typeof location !== "undefined" ? location.hostname : "" });
@@ -59,3 +59,32 @@ export async function keepVoices(pairs, keepOne) {
 /** Keep a course word's own audio as its card's voice; resolves to the card as it is now. */
 export const keepCourseVoice = async (card, w, course) =>
   saveVoice(card.id, await coursePacks().clip(w, (file) => courseFileUrl(`${courseIdOf(course)}/${file}`)), w.times);
+
+/** The folder named `name` among the language's folders (made the first time, in the language: dlicontent.js addDeck).
+ *  When it can't be had, that is an error and nothing is added: never words with no folder. */
+export async function namedFolder(name, lang) {
+  const folders = await api(`/vocab/folders?language=${encodeURIComponent(lang)}`);
+  const have = folders.find((f) => f.name === name);
+  return have ? have.uid : (await api("/vocab/folders", { method: "POST", body: { name, language: lang } })).uid;
+}
+
+/**
+ * Put `words` of a word list in the learner's cards: Content's Add and the games' "Find new cards", so a card is the same
+ * from either. They go in the course's folder, or (`source`, a DLI deck: dliwords.js) in the folder of the chapter `unit`
+ * they were added from. Resolves to {made: [[card, word], …], saving}; `saving` resolves, once their audio is kept, to how many
+ * couldn't get it. `voiced(card, now)` hears each card that has its audio.
+ */
+export async function addListWords(words, { course, source = null, unit = null, lang, voiced = () => {} }) {
+  const folder = source ? await namedFolder(source.folderName(unit), lang) : await courseFolder(course);
+  const made = await makeCards(words, (w) => (source ? source.cardOf(w, folder) : cardOf(w, course, folder)));
+  const save = async () => {
+    // (a DLI deck's words: their chapters' recordings opened first, which tells which of them have audio: dliwords.js)
+    if (source) await Promise.all(made.map(([, w]) => (w.voiced && !w.times ? source.clip(w).catch(() => null) : null)));
+    return keepVoices(made.filter(([, w]) => clipOf(w)), async (card, w) => {
+      if (!source) { voiced(card, await keepCourseVoice(card, w, course)); return; }
+      const clip = await source.clip(w);
+      if (clip) voiced(card, await saveVoice(card.id, clip, w.times));
+    });
+  };
+  return { made, saving: save() };
+}

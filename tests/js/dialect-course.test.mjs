@@ -187,14 +187,14 @@ test("a basics course without audio shows no Word / Sentence buttons and saves n
   // its audio is said by the app's own voice; a course with no voice at all, Moroccan, still shows none)
   assert.match(panel, /\$\{sayable\(w, course\) \? `<button type="button" class="ghost cw-play" data-part="word">/);
   assert.match(panel, /const sayable = \(w, course\) => hasAudio\(w\) \|\| !!\(course && course\.voice\);/);
-  assert.match(panel, /keepVoices\(made\.filter\(\(\[, w\]\) => hasAudio\(w\)\), /);
+  assert.match(readFileSync(new URL("../../web/js/coursecards.js", import.meta.url), "utf8"), /keepVoices\(made\.filter\(\(\[, w\]\) => clipOf\(w\)\), /);
   assert.match(panel, /These words have no audio/);
 });
 
 test("the Library's Courses has the picker, and opens the chosen kind's courses in the usual panels", () => {
   const library = readFileSync(at("web/js/pages/library.js"), "utf8");
   assert.match(library, /<select id="variety-pick"/);
-  assert.match(library, /varietiesOffered\(courseLang, courses, grammar\)/);
+  assert.match(library, /varietiesShown\(courseLang, courses, grammar, dliStudent\(\)\)/);
   assert.match(library, /coursePanel\(\$\("#course"\), courseLang, \{ course: basicsCourse, openNext: query\.get\("unit"\) === "next" \}\)/);
   assert.match(library, /grammarFor\(courseLang, variety, grammar\)/);
   assert.match(library, /localStorage\.setItem\(VARIETY_KEY, variety\)/);

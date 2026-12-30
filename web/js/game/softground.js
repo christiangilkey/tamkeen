@@ -116,23 +116,26 @@ const NOTHING = {};
  * (0: none), 255 where a wall or a floor hides whatever is under it. `kept(cx, cy)`: a dual-grid cell's built layers.
  * `laid`: by the approved grounds' rules (prototypes adv_ground_calm, new_ground): paving is built, natural rock is no
  * wall of tiles, dusk's shadow is a soft shade over what lies there (`dark`) and crystals stand on the cave's floor (`gems`). */
-export function softPlan(map, BM, laid = false) {
+export function softPlan(map, BM, laid = false) { const it = planning(map, BM, laid); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+/** The same a few rows at a time, for a plan made while somebody plays (the tide's next water: softwater.js making). */
+export function* planning(map, BM, laid = false) {
   const { cols, rows } = map, n = cols * rows, ids = [null], at = {}, low = new Uint8Array(n), over = new Uint8Array(n);
   const idx = (id) => at[id] || (at[id] = ids.push(id) - 1), cave = laid && wildRock(map), kind = (id) => (laid && FAM[id] === "raised" ? "raised" : LAMP.has(id) ? "ground" : KIND[realOf(id)]), paved = (id) => laid && PAVED.has(id), decks = laid ? decksOf(map, (id) => FAM[id] === "water") : null, gem = (id) => laid && id === "crystals", gone = (id) => laid && (id === "shadow" || (!!decks && (id === "bridge" || id === "bridge_v"))); // (a drawn bridge lies over the water, which runs on under it)
   const rock = (id) => (laid && ROCK[id] && (cave || id !== "dungeon_wall") ? ROCK[id] : id), firm = (id) => (SOLID.has(id) || paved(id)) && kind(id) !== "raised" && !gone(id) && !gem(id), ter = (id) => BM.TERRAIN[REAL[id] || id];
   const rooms = laid && map.rooms ? Array.from({ length: rows + 1 }, (_, y) => { const r = roomAt(map, y); return (r && ROOM_GROUND[r.id]) || NOTHING; }) : null, ownAt = (y) => (rooms && rooms[Math.max(0, Math.min(rows, y))]) || NOTHING; // (a boss's own room: its grounds look different there)
-  const chainsAt = (x, y) => { const c = BM.cornerChains(map, x, y); if (!laid) return c; const own = ownAt(y); return c.map((q) => q.map((id) => own[rock(id)] || rock(id))); }, dark = new Uint8Array(n), gems = new Uint8Array(n), geode = laid && (map.rooms || []).find((r) => r.id === "geode_heart"); // (the crystals are a ground with its own clusters; the large ones stand in the geode's heart alone)
-  const veiled = map.tiles.includes("shadow") && !map.tiles.some((id, i) => id === "shadow" && BM.cornerChains(map, i % cols, Math.floor(i / cols))[3].some((q) => SOLID.has(q))); // (dusk's shadow over a built floor stays in the floor's tiles, on the whole map)
+  const named = (q, own) => q.map((id) => own[rock(id)] || rock(id)), chainsAt = (x, y) => { const c = BM.cornerChains(map, x, y); if (!laid) return c; const own = ownAt(y); return c.map((q) => named(q, own)); }, dark = new Uint8Array(n), gems = new Uint8Array(n), geode = laid && (map.rooms || []).find((r) => r.id === "geode_heart"); // (the crystals are a ground with its own clusters; the large ones stand in the geode's heart alone)
+  const veiled = map.tiles.includes("shadow") && !map.tiles.some((id, i) => id === "shadow" && BM.tileChain(map, i % cols, Math.floor(i / cols)).some((q) => SOLID.has(q))); // (dusk's shadow over a built floor stays in the floor's tiles, on the whole map)
   const lies = (id) => OVER.has(id) && !gone(id) && (id !== "shadow" || veiled);
   const isLow = (id, k) => !paved(id) && (gem(id) || kind(id) === "ground" || kind(id) === "raised" || (k === 0 && !SOLID.has(id))), isSoft = (id, k) => isLow(id, k) || lies(id) || gone(id);
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    const chain = chainsAt(x, y)[3], i = y * cols + x;
+  for (let y = 0; y < rows; y++) { if (y && !(y % 12)) yield true; for (let x = 0; x < cols; x++) {
+    const one = BM.tileChain(map, x, y), chain = laid ? named(one, ownAt(y)) : one, i = y * cols + x;
     if (laid) { if (chain.includes("shadow")) dark[i] = 1; if (geode && y >= geode.y0 && y < geode.y1 && chain[chain.length - 1] === "crystals" && !(map.propTiles && map.propTiles[i])) gems[i] = 1; }
     let g = -1, wall = -1, o = -1;
     chain.forEach((id, k) => { if (isLow(id, k)) { g = k; o = -1; } else if (lies(id)) o = k; if (firm(id)) wall = k; });
     low[i] = wall > g ? 255 : idx((decks && decks.at.get(i)) || chain[Math.max(0, g)]);
     over[i] = o > wall ? idx(chain[o]) : 0;
-  }
+  } }
+  yield true;
   let seed = 2166136261; for (let i = 0; i < n; i++) seed = Math.imul(seed ^ low[i] ^ (over[i] << 8), 16777619); // (the same tiles, the same picture: on every device)
   const N = ids.length, pair = [], reachOf = new Uint8Array(N * N);
   for (let a = 1; a < N; a++) for (let b = 1; b < N; b++) { pair[a * N + b] = meet(ids[a], ids[b]); reachOf[a * N + b] = matters(ter(ids[a]), ter(ids[b])) ? REACH.hard : REACH.soft; }
@@ -163,13 +166,16 @@ const DEPTH = { shallows: 1, tarn_shallows: 1, black_shallows: 1, flooded_floor:
  *   cells      the water tiles, in order; `at(x, y)` the water DRAWN at a world pixel (the bent border: 0 or its kind)
  * c = y * cols + x. */
 export const SHORE_FAR = 128;
-export function waterOf(plan) {
-  if (plan.water) return plan.water;
-  const { cols, rows, low, fam, ids } = plan, n = cols * rows, wet = (c) => low[c] !== 255 && fam[low[c]] === "water";
+export function waterOf(plan) { if (!plan.water) { const it = waters(plan); while (!it.next().done); } return plan.water; }
+/** The same a few rows a step, for a map that changes in the middle of a fight. */
+export function* waters(plan) {
+  if (plan.water) return;
+  const { cols, rows, low, fam, ids } = plan, n = cols * rows, is = Uint8Array.from(low, (k) => (k !== 255 && fam[k] === "water" ? 1 : 0)), wet = (c) => is[c] === 1;
   const w = { cols, rows, kind: new Uint8Array(n), depth: new Uint8Array(n), shore: new Uint8Array(n), land: new Uint8Array(n), touch: new Uint8Array(n), flow: new Uint8Array(n), cells: [],
     at: (x, y) => { const k = pick(plan, low, x, y, false); return fam[k] === "water" ? k : 0; } };
   const ROUND = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]], reach = SHORE_FAR / T;
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (!x && y % 2 === 1) yield true;
     const c = y * cols + x; if (!wet(c)) continue;
     const k = low[c]; w.cells.push(c); w.kind[c] = k; w.depth[c] = DEPTH[ids[k]] || 2; w.flow[c] = ids[k] === "current_s" ? 1 : ids[k] === "current_e" ? 2 : 0;
     ROUND.forEach(([i, j], b) => { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < cols && Y < rows && !wet(Y * cols + X)) w.touch[c] |= 1 << b; });
@@ -181,7 +187,7 @@ export function waterOf(plan) {
     }
     w.shore[c] = Math.round(best);
   }
-  return (plan.water = w);
+  plan.water = w;
 }
 
 // ---------- pictures ----------
@@ -567,7 +573,7 @@ export const SOFT = new WeakMap();
 const ANIM_MS = 200, FRAMES = 4;
 /** Laying: ROWS of a piece in one go; how many ms a frame for what lies ahead (less while nobody walks), for ground that changed in the window, and
  * before the arena shows; how far round the window (px) it is laid ahead; how many pieces (64 KB each, and their water) stay. */
-const ROWS = 32, STEP_MS = 2.5, REST_MS = 1.2, CHANGE_MS = 8, START_MS = 24, AHEAD = 112, KEEP = 40;
+const ROWS = 32, STEP_MS = 2.5, REST_MS = 1.2, CHANGE_MS = 6, HURRY_MS = 4, START_MS = 24, AHEAD = 112, KEEP = 40;
 /**
  *   map, BM    the map and battlemap.js
  *   want       file -> picture or null; `ready()`: every picture of the arena is in
@@ -588,7 +594,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   const DECKS = deckDrawer({ image: () => want(DECK), canvas });
   const reader = canvas(1, 1), spent = new Set(), data = (img) => { reader.width = img.width; reader.height = img.height; const g = reader.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0); return g.getImageData(0, 0, img.width, img.height); };
   const tex = {}; let plan = null, onto = null, broken = false, marks = 0, tides = new Map(), scratch = null, sg = null;
-  const stats = { ms: 0, pieces: 0, bytes: 0, worst: 0, dropped: 0 };
+  const stats = { ms: 0, pieces: 0, bytes: 0, worst: 0, dropped: 0, late: 0 };
   let glints = null; // (the crystals': [picture][frame] the pixels that shine then, as [offset in its picture, colour])
   function glintsOf(im) { const side = im.width, n = side * side * 4, d = im.data; return [1, 2, 3].map((f) => { const out = []; for (let o = 0; o < n; o += 4) { const q = f * n + o; if (d[q] !== d[o] || d[q + 1] !== d[o + 1] || d[q + 2] !== d[o + 2]) out.push([o >> 2, `rgb(${d[q]}, ${d[q + 1]}, ${d[q + 2]})`]); } return out; }); }
   /** Where they shine in a piece: for each frame [x, y, colour] (none: null). */
@@ -617,7 +623,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     for (const id of [...needs(p), ...extras(p)]) {
       if (tex[id]) continue;
       const l = large(id), files = picsOf(id), pics = files.map((f) => want(f)); if (!pics.length || pics.some((q) => !q)) return false;
-      if (slowly && performance.now() - t0 > START_MS) return false;
+      if (slowly && performance.now() - t0 > (slowly === true ? START_MS : slowly)) return false;
       tex[id] = texture(id, { fill: data(pics[0]), two: l && pics[1] ? data(pics[1]) : null, anim: !l && pics[1] ? data(pics[1]) : null, snap: calm }); if (l) files.forEach((f) => spent.add(f)); // (a ground without a large picture yet stays today's)
     }
     if (p.gems && GEMS.some((f) => !want(f))) return false;
@@ -639,6 +645,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   function paintAll(g) {
     if (broken || !ready()) return false;
     try {
+      if (plan && own) { if (redo) again = true; else redo = redoing(); return true; } // (step() works it out, a few ms a frame; the ground stays as it is until then)
       if (!plan && (asked || (asked = files())).some((f) => !want(f))) return false; // (a slow phone asks this every frame while its pictures come in: only the list, not the whole plan)
       if (!plan && early && early.tiles.some((id, i) => id !== map.tiles[i])) early = null; // (the map changed while its pictures were read)
       const next = plan ? planOf(map) : (early = early || { p: planOf(map), tiles: map.tiles.slice() }).p;
@@ -656,6 +663,22 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     } catch (e) { broken = true; console.warn("soft ground:", e); return false; } // (the ground as it always was, never a black arena)
   }
   const AQUA = water ? waterLayer({ ...water, map, BM, want, tex, canvas, layer, plan: () => plan }) : null; // (prototype adv_new_water)
+  /** The plan anew after a change of the map, a little at a time: until it is worked out the old one stays in force. */
+  let redo = null, again = false; // (`again`: it changed once more meanwhile. This plan is finished first: a sea drawing back changes it many times in a row)
+  function* redoing() {
+    const tiles = map.tiles.slice(), next = yield* planning({ ...map, tiles, under: map.under ? map.under.slice() : map.under }, BM, calm);
+    while (!textures(next, HURRY_MS)) yield false; yield true;
+    if (AQUA) { yield* waters(next); yield true; AQUA.early(next); yield true; }
+    next.seed = plan.seed; next.map = map;
+    for (let i = 0; i < next.low.length; i++) if (tiles[i] !== was[i]) stale(i % map.cols, Math.floor(i / map.cols));
+    (map.decals || []).slice(marks).forEach((d) => stale(Math.floor(d.x / T), Math.floor(d.y / T)));
+    plan = next; if (AQUA) AQUA.of(plan); job = null; was = tiles; marks = (map.decals || []).length;
+  }
+  /** Some ms of it; true when the new plan is in. */
+  function replan() {
+    const t0 = performance.now();
+    try { for (;;) { const r = redo.next(); if (r.done) { redo = again ? redoing() : null; again = false; return true; } if (r.value === false || performance.now() - t0 >= HURRY_MS) return false; } } catch (e) { redo = null; broken = true; console.warn("soft ground:", e); return false; }
+  }
   let asked = null, early = null, was = null, job = null; // (`job`: the piece being laid step by step)
   /** The pieces round tile (x, y) are out of date: they stay up until the new ones are laid. */
   function stale(x, y) { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const px = Math.floor(((x + i) * T) / PIECE), py = Math.floor(((y + j) * T) / PIECE); if (px >= 0 && py >= 0 && px < across && py < down) { const p = pieces[py * across + px]; if (p) { p.old = true; p.next = null; } } } }
@@ -736,24 +759,42 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   /** Whether all the window shows is laid. */
   const whole = (v) => !!plan && inside(v).every((k) => pieces[k]);
   let from = null; const way = { x: 0, y: 0 }; // (where the window was, and which way it has been going)
+  /** How many ms a frame for the ground round the window: more, up to HURRY_MS, when the window is about to reach some that isn't laid. */
+  function pace(v, ring) {
+    const sx = Math.abs(way.x), sy = Math.abs(way.y); if (sx + sy <= 0.1) return REST_MS;
+    let n = 0, frames = 1e9;
+    for (const k of ring) {
+      const p = pieces[k]; if (p && !p.old) continue; const x = (k % across) * PIECE, y = Math.floor(k / across) * PIECE;
+      const gx = way.x > 0 ? x - v.x - v.w : v.x - x - PIECE, gy = way.y > 0 ? y - v.y - v.h : v.y - y - PIECE, t = Math.max(gx > 0 ? gx / Math.max(sx, 0.01) : 0, gy > 0 ? gy / Math.max(sy, 0.01) : 0); // (frames until it shows, the way it goes now)
+      if (t < 240) { n++; frames = Math.min(frames, t); }
+    }
+    return n ? Math.max(STEP_MS, Math.min(HURRY_MS, (n * (stats.pieces ? stats.ms / stats.pieces : 12)) / Math.max(1, frames))) : STEP_MS;
+  }
   /**
    * Lays what the window shows, then what lies just round it, the side it moves towards first; the rest of the map waits
    * until somebody goes there, and what is far behind is given back. A few ms a frame. `patient`: the arena is not on
-   * screen yet, so what the window shows is laid in short turns too, and nothing stands still for it.
+   * screen yet, so what the window shows is laid in short turns too, and nothing stands still for it. `next`: the windows
+   * somewhere else that the player will be taken to (a boss's own room), made ready while there is nothing nearer to do. True when a change of the map has just been taken in.
    */
-  function step(v, patient = false) {
-    if (!plan) return;
-    const now = inside(v), miss = now.filter((k) => !pieces[k]);
+  function step(v, patient = false, next = null) {
+    if (!plan) return false;
+    const t0 = performance.now(), anew = !!redo && replan(), busy = !!redo || anew; if (broken) return false;
+    lay(v, patient, next, busy); if (AQUA) AQUA.took(performance.now() - t0); return anew;
+  }
+  function lay(v, patient, next, busy) {
+    const hop = !!from && Math.abs(v.x - from.x) + Math.abs(v.y - from.y) > 64; // (there all at once: nobody is to see its ground change)
+    const now = inside(v), miss = now.filter((k) => !pieces[k] || (hop && pieces[k].old));
     if (from) { way.x += (v.x - from.x - way.x) * 0.1; way.y += (v.y - from.y - way.y) * 0.1; } from = { x: v.x, y: v.y };
     const go = (k, ms) => { if (!job || job.k !== k) job = { k, it: laying(k) }; const p = run(job.it, ms); if (p) job = null; return p; };
     if (miss.length) {
-      if (!patient) { if (job && miss.includes(job.k)) place(job.k, go(job.k, 0)); for (const k of miss) if (!pieces[k]) place(k, go(k, 0)); return; }
+      if (!patient) { if (job && miss.includes(job.k)) place(job.k, go(job.k, 0)); for (const k of miss) if (!pieces[k] || pieces[k].old) { place(k, go(k, 0)); stats.late++; } return; }
       const t0 = performance.now(); for (const k of job && miss.includes(job.k) ? [job.k, ...miss.filter((q) => q !== job.k)] : miss) { const left = START_MS - (performance.now() - t0); if (left <= 0) return; const p = go(k, left); if (p) place(k, p); }
       return;
     }
+    if (busy) return;
     const old = now.filter((k) => pieces[k].old); // (changed ground in the window: laid beside it, then all of it shows at once)
     if (old.length) {
-      const k = old.find((q) => !pieces[q].next); if (k !== undefined) { const p = go(k, CHANGE_MS); if (p) pieces[k].next = p; }
+      const k = old.find((q) => !pieces[q].next); if (k !== undefined) { const p = go(k, AQUA && AQUA.late() ? HURRY_MS : CHANGE_MS); if (p) pieces[k].next = p; }
       if (old.every((q) => pieces[q].next)) for (const q of old) place(q, pieces[q].next);
       return;
     }
@@ -761,9 +802,11 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     const cx = v.x + v.w / 2 + way.x * 60, cy = v.y + v.h / 2 + way.y * 60, far = (k) => Math.max(Math.abs((k % across + 0.5) * PIECE - cx) - v.w / 2, Math.abs((Math.floor(k / across) + 0.5) * PIECE - cy) - v.h / 2);
     const ring = inside(v, AHEAD); let best = job && ring.includes(job.k) ? job.k : -1;
     if (best < 0) { let bd = 1e9; for (const k of ring) { const p = pieces[k]; if (p && !p.old) continue; const d = far(k); if (d < bd) { bd = d; best = k; } } }
-    if (best >= 0) { const p = go(best, Math.abs(way.x) + Math.abs(way.y) > 0.1 ? STEP_MS : REST_MS); if (p) place(best, p); return; }
+    if (best >= 0) { const p = go(best, pace(v, ring)); if (p) place(best, p); return; }
+    const then = next ? [...new Set(next.flatMap((q) => inside(q, 16)))] : []; // (where one is taken next)
+    if (next) { const k = job && then.includes(job.k) ? job.k : then.find((q) => !pieces[q] || pieces[q].old); if (k !== undefined) { const p = go(k, next[0].soon ? HURRY_MS : REST_MS); if (p) place(k, p); return; } }
     if (own) { // (what is far behind)
-      let n = 0, worst = -1, wd = 0; for (let k = 0; k < pieces.length; k++) if (pieces[k]) { n++; const d = far(k); if (d > wd && !ring.includes(k)) { wd = d; worst = k; } }
+      let n = 0, worst = -1, wd = 0; for (let k = 0; k < pieces.length; k++) if (pieces[k]) { n++; const d = far(k); if (d > wd && !ring.includes(k) && !then.includes(k)) { wd = d; worst = k; } }
       if (n > KEEP && worst >= 0) { gone(pieces[worst]); pieces[worst] = null; stats.dropped++; }
     }
   }
@@ -779,7 +822,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     if (AQUA) { AQUA.draw(ctx, wets(v), v, now); if (plan && plan.decks) DECKS.shadows(ctx, plan.decks, v); }
     for (const p of pieces) if (p && p.later.length && seen(p, v)) for (const m of p.later) for (const l of m.layers) layer(ctx, l, m.x, m.y, now);
   }
-  const tidePlan = (tiles, under) => { const wet = planOf({ ...map, tiles, under }); wet.seed = plan.seed; return textures(wet) ? wet : null; };
+  function* tidePlan(tiles, under) { const wet = yield* planning({ ...map, tiles, under }, BM, calm); wet.seed = plan.seed; return textures(wet) ? wet : null; }
   /** The tide's next water, while its foam still runs (new water only): made ahead, a few ms a frame. */
   function tideSoon(low, now, view) { if (AQUA && plan && !broken) AQUA.soon(low, now, view, tidePlan); }
   /** Lantern bay's tide in the same hand (advhazards-draw.js tide): the low tiles as shallow water, its edge as any other

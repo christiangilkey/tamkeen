@@ -101,7 +101,7 @@ test("one card answered docked changes the card, XP, glow, goal and roll exactly
   // and the game beside the cards never records or pays a card itself: it only reacts
   const rp = src("js/game/reviewplay.js");
   for (const banned of [/reward\(/, /rollCard\(/, /rollAnswer\(/, /\bearn\(/, /recordAnswer\(/, /answerQuestion\(/, /"\/reviews"/]) assert.doesNotMatch(rp, banned, String(banned));
-  assert.match(rp, /handle = openReview\(\{\n {4}dock, (?:evenLuck, )?words: vocab, allWords: vocab, log, playSnippet: player\.playSnippet, say,/, "the Vocab page's own reviewer, docked");
+  assert.match(rp, /handle = openReview\(\{\n {4}dock, (?:evenLuck, )?words: deck, allWords: vocab, log, playSnippet: player\.playSnippet, say,/, "the Vocab page's own reviewer, docked");
   assert.match(rp, /folders: \(\) => folders,\n {4}setFolder:/, "with the Folders tool");
   assert.match(rp, /newFolder: async \(\) =>/);
 });
@@ -217,7 +217,7 @@ test("stacked on a phone, side by side on a computer; beside the game the cards 
   const r = src("js/pages/review.js");
   assert.match(r, /\(dock \|\| document\.body\)\.append\(el\);/);
   assert.match(r, /if \(!dock\) try \{ history\.pushState/, "the back button closes the game's page, as before");
-  assert.match(r, /return \{ close: \(\) => close\(\), regrade, current: \(\) => onTable, el \};/);
+  assert.match(r, /return \{ close: \(\) => close\(\), regrade, current: \(\) => onTable, el,/);
 });
 
 test("a spot check covers the whole of the cards, not the game: a plain solid cover, nothing of the cards round it", () => {
@@ -386,7 +386,7 @@ test("practice (Keep playing, prototype practice_round): learned words, the weak
   assert.doesNotMatch(fnText, /noteCall|regrade|saveGame|recordAnswer/, "no memory call, no schedule");
   assert.match(fnText, /const step = practiceAct \? \(\) => practiceAct\(\{ right: ok, late: i === null, word: p\.q\.word \}\) : ok \? \(\) => act\(a, 1\) : null;/,
     "without the pond's turns (the farm), only a right answer is a game moment");
-  assert.match(js, /onPractice: feature\("practice_round"\) \? \(\) => startPractice\(\) : null,/);
+  assert.match(js, /onPractice: feature\("practice_round"\) && !KEEP \? \(\) => startPractice\(\) : null,/);
   assert.match(src("js/pages/review.js"), /\$\{dock && onPractice \? `<button type="button" class="rv-practice">Review<\/button>` : ""\}/, "on the summary, docked only (the owner, 2026-11-30: \"Keep playing should be called Review\")");
   for (const f of ["js/game/fishing-ui.js", "js/game/farmpage.js"]) assert.match(src(f), /a\.practice \? PRACTICE_TOP_TIER : Infinity/, f);
   assert.match(src("js/game/farm.js"), /const tier = Math\.min\(topTier, rollTier\(/);
@@ -503,7 +503,7 @@ test("Keep playing on a phone is one height for every question: long text steps 
 
 test("Keep playing's compact box on the farm page: the field is fitted again to the room it gets (the owner, 2026-11-29)", () => {
   const js = src("js/game/reviewplay.js");
-  assert.match(js, /export async function dockReview\(\{ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null(?:, again = null)?(?:, evenLuck = false)?(?:, hold = null)?(?:, same = null)?(?:, look = "", moves = null)? \}\)/);
+  assert.match(js, /export async function dockReview\(\{ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null(?:, again = null)?(?:, evenLuck = false)?(?:, hold = null)?(?:, same = null)?(?:, look = "", moves = null)?(?:, say: sayLine = null)? \}\)/);
   assert.equal(js.match(/if \(relaid\) requestAnimationFrame\(\(\) => \{ if \(!closed\) relaid\(\); \}\);/g).length, 2, "when practice starts and when it ends");
   assert.match(src("js/game/farmpage.js"), /relaid: \(\) => \{ if \(alive\) fit\(\); \},/);
   const css = src("css/review.css");

@@ -258,7 +258,8 @@ export const TIDE_TICK = {
         z.warn += LONGER; if (f.act) { f.act.warn += LONGER; f.act.dur += LONGER; } f.nextAt += LONGER;
         const x0 = f.x + (v.nudge || 0), at = wetAt(a, s, x0, f.y) && api.canStand(x0, f.y) ? x0 : f.x; api.teleport(at, f.y); s.nudge = v.nudge = 0;
         if (s.isle) ontoSand(s, z, HIT_UP);
-        const up = s.isle ? leapFrom(f, s, z.x, z.y + HIT_UP) : comesUp(ctx, s, f, z.x, z.y + HIT_UP); if (s.isle) { s.up = up; z.warn += up.more; if (f.act) { f.act.warn += up.more; f.act.dur += up.more; } f.nextAt += up.more; } v.leap = { z: z.id, t: 0, warn: z.warn, x0: f.x, y0: f.y, x1: up.x, y1: up.y }; f.face = z.x < up.x ? -1 : 1;
+        const up = s.isle ? leapFrom(f, s, z.x, z.y + HIT_UP) : comesUp(ctx, s, f, z.x, z.y + HIT_UP); if (s.isle) { s.up = up; z.warn += up.more; if (f.act) { f.act.warn += up.more; f.act.dur += up.more; } f.nextAt += up.more; } v.leap = { z: z.id, t: 0, warn: z.warn, x0: f.x, y0: f.y, x1: up.x, y1: up.y, hx: z.x, hy: z.y + HIT_UP, wet: wetAt(a, s, z.x, z.y + HIT_UP) }; // (`wet`: its head goes into water there, for the picture)
+        f.face = z.x < up.x ? -1 : 1;
       }
       const L = v.leap; L.t = z.t; L.warn = z.warn; v.splash = null;
       const k = Math.max(0, Math.min(1, (z.t - LEAP.dive) / Math.max(0.1, z.warn - LEAP.fly - LEAP.swell - LEAP.dive)));

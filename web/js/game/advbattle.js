@@ -157,7 +157,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -208,6 +208,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.formOf = (id) => { const mv = moveById(id); return mv ? liveMove(mv, { v2: !!v2 }).form || null : null; }; // (how the player's attack goes out: the Si'lat sends it back the same way)
   if (drawn) a.drawn = true; // (prototype adv_boss_art: the leviathan's leap and the Si'lat's turn last as long as their pictures)
   a.isle = !!(isle && bossIdeas && places); // (prototype adv_leviathan_island: the Tide leviathan goes round a small island, advboss-isle.js)
+  a.showings = !!showings && !!bossIdeas; // (prototype boss_hints: the boss shows its trick once as the fight begins, bossshows.js)
   a.bossIdeas = !!bossIdeas; // (prototype adv_boss_ideas: guardians with one idea each, advboss-*.js)
   a.echoes = !!echoes; // (prototype adv_echo_bat: the Echo bat hears the attacks of the card fights too)
   a.fairWarn = !!fairWarn; // (prototype adv_fair_warnings: the guardians' longer warnings and wider ring gaps, advfair.js; the new fights always have them)
@@ -1501,7 +1502,7 @@ function zonesTick(a, h, events) {
       if (f && !f.leave) landed(a, f, z, events);
     }
     const waves = z.kind === "ring" || z.kind === "sweep";
-    if (z.heal || z.hit || z.t > z.warn + (waves ? WAVE_S : 0.05)) continue;
+    if (z.heal || z.shows || z.hit || z.t > z.warn + (waves ? WAVE_S : 0.05)) continue; // (`shows`: a showing hurts nobody, bossshows.js)
     if (!m || m.fainted || upOut(m) || m.under) continue;
     if (!inside(z, m, a)) continue;
     if (a.high && z.cross === false && !HG.reaches(z.lv, z.onRamp, lvOf(a, m), HG.rampAt(a.high, m.x, m.y))) continue; // (prototype adv_high_ground: a ground-bound attack on another level doesn't reach it)
@@ -1895,6 +1896,7 @@ function foeCtx(a, f, extra = {}) {
   const api = {
     walkTo: (pt, share = 1) => walkTo(a, f, pt, a.h, share),
     follow: (pt, share = 1) => followPath(a, f, pt, a.h, share),
+    route: (pt) => (a.ground.findPath ? a.ground.findPath(a.map, { x: f.x, y: f.y }, pt, walker(f.type)) : [{ x: pt.x, y: pt.y }]), // (the way there round what stands between, corner by corner, for one that runs by its own rules; null: none)
     backOff: (share = 0.7) => (m ? walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, a.h, share) : false),
     hold() {},
     canAttack: () => !shielded(a) && !focused(a) && !f.act && a.inst.time >= f.nextAt && !a.zones.some((z) => z.foe === f.id && !z.landed) && !farHeld(a, f),

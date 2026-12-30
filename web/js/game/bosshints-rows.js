@@ -158,7 +158,7 @@ export const GUARDIAN_HINTS = {
     /** A piece knocked off by a blow from its own side (a bare side wears them down too, only slower); a piece smashed with the spark in it. */
     after(f, e, was) {
       const n = f.adv.lying ? f.adv.lying.length : 0, v = f.show; let q = 0;
-      if (f.adv.mode === "whole" && n > (was.n || 0) && v.struck && !v.struck.bare) q = 1;
+      if (f.adv.mode === "whole" && n > (was.n || 0) && v.struck && !v.struck.bare && !v.struck.shown) q = 1;
       if (v.smash && v.smash.at !== was.smash) { was.smash = v.smash.at; q = 1; }
       was.n = n; return q;
     },
@@ -185,7 +185,7 @@ export const GUARDIAN_HINTS = {
     weak: (f) => f.show.halves === "flesh",
     after(f, e, was) {
       if (e.kind === "hit" && e.target === "me" && e.move === "nas_leap") return -1;
-      if (f.adv.mode === "whole" && f.adv.at !== was.whole) { was.whole = f.adv.at; return 1; }
+      if (f.adv.mode === "whole" && f.adv.at !== was.whole) { was.whole = f.adv.at; return f.adv.shown ? 0 : 1; } // (the showing isn't the player's doing: bossshows.js)
       return 0;
     },
     /** Later on: the fog half, to stand beside. */
@@ -246,7 +246,7 @@ export const GUARDIAN_HINTS = {
   },
   ifrit: {
     name: "The Ifrit", word: "fire",
-    before: "A worn picture: a burning giant, and someone small. Between them the ground is cracked, and steams.",
+    before: "A worn picture: a giant on fire, and someone small. Where the ground steams, his fire goes out.",
     rumour: "He burns day and night. But where the ground steams, I never saw a flame.",
     start: "He is all fire. What puts out a fire?",
     steps: ["Vents have opened in the ground. One boils when he comes near.", "A vent that bursts under him puts his fire out.", "Stand so that a vent lies between you and him. He follows you onto it, and it bursts. Then strike!"],

@@ -216,9 +216,10 @@ test("hidden: its own switch, its pictures behind the gate, only the 64 colours;
   const files = fs.readdirSync(new URL("adventure/warn/", ART)).map((f) => `adventure/warn/${f}`).sort();
   assert.deepEqual(waitingArt().filter((f) => f.startsWith("adventure/warn/")).sort(), files);
   const gpl = fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`), pal = new Set([...gpl, "212,172,106", "133,83,65", "42,106,60", "58,132,67"]); // (the 64 and the 4 shared ones added to them)
+  const SEA = new Set(["143,124,108", "116,102,94"]); // (sea_ground.png alone keeps these two: the owner, 2026-12-29, "keep them for now"; pinned in game/art-gate/kept-grounds.txt)
   for (const f of files) {
-    assert.deepEqual(artSwitches(f), /\/(sea|gale|paper|crystal|plain|shade)_/.test(f) ? ["own_effects"] : ["adv_ground_warn", "raid_boss_art"]); assert.ok(artWaits(f));
-    const { px } = read(f); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const c = `${px[i]},${px[i + 1]},${px[i + 2]}`; assert.ok(px[i + 3] === 255 && pal.has(c), `${f} ${c}`); }
+    assert.deepEqual(artSwitches(f), /\/(sea|gale|paper|crystal|plain|shade|ink|fog|leap)_/.test(f) ? ["own_effects"] : ["adv_ground_warn", "raid_boss_art"]); assert.ok(artWaits(f));
+    const { px } = read(f); for (let i = 0; i < px.length; i += 4) if (px[i + 3]) { const c = `${px[i]},${px[i + 1]},${px[i + 2]}`; assert.ok(px[i + 3] === 255 && (pal.has(c) || (/sea_ground\.png$/.test(f) && SEA.has(c))), `${f} ${c}`); }
   }
   for (const L of Object.values(G.ELEMENTS)) for (const k of ["tone", "lite", "edge", "hot", "mark"]) assert.ok(pal.has(`${L[k] & 255},${(L[k] >> 8) & 255},${(L[k] >> 16) & 255}`), `${L.id} ${k}`);
   const src = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");

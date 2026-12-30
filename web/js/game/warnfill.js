@@ -57,7 +57,7 @@ export const WAY_OF = {
   sea: { circle: "pool", line: "crest", cone: "crest" }, tide: { circle: "pool", line: "crest", cone: "crest" },
   ember: { circle: "cracks", line: "fissure", cone: "fissure" }, stone: { circle: "slabs", line: "steps", cone: "steps" }, crystal: { circle: "slabs", line: "steps", cone: "steps" },
   grove: { circle: "coil", line: "roots", cone: "roots" }, thicket: { circle: "coil", line: "roots", cone: "roots" }, spark: { circle: "arcs", line: "bolt", cone: "bolt" },
-  dusk: { circle: "gather", line: "billow", cone: "billow" }, shade: { circle: "gather", line: "billow", cone: "billow" }, paper: {}, wind: { circle: "whirl", line: "gust", cone: "gust" },
+  dusk: { circle: "gather", line: "billow", cone: "billow" }, shade: { circle: "gather", line: "billow", cone: "billow" }, ink: { circle: "pool", line: "billow", cone: "billow" }, paper: {}, wind: { circle: "whirl", line: "gust", cone: "gust" },
 };
 
 /** The dots of a warning (groundwarn.js joined) in the order they turn: {way, T, at: the dots, when: s, front: s, a, b: how

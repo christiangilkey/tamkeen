@@ -46,7 +46,7 @@ test("under the pond and the farm, Play starts the practice round on those words
   assert.match(rp, /function startPractice\(only = null\) \{/);
   assert.match(rp, /let v = only \? nextPractice\(vocab\.filter\(\(w\) => only\.has\(String\(w\.uid \|\| w\.id\)\)\), states\(log\), practice\.asked, practice\.last\) : null;\s+if \(!v\) v = nextPractice\(vocab,/,
     "on those words, and on every learned word when none of them is learned yet");
-  assert.match(rp, /onPractice: feature\("practice_round"\) \? \(\) => startPractice\(\) : null/, "the summary's Review as before");
+  assert.match(rp, /onPractice: feature\("practice_round"\) && !KEEP \? \(\) => startPractice\(\) : null/, "the summary's Review as before");
 });
 
 test("its look is DESIGN.md's: plain rows on the box, the one in use tinted, Play the teal action, plain facts", () => {

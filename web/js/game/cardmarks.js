@@ -15,6 +15,9 @@ import { findArt } from "./findpics.js";
 import { cardsFor, darkOf, linesOf } from "./cardrules.js";
 
 const STYLE = `
+/* (the pixel font's B reads as a G on a card, "Gody Slam": our own, on the names of moves only; tools/fonts/build-pixel-two.mjs) */
+@font-face { font-family: "Tamkeen Pixel B"; src: url("fonts/TamkeenPixelB-700.woff") format("woff"); font-weight: 400 700; font-display: swap; unicode-range: U+0042; }
+.live-wrap.cm-on.cm-on.cm-on.cm-on :is(.lh-card strong:not(.slim), .pc-band) { font-family: "Tamkeen Pixel B", var(--fun-font); }
 .cm-ask { position: absolute; z-index: 3; left: calc(-1 * var(--art)); top: calc(13 * var(--art)); display: flex; align-items: center; height: calc(11 * var(--art)); pointer-events: none; }
 .cm-ask i { flex: none; width: calc(8 * var(--art)); height: calc(11 * var(--art)); background: var(--cm-card) 0 0 / 100% 100%; image-rendering: pixelated; }
 .cm-ask b { padding-inline: 3px 4px; background: #2e222f; color: #fbff86; font: 700 14px/22px var(--fun-font); }
@@ -69,14 +72,18 @@ function shade(css) {
   }
   return shades.get(m[1]);
 }
+/** The card's dark pictures, for when it is too far. False while the card has no pictures of its own yet (they still load): asked again. */
 function darken(card) {
   const s = getComputedStyle(card);
+  let all = true;
   for (const k of ["face", "pic", "seal"]) {
     const from = s.getPropertyValue(`--lh-${k}`);
+    if (!/url\(/.test(from)) { if (k !== "seal") all = false; continue; }
     if (card.dataset[`cm${k}`] === from.slice(-60)) continue;
     card.dataset[`cm${k}`] = from.slice(-60);
     shade(from).then((u) => { if (u) card.style.setProperty(`--cm-${k}`, u); });
   }
+  return all;
 }
 /** Once on this device, in a fight's first quiet seconds: what the small card means. */
 let told = false;
@@ -108,13 +115,13 @@ export function cardMarks(el) {
         const s = m.id && v.moves.find((x) => x.id === m.id), card = m.btn.querySelector(".lh-card");
         if (!s || !card) continue;
         const n = cardsFor(s, { fin, own, free }), far = s.ready && s.inRange === false && !nobody, quiet = nobody && s.inRange === false, key = `${n}|${far}|${quiet}|${!!s.finish}`;
-        if (m.marked === key && card.querySelector(".cm-far")) continue;
+        if (m.marked === key && card.querySelector(".cm-far")) { if (far && m.pale) m.pale = !darken(card); continue; }
         m.marked = key;
         card.querySelector(".cm-ask")?.remove();
         { const a = h(`<span class="cm-ask${n > 1 ? " many" : ""}${n ? "" : " held"}"><i></i><b translate="no"></b></span>`); a.lastChild.textContent = n > 1 ? `×${n}` : ""; card.append(a); }
         if (!card.querySelector(".cm-far")) { const f = h(`<span class="cm-far"><i></i><span></span></span>`); f.lastChild.textContent = t("Too far"); card.append(f); }
         m.btn.classList.toggle("cm-toofar", far);
-        if (far) darken(card);
+        if (far) m.pale = !darken(card); // (a card far from the first moment was marked before its pictures had come: its words went pale on a bright card)
         m.btn.classList.toggle("cm-finish", !!s.finish);
         m.btn.setAttribute("aria-description", [far ? t("Too far") : "", n ? (n > 1 ? t("Asks {0} flashcards", n) : t("Asks a flashcard")) : ""].filter(Boolean).join(". "));
       }

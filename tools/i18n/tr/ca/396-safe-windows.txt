@@ -1,0 +1,69 @@
+# All cards done, practice cards and the map in a fight, 2026-12-29 (machine-made)
+6bc682cb	Obre el mapa
+57e7b048	Mostra el mapa
+ab478f3e	Mapa
+8fbe8d14	Torna al combat
+1d249694	Aquella partida s'ha acabat. Comença'n una de nova des de Batalla.
+5e1271c2	Vols buscar paraules noves?
+cd87cee7	La partida està desada. Toca «Torna al combat» quan tinguis les paraules.
+d23a24a6	Una incursió no es pot desar. Els altres continuen lluitant sense tu.
+df80701d	Aquesta partida no es pot desar aquí. S'acaba si marxes ara.
+33025ab3	Aquesta batalla no es pot desar. Si en surts, compta com a derrota.
+490db0f1	Aquesta batalla no es pot desar. S'acaba si marxes ara, sense perdre res.
+5f220a07	Desa i ves-hi
+76a732cf	Acaba-la i ves-hi
+43de71dc	Totes les targetes fetes. Ara, pràctica.
+7a50e5af	El combat queda desat fins que tornis.
+cbbd2954	Anar a Contingut acaba aquesta batalla: no es pot desar.
+d9da27af	Totes les targetes fetes
+4d91ec22	Afegeix 1 paraula i juga
+6798ec88	Afegeix {0} paraules i juga
+48ffe02b	No s'ha pogut carregar la llista de paraules.
+371d7500	No s'han pogut afegir les paraules. Torna-ho a provar.
+a58850c4	Amaga el mapa
+43d894e5	Tria algunes paraules
+7b194839	Uns {0} repassos en els pròxims 2 dies
+695034ca	1 paraula més i arribes a l'objectiu d'avui
+25c770cb	{0} paraules més i arribes a l'objectiu d'avui
+1ecf5ab3	Vas 1 dia endarrerit: les paraules noves t'hi posen
+185e748d	Vas {0} dies endarrerit: les paraules noves t'hi posen
+d2f110c7	Demà venen {0} repassos: ara, cap paraula nova
+03a35a76	Avui has fallat {0} paraules
+d02c9702	Objectiu assolit! La pràctica les fixa
+0281950a	Demà no hi ha repassos: hi ha lloc per a paraules noves
+795b9477	Demà només 1 repàs: hi ha lloc per a paraules noves
+954b6cde	Demà només {0} repassos: hi ha lloc per a paraules noves
+cbf3c250	Demà, {0} repassos: avui n'hi ha prou amb practicar
+852a5c01	Les teves primeres paraules per jugar
+176cf935	Objectiu d'avui: 1 paraula nova
+487fb8d0	Objectiu d'avui: {0} paraules noves
+0dc800e2	Objectiu d'avui: {0} repassos
+a5c213a7	Objectiu d'avui: {0} minuts
+5ad66297	Troba targetes noves
+3cc3ff47	De les llistes de paraules
+0a27a9ef	Tria d'una carpeta
+fab260aa	Les teves carpetes
+b8aac28b	Practica les mateixes targetes
+430cb9dd	Paraules que ja saps
+20a5a86e	Encara sense objectiu
+67e91806	Posa't un objectiu
+915eac90	El millor per al teu objectiu
+c01e714d	El millor per avui
+249bfcb2	{0} noves
+885700fa	Hi jugues ara
+b4e70907	Ja desades: {0}
+27f4de0c	No tens connexió. Les llistes de paraules necessiten internet.
+1a872caf	S'estan carregant les llistes de paraules…
+722a4622	Encara no hi ha cap llista de paraules per a aquesta llengua.
+f92317e3	S'està carregant la llista de paraules… ({0} MB)
+f81920f8	S'està carregant la llista de paraules…
+e6d90def	La següent per a tu
+c5a041ec	{0}: {1} fins ara
+608d2295	Objectiu assolit!
+615c4657	Aquest objectiu ha acabat
+6cc0b9f5	1 dia de retard
+39f13ee9	{0} dies de retard
+38350e8c	Al dia
+b52d89ad	Avui has après {0} paraules noves. La pràctica les fixa
+7534e1e0	Torna a l'estany
+8391493b	Torna a la granja

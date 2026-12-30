@@ -43,7 +43,24 @@ const tokensOf = (w, lang) => {
  * the course's words (a unit's neighbours are needed); `size`: a unit's (course.json "unit"); `now`: courseLexemes of
  * `words`, when it is to hand (it is the slow part, so it is read once).
  */
-export function pastReadings(words, lang, dicts = null, dialect = null, size = 50, now = null) {
+export function pastReadings(...of) { return finish(pastSteps(...of)); }
+const finish = (it) => { let r = it.next(); while (!r.done) r = it.next(); return r.value; };
+/** courseLexemes of a whole course and its pastReadings, {lex, past}, a word or a unit a step: the 3,000 Arabic words in
+ * one go stood a phone still for two seconds and more some seconds after every start (measured 2026-12-29). */
+export function* readingSteps(words, lang, dicts = null, dialect = null, size = 50) {
+  const lex = courseLexemes([], lang, dicts, dialect);
+  if (!lex) return { lex: null, past: new Map() };
+  for (const w of words || []) { lex.push(courseLexemes([w], lang, dicts, dialect)[0]); yield; }
+  return { lex, past: yield* pastSteps(words, lang, dicts, dialect, size, lex) };
+}
+/** Runs them with the page going on in between, at most `step` ms in a row. */
+export async function inTurns(it, { step = 8, rest = () => new Promise((ok) => setTimeout(ok, 0)), clock = () => performance.now() } = {}) {
+  for (let from = clock(); ;) {
+    const r = it.next(); if (r.done) return r.value;
+    if (clock() - from >= step) { await rest(); from = clock(); }
+  }
+}
+function* pastSteps(words, lang, dicts = null, dialect = null, size = 50, now = null) {
   const out = new Map();
   if (!needsDictionaries(lang) || !(dicts && dicts.length)) return out;
   now = now || courseLexemes(words, lang, dicts, dialect);
@@ -54,8 +71,7 @@ export function pastReadings(words, lang, dicts = null, dialect = null, size = 5
     if (!have.some((h) => h.join(" ") === ks.join(" "))) out.set(w.n, [...have, ks]);
   };
   if (readsDialect(dicts, dialect)) { // (otherwise a word alone is read as today)
-    const alone = courseLexemes(words, lang, dicts, null);
-    words.forEach((w, i) => add(w, i, keys(alone[i])));
+    for (const [i, w] of words.entries()) { add(w, i, keys(courseLexemes([w], lang, dicts, null)[0])); yield; }
   }
   const units = new Map();
   words.forEach((w, i) => { const u = Math.floor((Number(w.n) - 1) / (size || 50)); units.set(u, [...(units.get(u) || []), i]); });
@@ -64,6 +80,7 @@ export function pastReadings(words, lang, dicts = null, dialect = null, size = 5
     const read = lexemesFor(toks.flat(), lang, dicts) || [];
     let p = 0;
     at.forEach((i, j) => { add(words[i], i, keys(read.slice(p, p + toks[j].length))); p += toks[j].length; });
+    yield;
   }
   return out;
 }
