@@ -84,7 +84,7 @@ test("the lava is hard before the rim breaks; every moment can be drawn; every w
   for (const [look, e] of Object.entries(EXITS)) {
     const S = ST.shapeOf({ look }), dims = (f) => size(f).split("x").map(Number);
     for (const f of stairFiles(look)) { const [w, h] = dims(f); if (/chunk/.test(f)) assert.equal(size(f), "16x16"); else assert.ok(w >= 2 * S.half + 32 && w <= 160 && w % 2 === 0, `${f} ${w}`); if (e.art.steps && !/chunk/.test(f)) { assert.equal(size(f), size(stairFiles(look)[0]), `${f}: all on one canvas`); assert.ok(h >= e.art.at[1]); } }
-    if (e.art.steps) for (const l of [e.art.steps, e.art.ends, S.edges.slice(1)]) assert.equal(l.length, S.n);
+    if (e.art.steps) for (const l of [e.art.steps, e.art.rows, S.edges.slice(1)]) assert.equal(l.length, S.n);
     let depth = 0; const g = new Proxy({ globalAlpha: 1, save: () => depth++, restore: () => depth--, drawImage() {}, createLinearGradient: () => ({ addColorStop(k, c) { assert.ok(!/NaN|undefined/.test(c), c); } }), createRadialGradient: () => ({ addColorStop(k, c) { assert.ok(!/NaN|undefined/.test(c), c); } }) }, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { assert.ok(v !== undefined, String(k)); o[k] = v; return true; } });
     for (let t = 0; t <= ST.RISES.ends + 0.1; t += 1 / 20) { drawStairs(g, { look, x: 100, y: 300, top: 172, n: 8, at: 0, now: 5, high: 0.5, st: t > ST.RISES.ends ? "up" : "rises", t }, t * 1000, (f) => ({ width: /chunk/.test(f) ? 16 : 112, height: 24 }), {}); assert.equal(depth, 0); }
   }

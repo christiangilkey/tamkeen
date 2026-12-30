@@ -71,9 +71,9 @@ export function drawStairs(g, s, now, want, adv = null) {
 function whole(g, s, x, t, pic, A) {
   const x0 = x - A.at[0], y0 = R(s.y) - A.at[1], heap = pic(A.foot);
   for (let k = s.n - 1; k >= 0; k--) {
-    const u = outOf(k, s.n, t), im = u > 0 && pic(A.steps[k]); if (!im) continue;
-    const off = R((stepAt(s, k).deep + 14) * (1 - u)), h = Math.min(im.height, A.ends[k] - off);
-    g.drawImage(im, 0, 0, im.width, h, x0, y0 + off, im.width, h);
+    const v = clamp((t - beginsAt(k, s.n)) / RISES.each), im = v > 0 && pic(A.steps[k]); if (!im) continue;
+    const [a, z] = A.rows[k], off = R((z - a) * (1 - v) * (1 - v)), h = z - a - off; // (all of its own height, and never past its place: no gap under it)
+    if (h > 0) g.drawImage(im, 0, a, im.width, h, x0, y0 + a + off, im.width, h);
   }
   const up = clamp((t - RISES.first) / 0.25); if (!heap || !up) return;
   g.save(); g.globalAlpha *= up; g.drawImage(heap, x0, y0); g.restore();
@@ -113,6 +113,12 @@ function falls(g, s, t, x, pic, A, L) {
       const side = i % 2 ? 1 : -1, v = 34 + (roll(k, i) % 46), px = x + side * (stepAt(s, k).wide / 2 - 8 + (roll(k, i + 20) % 10) + u * (16 + (roll(k, i + 50) % 34))), py = s.y - stepAt(s, k).low - 2 - v * 1.7 * u + 220 * u * u;
       g.fillStyle = L.spray[i % 3]; const b = u < 0.25 && i % 4 === 0 ? 3 : 2; g.fillRect(R(px), R(py), b, b);
     }
+  }
+  if (A.steps && s.st === "rises") for (let k = 0; k < s.n; k++) { // dust and steam where its columns come out of the ground
+    const u = (t - beginsAt(k, s.n)) / 0.75; if (u <= 0 || u >= 1) continue;
+    const z = R(s.y) - A.at[1] + A.rows[k][1], mid = s.y - stepAt(s, k).low;
+    for (let i = 0; i < 34; i++) { const low = i % 3 === 0, px = x - 58 + (roll(k, i + 90) % 116), py = (low ? z : mid) - 2 - u * (8 + (roll(i, k + 9) % 20)) + (roll(k + 3, i) % 12); g.globalAlpha = 0.85 * (1 - u); g.fillStyle = L.dust[i % 3]; const b = i % 4 ? 2 : 4; g.fillRect(R(px + Math.sin(u * 4 + i) * 3), R(py), b, 2); }
+    g.globalAlpha = 1;
   }
   const q = (t - RISES.glint) / 0.4; // the glint: a slow star, once
   if (L.glint && q > 0 && q < 1) { const r = R(11 * Math.sin(q * Math.PI)), gx = x + 14, gy = s.top + 4; g.fillStyle = WHITE; g.fillRect(gx - r, gy, 2 * r + 1, 1); g.fillRect(gx, gy - r, 1, 2 * r + 1); g.fillRect(gx - 1, gy - 1, 3, 3); }

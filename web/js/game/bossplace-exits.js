@@ -10,8 +10,9 @@
 //   art     its pictures in web/game-art/adventure/things/: `hole` and `foot`, `step` + a, b, c, `chunk` + 1 .. 4 (their measures:
 //           bossplace-stair-draw.js); or `steps`, a picture for each step, the lowest first, when the whole stair is one drawing: then
 //           `hole`, `foot` and all the steps lie on one canvas of the same size, `at` is the spot of it on the middle of the lowest
-//           step's front edge, and `ends` the row of it where each step's picture stops, below which it comes up
-//   look    colours of what is code: `crack` over the wall before it breaks, `spray` at every step, `drift` in the light for
+//           step's front edge, and `rows` the first and the last row of it each step's picture has, columns and all: it comes up from
+//           behind the last
+//   look    colours of what is code: `crack` over the wall before it breaks, `spray` at every step, `dust` round it (a stair in one drawing), `drift` in the light for
 //           good (`rises`: it goes up), `beam` and `warm` the light, `blows` past the opening, `glow` its light on the dark place,
 //           `fills` the picture as one goes out, `glint` on the last step, `bright` how strong the light
 //           is, `sky`: the opening is a picture of the sky and no light lies over it
@@ -26,9 +27,9 @@ export const EXITS = {
   },
   /** The Ifrit's crater: his fire goes out of the place, and steps of basalt come up out of the lava, up to its rim. */
   lava: {
-    on: "lavaStairs", mark: "lava_stairs", lays: "cooled_crust", shape: { wide: 3, half: 24, edges: [0, 17, 34, 51, 67, 83, 99, 116, 132], n: 8, door: 48, flank: 2, keep: 9, rows: [10, 11], more: 1 }, cools: { what: "lava", to: "cooled_crust" },
-    art: { hole: "crater_gap", foot: "crater_foot", steps: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => `crater_step_${k}`), at: [64, 196], ends: [196, 179, 162, 145, 129, 113, 97, 80], chunk: "crater_chunk_" },
-    look: { crack: ["#fb6b1d", "#ea4f36"], spray: ["#fb6b1d", "#6e6078", "#45293f"], drift: ["#fb6b1d", "#f9c22b"], rises: true, beam: "253, 203, 176", warm: "251, 185, 84", blows: null, glow: [255, 190, 130], fills: ["#fca790", "252, 167, 144", "251, 185, 84"], glint: false, bright: 0.45, sky: true },
+    on: "lavaStairs", mark: "lava_stairs", lays: "cooled_crust", shape: { wide: 3, half: 24, edges: [0, 14, 31, 48, 65, 81, 97, 114, 138], n: 8, door: 48, flank: 2, keep: 9, rows: [10, 11], more: 1 }, cools: { what: "lava", to: "cooled_crust" },
+    art: { hole: "crater_gap", foot: "crater_foot", steps: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => `crater_step_${k}`), at: [64, 203], rows: [[171, 225], [160, 221], [148, 216], [129, 226], [102, 224], [81, 133], [65, 189], [65, 227]], chunk: "crater_chunk_" },
+    look: { crack: ["#fb6b1d", "#ea4f36"], spray: ["#fb6b1d", "#625565", "#45293f"], dust: ["#7f708a", "#9babb2", "#625565"], drift: ["#fb6b1d", "#f9c22b"], rises: true, beam: "253, 203, 176", warm: "251, 185, 84", blows: null, glow: [255, 190, 130], fills: ["#fca790", "252, 167, 144", "251, 185, 84"], glint: false, bright: 0.45, sky: true },
     sounds: { thud: "lava_thud", last: "break_stone", roof: "break_stone" },
   },
 };
