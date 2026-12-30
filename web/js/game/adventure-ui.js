@@ -698,8 +698,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   // (prototype cancel_card: with Cancel beside it, it says what the difference is: this one still attacks)
   const CANCEL = feature("cancel_card");
   const leave = h(`<button type="button" class="adv-away adv-leave" hidden></button>`);
-  // (prototype card_words: both lie on the stone, in the row between the picture and the card: the window is the game's)
-  const ROW = SLOT && feature("card_words");
+  // (prototype card_magic: both lie on the stone, in the row between the picture and the card: the window is the game's)
+  const ROW = SLOT && feature("card_words") && feature("card_magic");
   leave.textContent = CANCEL ? t("Attack anyway") : t("Skip the card");
   if (ROW) { leave.replaceChildren(h(`<span></span>`), h(`<small></small>`)); leave.firstChild.textContent = t("Skip flashcard"); leave.lastChild.textContent = t("normal hit"); }
   if (CANCEL) leave.classList.add("still");

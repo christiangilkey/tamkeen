@@ -104,4 +104,4 @@ test("the border keeps to the palette and to whole pixels, near the frame", () =
   assert.equal(R.corner(12), 2);
 });
 
-test("behind its own switch", () => assert.equal(PROTOTYPES.card_words.released, false));
+test("behind their own switches", () => { for (const k of ["card_words", "card_magic"]) assert.equal(PROTOTYPES[k].released, false); });

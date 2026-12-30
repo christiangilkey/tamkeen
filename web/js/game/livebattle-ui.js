@@ -1023,10 +1023,11 @@ export function runLiveBattle(setup, vocab) {
   // ----- an attack's card as a small one over the creature (prototype papyrus_cards; papyruscard.js) -----
   fineCards(STONE); // (one pixel size on the stone screen)
   if (feature("papyrus_cards")) loadCards(loadImage);
+  const MAGIC = feature("card_words") && feature("card_magic"); // a heavy attack's flashcard looks it (cardstrong.js)
   const WORDS = HAND && STONE && feature("card_marks") && feature("card_words"); // what a press asks, in words (cardwords.js)
   const SHOWS = feature("papyrus_cards") && (CARDS || ADV) ? newCardShow({
     name: WORDS ? (q) => () => headOf(b.quiz || q, { adv: ADV, name: q && q.move ? t(moveById(q.move).name) : "" }) : (q) => (q && q.move ? t(moveById(q.move).name) : ""),
-    ...(WORDS ? { strong: (q) => borderOf(q, { adv: ADV, element: (moveEls.find((x) => q && x.id === q.move) || {}).element || "" }) } : {}),
+    ...(WORDS && MAGIC ? { strong: (q) => borderOf(q, { adv: ADV, element: (moveEls.find((x) => q && x.id === q.move) || {}).element || "" }) } : {}),
     back: () => (backsOn() ? wornBack(getGame()).art : ""),
     quiz: () => b.quiz, calm, sound: sfx, pads: onPadInput, morph: HAND && feature("cards_morph") ? newMorph({ pads: onPadInput }) : null,
     element: (q) => { const e = q && moveEls.find((x) => x.id === q.move); return (e && e.element) || ""; },
@@ -1113,7 +1114,7 @@ export function runLiveBattle(setup, vocab) {
     }
     if (list.length || OTHERS.on()) OTHERS.draw(ctx, list, k);
   }
-  const JOINS = ADV && !WORDS && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
+  const JOINS = ADV && !(WORDS && MAGIC) && feature("cards_join") && feature("papyrus_cards") ? newJoins({ calm }) : null; // (prototype) a chain effect's two halves close over the foe (cardjoin.js)
   const tops = new Map(); // a creature's look -> how high the topmost row of its picture is over its feet, and how far before its middle that row's own is
   const headTop = (f, i) => headAt(f, i).up;
   function headAt(f, i) {
@@ -2966,7 +2967,7 @@ export function runLiveBattle(setup, vocab) {
   }
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
-  const marks = HAND && STONE && feature("card_marks") ? cardMarks(el, { words: WORDS }) : null; // (prototype card_marks: too far, asks a card, how far until then)
+  const marks = HAND && STONE && feature("card_marks") ? cardMarks(el, { words: WORDS, magic: WORDS && MAGIC }) : null; // (prototype card_marks: too far, asks a card, how far until then)
   const LINES = WORDS ? newLines({ say: (text, ms) => el.stSay(text, ms), store: (() => { try { return localStorage; } catch { return null; } })() }) : null;
   function paintMoves() {
     if (SHOWS && SHOWS.morphs && b.quiz && b.quiz.card) return; // (the hand stays as it was pressed: its card becomes the word card)
@@ -3427,7 +3428,7 @@ export function runLiveBattle(setup, vocab) {
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
           if (ev.mult > 1) float(t("Strong hit!"), x, y - 58, "strong");
           else if (ev.mult < 1) float(t("Weak hit"), x, y - 58, "weak");
-          if (WORDS && ev.strong && ev.target === "foe") { const e = ev.element || "plain"; play("burst", e, x, y); ring(e, x, y, 46, 0.4); shake = Math.max(shake, 0.2); } // (a strong one, paid with a flashcard, looks it)
+          if (WORDS && MAGIC && ev.strong && ev.target === "foe") { const e = ev.element || "plain"; play("burst", e, x, y); ring(e, x, y, 46, 0.4); shake = Math.max(shake, 0.2); } // (a strong one, paid with a flashcard, looks it)
           if (ev.target === "me") shake = 0.18;
           else if (!ADV) shake = 0.1; // (Adventure: a hit of mine every second or so, at foe after foe, kept the whole screen trembling)
           sfx(ev.mult > 1 ? "lucky" : "common");
@@ -3990,7 +3991,7 @@ export function runLiveBattle(setup, vocab) {
       : AIMING
       ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
-    const says = WORDS && (CARDS || (ADV && feature("adv_cards"))) ? [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena."), ...helpLines(!!v.adv && "finish" in v.adv, { wake: WAYSTONE_CARDS, blows: FIN.breakCards }), t("The ground matters: look under your creature to see what it does.")].join(" ") : text;
+    const says = WORDS && MAGIC && (CARDS || (ADV && feature("adv_cards"))) ? [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena."), ...helpLines(!!v.adv && "finish" in v.adv, { wake: WAYSTONE_CARDS, blows: FIN.breakCards }), t("The ground matters: look under your creature to see what it does.")].join(" ") : text;
     const KEPT = ADV && NET.leaving; // (prototype adv_resume: an Adventure run is saved as it is left)
     const go = await pauseBox(help ? t("How to play") : t("Paused"), says, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
     pausedBy--;
