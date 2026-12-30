@@ -17,7 +17,7 @@ export const word = (a, key, ...args) => { const w = a.place && a.place.row.way;
 /** The button at the way out and at the fire. */
 export const buttonText = (a, near) => (near.kind === "enter" ? word(a, "go") : near.kind === "climb" ? t((a.place.stair && a.place.row.out.climb) || a.place.row.out.button) : near.kind === "rest" ? t("Rest by the fire") : null);
 /** Whether what is said now goes low, over the buttons: he stands so far above the player that the line would lie on his head. */
-export const sayLow = (a, e) => !!a.place && a.place.row.enter === "crater" && e.y < a.inst.mine[a.inst.me].y - 40;
+export const sayLow = (a, e) => !!a.place && (a.place.row.enter === "crater" || a.place.row.enter === "volcano") && e.y < a.inst.mine[a.inst.me].y - 40;
 /** What is said: {text, ms, sound} or null. `foot`: at the picture's foot, clear of the word being written above him. */
 export function lineOf(a, e) {
   const r = a.place && a.place.row, muffle = (id) => (MUFFLES[id] ? MUFFLES[id].name : "");
@@ -37,7 +37,7 @@ export function lineOf(a, e) {
       if (a.place.breach) return { text: t("Follow him through the wall."), ms: 3600, sound: "" };
       if (a.walkIn) return { text: "", sound: e.again ? "" : r.enter === "fall" ? "break_stone" : "tick" }; // (prototype walk_in_ways: its light says it)
       return { text: t(r.way.ready), ms: 3600, sound: e.again ? "" : r.enter === "fall" ? "break_stone" : "tick" }; // (it waits: bossplaces.js STEPS)
-    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : STEPS[r.enter] && (r.enter === "fall" || r.enter === "ebb" || r.enter === "crater") || !r.way.woke ? "" : t(r.way.woke), ms: 1300, sound: r.enter === "fall" || r.enter === "ebb" || r.enter === "crater" ? "tick" : { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood", shelf: "tick", follow: "tick", icefall: "tick", ride: "break_wood", upsteps: "tick" }[r.enter] || "break_stone" };
+    case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : STEPS[r.enter] && (r.enter === "fall" || r.enter === "ebb" || r.enter === "crater") || !r.way.woke ? "" : t(r.way.woke), ms: 1300, sound: r.enter === "fall" || r.enter === "ebb" || r.enter === "crater" ? "tick" : { lamp: "lucky", fog: "tick", archway: "tick", volcano: "tick", willow: "babble", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood", shelf: "tick", follow: "tick", icefall: "tick", ride: "break_wood", upsteps: "tick" }[r.enter] || "break_stone" };
     case "place-land": return { text: "", sound: { fall: "break_crystal", gate: "break_stone", ebb: "cove_wave", cart: "break_wood" }[r.enter] || "tick" };
     case "place-won": if (a.place.stair) return { text: "", sound: "lucky" }; // (prototype ice_stairs: a quiet moment, then the roof)
       return { text: t(r.out.say), ms: 4200, sound: r.enter === "fall" ? "break_crystal" : "lucky" };

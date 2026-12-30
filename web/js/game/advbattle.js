@@ -50,7 +50,7 @@ import * as HS from "./advhillstairs.js";
 import * as CN from "./advcanyon.js";
 import * as PT from "./advpits.js";
 import * as MO from "./advmoments.js";
-import { startFor, startOver } from "./bossplace-far.js";
+import { startClear, startFor, startOver } from "./bossplace-far.js";
 import * as WA from "./wayarrow.js";
 import * as WD from "./advworld.js";
 import * as S2 from "./advsecrets2.js";
@@ -184,7 +184,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, secretButtons = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, lavaStairs = false, tideWalk = false, lost = false, walkIn = false, sign = false, wagon = false, fork = null, near = foesNew } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, lavaStairs = false, tideWalk = false, lost = false, walkIn = false, sign = false, grand = false, wagon = false, fork = null, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -235,6 +235,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.formOf = (id) => { const mv = moveById(id); return mv ? liveMove(mv, { v2: !!v2 }).form || null : null; }; // (how the player's attack goes out: the Si'lat sends it back the same way)
   if (drawn) a.drawn = true; // (prototype adv_boss_art: the leviathan's leap and the Si'lat's turn last as long as their pictures)
   a.isle = !!(isle && bossIdeas && places); // (prototype adv_leviathan_island: the Tide leviathan goes round a small island, advboss-isle.js)
+  a.grand = !!grand; // (prototype grand_ways: the willow and the arch)
   a.walkIn = !!walkIn; // (prototype walk_in_ways: an open way in has no button and no sign; one walks in)
   a.tideWalk = !!tideWalk; // (prototype tide_walk: the sea opens a real path to the Tide leviathan's island, bossplace-tide.js)
   a.lavaStairs = !!lavaStairs; // (prototype lava_stairs: the same out of the Ifrit's crater, bossplace-exits.js)
@@ -317,6 +318,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
       a.inst.starts = { ...a.inst.starts, me: { x: to.x, y: to.y } }; placeApi(a).moveMe(to);
       startOver(a, to, w, { stays, spot: (k) => (a.near ? NR.startSpot(a, k, to, nearApi(a)) : null), back: (k) => a.ground.safeSpotNear(a.map, old.x + 26 * (k % 3) - 26, old.y, walker("grove"), { from: old }) });
     }
+    else if (w) startClear(a, w, stays);
     if (w) WD.relay(a, w, seed || 1);
   }
   if (sign && a.place && !fork) WA.begin(a); // (prototype way_arrow: after a while an arrow leads to the way in)
@@ -2845,6 +2847,7 @@ export function step(a, dt) {
       if (a.skid) { const d = Math.min(a.skid.left, 110 * h); pushMe(a, a.skid.dir, d); a.skid.left -= d; if (a.skid.left <= 0.01) a.skid = null; } // (the Unmoored shoes: it slides on a tile)
     }
     if (flightsOf(a) && !a.jump && SW.flightAt(a.floors.flights, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE - 60) / 2.5; // (prototype walk_stairs: a little slower on steps; livebattle.js speedOf turned round, as above)
+    if (a.place && a.place.lake && a.place.lake.big && !a.jump) { const k = PL.stairSize(a, m); if (k < 1) m.spd = ((60 + 2.5 * m.spd) * k - 60) / 2.5; } // (prototype grand_ways: up the volcano, slower as it looks smaller)
     if (a.place && a.place.stair && !a.jump && PL.onStair(a, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE * PL.stairSize(a, m) - 60) / 2.5; // (prototype ice_stairs: the same)
     if (a.hazard && HZ.hazardAt && !hazardFree(a, m)) { const g = HZ.hazardAt(a.hazard, m.x, m.y); if (g && g.speed && g.speed < 1) m.slow = Math.max(m.slow || 0, 0.3); }
     const leaf = IT.cdMult(a.run.items);
@@ -3099,6 +3102,7 @@ export function view(a) {
     ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };
   if (flightsOf(a) && !PL.away(a)) stairsView(a, v);
   if (a.hillStairs && !PL.away(a)) hillStairsView(a, v);
+  if (a.place && a.place.lake && a.place.lake.big && v.me) for (const o of [v.me, ...((v.adv.crew && v.adv.crew.list) || [])]) { const k = PL.stairSize(a, o); if (k < 1) o.shrink = { k: k * (o.shrink ? o.shrink.k : 1), a: o.shrink ? o.shrink.a : 1 }; } // (prototype grand_ways)
   if (a.place && a.place.stair && v.me && !a.jump) { for (const o of [v.me, ...((v.adv.crew && v.adv.crew.list) || [])]) { const k = PL.stairSize(a, o); if (k < 1) o.shrink = { k: k * (o.shrink ? o.shrink.k : 1), a: o.shrink ? o.shrink.a : 1 }; } const up = PL.stairLift(a, v.me); if (up) { v.me.sortY = v.me.y; v.me.y -= up; } for (const o of (v.adv.crew && v.adv.crew.list) || []) { const q = PL.stairLift(a, o); if (q) { o.sortY = o.y; o.y -= q; } } } // (prototype ice_stairs: the Muffles that follow too)
   if (a.map.canyon) { // (a laid-out area: its levels and ways in are part of the place, whatever the jump's switch says)
     const m = me(a);

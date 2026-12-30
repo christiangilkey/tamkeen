@@ -121,6 +121,8 @@ wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adve
 wait({ "adventure/things": "crater crystal_steps drain_mouth floor_break geode_eyes great_lamp hill_hole ice_fall ice_roof_hole jar_shelf lamp_spout leaf_1 leaf_2 leaf_3 marsh_arch marsh_arch_half mine_tunnel paper_edge paper_floor rails_down rest_fire ride_cart ride_cart_side signpost word_board_wood tide_bell tide_raft wall_breach whisper_stair yard_gate yard_gate_bars" }, ["adv_boss_places"]);
 /** The staircase out of the lake under High pass, and the stone stairs up the snow hills (PixelLab, 2026-12-29). */
 wait({ "adventure/things": "ice_hole ice_foot ice_step_a ice_step_b ice_step_c ice_chunk_1 ice_chunk_2 ice_chunk_3 ice_chunk_4" }, ["ice_stairs"]);
+/** The great ways in: the willow and the arch (PixelLab, 2026-12-30). */
+wait({ "adventure/things": "willow_way_shut willow_way_open willow_way_light arch_way_shut arch_way_open arch_way_light fog_stone_1 fog_stone_2 fog_stone_3 volcano volcano_lava volcano_smoke" }, ["grand_ways"]);
 /** The steps out of the Ifrit's crater. PixelLab's flight 1 (Chris's pick). In the art session's own cut (2026-12-30). */
 wait({ "adventure/things": "crater_gap crater_foot crater_step_1 crater_step_2 crater_step_3 crater_step_4 crater_step_5 crater_step_6 crater_step_7 crater_step_8 crater_chunk_1 crater_chunk_2 crater_chunk_3 crater_chunk_4" }, ["lava_stairs"]);
 /** The Lost Steps' portal (PixelLab, 2026-12-30). */

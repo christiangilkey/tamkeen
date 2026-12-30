@@ -13,6 +13,7 @@ import { pieceOf } from "./newprops.js";
 import { GRAB_FILES, grabCarries } from "./bossplace-grab.js";
 import { CLIMB, ENTER, RISE, SLIDE } from "./bossplaces.js";
 import { ARCH } from "./bossplace-ways.js";
+import { drawGrand, drawVolcano, upInto } from "./bossplace-grand-draw.js"; // (prototype grand_ways)
 import { feature } from "../prototype.js";
 import { STRIPS, WATER_FX, fxFile, stripFile } from "./bossstrips.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
@@ -113,6 +114,8 @@ export const WAYS = {
   },
   /** Two willows with the dark between them. The voice goes out from there in rings; thorns come up on the way in, one with every
    * card: they are hers. */
+  big_willow(g, t, now, want, more) { drawGrand(g, "big_willow", t, now, want, more && more.adv && more.adv.place, still()); },
+  big_arch(g, t, now, want, more) { drawGrand(g, "big_arch", t, now, want, more && more.adv && more.adv.place, still()); },
   calling_trees(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, sp = want("boss/silat/sprout.png");
     if (!gone) { const sh = g.createLinearGradient(0, y - 40, 0, y - 210); sh.addColorStop(0, rgba("#91db69", 0.3)); sh.addColorStop(1, rgba("#91db69", 0)); g.fillStyle = sh; g.beginPath(); g.moveTo(x - 14, y - 34); g.lineTo(x - 34, y - 210); g.lineTo(x + 34, y - 210); g.lineTo(x + 14, y - 34); g.closePath(); g.fill(); }
@@ -462,13 +465,13 @@ export function lookGround(g, p, now, want, me) {
   if (p.paper) rubbed(g, p.paper, want);
   if (p.room && p.room.id === "crater_heart") cracks(g, p.room, now, p.state !== "arena" && p.state !== "enter");
   if (p.enter === "cart" && p.down && p.state === "enter" && !still()) { g.save(); g.globalAlpha *= clamp((ENTER.end - p.t) / 0.3); rideCart(g, ...ridden(p), now, want, true); g.restore(); } // (it goes with the drawing)
-  if (p.room && p.room.gate && p.enter === "voice") { const img = want("battle/terrain/prop_bramble_hedge.png"); p.room.gate.forEach((q, i) => { if (img && i % 2 === 0) g.drawImage(img, (i % 3) * 32, 0, 32, 16, R(q.x) - 16, R(q.y) - 8, 32, 16); }); }
+  if (p.room && p.room.gate && (p.enter === "voice" || p.enter === "willow")) { const img = want("battle/terrain/prop_bramble_hedge.png"); p.room.gate.forEach((q, i) => { if (img && i % 2 === 0) g.drawImage(img, (i % 3) * 32, 0, 32, 16, R(q.x) - 16, R(q.y) - 8, 32, 16); }); }
   else if (p.room && p.room.courtDoor) { if (p.state !== "won" || p.climb) oldDoor(g, p.room.courtDoor.x, p.room.courtDoor.y, !!p.climb, want); }
   else if (p.room && p.room.gate) for (const [i, q] of p.room.gate.entries()) { const w = still() ? 0 : now / 900 + i * 2.1; if (i % 2 === 0) puff(g, q.x + Math.sin(w) * 4, q.y - 4 + Math.cos(w * 0.7) * 3, 13 + (i % 3) * 2, i % 3 ? SMOKE : SLATE, 0.8); }
   if (p.enter === "ebb" && p.bare) { tide(g, p, now, want, p.eye || me); if (p.walk && !p.down) seaStands(g, p, now, want, p.eye || me); }
   if (p.room && p.room.plinth && !feature("adv_boss_art")) { const img = want("boss/lamp_words/lamp_plinth.png"); if (img) g.drawImage(img, R(p.room.plinth.x) - 32, R(p.room.plinth.y) - 16); } // (his small lamp stands on it, with his drawn pictures)
   if (p.rise) rise(g, p.rise, now, want);
-  if (p.lake) crater(g, p.lake, now, want);
+  if (p.lake && p.lake.big) drawVolcano(g, p.lake, now, want, still(), p.state === "enter" ? p.t : 0); else if (p.lake) crater(g, p.lake, now, want);
   if (p.enter === "gate" && (p.state === "enter" || p.open) && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
   if (p.enter === "ride" && (p.open || p.state === "enter")) { // (whoever climbs on goes in at its door; then it rolls off into the fog)
     const u = p.state === "enter" ? clamp((p.t - 1.05) / 1.6) : 0, dx = 210 * u * u; if (u && !still()) for (let i = 0; i < 6; i++) puff(g, p.way.x + dx - 26 - i * 9, p.way.y - 2 - (i % 3) * 2, 4 + i, FOG, 0.35 * (1 - i / 7));
@@ -677,8 +680,14 @@ export const OVERS = {
     all(clamp((k - 0.4) / 0.55), FOG);
   },
 };
+/** The great ways in: first one is seen going up the steps, then the leaves or the fog close as ever. */
+OVERS.volcano = (g, v, p, now, all) => { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.6) : clamp((p.t - 1) / 0.45), "#fb6b1d"); }; // (into the glow at its mouth)
+const later = (p, to) => (p.down ? p : { ...p, t: p.t < 0.95 ? 0 : clamp((p.t - 0.95) / 0.65) * to });
+OVERS.willow = (g, v, p, ...rest) => { const q = later(p, 1.6); if (q.t) OVERS.voice(g, v, q, ...rest); };
+OVERS.archway = (g, v, p, ...rest) => { const q = later(p, 1.5); if (q.t) OVERS.fog(g, v, q, ...rest); };
 /** The creature as the entrance carries it: drawn into the spout with the smoke. */
 export function carried(p, me) {
+  const up = upInto(p, me); if (up) return { ...up, moving: true, speed: 60 };
   if (p.march) { const k = p.march.k; return { x: me.x, y: me.y, sortY: p.way.y, moving: k < 0.6, speed: 60, ...(k ? { shrink: { k: 1 - 0.12 * k, a: 1 - k } } : {}) }; } // (up the steps before the arch; then the mist takes it)
   if (p.enter === "ride" && p.state === "enter") { const k = clamp((p.t - 0.7) / 0.3); return k ? { x: me.x, y: me.y, shrink: { k: 1 - 0.3 * k, a: 1 - k } } : null; } // (in at the wagon's door)
   if (p.climb && p.climb.into && !still()) { // (a hole narrower than a creature: it gets smaller and fades into it, and out of it on the other side)
