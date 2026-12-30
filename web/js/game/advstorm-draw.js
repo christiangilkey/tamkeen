@@ -28,19 +28,21 @@ const part = (i, k) => ((i + 1) * k) % 1; // (the same for each piece every time
 /** The pieces, each with its path: how wide, how flat, how tilted, how high, how fast, and where it comes to lie (never in the middle 40 px, where the old man will stand). */
 export const PIECES = ORDER.map((kind, i) => { const side = i % 2 ? 1 : -1; return { kind, i, from: part(i, 0.618) * TURN, rx: 68 + part(i, 0.755) * 34, ry: 12 + part(i, 0.569) * 12, tilt: (part(i, 0.414) - 0.5) * 0.7, up: 46 + part(i, 0.324) * 50, speed: 1.35 + part(i, 0.871) * 0.6, lieX: side * (38 + part(i, 0.732) * 78), lieY: part(i, 0.236) * 14 - 6 }; });
 
+/** Where your creature stands beside him in the ending nothing lies on it: those pieces come to lie further to the front. */
+const clearOf = (x, y) => (Math.abs(x) > 34 && Math.abs(x) < 92 ? Math.max(y, 24 + (Math.abs(x) % 7)) : y);
 /** Torn pages raining down through the room as he comes apart, `t` s after it: [{p, x, y, lies}] from his place on the ground. */
 export function rainAt(t, still = false) {
   const out = [];
   for (let i = 0; i < 16; i++) {
     const p = { kind: i % 5 === 4 ? "shard" : "page", i: i + 20 }, at = 0.15 + part(i, 0.618) * 1.5, k = still ? 1 : (t - at) / (1.1 + part(i, 0.755) * 0.8); if (k < 0) continue;
-    const x = (i % 2 ? 1 : -1) * (34 + part(i, 0.414) * 82), foot = part(i, 0.236) * 22 - 6, u = Math.min(1, k); out.push({ p, x: x + (u < 1 ? Math.sin(t * 3 + i) * 9 * (1 - u) : 0), y: foot - 150 * (1 - u), lies: u >= 1 });
+    const x = (i % 2 ? 1 : -1) * (34 + part(i, 0.414) * 82), foot = clearOf(x, part(i, 0.236) * 22 - 6), u = Math.min(1, k); out.push({ p, x: x + (u < 1 ? Math.sin(t * 3 + i) * 9 * (1 - u) : 0), y: foot - 150 * (1 - u), lies: u >= 1 });
   }
   return out;
 }
 /** Pages torn off him as he is thrown from `a` to `b` in `over` s: each where he passed, sinking to the floor. */
 export function trailAt(t, a, b, over) {
   const out = [];
-  for (let i = 0; i < 12; i++) { const u = (i + 0.5) / 12, s = t - u * over; if (s < 0) continue; const e = 1 - (1 - u) ** 2, up = Math.max(0, 70 - part(i, 0.569) * 40 - s * 62), lies = up <= 0; out.push({ p: { kind: i % 4 === 3 ? "spark" : "page", i: i + 40 }, x: a.x + (b.x - a.x) * e + Math.sin(s * 3 + i) * (lies ? 0 : 6) + (part(i, 0.755) - 0.5) * 40, y: a.y + (b.y - a.y) * e - up, lies }); }
+  for (let i = 0; i < 12; i++) { const u = (i + 0.5) / 12, s = t - u * over; if (s < 0) continue; const e = 1 - (1 - u) ** 2, up = Math.max(0, 70 - part(i, 0.569) * 40 - s * 62), lies = up <= 0; out.push({ p: { kind: i % 4 === 3 ? "spark" : "page", i: i + 40 }, x: a.x + (b.x - a.x) * e + Math.sin(s * 3 + i) * (lies ? 0 : 6) + (part(i, 0.755) - 0.5) * 40, y: a.y + (b.y - a.y) * e - up, lies }); const l = out[out.length - 1], dx = l.x - b.x, dy = l.y + up - b.y; if (dy > -20 && dy < 24) l.y = b.y + clearOf(dx, dy) - up; }
   return out.filter((q) => !(q.lies && q.p.kind === "spark"));
 }
 /** What they do now, from the fight: "gather" (`t` 0 to 1), "rush", "flung", "down", "over", "swirl". */

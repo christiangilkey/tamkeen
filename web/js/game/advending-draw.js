@@ -16,7 +16,7 @@ function round(hue) { if (rounds[hue]) return rounds[hue]; const c = (rounds[hue
 const glow = (g, x, y, r, a, hue = "teal") => { if (a <= 0) return; g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha *= Math.min(1, a); g.drawImage(round(hue), x - r, y - r, 2 * r, 2 * r); g.restore(); };
 /** The jars' faint light, all through the fight. */
 export function studyGlow(g, v, now) {
-  const S = v.adv.study, e = v.adv.ending; S.jars.forEach((j, i) => { const q = e && e.jars.find((o) => o.x === j.x && o.y === j.y); if (q && q.since != null) return; glow(g, j.x, j.y - 6, j.big ? 15 : 12, 0.34 + 0.08 * Math.sin(now / 700 + i * 1.7), "violet"); });
+  const S = v.adv.study, e = v.adv.ending; S.jars.forEach((j, i) => { const q = e && e.jars.find((o) => o.x === j.x && o.y === j.y); if (q && q.since != null) return; glow(g, j.x, j.y - 6, j.big ? 15 : 12, 0.2 + 0.06 * Math.sin(now / 700 + i * 1.7), "violet"); });
 }
 /** Where word `w` (the `i`th) is, `t` s into its part, from the middle (`mid`) of the picture: null while it isn't there. Out of its
  * jar, to one of two columns, up and away, so that two words never lie over each other; with less movement they stand still. */
@@ -42,8 +42,8 @@ export function drawEnding(g, v, now, { want, ink, view }) {
     const white = e.still ? 0 : Math.max(e.t < BLOW.holds ? 0.75 : 0.75 * (1 - (e.t - BLOW.holds) / 0.22), e.t > e.apart ? 0.4 * (1 - (e.t - e.apart) / 0.2) : 0); if (white > 0) fill(`rgba(255, 255, 255, ${white})`); // (the blow, and as he bursts)
   }
   if (e.sun > 0) { // the daylight: through the window, then further and further over the floor of the room
-    const wx = e.x, foot = e.y - 58, far = foot + 6 + 150 * e.sun, a = 0.3 * e.sun; g.save(); g.globalCompositeOperation = "lighter";
-    const q = g.createRadialGradient(wx, foot - 50, 8, wx, foot - 50, 40 + 300 * e.sun); if (q) { q.addColorStop(0, `rgba(251, 185, 84, ${0.42 * e.sun})`); q.addColorStop(0.55, `rgba(205, 104, 61, ${0.26 * e.sun})`); q.addColorStop(1, "rgba(158, 69, 57, 0)"); fill(q); }
+    const wx = e.x, foot = e.y - 58, far = foot + 6 + 150 * e.sun, a = 0.24 * e.sun; g.save(); g.globalCompositeOperation = "lighter";
+    const q = g.createRadialGradient(wx, foot - 50, 8, wx, foot - 50, 40 + 300 * e.sun); if (q) { q.addColorStop(0, `rgba(251, 185, 84, ${0.2 * e.sun})`); q.addColorStop(0.55, `rgba(205, 104, 61, ${0.09 * e.sun})`); q.addColorStop(1, "rgba(158, 69, 57, 0)"); fill(q); }
     for (const [l, r] of [[-13, -1], [1, 13]]) { g.fillStyle = `rgba(251, 185, 84, ${a})`; g.beginPath(); g.moveTo(wx + l, foot - 66); g.lineTo(wx + r, foot - 66); g.lineTo(wx + r * 2.6 + 34 * e.sun, far); g.lineTo(wx + l * 2.6 + 34 * e.sun, far); g.closePath(); g.fill(); } // (two shafts, one for each half of the window)
     g.restore();
   }

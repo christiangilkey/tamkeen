@@ -16,7 +16,7 @@ export const MOST_WORDS = 12;
 export const BLOW = { holds: 0.14, speed: 420, least: 0.5, most: 1.1, quiet: 0.6, over: 2.2 };
 /** In `bursts`: the first jar, the times between them (from the first to the last); how far apart two words come at least, how
  * long one is there, how long it takes from its jar to where it can be read. After the last jar: how long the fog tears, how long the light spreads. */
-export const JARS = { from: 0.5, gaps: [0.62, 0.2], words: 0.4, lasts: 2.5, out: 0.6, tears: 0.7, light: 1.9 };
+export const JARS = { from: 0.3, gaps: [0.62, 0.2], words: 0.4, lasts: 2.5, out: 0.6, tears: 0.7, light: 1.9 };
 /** In `flees`: when he takes the jar, looks back, goes, how fast; when the creature is glad. */
 export const FLEE = { takes: 1.2, looks: 1.9, says: 2, goes: 3.7, speed: 40, glad: 6.1 };
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -48,7 +48,7 @@ export function begin(a, f, events, { spots = [], still = false, stand = () => t
   const fly = still ? 0 : S ? Math.min(BLOW.most, Math.max(BLOW.least, Math.hypot(at.x - f.x, at.y - f.y) / BLOW.speed)) : 0, apart = still ? 0.2 : BLOW.holds + fly + BLOW.quiet;
   const side = [-62, 62, -46].map((dx) => ({ x: at.x + dx, y: at.y + 8 })).find((p) => stand(p.x, p.y)) || { x: m.x, y: m.y };
   a.ending = { foe: f.id, part: 0, t: 0, at: T, still, x: at.x, y: at.y, from: { x: f.x, y: f.y }, fly, apart, words, jars, torn: 0, sun: 0, tears: last + 0.35, room: !!S,
-    lens: [apart + BLOW.over + 0.5, Math.max(last + 0.35 + JARS.tears + JARS.light, (words.length ? words[words.length - 1].at : 0) + JARS.lasts), 7.8], me: { from: { x: m.x, y: m.y }, to: S ? side : { x: m.x, y: m.y } }, eye0: { x: m.x, y: m.y }, dark: a.hazard && a.hazard.bright ? { ...a.hazard.bright } : null };
+    lens: [apart + BLOW.over + 0.1, Math.max(last + 0.35 + JARS.tears + JARS.light, (words.length ? words[words.length - 1].at : 0) + JARS.lasts), 7.8], me: { from: { x: m.x, y: m.y }, to: S ? side : { x: m.x, y: m.y } }, eye0: { x: m.x, y: m.y }, dark: a.hazard && a.hazard.bright ? { ...a.hazard.bright } : null };
   if (S) for (const j of own) if (Math.abs(j.x - at.x) < 84 && Math.abs(j.y - at.y) < 34) j.pushed = { x: at.x + (j.x < at.x ? -1 : 1) * 98, y: j.y }; // (what is left of the great jars there is swept aside as he lands)
   for (const j of own) if (j.state !== "burst") { j.state = "burst"; j.at = T; }
   if (f.show) { f.show.home = []; f.show.got = null; f.show.trick = null; }
@@ -95,7 +95,8 @@ export const gladAt = (e) => { const t = e.t - FLEE.glad; return PARTS[e.part][0
 export const manAt = (t) => ({ x: Math.max(0, t - FLEE.goes) * FLEE.speed, does: t < FLEE.takes ? "kneels" : t < FLEE.looks ? "takes" : t < FLEE.goes ? "looks" : "goes" });
 /** The middle of the picture: from the creature to the window in one move, as he flies (with less movement: at once). */
 export function eyeOf(e) {
-  const to = e.room ? { x: e.x, y: e.y - 69 } : { x: e.x, y: e.y - 28 }; if (e.part > 0 || e.still) return to;
+  // (livebattle-ui.js moveCamera puts the middle of the picture 24 px above the spot it is given)
+  const to = e.room ? { x: e.x, y: e.y - 45 } : { x: e.x, y: e.y - 28 }; if (e.part > 0 || e.still) return to;
   const k = ease(clamp01((e.t - BLOW.holds) / Math.max(0.9, e.fly * 1.15))); return { x: e.eye0.x + (to.x - e.eye0.x) * k, y: e.eye0.y + (to.y - e.eye0.y) * k };
 }
 /** What the screen draws. */
