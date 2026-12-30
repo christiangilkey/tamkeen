@@ -77,7 +77,7 @@ export const STEPS = {
   crater: { s: 0.5, go: 0.35 },
   stair: { s: 0.6, go: 0.25 },
   gate: { s: 0.7, go: 0.35, free: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]] },
-  voice: { s: 0.7, go: 0.3 },
+  voice: { s: 0.7, go: 0.3, free: [[-1, 0], [0, 0], [1, 0]] },
   cart: { s: 0.6, go: 0.3, free: [[0, 0]] },
   follow: { s: LEAVES.off, go: 0.35, free: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]] },
   upsteps: { s: 1.2, go: 0.3, free: [[-1, 0], [0, 0]] },
