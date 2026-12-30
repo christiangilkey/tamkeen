@@ -29,7 +29,7 @@ export const EXITS = {
   lava: {
     on: "lavaStairs", mark: "lava_stairs", lays: "cooled_crust", shape: { wide: 3, half: 24, edges: [0, 14, 31, 48, 65, 81, 97, 114, 138], n: 8, door: 48, flank: 2, keep: 9, rows: [10, 11], more: 1 }, cools: { what: "lava", to: "cooled_crust" },
     art: { hole: "crater_gap", foot: "crater_foot", steps: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => `crater_step_${k}`), at: [64, 203], rows: [[171, 225], [160, 221], [148, 216], [129, 226], [102, 224], [81, 133], [65, 189], [65, 227]], chunk: "crater_chunk_" },
-    look: { crack: ["#fb6b1d", "#ea4f36"], spray: ["#fb6b1d", "#625565", "#45293f"], dust: ["#7f708a", "#9babb2", "#625565"], drift: ["#fb6b1d", "#f9c22b"], rises: true, beam: "253, 203, 176", warm: "251, 185, 84", blows: null, glow: [255, 190, 130], fills: ["#fca790", "252, 167, 144", "251, 185, 84"], glint: false, bright: 0.45, sky: true },
+    look: { crack: ["#fb6b1d", "#ea4f36"], spray: ["#fb6b1d", "#625565", "#45293f"], dust: ["#7f708a", "#9babb2", "#625565"], drift: ["#fb6b1d", "#f9c22b"], rises: true, beam: "253, 203, 176", warm: "251, 185, 84", blows: null, glow: [255, 190, 130], fills: ["#fca790", "252, 167, 144", "251, 185, 84"], glint: false, bright: 0.45, sky: [[23, 39, 88, 24], [47, 41, 86, 3], [50, 43, 84, 3], [53, 46, 80, 3], [56, 48, 80, 8]] },
     sounds: { thud: "lava_thud", last: "break_stone", roof: "break_stone" },
   },
 };
