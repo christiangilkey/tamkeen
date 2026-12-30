@@ -72,6 +72,7 @@
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
 
+import { PLAN, READY } from "./plans.mjs";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as IT from "../../web/js/game/advitems.js";
 import * as CH from "../../web/js/game/advchests.js";
@@ -107,7 +108,7 @@ const FOCUS = bool("--focus"); // (prototype "pve_focus")
 const ROLES = bool("--roles"); // (prototype "adv_foe_roles": far attackers and close-up attackers)
 const REAL = bool("--real"), NO_ROLES = bool("--no-roles"); // (the rules everyone plays: real-rules.mjs)
 const DODGE = flag("--dodge", null); // (prototype "adv_jump" on, and the share of low attacks the player jumps: 0 never, 0.7 most; jumper.mjs)
-const MASH = bool("--mash"), CLUMSY = Math.max(0, Math.min(1, Number(flag("--clumsy", "0")) || 0)), VITALS = bool("--vitals");
+const TRICKS_ON = !bool("--no-tricks"), MASH = bool("--mash"), CLUMSY = Math.max(0, Math.min(1, Number(flag("--clumsy", "0")) || 0)), VITALS = bool("--vitals");
 const SIDE_POOLS = bool("--side-pools"), SIDE_CHANCE = flag("--side", null), UNSTICK = bool("--unstick");
 const JUMP = bool("--jump") || DODGE != null || MASH;
 IT.forceProto("adv_jump", JUMP);
@@ -208,7 +209,7 @@ function playArea(team, run, clock, stats) {
   const cl = CLUMSY ? rng(seed * 13 + 3) : null; // (--clumsy: its own dice, so the default player's are untouched)
   const v = VITALS ? vitalsOf(stats, run.area) : null, lows = new Set();
   const dice = rng(seed * 19 + 21); // (--take: its own, so nothing else about a run changes)
-  let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9, astray = 0, still = null;
+  let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9, astray = 0, still = null, gAt = null;
   const steps = Math.round(MAX_AREA_S / DT);
   const hunt = a.world ? seeker(a, rng(seed * 17 + 9)) : null; // (--big)
   for (let i = 0; i < steps && !a.over; i++) {
@@ -283,8 +284,22 @@ function playArea(team, run, clock, stats) {
     // ai.me) chases its foe, and one it can't reach (across lava or water) held it short of the Waystone for good. Back on
     // for the guardian.
     if (hunt && t < explore && a.world.seen && !stats.metEarly) stats.metEarly = 1;
+    // (a guardian's trick: the player knows it from the arrow on, 13 s into the fight, and goes where it is; --no-tricks: only hits)
+    const g = a.phase === "guardian" && TRICKS_ON ? a.foes.find((x) => x.guardian && !x.leave) : null;
+    if (g && gAt == null) gAt = a.inst.time;
+    let trick = null;
+    if (g && !g.hidden && !g.worn && !a.inst.quiz && !a.seal && a.inst.time - gAt >= 13) {
+      const st = run.area === "wells" ? a.things.find((q) => q.of === g.id && q.kind === "stone" && !q.secret && !q.lit) : null;
+      trick = st ? { x: st.x, y: st.y + (st.chest ? 14 : 6) } : PLAN[run.area] ? PLAN[run.area](a, g, m) : null;
+      if (st && dist(st, m) < 40 && AB.openSeal(a, st.id).ok) { const ev = []; answerSeal(a, clock, ev); for (const e of ev) note(e, stats); }
+      if (trick) {
+        if (i % 5 === 0 && Math.hypot(trick.x - m.x, trick.y - m.y) > 5) AB.input(a, { goTo: { x: trick.x, y: trick.y } });
+        lastGoal = null; const can = m.moves.filter((id) => moveById(id).kind === "attack");
+        if (i % 8 === 0 && can.length && dist(g, m) < 110 && (!READY[run.area] || READY[run.area](a, g, m))) AB.input(a, { attack: can[(i / 8) % can.length | 0] });
+      }
+    }
     const digging = CREW_ON && goal && goal.kind === "crew_buried" && !goal.ready && dist(goal, m) < 60; // (it stands still on a buried one)
-    const toStone = (a.phase === "explore" && t >= explore) || (SHOPS && a.shop && a.phase === "cleared") || astray > 0 || digging; // (and on a wrong turn the feet are the player's own)
+    const toStone = (a.phase === "explore" && t >= explore) || (SHOPS && a.shop && a.phase === "cleared") || astray > 0 || digging || !!trick; // (and on a wrong turn the feet are the player's own)
     if (toStone && a.inst.ai.me) { ownAi = a.inst.ai.me; a.inst.ai.me = null; } else if (!toStone && ownAi && !a.inst.ai.me) a.inst.ai.me = ownAi;
     if (i % 20 === 0 && a.engaged) AB.input(a, { attack: m.moves[0] });
     const qz = STUDY && a.inst.quiz && a.inst.quiz.card ? a.inst.quiz : null, boss = a.phase === "guardian";
