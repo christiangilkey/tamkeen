@@ -12,7 +12,7 @@ test("how many flashcards a press asks", () => {
   assert.equal(cardsFor(attack, { own: true, free: true }), 0, "Adventure's attacks are free");
   assert.equal(cardsFor(guard, { own: true, free: true }), 1);
   assert.equal(cardsFor(attack, { own: true }), 1, "a battle on cards asks one for every move");
-  assert.equal(cardsFor({ ...attack, finish: true }, { own: true, free: true, fin: { got: 1, need: 4 } }), 3);
+  assert.equal(cardsFor({ ...attack, finish: true }, { own: true, free: true, fin: { got: 1, need: 4 } }), 1, "no move is ever more than one card");
   assert.equal(cardsFor(attack, { own: false }), 0, "a battle between people promises none");
 });
 

@@ -1,0 +1,35 @@
+# What a move asks, in words, 2026-12-29
+fb593d28	Laktawan ang flashcard
+c8520e95	Tapusin:
+efcdc173	1 flashcard
+4fd559b9	Panapos na tira · {0} sa {1}
+dc38fc3c	Panapos na tira
+1d19b024	Mabigat na atake: {0}
+ac2a7f17	Nasusunog! Ikinakalat ito ng {0} sa mga kalapit na kalaban.
+36a4a094	Basang-basa! Tinatalsikan ng {0} ang mga kalapit na kalaban.
+bbd4407e	Balot ng ugat! Ikinakalat ito ng {0} sa mga kalapit na kalaban.
+4ec815d4	Balot ng kislap! Ikinakalat ito ng {0} sa mga kalapit na kalaban.
+6ea14e02	Balot ng alikabok! Ikinakalat ito ng {0} sa mga kalapit na kalaban.
+fe870a9a	Balot ng langis! Ikinakalat ito ng {0} sa mga kalapit na kalaban.
+17d2845d	Langis at apoy: pinagliliyab ito ng {0}.
+08e88de4	Tubig at kislap: pinahihilo ito ng {0}.
+f5d5a4cd	Tubig at apoy: gumagawa ng singaw ang {0}, at sumasablay ang mga kalabang nasa loob.
+852be94b	Humihingi ng 1 flashcard ang bawat move.
+5d9d79d9	Hapong-hapo! 1 flashcard ang tatapos dito.
+5da78361	Huling panapos na tira: 1 flashcard.
+1701b81c	Hapong-hapo! {0} panapos na tira, tig-1 flashcard.
+f5da60da	Libre ang mga atake. Pahinain ito hanggang sa marka, saka 1 flashcard ang tatapos dito.
+2b27211a	Libre ang pag-tap sa atake. Kapag pinigil, humihingi ito ng 1 flashcard at doble ang lakas.
+5c73cf3c	Naalala mo man o hindi, pareho lang ang tira.
+8d3fb957	doble ang lakas
+a5214460	karaniwang tama
+3a5e284d	Tig-1 flashcard ang bantay, paggamot, pampalakas, mga baul at mga natagpuan. {0} ang kailangan para gisingin ang boss.
+0d10e908	Ang kalabang humina hanggang sa marka sa health bar nito ay kailangan ng panapos na tira: 1 flashcard. Kailangan ng boss ng {0} sa bawat pagkakataon, tig-1 flashcard.
+f26dba35	Buksan · {0} titik + 1 flashcard
+6e4ff117	Buksan · 1 flashcard
+d4dacd98	Tulungang makaalala si {0} · 1 flashcard
+13205b2a	Binubuksan ang baul
+2ed252fc	Tinutulungang makaalala si {0}
+f7c097be	Dambana ng salita
+2c7267b7	Selyadong pinto
+78aceee8	Sa puwesto

@@ -2663,9 +2663,10 @@ export function step(a, dt) {
       if (foe.worn) { CB.strike(a, foe.id); continue; } // (prototype adv_finishers: the finishing blow has landed; nothing else touches a worn-down foe)
       const m1 = me(a);
       const r = IT.onHit(a.ist, a.run.items, { dmg: e.dmg, heavy: !!e.heavy, atk: m1 ? m1.atk : 10, time: inst.time, rand: a.rand });
-      const dmg = Math.max(0, r.dmg) * (a.moveUps ? MU.dmgMult(a, m1, e.move) : 1) * (a.chosen ? CM.hitMult(a, e, foe) : 1);
+      const strong = a.chosen ? CM.hitMult(a, e, foe) : 1;
+      const dmg = Math.max(0, r.dmg) * (a.moveUps ? MU.dmgMult(a, m1, e.move) : 1) * strong;
       extra += dmg - e.dmg;
-      events.push({ ...e, dmg: Math.round(dmg), x: foe.x, y: foe.y });
+      events.push({ ...e, dmg: Math.round(dmg), x: foe.x, y: foe.y, ...(strong > 1 ? { strong: true } : {}) });
       events.push(...doFx(a, r.fx, foe));
       const coat = a.moveUps ? MU.coatFor(a, m1, e.move) : null; // (the Lamp oil: oil instead of the creature's own)
       if (coat) CO.coatFoe(a, foe, coat, events);
@@ -2886,7 +2887,7 @@ function foeView(a, f) {
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / CB.leaveS(f, LEAVE_S), 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
            moving: !f.act && !f.leave && f.state === "chase", act };
-  if (w) out.fin = w; if (coat) out.coat = coat; if (f.dazed) out.dazed = true; if (f.under) out.under = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
+  if (w) out.fin = w; if (coat) { out.coat = coat; out.coatLeft = clamp((f.coat.until - a.inst.time) / CO.COAT_S, 0, 1); } if (f.dazed) out.dazed = true; if (f.under) out.under = true; if (f.fell && f.leave) out.fell = f.fell; if (f.show) { out.show = f.show; out.tall = info.tall || 0; } // (`show`: one built from parts, what its joints are doing, advboss-draw.js) (set one by one: made for every foe in each picture)
   return out;
 }
 export function view(a) {
@@ -2923,8 +2924,9 @@ export function view(a) {
   if (a.chosen) v.adv.chosen = CM.view(); // (prototype adv_card_moments)
   if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
-    const w = a.finishing ? null : CB.target(a);
-    v.adv.finish = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)) } : null;
+    const w = CB.target(a);
+    v.adv.blows = w ? { foe: w.id, got: Math.max(w.worn.got, w.kept || 0), need: CB.cardsOf(w, statsOf(w)) } : null; // (the marks at its bar, while a blow is on its way too)
+    v.adv.finish = a.finishing ? null : v.adv.blows;
     if (w) v.moves = v.moves.map((x) => (x.kind === "attack" ? { ...x, finish: true, ready: !v.quiz, why: v.quiz ? "busy" : null, left: 0, inRange: true } : x));
   }
   if (a.jumpOn) { // (prototype adv_jump: the button's state, the jumps left, the test spots)

@@ -9,6 +9,8 @@ import * as CWUI from "./advcrew-ui.js";
 
 /** The button at chest `near` (advbattle nearThing). `have`: the run's loose letters; when short of the price, the
  * button says how many more are needed rather than the price (the owner's "tapping does nothing", 2026-12-12). */
+/** Something one opens, which the button names ("Open the big chest"). */
+export const isChestLike = (near) => ["satchel", "big", "cloaked", "cart", "vault", "capsule", "cracked_jar"].includes(near.kind);
 export function buttonText(near, have = null) {
   if (near.kind === "crew") return CWUI.buttonText(near); // (prototype adv_crew: a Muffle to help)
   const n = near.letters;

@@ -1,0 +1,35 @@
+# What a move asks, in words, 2026-12-29
+fb593d28	Laktawi ang flashcard
+c8520e95	Tapusa:
+efcdc173	1 flashcard
+4fd559b9	Katapusang igo · {0} sa {1}
+dc38fc3c	Katapusang igo
+1d19b024	Bug-at nga atake: {0}
+ac2a7f17	Nagkayo! Ikatag kini sa {0} ngadto sa mga kaaway nga duol.
+36a4a094	Basa kaayo! Pisikan sa {0} ang mga kaaway nga duol.
+bbd4407e	Puno sa gamot! Ikatag kini sa {0} ngadto sa mga kaaway nga duol.
+4ec815d4	Puno sa aligato! Ikatag kini sa {0} ngadto sa mga kaaway nga duol.
+6ea14e02	Puno sa abog! Ikatag kini sa {0} ngadto sa mga kaaway nga duol.
+fe870a9a	Puno sa lana! Ikatag kini sa {0} ngadto sa mga kaaway nga duol.
+17d2845d	Lana ug kalayo: pasilaoban kini sa {0}.
+08e88de4	Tubig ug aligato: malipong kini sa {0}.
+f5d5a4cd	Tubig ug kalayo: mohimo og alisngaw ang {0}, ug masipyat ang mga kaaway sa sulod.
+852be94b	Mangayo og 1 flashcard ang matag move.
+5d9d79d9	Gikapoy na! 1 flashcard ang motapos niini.
+5da78361	Kinaulahiang igo: 1 flashcard.
+1701b81c	Gikapoy na! {0} ka katapusang igo, tag-1 flashcard.
+f5da60da	Libre ang mga atake. Paluyaha kini hangtod sa marka, dayon 1 flashcard ang motapos niini.
+2b27211a	Libre ang pag-tap sa atake. Kon pugngan, mangayo kini og 1 flashcard ug doble ang kusog.
+5c73cf3c	Mahinumdoman man o dili, parehas ra ang igo.
+8d3fb957	doble ang kusog
+a5214460	ordinaryong igo
+3a5e284d	Tag-1 flashcard ang bantay, pagtambal, pampakusog, mga baol ug mga nakit-an. {0} ang gikinahanglan aron pukawon ang boss.
+0d10e908	Ang kaaway nga naluya hangtod sa marka sa health bar niini nagkinahanglan og katapusang igo: 1 flashcard. Ang boss nagkinahanglan og {0} matag higayon, tag-1 flashcard.
+f26dba35	Ablihi · {0} ka letra + 1 flashcard
+6e4ff117	Ablihi · 1 flashcard
+d4dacd98	Tabangi si {0} makahinumdom · 1 flashcard
+13205b2a	Giablihan ang baol
+2ed252fc	Gitabangan si {0} nga makahinumdom
+f7c097be	Altar sa pulong
+2c7267b7	Giselyohan nga pultahan
+78aceee8	Sa puwesto

@@ -3,3 +3,4 @@
 65080933	Pangitaa
 5ef10c6b	Bukas na
 4ba646a9	Kinahanglan pa og {0} ka letra: pildiha ang mga kaaway aron makakita og dugang
+44f9ad4c	Ang yuta dinhi: {0}
