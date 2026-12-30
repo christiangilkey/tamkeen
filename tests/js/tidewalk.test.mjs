@@ -35,7 +35,7 @@ test("three tolls, then the path is ground from the bell to the island, bright i
     const r = reachable(a.map.cols, a.map.rows, T, (x, y) => a.ground.canStand(a.map, x, y, W), me(a)), l = land(a);
     assert.equal(r[Math.floor(l.y / T) * a.map.cols + Math.floor(l.x / T)], 1, "walked to");
     for (const i of p.path) if (SEA.onLine(p.line, p.sea, { x: (i % a.map.cols) * T + 8, y: Math.floor(i / a.map.cols) * T + 8 }).off < 24) assert.equal(G(a)[i], "sand");
-    for (const s of [0.1, 0.4, 0.7]) { Object.assign(me(a), SEA.pointAt(p.line, p.sea, p.sea.shore * s)); assert.equal(AB.view(a).adv.near, null, "no button"); run(a, 1); assert.equal(p.state, "open"); assert.equal(p.shuts, null); }
+    for (const s of [0.1, 0.4, 0.7]) { Object.assign(me(a), SEA.pointAt(p.line, p.sea, p.sea.shore * s)); { const near = AB.view(a).adv.near; assert.ok(!near || (s < 0.2 && near.kind === "enter"), "its button only at the bell"); } run(a, 1); assert.equal(p.state, "open"); assert.equal(p.shuts, null); }
   }
 });
 

@@ -12,6 +12,7 @@ import { calm } from "./daylight-ui.js";
 import { pieceOf } from "./newprops.js";
 import { GRAB_FILES, grabCarries } from "./bossplace-grab.js";
 import { CLIMB, ENTER, RISE, SLIDE } from "./bossplaces.js";
+import { ARCH } from "./bossplace-ways.js";
 import { feature } from "../prototype.js";
 import { STRIPS, WATER_FX, fxFile, stripFile } from "./bossstrips.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
@@ -140,7 +141,7 @@ export const WAYS = {
   /** The last steps, in fog: it thins with every card. Open they lie under whoever climbs them (lookGround). */
   last_steps(g, t, now, want, more) {
     const x = R(t.x) - 8, y = R(t.y), p = more && more.adv && more.adv.place, on = p && (p.open || p.state === "enter"), k = clamp(t.got / Math.max(1, t.need));
-    if (!on) lastSteps(g, x, y, now, want);
+    { const m = p && p.march, o = p && p.open ? clamp(p.o / 1.1) : on ? 1 : 0; lastSteps(g, x, y, now, want, on ? 1 - clamp(o * 1.6) : 1, m ? Math.max(0.55 * m.k, m.light) : o > 0 && o < 1 ? 0.85 * Math.sin(Math.PI * o) : 0); } // (shut to the last card; it wakes with light)
     const left = on ? (p.state === "enter" ? 0 : 0.35 * (1 - clamp(p.o / 1.1))) : 1 - 0.65 * k, up = on ? 46 * clamp(p.o / 1.1) : 0;
     if (left > 0) for (let i = 0; i < 22; i++) { const w = still() ? i * 1.7 : now / 2400 + i * 1.7; soft(g, x - 44 + ((i * 37) % 89) + Math.sin(w) * 6, y - 4 - ((i * 23) % 84) - up + Math.cos(w * 0.8) * 3, 20 + (i % 4) * 5, i % 3 ? "#ffffff" : FOG, left * 0.95); }
     if (near(more, t)) ring(g, x, y + 5, now, 42);
@@ -189,9 +190,27 @@ function wagon(g, x, y, k, now, want, more = null) {
   LANTERNS.slice(0, n).forEach(([lx, ly, w, h], i) => { if (n < LANTERNS.length) g.drawImage(img, f * 64 + lx, ly, w, h, x0 + lx, y0 + ly, w, h); glow(g, x0 + lx + w / 2, y0 + ly + h / 2, 13, GLOWC, 0.32 + (still() ? 0 : 0.1 * Math.sin(now / 420 + i * 1.7))); });
   if (n && more && more.adv && more.adv.shine) more.adv.shine.push({ x, y: y - 26, r: 30 + n * 6, k: 0.2 + 0.05 * n });
 }
+/** The arch's opening as a path; its measures: bossplace-ways.js ARCH. */
+function opening(g, x, y) {
+  const O = ARCH.open, l = x - ARCH.foot[0] + O.x0, r = x - ARCH.foot[0] + O.x1, t = y - ARCH.foot[1] + O.top, b = y - ARCH.foot[1] + O.foot;
+  g.beginPath(); g.moveTo(l, b); g.lineTo(l, t + O.round); g.ellipse((l + r) / 2, t + O.round, (r - l) / 2, O.round, 0, Math.PI, 2 * Math.PI); g.lineTo(r, b); g.closePath();
+}
+/** The arch in front of whoever is in it: all of it but the opening and what lies under that. */
+export function archFront(g, x, y, now, want) {
+  g.save(); g.beginPath(); const l = x - ARCH.foot[0], t = y - ARCH.foot[1], O = ARCH.open;
+  g.rect(l, t, ARCH.w, ARCH.h); g.moveTo(l + O.x0, t + ARCH.h); g.lineTo(l + O.x0, t + O.top + O.round); g.ellipse(l + (O.x0 + O.x1) / 2, t + O.top + O.round, (O.x1 - O.x0) / 2, O.round, 0, Math.PI, 2 * Math.PI); g.lineTo(l + O.x1, t + ARCH.h); g.closePath();
+  g.clip("evenodd"); pic(g, "view", x, y, now, want); g.restore();
+}
 /** The arch with the view, and five steps of stone up to it over its low wall, snow on their edges. */
-function lastSteps(g, x, y, now, want) {
+function lastSteps(g, x, y, now, want, shut = 0, glow = 0) {
   pic(g, "view", x, y, now, want);
+  if (shut > 0 || glow > 0) { // (STAND-IN for the mist in it: dull and still while it is shut; light as it wakes and as one goes in)
+    g.save(); opening(g, x, y); g.clip();
+    const top = y - ARCH.foot[1] + ARCH.open.top, h = ARCH.open.foot - ARCH.open.top;
+    if (shut > 0) { g.fillStyle = rgba("#7f708a", 0.96 * shut); g.fillRect(x - 30, top, 60, h); for (let i = 0; i < 9; i++) soft(g, x - 24 + ((i * 19) % 49), top + 6 + ((i * 23) % (h - 8)), 15 + (i % 3) * 4, i % 3 ? "#9babb2" : "#625565", 0.6 * shut); }
+    if (glow > 0) { g.fillStyle = `rgba(255, 255, 255, ${Math.min(1, glow)})`; g.fillRect(x - 30, top, 60, h); }
+    g.restore();
+  }
   for (let i = 0; i < 5; i++) { const w = 38 - i * 3, top = y - 3 - i * 5; box(g, x - w / 2 - 1, top - 1, w + 2, 8, INK); box(g, x - w / 2, top, w, 2, i % 2 ? FOG : "#ffffff"); box(g, x - w / 2, top + 2, w, 1, "#9babb2"); box(g, x - w / 2, top + 3, w, 3, i % 2 ? "#7f708a" : "#625565"); }
 }
 /** The frozen waterfall's picture `i`; with `o` (s since it began to break) its pieces come down. */
@@ -471,7 +490,6 @@ export function lookGround(g, p, now, want, me) {
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake) crater(g, p.lake, now, want);
   if (p.enter === "gate" && (p.state === "enter" || p.open) && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
-  if (p.enter === "upsteps" && (p.open || p.state === "enter")) lastSteps(g, R(p.way.x) - 8, R(p.way.y), now, want);
   if (p.enter === "ride" && (p.open || p.state === "enter")) { // (whoever climbs on goes in at its door; then it rolls off into the fog)
     const u = p.state === "enter" ? clamp((p.t - 1.05) / 1.6) : 0, dx = 210 * u * u; if (u && !still()) for (let i = 0; i < 6; i++) puff(g, p.way.x + dx - 26 - i * 9, p.way.y - 2 - (i % 3) * 2, 4 + i, FOG, 0.35 * (1 - i / 7));
     wagon(g, R(p.way.x + dx), R(p.way.y) - (u && !still() ? Math.floor(now / 130) % 2 : 0), 1, now, want);
@@ -643,7 +661,7 @@ export const OVERS = {
     all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.35) : clamp((p.t - 1.25) / 0.3), "#4c3e24");
   },
   /** Up and through the arch, into the light. */
-  upsteps(g, v, p, now, all) { all(clamp((p.t - 1.7) / 0.8), "#ffffff"); },
+  upsteps(g, v, p, now, all) { if (p.march) all(clamp((p.march.light - 0.35) / 0.65), "#ffffff"); },
   /** Hollin's wagon goes, and the fog closes behind it. */
   ride(g, v, p, now, all) {
     const k = clamp((p.t - 1.3) / 1.2); for (let i = 0; i < 18; i++) { const a = i * 2.4, r = 190 - 120 * k + (i % 5) * 16; soft(g, p.way.x + Math.cos(a) * r, p.way.y - 20 + Math.sin(a) * r * 0.8, 60 + (i % 3) * 20, FOG, 0.5 * k); }
@@ -681,7 +699,7 @@ export const OVERS = {
 };
 /** The creature as the entrance carries it: drawn into the spout with the smoke. */
 export function carried(p, me) {
-  if (p.enter === "upsteps" && p.state === "enter") { const k = clamp((p.t - 0.9) / 1.1); return k ? { x: me.x, y: me.y, shrink: { k: 1 - 0.35 * k, a: 1 } } : null; } // (smaller, the further up it is)
+  if (p.march) { const k = p.march.k; return { x: me.x, y: me.y, sortY: p.way.y, moving: k < 0.6, speed: 60, ...(k ? { shrink: { k: 1 - 0.12 * k, a: 1 - k } } : {}) }; } // (up the steps before the arch; then the mist takes it)
   if (p.enter === "ride" && p.state === "enter") { const k = clamp((p.t - 0.7) / 0.3); return k ? { x: me.x, y: me.y, shrink: { k: 1 - 0.3 * k, a: 1 - k } } : null; } // (in at the wagon's door)
   if (p.climb && p.climb.into && !still()) { // (a hole narrower than a creature: it gets smaller and fades into it, and out of it on the other side)
     const [dx, dy] = p.climb.into, go = (from, to, k) => ({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, shrink: { k: 1 - 0.6 * k, a: clamp(1 - (k - 0.45) / 0.45) } });
