@@ -363,7 +363,7 @@ export function runLiveBattle(setup, vocab) {
   }
   const stone = STONE ? stoneLook(el, { loadImage, calm: () => calm() }) : null; // (before anything is measured: the picture's place is its own)
   const says = STONE ? newSay(el, { free: () => saysRoom() }) : null; // (the notices: stonesay.js)
-  if (stone) el.stLay = stone.lay; // (papyruscard.js: laid out before a new card is measured)
+  if (stone) el.stLay = stone.again; // (papyruscard.js: laid out before a new card is measured)
   if (says) el.stSay = says.show; // (adventure-ui.js and battlecard.js say theirs there too)
   if (STONE) { $(".lb-arena").append($(".lb-ground")); el.dataset.pause = HOLDS ? "yes" : "no"; } // (the ground's tablet lies on the picture)
   // (battle_same) a question's four answers stand where Adventure's card does, beside or under the picture, in its frame
@@ -598,8 +598,8 @@ export function runLiveBattle(setup, vocab) {
   function sayFit(btn, cd) {
     const sub = cd.parentElement, said = sub && btn.classList.contains("says") ? `${cd.textContent}|${btn.className}|${sayRooms}` : "";
     if (sayAsked.get(cd) === said) return;
-    const as = `${btn.className}|${sayRooms}`; let kept = sayWide.get(sub);
-    if (said && !(kept && kept.as === as)) { kept = { as, w: sub.clientWidth, h: sub.clientHeight }; if (kept.w) sayWide.set(sub, kept); }
+    const up = el.classList.contains("rp-on"), as = `${btn.className}|${sayRooms}|${up}${up ? Math.floor(performance.now() / 500) : ""}`; let kept = sayWide.get(sub);
+    if (said && !(kept && kept.as === as)) { kept = { as, w: sub.clientWidth, h: sub.clientHeight }; sayWide.set(sub, kept); } // (under a card the hand isn't there: looked for again twice a second, not every frame)
     const wide = said ? kept.w : 0, text = said ? `${cd.textContent}|${wide}` : "";
     if (said && !wide) sayAsked.delete(cd); else sayAsked.set(cd, said); // (not on screen yet: asked again)
     if (cd.dataset.fit === text) return; cd.dataset.fit = text; cd.style.cssText = "";
@@ -2993,10 +2993,15 @@ export function runLiveBattle(setup, vocab) {
   /** A creature's name in the header: on a small phone (84 px for it at 360 px wide) a long one steps down a size or two
    * before it is cut with … (the main chat's pick A, 2026-12-11). Measured again once the pixel font is in: a name that
    * fitted in the stand-in font may not in the real one. */
-  const fitOne = (who) => { if (!who.isConnected || !who.clientWidth) return; who.style.fontSize = ""; for (const k of ["0.85em", "0.72em", ...(SAME ? ["0.6em"] : [])]) { if (who.scrollWidth <= who.clientWidth) break; who.style.fontSize = k; } };
+  // (`once`: the same words in the same room, fitted already: left as they are. Every card that opens or goes asks for all of
+  // them again, and each size tried lays the page out anew)
+  const fitted = new WeakMap(); let fonts = 0;
+  const once = (s, fit) => { const as = () => `${s.textContent}|${s.clientWidth}|${s.clientHeight}|${fonts}`; if (fitted.get(s) === as()) return; fit(); fitted.set(s, as()); };
+  const fitOne = (who) => { if (!who.isConnected || !who.clientWidth) return; once(who, () => fitName1(who)); };
+  const fitName1 = (who) => { who.style.fontSize = ""; for (const k of ["0.85em", "0.72em", ...(SAME ? ["0.6em"] : [])]) { if (who.scrollWidth <= who.clientWidth) break; who.style.fontSize = k; } };
   /** A move's name: a size or two smaller, and if it still doesn't fit, on two lines; never cut (the owner, 2026-12-12). */
-  const fitMove = (s) => {
-    if (!s.isConnected || !s.clientWidth) return;
+  const fitMove = (s) => { if (s.isConnected && s.clientWidth) once(s, () => fitMoveName(s)); };
+  const fitMoveName = (s) => {
     // (the text's own width, not scrollWidth: that rounds, and a name a pixel too wide was cut with … unnoticed)
     const fits = () => { const r = document.createRange(); r.selectNodeContents(s); return r.getBoundingClientRect().width <= s.getBoundingClientRect().width; };
     s.style.fontSize = ""; s.classList.remove("wrap");
@@ -3024,12 +3029,12 @@ export function runLiveBattle(setup, vocab) {
     sayRooms++; if (HAND) for (const m of moveEls) { const cd = m.btn.querySelector(".lb-cd"); if (cd) sayFit(m.btn, cd); }
     for (const w of el.querySelectorAll(".lb-who")) fitOne(w);
     for (const s of el.querySelectorAll(".lb-move strong")) fitMove(s);
-    fitAim();
+    const tog = $(".lb-aimtog"); if (tog && tog.clientWidth) once(tog, fitAim);
   });
   // again when the header's size changes (it settling, a phone turned) and when a font comes in (the pixel font is
   // fetched when first used, so a name measured in the stand-in font may not fit in the real one)
   const nameRoom = typeof ResizeObserver === "function" ? new ResizeObserver(fitAll) : null;
-  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => { saySizes.clear(); fitAll(); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => { saySizes.clear(); fonts++; fitAll(); });
   let namesAt = 0;
   function fitName(who) {
     const card = who.closest(".lb-card");

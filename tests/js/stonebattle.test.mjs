@@ -188,7 +188,7 @@ test("paused: one sentence, the rest behind How to play; a group raid's names ar
 test("a new card is measured only once the stone screen is laid out for it (seen in a film: it came in huge, from below)", () => {
   const show = read("web/js/game/papyruscard.js"), at = show.indexOf("stLay?.()");
   assert.ok(at > show.indexOf("    in(card, el = null) {") && at < show.indexOf("morph.start(dock, card"));
-  assert.match(read("web/js/game/livebattle-ui.js"), /if \(stone\) el\.stLay = stone\.lay;/);
+  assert.match(read("web/js/game/livebattle-ui.js"), /if \(stone\) el\.stLay = stone\.again;/);
 });
 
 test("a card that turns takes its buttons out of sight first; the growing card shows no sword beside words", () => {
