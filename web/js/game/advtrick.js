@@ -26,7 +26,7 @@ export const ASKS = {
   static: { need: true, float: PLAIN, now: NOW, with: (f, m) => ROWS.static.open(f, m) || (f.adv.mode === "spark" && !f.adv.lying.length) },
   mumbler: { need: true, float: PLAIN, now: NOW, with: (f) => !!f.show.free },
   word_collector: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.won },
-  stone_witness: { float: PLAIN, now: NOW, deeds: (f) => f.adv.reads },
+  stone_witness: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.reads },
   ifrit: { need: true, soft: true, float: "His fire takes the blow", bounce: "His fire is too hot. Lead him onto a steam vent.", now: "His fire is out. Now strike!" },
 };
 /** What the hints of such a boss go by (bosshints.js STUCK holds the rest). */
