@@ -8,6 +8,7 @@
 //      as the light of the moment shows them, so a new creature or a new ground needs no list here.
 import { RIM, RIM_MS } from "./darkrim.js";
 import { gradeAt } from "./lighting.js";
+import { brighterRim, isGlass } from "./glass.js";
 
 /** The longest a level waits for its ground's pictures before it opens without them, ms: this long with not one more picture come in (a
  * network that has gone), and in all ENTRY_MOST. (A slow phone's first zone opened without its ground, its creature and the stone round it: they
@@ -126,6 +127,7 @@ export function standOut({ canvas, groundOf, light, pale }) {
     if (!known || put) ctx.drawImage = function (img, ...a) { // (its picture is the largest it draws)
       const [sx, sy, w, h, x, y, W, H] = args(img, a);
       if (!known) { if (h >= 20 && w <= 160 && (!most || w * h > most[3] * most[4])) most = [img, sx, sy, w, h]; }
+      else if (isGlass(img)) { plain.call(ctx, img, ...a); brighterRim(ctx, img, x, y); return; } // (the skin for beating the final boss: no line, its own rim)
       else if (h >= 20 && w * h >= known.size && W === w && H === h) try { plain.call(ctx, line(img, sx, sy, w, h), x - 1, y - 1); } catch { /* (as it was) */ }
       return plain.call(ctx, img, ...a);
     };

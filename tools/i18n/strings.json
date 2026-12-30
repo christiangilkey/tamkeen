@@ -32950,6 +32950,11 @@
   "f": "web/js/game/clearscreen.js"
  },
  {
+  "id": "11b51178",
+  "k": "New skin: {0}",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
   "id": "d9280b69",
   "k": "Freed letters for {0}",
   "f": "web/js/game/clearscreen.js"
@@ -32962,6 +32967,16 @@
  {
   "id": "1eef3f79",
   "k": "Freed letters for your team",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "54b96fa4",
+  "k": "Take it off",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "3929fdbe",
+  "k": "Put it on",
   "f": "web/js/game/clearscreen.js"
  },
  {
@@ -33002,6 +33017,11 @@
  {
   "id": "802d0413",
   "k": "{0} of {1} kinds of creature have beaten him",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "17ac9409",
+  "k": "Your creature in its new skin",
   "f": "web/js/game/clearscreen.js"
  },
  {
@@ -40320,13 +40340,28 @@
   "f": "web/js/game/habitat.js"
  },
  {
-  "id": "73f2bff4",
-  "k": "Beat the Word Collector with this creature.",
+  "id": "88174bb8",
+  "k": "Nightglass",
   "f": "web/js/game/halo-ui.js"
  },
  {
   "id": "1a051102",
   "k": "Freed letters",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "73f2bff4",
+  "k": "Beat the Word Collector with this creature.",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "596f1df1",
+  "k": "Tap to take it off",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "eb1fe5e2",
+  "k": "Tap to put it on",
   "f": "web/js/game/halo-ui.js"
  },
  {
@@ -44562,11 +44597,6 @@
  {
   "id": "1347dcf8",
   "k": "New! +{0} spools",
-  "f": "web/js/game/stamps-ui.js"
- },
- {
-  "id": "3929fdbe",
-  "k": "Put it on",
   "f": "web/js/game/stamps-ui.js"
  },
  {
