@@ -1203,7 +1203,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       if (SLOT) {
         const what = document.createElement("span"), price = document.createElement("span");
         what.className = "adv-what"; price.className = "adv-price";
-        what.textContent = cut > 0 ? said.slice(0, cut) : said;
+        const long = CHUI.isChestLike(near) ? CHUI.buttonText(near, adv.letters).split(" · ")[0] : ""; // (there is room to say what it opens)
+        what.textContent = long || (cut > 0 ? said.slice(0, cut) : said);
         price.textContent = !near.can && near.why === "letters" ? t("{0} more letters needed: beat foes to find more", Math.max(1, near.letters - a.run.letters)) : cut > 0 ? said.slice(cut + 3) : "";
         btn.replaceChildren(what, ...(price.textContent ? [price] : []));
         if (near.letters && price.textContent) price.prepend(lettersIcon());
