@@ -1883,6 +1883,8 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-map canvas, .lb-map-icon canvas { height: auto; image-rendering: pixelated; }
 .lb-map { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8); background: color-mix(in srgb, var(--game-black) 60%, transparent); pointer-events: none; }
 .lb-map canvas { flex: none; outline: 2px solid var(--game-black); background: var(--game-night-2); }
+.lb-map-name { position: absolute; transform: translateX(-50%); padding: 2px var(--s-8); background: var(--game-night-2); color: var(--game-on); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); line-height: 18px; white-space: nowrap; }
+.lb-map-name[hidden] { display: none; }
 .lb-map-foot { pointer-events: auto; order: 2; display: flex; justify-content: center; gap: var(--s-16); }
 .lb-map-hide { opacity: .8; text-decoration: underline; text-underline-offset: 4px; }
 .lb-map-x { position: static; min-height: 44px; padding: 0 var(--s-8); color: var(--game-on); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); }
@@ -5919,6 +5921,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .df-grid .gs-tile-n { top: var(--s-4); inset-inline-end: var(--s-4); font-size: var(--fs-12); }
 .df-note { margin: 0; font-size: var(--fs-14); color: var(--ink-2); line-height: var(--lh-text); }
 .df-colours { display: flex; flex-wrap: wrap; gap: var(--s-8); }
+.df-letters { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-12); text-align: start; }
 .df-colour { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); min-height: 0; padding: var(--s-8) var(--s-8); border: 2px solid transparent; border-radius: var(--r-s);
   background: var(--surface-2); color: var(--ink); font-size: var(--fs-12); font-weight: 700; white-space: normal; }
 .df-colour:hover:not(.picked) { border-color: var(--line); background: var(--surface-2); }

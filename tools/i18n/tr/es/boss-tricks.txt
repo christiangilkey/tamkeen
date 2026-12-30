@@ -1,0 +1,19 @@
+cc7f6548	Su fuego se apagó. ¡Golpea ahora!
+233e0864	Su fuego frena el golpe
+7ecbbb71	Su fuego quema demasiado. Llévalo a una salida de vapor.
+9312568e	Te sigue. Pasa junto a una salida de vapor y él la pisará.
+e5095a9c	Patear el pez
+f55e0de3	Tomar el sombrero
+d7a1f867	Apagar la lámpara
+747c3c55	Sacudir la cadena
+50e1fc90	Tomar la pluma
+8d88357d	Solo con golpes no basta
+8842ce64	¡Golpea ahora!
+d8525b05	El agua frena el golpe
+870cfd30	En el agua es demasiado fuerte. Atráelo a la arena seca.
+a8cd90a8	¡Varado! ¡Golpea ahora!
+3a8806b3	Ella conoce este ataque
+b170981c	Se ve su propia cara. ¡Golpea!
+2cd60d47	No el ataque que ha copiado. ¡Usa otro!
+190fc9ba	¡Ponte en una luz cuando llegue la oscuridad!
+b771b694	¡Rodéalo y golpea el lado iluminado!

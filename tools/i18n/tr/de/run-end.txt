@@ -1,0 +1,20 @@
+37897c06	1 Münze
+32fef5d9	Du hast den Wortsammler besiegt!
+d9280b69	Befreite Buchstaben für {0}
+67a66ea4	Befreite Buchstaben für dein Wesen
+1eef3f79	Befreite Buchstaben für dein Team
+bde307f4	Ablegen
+122018ec	Anlegen
+c1d33ad5	Etappen
+6c82e6dd	Zeit
+5264bb59	Gegner
+2c6822cc	Karten
+9e84ad97	1 von {0} Wesenarten hat ihn besiegt
+802d0413	{0} von {1} Wesenarten haben ihn besiegt
+d557d7e6	Dein Wesen, umkreist von befreiten Buchstaben
+73f2bff4	Besiege den Wortsammler mit diesem Wesen.
+1a051102	Befreite Buchstaben
+f80a4f9b	Zum Ablegen antippen
+b85e30a9	Zum Anlegen antippen
+3db96558	{0} Ein Kampf und deine Karteikarten, beides heute erledigt: +{1} EP · {2} {3}
+91effe46	Am meisten taten dir Lava, Fallen und andere Gefahren des Gebiets weh.

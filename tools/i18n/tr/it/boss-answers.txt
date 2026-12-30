@@ -1,0 +1,17 @@
+2447025c	La catena gli ha suonato dritta nelle orecchie. Gli ha fatto male!
+b86bd5d9	La testa sveglia ha morso l'altra! Ora dorme quella: colpisci anche lei.
+afa98ba5	Il pesce gli è andato di traverso! Gli fa male, e la sua piena si riduce.
+1ed40744	La sua pelle è rotta! Colpisci ora!
+9b1f1da7	La sua pelle si è richiusa. Fagli cadere addosso un'altra pietra!
+b07d9fc9	Non ci sono più pietre. Esci dalla sua linea e colpiscilo dopo ogni carica!
+f98b1dea	Hai il suo cappello! Ognuno che gli prendi gli fa molto male.
+c8f444cb	L'anello ti ha mancato, e il suo tuono gli torna addosso!
+87816e49	La sua pelle ferma il colpo
+d40e83bb	Una pietra dritta contro cui sbatte gli cade sulla schiena e gli rompe la pelle.
+4b2e3100	Una pietra contro cui sbatte gli rompe la pelle. Finché è a terra, ogni colpo vale doppio.
+42568227	{0} combatte al tuo fianco e colpisce chi stai affrontando.
+d34fae5c	{0} lancia pietre con la fionda a chi stai affrontando.
+bc9847f3	{0} fa sbagliare i nemici con una lanterna luminosa e mostra le cose nascoste.
+0af9bea2	Finiscilo!
+59fbb2f0	Mancato!
+ea2e915a	I Muffle con te

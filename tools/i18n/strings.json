@@ -21650,6 +21650,11 @@
   "f": "web/js/game/advbag-ui.js"
  },
  {
+  "id": "56474600",
+  "k": "Words always find their way home... but I collect faster.",
+  "f": "web/js/game/advbattle.js"
+ },
+ {
   "id": "b9881ac7",
   "k": "Not found yet",
   "f": "web/js/game/advbook-ui.js"
@@ -21740,6 +21745,26 @@
   "f": "web/js/game/advboss-collector.js"
  },
  {
+  "id": "982eec6a",
+  "k": "The Storm Closes",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "305a88a9",
+  "k": "Paper, ink and glass fly through the whole hall, but not in the middle of the storm. Get close to him.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "19398c16",
+  "k": "Glass Claws",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "64b6c014",
+  "k": "Two claws of glass rise, one on each side of the storm, and strike the two marked places. Stand between them.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
   "id": "7bbd0834",
   "k": "Lights Out",
   "f": "web/js/game/advboss-collector.js"
@@ -21752,11 +21777,6 @@
  {
   "id": "82ccb5d8",
   "k": "The Word Collector",
-  "f": "web/js/game/advboss-collector.js"
- },
- {
-  "id": "56474600",
-  "k": "Words always find their way home... but I collect faster.",
   "f": "web/js/game/advboss-collector.js"
  },
  {
@@ -21835,8 +21855,8 @@
   "f": "web/js/game/advboss-ifrit.js"
  },
  {
-  "id": "8f27db0f",
-  "k": "The steam put his fire out. Now!",
+  "id": "cc7f6548",
+  "k": "His fire is out. Now strike!",
   "f": "web/js/game/advboss-ifrit.js"
  },
  {
@@ -22027,6 +22047,11 @@
  {
   "id": "3d02ef52",
   "k": "The Mumbler",
+  "f": "web/js/game/advboss-mumbler.js"
+ },
+ {
+  "id": "2447025c",
+  "k": "The chain rang right in its ears. That hurt it!",
   "f": "web/js/game/advboss-mumbler.js"
  },
  {
@@ -23020,18 +23045,18 @@
   "f": "web/js/game/advcrew-ui.js"
  },
  {
-  "id": "463208b5",
-  "k": "{0} walks with you: runs in and hits with a bread paddle.",
+  "id": "42568227",
+  "k": "{0} fights beside you and hits whatever you are fighting.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {
-  "id": "7b1e05bf",
-  "k": "{0} walks with you: slings stones from behind you.",
+  "id": "d34fae5c",
+  "k": "{0} slings stones at whatever you are fighting.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {
-  "id": "64946c1f",
-  "k": "{0} walks with you: a bright lantern makes foes miss and shows hidden things.",
+  "id": "bc9847f3",
+  "k": "{0} makes foes miss with a bright lantern, and shows hidden things.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {
@@ -23078,6 +23103,16 @@
   "id": "7d2eea36",
   "k": "Siraj",
   "f": "web/js/game/advcrew.js"
+ },
+ {
+  "id": "0af9bea2",
+  "k": "Finish it!",
+  "f": "web/js/game/advcrewshow-ui.js"
+ },
+ {
+  "id": "59fbb2f0",
+  "k": "Miss!",
+  "f": "web/js/game/advcrewshow-ui.js"
  },
  {
   "id": "0a858c95",
@@ -23205,8 +23240,23 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
+  "id": "3538c623",
+  "k": "Tap to go on. Hold to skip.",
+  "f": "web/js/game/advending-ui.js"
+ },
+ {
   "id": "695bad88",
   "k": "Hatch a creature first: it walks the run.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "95686558",
+  "k": "New run",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "6e34d2da",
+  "k": "The road",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23220,11 +23270,6 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "6e34d2da",
-  "k": "The road",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
   "id": "123bdb3a",
   "k": "On to the fork",
   "f": "web/js/game/adventure-ui.js"
@@ -23232,11 +23277,6 @@
  {
   "id": "fd1c4c25",
   "k": "Through the sealed door",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "95686558",
-  "k": "New run",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23272,6 +23312,16 @@
  {
   "id": "fe017c7a",
   "k": "1 loose letter left",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "91effe46",
+  "k": "Lava, traps and other dangers of the area hurt you most.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "2f5638fc",
+  "k": "What hurt most: {0}.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23382,6 +23432,11 @@
  {
   "id": "23c8832d",
   "k": "Twice as strong, however you answer.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "cb8e4bf7",
+  "k": "Find the Waystone",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23540,8 +23595,8 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "cb8e4bf7",
-  "k": "Find the Waystone",
+  "id": "fe324991",
+  "k": "Stage {0} of {1}",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -26690,6 +26745,11 @@
   "f": "web/js/game/advmini-amphisbaena-fight.js"
  },
  {
+  "id": "b86bd5d9",
+  "k": "The woken head bit the other! Now that one sleeps: hit it too.",
+  "f": "web/js/game/advmini-amphisbaena-fight.js"
+ },
+ {
   "id": "98e9e5fc",
   "k": "Kick the fish into its mouth, then get off the bed!",
   "f": "web/js/game/advmini-berberoka-fight.js"
@@ -26737,6 +26797,11 @@
  {
   "id": "24592723",
   "k": "All the water it drank comes out over the pool's bed. Get off the bed; hop it if you are late.",
+  "f": "web/js/game/advmini-berberoka-fight.js"
+ },
+ {
+  "id": "afa98ba5",
+  "k": "The fish went down the wrong way! That hurts it, and its flood gets smaller.",
   "f": "web/js/game/advmini-berberoka-fight.js"
  },
  {
@@ -26880,6 +26945,21 @@
   "f": "web/js/game/advmini-karkadann-fight.js"
  },
  {
+  "id": "1ed40744",
+  "k": "Its hide is broken! Strike now!",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "9b1f1da7",
+  "k": "Its hide has closed again. Bring down another stone!",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
+  "id": "b07d9fc9",
+  "k": "No stone is left. Step off its line, and strike it after each charge!",
+  "f": "web/js/game/advmini-karkadann-fight.js"
+ },
+ {
   "id": "ae60d41c",
   "k": "Dokkaebi",
   "f": "web/js/game/advmini2.js"
@@ -26985,6 +27065,11 @@
   "f": "web/js/game/advmini2.js"
  },
  {
+  "id": "f98b1dea",
+  "k": "You have its hat! Each one you take hurts it badly.",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
   "id": "6b057eb1",
   "k": "Its step is thunder. Be in the air as each ring comes!",
   "f": "web/js/game/advmini2.js"
@@ -26992,6 +27077,11 @@
  {
   "id": "b52ee330",
   "k": "Its step is thunder. Stand where each ring is open!",
+  "f": "web/js/game/advmini2.js"
+ },
+ {
+  "id": "c8f444cb",
+  "k": "The ring missed you, and its own thunder rolls back into it!",
   "f": "web/js/game/advmini2.js"
  },
  {
@@ -28063,6 +28153,96 @@
   "id": "30c0ed67",
   "k": "The Dokkaebi stall",
   "f": "web/js/game/advshop.js"
+ },
+ {
+  "id": "8d88357d",
+  "k": "Blows alone won't do it",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "8842ce64",
+  "k": "Now strike!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "87816e49",
+  "k": "Its hide turns the blow",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "d8525b05",
+  "k": "The water softens the blow",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "870cfd30",
+  "k": "In the water it is too strong. Lure it onto dry sand.",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "a8cd90a8",
+  "k": "Stranded! Now strike!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "3a8806b3",
+  "k": "She knows this attack",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "b170981c",
+  "k": "Her own face shows. Strike!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "2cd60d47",
+  "k": "Not the attack she copied. Use another one!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "190fc9ba",
+  "k": "Stand in a light when the dark comes!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "b771b694",
+  "k": "Go round it and strike the side that is lit!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "233e0864",
+  "k": "His fire takes the blow",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "7ecbbb71",
+  "k": "His fire is too hot. Lead him onto a steam vent.",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "e5095a9c",
+  "k": "Kick the fish",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "f55e0de3",
+  "k": "Take the hat",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "d7a1f867",
+  "k": "Put out the lamp",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "747c3c55",
+  "k": "Rattle the chain",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "50e1fc90",
+  "k": "Take the pen",
+  "f": "web/js/game/advtrickuse.js"
  },
  {
   "id": "eb87c0fe",
@@ -30225,8 +30405,8 @@
   "f": "web/js/game/bosshints-minis.js"
  },
  {
-  "id": "6c55ccdd",
-  "k": "A standing stone it runs into comes down on its back.",
+  "id": "d40e83bb",
+  "k": "A standing stone it runs into comes down on its back and breaks its hide.",
   "f": "web/js/game/bosshints-minis.js"
  },
  {
@@ -30240,13 +30420,8 @@
   "f": "web/js/game/bosshints-minis.js"
  },
  {
-  "id": "adcbb374",
-  "k": "A stone it runs into hurts it more than any blow.",
-  "f": "web/js/game/bosshints-minis.js"
- },
- {
-  "id": "b07d9fc9",
-  "k": "No stone is left. Step off its line, and strike it after each charge!",
+  "id": "4b2e3100",
+  "k": "A stone it runs into breaks its hide. While it is down, every blow counts double.",
   "f": "web/js/game/bosshints-minis.js"
  },
  {
@@ -30900,8 +31075,8 @@
   "f": "web/js/game/bosshints-rows.js"
  },
  {
-  "id": "3e913869",
-  "k": "Vents have opened in the ground. One boils when he comes near.",
+  "id": "9312568e",
+  "k": "He follows you. Walk past a steam vent, and he steps on it.",
   "f": "web/js/game/bosshints-rows.js"
  },
  {
@@ -31070,11 +31245,6 @@
   "f": "web/js/game/bosshints-ui.js"
  },
  {
-  "id": "2f5638fc",
-  "k": "What hurt most: {0}.",
-  "f": "web/js/game/bosshints-ui.js"
- },
- {
   "id": "406c52d3",
   "k": "A plainer hint",
   "f": "web/js/game/bosshints-ui.js"
@@ -31103,6 +31273,16 @@
   "id": "b6679536",
   "k": "Want the plain answer? Pause, and press Hint.",
   "f": "web/js/game/bosshints.js"
+ },
+ {
+  "id": "2127fa4f",
+  "k": "Walk in when you're ready.",
+  "f": "web/js/game/bossplace-grand.js"
+ },
+ {
+  "id": "3f6bf2c6",
+  "k": "Walk in",
+  "f": "web/js/game/bossplace-grand.js"
  },
  {
   "id": "870749a3",
@@ -32185,16 +32365,6 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "2127fa4f",
-  "k": "Walk in when you're ready.",
-  "f": "web/js/game/bossplaces.js"
- },
- {
-  "id": "3f6bf2c6",
-  "k": "Walk in",
-  "f": "web/js/game/bossplaces.js"
- },
- {
   "id": "b9d5d614",
   "k": "His secret study!",
   "f": "web/js/game/bossplaces.js"
@@ -32813,6 +32983,101 @@
   "id": "291fc1b6",
   "k": "You need {0} more spools.",
   "f": "web/js/game/chests.js"
+ },
+ {
+  "id": "37897c06",
+  "k": "1 coin",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "1cfad2d7",
+  "k": "{0} coins",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "32fef5d9",
+  "k": "You beat the Word Collector!",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "11b51178",
+  "k": "New skin: {0}",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "d9280b69",
+  "k": "Freed letters for {0}",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "67a66ea4",
+  "k": "Freed letters for your creature",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "1eef3f79",
+  "k": "Freed letters for your team",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "54b96fa4",
+  "k": "Take it off",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "3929fdbe",
+  "k": "Put it on",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "bde307f4",
+  "k": "Take them off",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "122018ec",
+  "k": "Put them on",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "c1d33ad5",
+  "k": "Stages",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "6c82e6dd",
+  "k": "Time",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "5264bb59",
+  "k": "Foes",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "2c6822cc",
+  "k": "Flashcards",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "9e84ad97",
+  "k": "1 of {0} kinds of creature has beaten him",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "802d0413",
+  "k": "{0} of {1} kinds of creature have beaten him",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "17ac9409",
+  "k": "Your creature in its new skin",
+  "f": "web/js/game/clearscreen.js"
+ },
+ {
+  "id": "d557d7e6",
+  "k": "Your creature, with freed letters circling it",
+  "f": "web/js/game/clearscreen.js"
  },
  {
   "id": "7db82f74",
@@ -39485,11 +39750,6 @@
   "f": "web/js/game/garden.js"
  },
  {
-  "id": "1cfad2d7",
-  "k": "{0} coins",
-  "f": "web/js/game/gifts.js"
- },
- {
   "id": "b8ae137e",
   "k": "{0} gems",
   "f": "web/js/game/gifts.js"
@@ -40128,6 +40388,41 @@
   "id": "bc39d8bf",
   "k": "Your creature is fully grown! It left you a new egg and {0} coins.",
   "f": "web/js/game/habitat.js"
+ },
+ {
+  "id": "88174bb8",
+  "k": "Nightglass",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "1a051102",
+  "k": "Freed letters",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "73f2bff4",
+  "k": "Beat the Word Collector with this creature.",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "596f1df1",
+  "k": "Tap to take it off",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "eb1fe5e2",
+  "k": "Tap to put it on",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "f80a4f9b",
+  "k": "Tap to take them off",
+  "f": "web/js/game/halo-ui.js"
+ },
+ {
+  "id": "b85e30a9",
+  "k": "Tap to put them on",
+  "f": "web/js/game/halo-ui.js"
  },
  {
   "id": "229099a9",
@@ -40935,6 +41230,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "5fc11570",
+  "k": "The way on",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "68485971",
   "k": "Stand on your word for:",
   "f": "web/js/game/livebattle-ui.js"
@@ -41440,11 +41740,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "8d36cc07",
-  "k": "· {0} {1} coins",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "d702648b",
   "k": "+{0} XP{1}",
   "f": "web/js/game/livebattle-ui.js"
@@ -41485,8 +41780,8 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "eda121a1",
-  "k": "{0} A battle and your flashcards, both done today: +{1} XP · {2} {3} coins",
+  "id": "3db96558",
+  "k": "{0} A battle and your flashcards, both done today: +{1} XP · {2} {3}",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -42357,6 +42652,11 @@
  {
   "id": "a60cd3ed",
   "k": "The ground here",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "ea2e915a",
+  "k": "Muffles with you",
   "f": "web/js/game/pausepage.js"
  },
  {
@@ -44357,11 +44657,6 @@
  {
   "id": "1347dcf8",
   "k": "New! +{0} spools",
-  "f": "web/js/game/stamps-ui.js"
- },
- {
-  "id": "3929fdbe",
-  "k": "Put it on",
   "f": "web/js/game/stamps-ui.js"
  },
  {

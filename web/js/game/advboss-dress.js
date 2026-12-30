@@ -268,7 +268,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
   Object.assign(DRESS, { hears, halves, junk, tale: tale.tale, ...STRIP, ...(serpent || {}) }); // (advboss-dress3.js, advboss-dress4.js)
   const rowOf = (f) => dressOf(f) || (serpent && f && f.boss === "blank_page" && !f.show ? "scroll" : strips && f && f.boss && Object.hasOwn(BY_BOSS, f.boss) ? BY_BOSS[f.boss] : null), BY_BOSS = { ifrit: "fire", silat: "silat", word_collector: "tale", tide_leviathan: "tide" };
   return {
-    turning: strips && strips.turning,
+    ink, turning: strips && strips.turning,
     /** Its own picture for this moment, or null for the usual one. */
     frame: (f, now) => { const d = DRESS[rowOf(f)]; return d && d.frame ? d.frame(f, now) : null; },
     /** The same as it goes, beaten: the Ifrit put out and the leviathan on its back stay so, and don't stand up to fall. */

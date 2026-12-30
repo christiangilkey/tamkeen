@@ -9,7 +9,7 @@
 //   In our world: one head watched while the other slept, and they told each other what they saw. They have no word now
 //   for "your turn".
 //   The foe the game knows (what is aimed at and hit) stands at whichever head is nearer you; its body lies about `mid`.
-import { answer, hpOf, incoming, local, rest, row } from "./advmini-kit.js";
+import { answer, hpOf, incoming, local, once, rest, row, say } from "./advmini-kit.js";
 
 export const AMPHISBAENA = {
   hits: 11, asleep: 1, awake: 0.4,          // ordinary attacks to fall; what one counts for on the sleeping head, and on the waking one
@@ -115,7 +115,7 @@ export default {
     if (s.mode === "roll") { v.sleeper = null; put(); if (!f.act && T > s.at + 2.4) s.mode = "up"; return false; }
     if (s.mode === "swap") { // the woken head snaps at the other, and that one sulks and sleeps
       v.pose = "bite"; v.biteK = Math.min(1, (T - s.at) / AMPHISBAENA.biteS); v.sleeper = null; put();
-      if (s.bite && T > s.at + AMPHISBAENA.biteS) { s.bite = false; const p = headAt(s, 1, api); v.bit = { at: T, x: p.x, y: p.y - (s.flat != null ? 48 : 0) }; /* (drawn, its neck is that much higher) */ api.pass(f, f.max * AMPHISBAENA.bite); if (f.leave || f.worn) return true; }
+      if (s.bite && T > s.at + AMPHISBAENA.biteS) { s.bite = false; const p = headAt(s, 1, api); v.bit = { at: T, x: p.x, y: p.y - (s.flat != null ? 48 : 0) }; /* (drawn, its neck is that much higher) */ api.pass(f, f.max * AMPHISBAENA.bite); if (f.leave || f.worn) return true; once(s, "toldBit", () => say(api, "The woken head bit the other! Now that one sleeps: hit it too.")); }
       if (T < s.at + AMPHISBAENA.swapS) return true;
       s.ang = lay(s) + Math.PI; if (s.flat != null) s.flat = flatOf(s.ang); s.end = -s.end; s.on = 1; s.mode = "up"; s.struck = false; f.nextAt = Math.max(f.nextAt, T + 0.7); put(); return true;
     }

@@ -38,13 +38,13 @@ export const CREW = {
 /**
  * The kinds built so far. `gap`: px behind you on your trail; `way`: how it fights; `every`: s between its goes;
  * `share` / `guardShare`: how much of a foe's (a guardian's) whole health one of its hits takes; `reach`: px; `wait` s
- * from the start of its move until it lands. The names are real ones from the app's languages, each with its story and its
+ * from the start of its move until it lands; `first`: what its opening blow takes (fights were over before one ever acted). The names are real ones from the app's languages, each with its story and its
  * source in names-cultural.md (notes): Till, German, after Till Eulenspiegel, who worked for a baker and baked owls and
  * monkeys; Biel, Catalan, a slinger as the Balearic islands were famous for; Siraj, Arabic, "lamp". Written here only. `art`: STAND-IN, a village Muffle's strip until its own is drawn.
  */
 export const KINDS = {
-  till: { name: "Till", way: "close", gap: 40, every: 4.5, share: 0.2, guardShare: 0.01, reach: 150, wait: 0.22, shove: 10, art: "baker" },
-  biel: { name: "Biel", way: "far", gap: 62, every: 3.4, share: 0.12, guardShare: 0.006, reach: 190, wait: 0.55, art: "herald" },
+  till: { name: "Till", way: "close", gap: 40, every: 4.3, share: 0.2, first: 0.09, guardShare: 0.01, reach: 150, wait: 0.42, shove: 10, art: "baker" },
+  biel: { name: "Biel", way: "far", gap: 62, every: 3.4, share: 0.12, first: 0.07, guardShare: 0.006, reach: 190, wait: 0.55, art: "herald" },
   siraj: { name: "Siraj", way: "light", gap: 50, every: 10, share: 0, guardShare: 0, reach: 130, wait: 0.5, sees: 240, art: "lampkeeper" },
 };
 export const CREW_IDS = Object.keys(KINDS);
@@ -55,6 +55,7 @@ export const usable = (t) => isCrew(t) && !!t.ready && !t.done;
 /** A run's list of Muffles, checked (a save, another device): known ones, each once. */
 export const cleanCrew = (v, most = CREW.most) => (Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === "string" && Object.hasOwn(KINDS, id)))].slice(0, most) : []);
 
+const OPEN = { reach: 240, speed: 330, wait: 0.24, other: 0.4 }; // the opening act: from how far, px; how fast the close one runs in, px a second; its wind-up, s
 const STEP = 8;            // px between two of the trail's crumbs
 const KEEP = 72;           // crumbs kept
 const LOST = 330;          // px behind on the trail: it catches up at once
@@ -159,6 +160,8 @@ export function tick(a, h, events, api) {
   trailTick(a, m, h);
   order(a);
   const foe = api.shielded() ? null : target(a, api);
+  opens(a, foe);
+  stops(a, foe, h, events, api);
   for (const c of a.crew) {
     const x = c.x, y = c.y;
     member(a, c, m, foe, h, events, api);
@@ -203,12 +206,39 @@ function target(a, api) {
   const f = a.engaged == null ? null : a.foes.find((x) => x.id === a.engaged);
   return f && !f.leave && !f.hidden && !f.worn && f.state !== "wander" ? f : null;
 }
+/** A fight begins: one of them acts at once, with a lighter blow, turn by turn; the other only if that one hasn't got there
+ * after OPEN.other s. (Both at once: clumsy players won 43 of 100 runs instead of 33.) Then each at its own pace. */
+function opens(a, f) {
+  if (!f) return;
+  const now = a.inst.time, L = a.crew, go = (c) => { if (!c) return; c.opening = f.id; if (c.state === "follow" || c.state === "back") c.nextAt = now; };
+  if (!(a.crewMet ||= []).includes(f.id)) {
+    a.crewMet.push(f.id); if (a.crewMet.length > 40) a.crewMet.shift();
+    for (const c of L) c.opening = null;
+    a.crewTurn = (a.crewTurn || 0) + 1; a.crewOpen = { foe: f.id, at: now, one: L[a.crewTurn % L.length], more: L.length > 1 };
+    go(a.crewOpen.one);
+  }
+  const o = a.crewOpen;
+  if (o && o.foe === f.id && o.more && now - o.at > OPEN.other) { o.more = false; if (o.one.opening === f.id && o.one.state !== "act") { o.one.opening = null; go(L.find((c) => c !== o.one)); } }
+}
+/** The foe is down to what is the player's own to take: one of them says so, once a fight and not in every fight, so that it doesn't look broken. */
+function stops(a, f, h, events, api) {
+  if (!f || wearable(f) || api.focused()) { a.crewFloor = 0; return; }
+  a.crewFloor = (a.crewFloor || 0) + h;
+  if (a.crewFloor < 0.8 || a.crewSaid === f.id || a.inst.time < (a.crewSaidAt || 0)) return;
+  const c = a.crew.find((o) => KINDS[o.kind].way !== "light" && !o.winded && !o.hop && o.state === "follow" && dist(o, f) < KINDS[o.kind].reach + 60);
+  if (!c) return;
+  a.crewSaid = f.id; a.crewSaidAt = a.inst.time + 25; c.face = f.x < c.x ? -1 : 1; c.cheer = a.inst.time + 0.9;
+  events.push({ kind: "crew-stops", who: c.kind, foe: f.id, x: c.x, y: c.y });
+}
 export const floorOfFoe = (f) => f.max * (f.guardian ? CREW.guardFloor : CREW.floor);
 const wearable = (f) => f.hp > floorOfFoe(f) + 0.5;
 /** Takes one Muffle's share off a foe, never past the floor, through the engine's own hurtFoe. */
 function wear(a, c, f, events, api) {
-  const K = KINDS[c.kind], dmg = Math.min(f.max * (f.guardian ? K.guardShare : K.share), f.hp - floorOfFoe(f));
-  if (dmg > 0) api.hurt(f, dmg, events, { crew: c.kind, from: { x: c.x, y: c.y } });
+  const K = KINDS[c.kind], first = c.opening === f.id && !f.guardian, dmg = Math.min(f.max * (f.guardian ? K.guardShare : first ? K.first : K.share), f.hp - floorOfFoe(f));
+  if (c.opening === f.id) c.opening = null;
+  if (!(dmg > 0)) return;
+  const was = f.hp; api.hurt(f, dmg, events, { crew: c.kind, from: { x: c.x, y: c.y } });
+  if (was - f.hp >= 0.5) events.push({ kind: "crew-hit", who: c.kind, foe: f.id, dmg: Math.max(1, Math.round(was - f.hp)), x: f.x, y: f.y }); // (its own number: advcrewshow-ui.js)
 }
 /** Who walks first behind you, then who: the kind that keeps closer; once you have walked back through them, whoever is nearer to
  * you now, so that they never have to pass through each other. */
@@ -264,13 +294,14 @@ function member(a, c, m, foe, h, events, api) {
     const to = { x: foe.x + (c.x < foe.x ? -20 : 20), y: foe.y + 2 };
     c.t += h;
     if (c.t > 1.6 || !clear(api, c, { x: c.x + clamp(to.x - c.x, -10, 10), y: c.y + clamp(to.y - c.y, -10, 10) })) { c.state = "back"; c.t = 0; }
-    else if (walk(c, to, 190, h) || dist(c, foe) < 24) { c.state = "act"; c.t = 0; c.hit = false; c.face = foe.x < c.x ? -1 : 1; }
+    else if (walk(c, to, c.opening === foe.id ? OPEN.speed : 190, h) || dist(c, foe) < 24) { c.state = "act"; c.t = 0; c.hit = false; c.face = foe.x < c.x ? -1 : 1; }
     return;
   }
   if (c.state === "act") {
+    if (c.t === 0 && c.opening === foe.id) c.t = Math.max(0, K.wait - OPEN.wait);
     c.t += h;
     if (!c.hit && c.t >= K.wait) { c.hit = true; act(a, c, foe, events, api); }
-    if (c.t >= K.wait + 0.28) { c.state = K.way === "close" ? "back" : "follow"; c.t = 0; c.nextAt = now + K.every; }
+    if (c.t >= K.wait + 0.28) { c.state = K.way === "close" ? "back" : "follow"; c.t = 0; c.nextAt = c.opening != null && c.opening === a.engaged && c.opening !== c.foe ? now : now + K.every; } // (a new fight has begun meanwhile: on to that one)
     return;
   }
   if (c.state === "back") { // ...and back to the trail
@@ -283,7 +314,7 @@ function member(a, c, m, foe, h, events, api) {
   if (follow(a, c, m, h, api)) return; // (still on its way: it fights once it is with you)
   if (!foe || now < c.nextAt || api.focused()) return;
   const d = dist(c, foe);
-  if (d > K.reach || !api.level(c, foe)) return;
+  if (d > (c.opening === foe.id ? OPEN.reach : K.reach) || !api.level(c, foe)) return;
   if (K.way === "light") { if (foe.guardian || foe.dazed || now < (foe.dazeRest || 0)) return; }
   else if (!wearable(foe)) return;
   if (K.way === "close" && !clear(api, c, foe)) return;
@@ -291,7 +322,7 @@ function member(a, c, m, foe, h, events, api) {
   c.foe = foe.id; c.t = 0; c.hit = false;
   c.state = K.way === "close" ? "out" : "act";
   c.face = foe.x < c.x ? -1 : 1;
-  if (K.way === "far") a.crewFx.push({ kind: "stone", x0: c.x + c.face * 8, y0: c.y - 18, x1: foe.x, y1: foe.y - 10, at: now + K.wait - 0.16, until: now + K.wait }); // (in the sling, then away)
+  if (K.way === "far") a.crewFx.push({ kind: "stone", x0: c.x + c.face * 8, y0: c.y - 18, x1: foe.x, y1: foe.y - 10, at: now + (c.opening === foe.id ? OPEN.wait : K.wait) - 0.16, until: now + (c.opening === foe.id ? OPEN.wait : K.wait) }); // (in the sling, then away)
 }
 /** What it does as its move lands. */
 function act(a, c, foe, events, api) {
@@ -307,6 +338,7 @@ function act(a, c, foe, events, api) {
   } else if (K.way === "far") {
     wear(a, c, foe, events, api);
   } else {
+    if (c.opening === foe.id) c.opening = null;
     foe.dazed = true; // (the Lamplighter's wick's own rule: its next attack misses, then it rests from lights; advbattle.js attack)
     a.crewFx.push({ kind: "flash", x: c.x + c.face * 11, y: c.y - 14, r: 46, at: now, until: now + 0.45 });
     events.push({ kind: "dazzled", foe: foe.id, x: foe.x, y: foe.y, crew: c.kind });
@@ -422,6 +454,7 @@ export function view(a) {
     hear: CREW.hear, dig: CREW.dig, seal, time: now, glints: glints(a),
     fx: a.crewFx.map((x) => ({ ...x, k: clamp((now - x.at) / Math.max(0.01, x.until - x.at), 0, 1) })),
     list: a.crew.map((c) => ({ kind: c.kind, way: KINDS[c.kind].way, art: KINDS[c.kind].art, x: c.x, y: c.y, face: c.face, gait: c.gait, act: c.state === "act" ? clamp(c.t / (KINDS[c.kind].wait + 0.28), 0, 1) : null, out: c.state === "out",
-      hop: c.hop ? Math.sin(clamp((now - c.hop.at) / HOP_S, 0, 1) * Math.PI) * 12 : 0, winded: c.winded > 0, dim: a.zones.some((z) => z.t >= 0 && z.t < z.warn && z.kind !== "safe" && z.kind !== "orb" && inside(z, c, null)) })),
+      ready: c.state === "follow" ? clamp(1 - (c.nextAt - now) / KINDS[c.kind].every, 0, 1) : 0, cheer: now < (c.cheer || 0),
+      hop: c.cheer > now ? Math.abs(Math.sin((c.cheer - now) * 7)) * 7 : c.hop ? Math.sin(clamp((now - c.hop.at) / HOP_S, 0, 1) * Math.PI) * 12 : 0, winded: c.winded > 0, dim: a.zones.some((z) => z.t >= 0 && z.t < z.warn && z.kind !== "safe" && z.kind !== "orb" && inside(z, c, null)) })),
   };
 }

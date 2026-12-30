@@ -1,0 +1,20 @@
+37897c06	1 moeda
+32fef5d9	Você venceu o Colecionador de Palavras!
+d9280b69	Letras libertadas para {0}
+67a66ea4	Letras libertadas para sua criatura
+1eef3f79	Letras libertadas para sua equipe
+bde307f4	Tirar
+122018ec	Colocar
+c1d33ad5	Etapas
+6c82e6dd	Tempo
+5264bb59	Inimigos
+2c6822cc	Cartões
+9e84ad97	1 de {0} tipos de criatura o venceu
+802d0413	{0} de {1} tipos de criatura o venceram
+d557d7e6	Sua criatura, com letras libertadas girando ao redor
+73f2bff4	Vença o Colecionador de Palavras com esta criatura.
+1a051102	Letras libertadas
+f80a4f9b	Toque para tirar
+b85e30a9	Toque para colocar
+3db96558	{0} Uma batalha e seus cartões, os dois feitos hoje: +{1} XP · {2} {3}
+91effe46	O que mais te machucou: a lava, as armadilhas e outros perigos da área.

@@ -22,6 +22,7 @@ import { sheet } from "./info.js";
 import { art, grid, progressText, tile } from "./screenparts.js";
 import { marketStall } from "./market.js";
 import { feature } from "../prototype.js";
+import { inSkin, lettersPlace, outOfSkin, skinOff } from "./halo-ui.js";
 import { BACKS, backsOn, hasBack, wearBack, wornBack } from "./cardbacks.js";
 import { loadCards, part } from "./cardart.js";
 import { barnKey, barnList } from "./farm.js";
@@ -136,15 +137,16 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
       const index = game.roster.indexOf(c);
       // (a Collector's skin won and not chosen yet: open to a tap, which takes it, rules.reshape)
       for (const o of [{ id: null, name: "Usual", open: true }, ...variantOptions(game, c).map((x) => (x.choose ? { ...x, open: true } : x))]) {
-        const now = (c.variant || null) === o.id;
+        const now = (c.variant || null) === o.id && !inSkin(c);
         const b = h(`<button type="button" class="df-colour${now ? " picked" : ""}${o.open ? "" : " locked"}"><span class="df-colour-pic"></span><span class="df-colour-word"></span></button>`);
-        b.querySelector(".df-colour-pic").append(portrait({ ...c, show: null, variant: o.id }, 56));
+        b.querySelector(".df-colour-pic").append(portrait({ ...outOfSkin(c), show: null, variant: o.id }, 56));
         if (!o.open) b.querySelector(".df-colour-pic").append(h(`<span class="df-lock">${icon("lock")}</span>`));
         b.querySelector(".df-colour-word").textContent = t(o.name);
         b.setAttribute("aria-pressed", now ? "true" : "false");
         b.onclick = () => {
           if (!o.open) { lockedColouring(c, o); return; } // (how to earn it, in a popup of this sheet's own look)
           if (now) return; // (one it has: a tap puts it on, as before; no popup in the way)
+          skinOff(c);
           reshape(game, index, { variant: o.id });
           saveGame(); sfx("tick"); changed(); paint();
         };
@@ -152,6 +154,10 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
       }
       body.append(row);
     }
+
+    // the freed letters, won by beating the Word Collector with this creature (halo.js)
+    const letters = lettersPlace(c, () => { changed(); paint(); });
+    if (letters) body.append(letters);
 
     // the back of its battle cards (prototype cards_backs): the player's, whichever creature is dressed
     if (backsOn()) body.append(cardBacksRow(game, () => { changed(); paint(); }));
@@ -232,7 +238,7 @@ function popup(title, pic, fill) {
  * `how`; rules.variantOptions), with how far it has got for one earned by a feat ("143 / 200 words"), and the thing
  * to wear that comes with it. Nothing here is bought: a colouring is only ever earned. */
 export function lockedColouring(c, o) {
-  popup(t(o.name), portrait({ ...c, show: null, variant: o.id }, 144), (body) => {
+  popup(t(o.name), portrait({ ...outOfSkin(c), show: null, variant: o.id }, 144), (body) => {
     const head = h(`<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>`);
     head.querySelector(".df-label").textContent = t("How to unlock it");
     head.querySelector(".df-sub").innerHTML = `${icon("lock")} <span></span>`;

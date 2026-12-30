@@ -136,7 +136,7 @@ test("El Testigo: asleep in the court from the start, worn down four times; each
   let all = 0;
   for (let k = 0; k < 4; k++) {
     assert.ok(!g.leave, `standing before opening ${k + 1}`);
-    AB.hurtFoe(a, g, 1e9, []);
+    a.paid = { foe: g.id, till: 1e9 }; AB.hurtFoe(a, g, 1e9, []);
     step(a, 0.5, () => { g.nextAt = 1e9; });
     assert.equal(g.show.pose, "down", `opening ${k + 1}: down on its bad limb`);
     assert.ok(!a.zones.some((z) => z.foe === g.id && !z.landed), "and attacks nothing");

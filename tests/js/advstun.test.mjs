@@ -21,7 +21,7 @@ function island(seed) {
   walkIn(a); for (let k = 0; k < 400 && a.place.state !== "arena"; k++) AB.step(a, DT);
   run(a, 1.4); return a;
 }
-const wearDown = (a) => { const f = boss(a); for (let k = 0; k < 900 && (f.under || f.hidden || (f.show && f.show.leap)); k++) run(a, DT); for (let k = 0; k < 90 && !f.worn; k++) AB.hurtFoe(a, f, f.max * 0.1, a.fired); assert.ok(f.worn); return f; };
+const wearDown = (a) => { const f = boss(a); for (let k = 0; k < 900 && (f.under || f.hidden || (f.show && f.show.leap)); k++) run(a, DT); for (let k = 0; k < 90 && !f.worn; k++) { a.paid = { foe: f.id, till: a.inst.time + 1 }; AB.hurtFoe(a, f, f.max * 0.1, a.fired); } a.paid = null; assert.ok(f.worn); return f; }; // (`paid`: a blow that counts wherever it lands, advtrick.js)
 
 test("the star's picture and every strip named are there, with the pictures asked of them", () => {
   const size = (f) => { const b = readFileSync(`web/game-art/${f}`); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
@@ -49,7 +49,7 @@ test("it goes down, never stands still while it is down, and gets up the way it 
 test("each boss has its own look for it in each of its shapes, but one that lies there already", () => {
   const f = (boss, o = {}) => lowOf({ boss, fin: { worn: 1 }, ...o });
   for (const id of ["ifrit", "silat", "marid", "mumbler", "geode_warden", "nasnas", "static", "blank_page", "tide_leviathan"]) assert.equal(f(id), LOW[id], id);
-  assert.equal(f("word_collector", { stage: 0 }), LOW.collector_book); assert.equal(f("word_collector", { stage: 2 }), LOW.word_collector);
+  assert.equal(f("word_collector", { stage: 0 }), LOW.collector_book); assert.equal(f("word_collector", { stage: 1 }), LOW.word_collector); assert.equal(f("word_collector", { stage: 2 }), LOW.collector_storm);
   assert.equal(f("static", { show: { junk: "spark" } }), null); assert.equal(f("blank_page", { show: { page: "lies" } }), null);
   assert.deepEqual([0, 0.5, 1].map((t) => goesOn(t, 8, 5)), [5, 6, 7]); assert.equal(goesOn(0, 8), 0);
 });

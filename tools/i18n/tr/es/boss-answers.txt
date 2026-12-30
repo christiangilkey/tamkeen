@@ -1,0 +1,17 @@
+2447025c	La cadena le sonó justo en los oídos. ¡Eso le dolió!
+b86bd5d9	¡La cabeza despierta mordió a la otra! Ahora duerme esa: golpéala también.
+afa98ba5	¡Se atragantó con el pez! Eso le duele, y su inundación se hace pequeña.
+1ed40744	¡Su piel está rota! ¡Golpea ahora!
+9b1f1da7	Su piel se ha cerrado otra vez. ¡Haz caer otra piedra!
+b07d9fc9	No queda ninguna piedra. ¡Sal de su línea y golpéalo después de cada embestida!
+f98b1dea	¡Tienes su sombrero! Cada uno que le quitas le duele mucho.
+c8f444cb	¡El anillo no te tocó, y su trueno vuelve contra él!
+87816e49	Su piel frena el golpe
+d40e83bb	La piedra contra la que choca le cae en el lomo y le rompe la piel.
+4b2e3100	Una piedra contra la que choca le rompe la piel. Mientras está en el suelo, cada golpe cuenta doble.
+42568227	{0} lucha a tu lado y golpea a quien estés combatiendo.
+d34fae5c	{0} lanza piedras con la honda a quien estés combatiendo.
+bc9847f3	{0} hace fallar a los enemigos con un farol brillante y muestra cosas ocultas.
+0af9bea2	¡Remátalo!
+59fbb2f0	¡Falló!
+ea2e915a	Muffles contigo

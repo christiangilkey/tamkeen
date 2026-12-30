@@ -6,6 +6,7 @@
 //   alone       each half wears half of one mask, and its open side is a ragged edge that keeps fraying, turned away from you
 //   its leap    footprints hop along the line to the other half. If that would bring them together, both open sides glow
 //               gold from the start, and at the last moment the one that waits turns its open side to the one that comes
+//   stood right while you stand where its next leap would end in the other half, both open sides glow gold, softly
 //   whole       they lock, the gold in the seam between them; then ropes of mist stretch and tear, and they are two again
 //   half beaten the fog half goes off and sits in a pool of mist, reaching up for its drops
 import { calm as wantsCalm } from "./daylight-ui.js";
@@ -36,6 +37,16 @@ export const FLY = { before: 0.2, s: 0.3, hold: 0.36, back: 0.12 }, GO_S = 0.45,
 const OFF = 14; // (px from a half's seam to the middle of its body: alone, that stands on its place)
 /** Whether this leap ends in the other half (as the rule asks it). `o`: where the other stands. */
 export function meets(z, o) { const u = o.x - z.x, v = o.y - HIT_UP - z.y, along = u * z.dx + v * z.dy; return along > 24 && along < z.len + 20 && Math.abs(u * z.dy - v * z.dx) <= HALVES.meet; }
+/** Whether you stand where the next leap brings the two together (Chris's hub, 2026-12-30: it is told by the halves themselves, no arrow). While
+ * another attack is on its way it is not said: then you should be gone from there. `me`: your feet. */
+export function stoodRight(v) {
+  const foes = (v && v.adv && v.adv.foes) || [], of = (k) => foes.find((f) => f.show && f.show.halves === k && !f.leaving && !f.hidden), reed = of("flesh"), fog = of("fog"), me = v && v.me; if (!reed || !fog || !me) return false;
+  if ((v.zones || []).some((z) => (z.foe === reed.id || z.foe === fog.id) && !z.landed)) return false;
+  const from = (f, o) => { const dx = me.x - f.x, dy = me.y - f.y, n = Math.hypot(dx, dy); return n > 1 && n < HALVES.len && meets({ x: f.x, y: f.y - HIT_UP, dx: dx / n, dy: dy / n, len: HALVES.len }, o); };
+  return from(reed, fog) || (!fog.show.sits && from(fog, reed)); // (sitting in its pool, the fog half leaps no more)
+}
+/** Its open side in gold: the seam's own three, and one darker. */
+const GOLD = { "2e222f": "f79617", "374e4a": "f9c22b", "547e64": "f9c22b", "9babb2": "fbff86", "c7dcd0": "ffffff" }, GLOW = { up: 220, down: 160, swell: 1100 }; // (ms: to come up, to go, one soft pulse)
 /** Which picture a half alone wears: {strip, i}. `u`: how much of the warning is over (null: no attack); `since`: s since its
  * attack (`move`) landed; `ms`: the screen's clock, for its loops. */
 export function halfPose({ fog, u = null, move = null, since = null, moving = false }, ms, calm = false) {
@@ -103,8 +114,9 @@ export function nasnasDress({ ctx, want, base }) {
     const to = (m.fly && m.fly.on && q >= 0) || come ? 0 : OFF, dt = m.at == null ? 0 : (now - m.at) / 1000; m.at = now;
     m.off = m.off == null || calm ? to : m.off + Math.max(-140 * dt, Math.min(140 * dt, to - m.off));
     const glow = (m.fly && m.fly.on && (busy || since < 0.1)) || !!come;
+    const want1 = glow || stoodRight(v) ? 1 : 0; m.gold = calm ? want1 : Math.max(0, Math.min(1, (m.gold || 0) + (want1 ? dt * 1000 / GLOW.up : -dt * 1000 / GLOW.down)));
     m.x = x; m.y = y; two[fog ? "fog" : "reed"] = { x, y, off: m.off, ext }; two[fog ? "fogId" : "reedId"] = f.id;
-    return { x, y, lift, trail, ext, ...p, off: m.off, glow, lit: lightAt(now - m.hitAt) };
+    return { x, y, lift, trail, ext, ...p, off: m.off, glow, gold: m.gold, lit: lightAt(now - m.hitAt) };
   }
 
   /** On dark ground its half of reeds, legs and all, wears the dark creatures' light rim (darkrim.js). Where the two are one picture, that side of it only. */
@@ -124,9 +136,15 @@ export function nasnasDress({ ctx, want, base }) {
     ctx.drawImage(lit ? litOf(img, LIT) : img, i * C.w, 0, C.w, C.h, -ax, -ay, C.w, C.h);
     const open = i1 && OPEN[strip] && OPEN[strip][i];
     if (open && open[1] > 8) { // its open side: a ragged edge that keeps moving, the reeds' hanging down, the fog's streaming up
-      const fog = strip[0] === "f", edge = want(file(fog ? "edge_fog" : "edge_reed")), w = fog ? 18 : 12, [top, tall] = open, T = i1.still ? 0 : i1.now / 1000, y0 = top - ay;
-      const col = (sx, n, dx, r) => { r = ((r % 104) + 104) % 104; const a = Math.min(tall, r); if (a) ctx.drawImage(edge, sx, 104 - r, n, a, dx, y0, n, a); if (tall > r) ctx.drawImage(edge, sx, 0, n, tall - r, dx, y0 + r, n, tall - r); };
-      if (edge && fog) { ctx.save(); ctx.scale(-1, 1); col(0, w, -3, -Math.floor(T * 20)); ctx.restore(); } else if (edge) for (let j = 0; j < w; j++) col(j, 1, j - 2, Math.floor(T * 6) + (i1.still ? 0 : R(Math.sin(T * 2 + j * 0.5))));
+      const fog = strip[0] === "f", edge = want(file(fog ? "edge_fog" : "edge_reed")), w = fog ? 18 : 12, [top, tall] = open; let pic = edge; const T = i1.still ? 0 : i1.now / 1000, y0 = top - ay;
+      const col = (sx, n, dx, r) => { r = ((r % 104) + 104) % 104; const a = Math.min(tall, r); if (a) ctx.drawImage(pic, sx, 104 - r, n, a, dx, y0, n, a); if (tall > r) ctx.drawImage(pic, sx, 0, n, tall - r, dx, y0 + r, n, tall - r); };
+      const hang = () => { if (edge && fog) { ctx.save(); ctx.scale(-1, 1); col(0, w, -3, -Math.floor(T * 20)); ctx.restore(); } else if (edge) for (let j = 0; j < w; j++) col(j, 1, j - 2, Math.floor(T * 6) + (i1.still ? 0 : R(Math.sin(T * 2 + j * 0.5)))); };
+      hang();
+      if (i1.gold > 0.02 && edge) { // the way to stand is right: all of it gold, and a soft light round it
+        const a = i1.gold * (i1.still ? 1 : 0.8 + 0.2 * Math.sin((i1.now / GLOW.swell) * TURN)), was = ctx.globalAlpha, mid = fog ? -5 : 4;
+        ctx.fillStyle = "#f9c22b"; for (const [grow, k] of [[12, 0.1], [8, 0.13], [4, 0.17]]) { ctx.globalAlpha = was * a * k; ctx.beginPath(); ctx.ellipse(mid, y0 + tall / 2, 7 + grow, tall / 2 + grow, 0, 0, TURN); ctx.fill(); }
+        ctx.globalAlpha = was * a; pic = litOf(edge, GOLD); hang(); ctx.globalAlpha = was;
+      }
     }
     ctx.restore();
   }
@@ -139,7 +157,7 @@ export function nasnasDress({ ctx, want, base }) {
     const seam = p.x - p.ext * p.off, still = wantsCalm();
     shadow(p.x, p.y, p.lift ? 14 : 20);
     if (p.trail != null) { const t = want(file(fog ? "trail_fog" : "trail_reed")), d = ((R(p.trail / (Math.PI / 8)) % 16) + 16) % 16; if (t) ctx.drawImage(t, d * 244, 0, 244, 244, R(p.x) - 122, R(p.y - p.lift) - 56 - 122, 244, 244); }
-    cell(p.strip, p.i, seam, p.y - p.lift, fog ? p.ext < 0 : p.ext > 0, { lit: p.lit, i1: { now, still } });
+    cell(p.strip, p.i, seam, p.y - p.lift, fog ? p.ext < 0 : p.ext > 0, { lit: p.lit, i1: { now, still, gold: p.gold } });
     if (p.glow) spark(seam, p.y - p.lift, p.trail != null, now);
   }
   function ring(x, y, r, col, size = 1) { const n = Math.max(8, Math.ceil(r * 6.4)); ctx.fillStyle = col; for (let q = 0; q < n; q++) { const a = (q / n) * TURN; ctx.fillRect(R(x + Math.cos(a) * r - size / 2), R(y + Math.sin(a) * r * 0.8 - size / 2), size, size); } }

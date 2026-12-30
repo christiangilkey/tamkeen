@@ -72,7 +72,6 @@ const WAY = {
       if (eyes) g.drawImage(eyes, i * 16, 0, 16, 8, x - 6, y - 51, 16, 8);
       else { g.fillStyle = rgba(VIOLET, a); g.fillRect(x - 6, y - 49, 5, 3); g.fillRect(x + 5, y - 49, 5, 3); }
     }
-    if (near(more, t)) ring(g, x, y + 4, now, 40);
   },
 };
 /** The ways out, by PLACES out.look. */
@@ -93,7 +92,6 @@ const OUT = {
       g.fillStyle = "#ffffff"; g.fillRect(x - w / 2 + 3 + i * 2, top - h + 1, 4, 1);
       g.fillStyle = ROSE; g.fillRect(x + w / 2 - 6, top - h + 3, 3, Math.max(0, h - 3));
     }
-    if (near(more, t)) ring(g, x, y + 3, now, 24);
   },
 };
 const THINGS = {
@@ -147,7 +145,7 @@ export function placeGround(g, p, now, want, me, adv = null) {
   if (p && p.cooling) cooling(g, p.cooling, now, want); // (prototype lava_stairs)
   if (p && p.hall && EXITS[p.hall.look].art.hall) drawHall(g, EXITS[p.hall.look].art.hall, p.hall, p.stair, now, want, { still: still() }); // (prototype geode_hall: the wall, shut or open; the staircase's own light and dust over it)
   if (p && p.stair) drawStairs(g, p.stair, now, want, adv); else if (p && p.stairSoon) { stairFiles(p.stairSoon).forEach(want); if (EXITS[p.stairSoon].cools) coolFiles().forEach(want); } // (its pictures are ready before the wall breaks)
-  if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit) callsIn(g, p.mouth, now); if (p.enter !== "fall" && p.enter !== "upsteps") mouthLight(g, p.mouth, now); }
+  if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit && !["willow", "archway", "keep", "volcano", "sunken"].includes(p.enter)) callsIn(g, p.mouth, now); if (!p.lit && p.enter !== "fall" && p.enter !== "upsteps") mouthLight(g, p.mouth, now); }
   if (!p || p.enter !== "fall" || p.crossed || !p.got) return;
   const { x, y } = p.way, open = p.state === "open", on = p.state === "enter" || p.broke ? 1 : 0, n = R((p.got / p.need) * 11), calm = still(), img = want && want("adventure/things/floor_break.png");
   if (img) { // the floor, one stage worse for about every three cards; the last two as it goes

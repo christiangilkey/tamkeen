@@ -6,6 +6,7 @@
 // range; anything else is dropped or replaced. The screens then show only these checked copies,
 // and never put a friend's text into HTML (they set textContent).
 
+import { sharedHalo } from "./halo.js";
 import { CATALOG, LEAGUES, MOVES, SLOTS, STAGES, TYPES, VARIANTS } from "./data.js";
 import { newGenome } from "./genome.js";
 import { FISH, TANK_SIZE, TIER_COUNT, TIER_GROWTH } from "./fishdata.js";
@@ -95,6 +96,7 @@ export function cleanGenome(g) {
     name: cleanName(g.name),
     equipped: cleanEquipped(g.equipped),
   };
+  if (sharedHalo(g.equipped)) Object.assign(out, { cw: 1, halo: sharedHalo(g.equipped) }); // (the freed letters: halo.js)
   if (typeof g.partnerHue === "number" && Number.isFinite(g.partnerHue)) out.partnerHue = ((Math.round(g.partnerHue) % 360) + 360) % 360;
   // its moves: real ones only, each once, at most four (battle.fighter checks them against the week's rule)
   if (Array.isArray(g.loadout)) out.loadout = [...new Set(g.loadout.slice(0, 16).filter(isMove))].slice(0, 4);

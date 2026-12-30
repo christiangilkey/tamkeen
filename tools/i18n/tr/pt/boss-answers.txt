@@ -1,0 +1,17 @@
+2447025c	A corrente tocou mesmo nos ouvidos dele. Isso doeu!
+b86bd5d9	A cabeça acordada mordeu a outra! Agora é essa que dorme: acerta-lhe também.
+afa98ba5	O peixe ficou-lhe na garganta! Isso dói-lhe, e a inundação fica menor.
+1ed40744	A pele dele partiu-se! Ataca agora!
+9b1f1da7	A pele dele fechou-se outra vez. Faz cair outra pedra!
+b07d9fc9	Não resta nenhuma pedra. Sai da linha dele e acerta-lhe depois de cada investida!
+f98b1dea	Tens o chapéu dele! Cada um que lhe tiras dói-lhe muito.
+c8f444cb	O anel não te acertou, e o trovão volta para ele!
+87816e49	A pele dele trava o golpe
+d40e83bb	Uma pedra de pé em que ele bate cai-lhe nas costas e parte-lhe a pele.
+4b2e3100	Uma pedra em que ele bate parte-lhe a pele. Enquanto está no chão, cada golpe conta a dobrar.
+42568227	{0} luta ao teu lado e bate em quem estás a combater.
+d34fae5c	{0} atira pedras com a funda a quem estás a combater.
+bc9847f3	{0} faz os inimigos falhar com uma lanterna brilhante e mostra coisas escondidas.
+0af9bea2	Acaba com ele!
+59fbb2f0	Falhou!
+ea2e915a	Muffles contigo

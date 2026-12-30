@@ -22,6 +22,22 @@ export const BLINK_MS = 250;
 /** No frame for this long: the app was away, or the phone asleep. Coming back is like a window closing (ms). */
 export const AWAY_MS = 1000;
 
+/** The words' windows ("All cards done", "Get new words"): the creature wears the shield, and this long after them (s). */
+export const SHIELD_S = 2;
+/**
+ * The shield over the words' windows in a fight of one's own (the owner, 2026-12-30: "While you're in this screen for the
+ * Get New Words pop-up, you should have the shield on"). tick(now, {up: such a window shows, busy: a card or a box is still open, or the world still stands})
+ * each frame -> {on: draw it, left: seconds it still keeps hits off once the world moves}. It costs nothing.
+ */
+export function wordsShield() {
+  let seen = false, until = 0;
+  return { tick(now, { up = false, busy = false } = {}) {
+    if (up) seen = true;
+    else if (seen && !busy) { seen = false; until = now + SHIELD_S * 1000; }
+    return { on: seen || now < until, left: seen ? SHIELD_S : Math.max(0, (until - now) / 1000) };
+  } };
+}
+
 /** What says of itself that it is a window. */
 export const WINDOW = ".modal-back, .game-sheet-wrap, .tour, .cue-box, .sel-sheet-back, .ctxmenu, dialog, [role=\"dialog\"], [role=\"alertdialog\"], [aria-modal=\"true\"]";
 /** From this share of the screen on, something that takes taps is a window, whatever it calls itself. */

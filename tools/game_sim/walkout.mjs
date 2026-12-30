@@ -96,6 +96,7 @@ export function tried(a, f, secs, out, { start = 1, reach = 86, cues = false, hp
 export function guardian(a) {
   const w = a.things.find((t) => t.kind === "waystone"), m = a.inst.mine[a.inst.me];
   a.foes.length = 0; a.points = -1e9; Object.assign(m, { x: w.x, y: w.y + 16 });
+  a.things = a.things.filter((t) => t === w || Math.hypot(t.x - w.x, t.y - w.y) > 60 || t.of); // (a satchel lying right at the way in would be the nearer thing)
   AB.openSeal(a, w.id);
   for (let i = 0; i < 60 && a.phase === "explore"; i++) AB.sealAnswer(a, { remembered: i % 2 === 0, redo: false, correct: true, ms: 2000, uid: "c" + i }, 1e6 + i * 7000);
   AB.closeSeal(a);

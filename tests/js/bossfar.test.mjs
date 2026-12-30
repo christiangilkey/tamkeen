@@ -34,3 +34,25 @@ test("the same map every time; the creature stands on its start; nobody on top o
   }
   assert.ok(FARAWAY.least >= 2 * SCREEN);
 });
+test("nobody is shut in at the start: map 152 of Mistmere began in the middle of a black pond", () => {
+  for (const [id, s] of [["mistmere", 152], ["mistmere", 5], ["storm", 5], ["ember", 5]]) {
+    const a = area(id, s * 7919), { w, d } = walkOf(a), F = walks(a, Math.floor(a.place.h0 / T), W); assert.ok(d < Infinity && w, `${id} ${s}: a walk to the way in`);
+    assert.ok(F.field.reduce((n, v) => n + (v < Infinity ? 1 : 0), 0) > 400, `${id} ${s}: and round about`); assert.ok(a.things.some((t) => t.kind === "satchel" && F.far(Math.floor(t.x / T), Math.floor(t.y / T)) < Infinity), `${id} ${s}: and to a satchel`);
+  }
+});
+test("one never starts beside a mini boss's lair: two screens of walk from it, on a few narrow maps a little less, and always over a screen", () => {
+  for (const id of ZONES) {
+    const all = [], close = [];
+    for (let seed = 1; seed <= 20; seed++) {
+      const a = area(id, seed), m = a.inst.mine[a.inst.me], F = walks(a, Math.floor(a.place.h0 / T), W, m);
+      for (const f of a.foes) {
+        const d = Math.hypot(f.x - m.x, f.y - m.y); if (!f.guardian && d < 200) close.push(`${id} ${seed}: ${f.kind} ${Math.round(d)}`);
+        if (!(FOES[f.kind] || {}).mini) continue;
+        assert.ok(d >= SCREEN - 1, `${id} ${seed}: ${f.kind} ${Math.round(d)} px off`);
+        let w = Infinity; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) w = Math.min(w, F.far(Math.floor(f.x / T) + dx, Math.floor(f.y / T) + dy)); if (w < Infinity) all.push(w);
+      }
+    }
+    assert.deepEqual(close, []); all.sort((p, q) => p - q);
+    if (all.length) assert.ok(all[Math.floor(all.length * 0.2)] >= SCREEN * 2 - 90, `${id}: ${all.slice(0, 6).map(Math.round)}`); // (measured to the ground round it: up to 60 px short)
+  }
+});

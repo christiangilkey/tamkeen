@@ -86,6 +86,9 @@ const STYLE = `
 .cm-blows { position: absolute; z-index: 2; inset-inline-start: 0; top: calc(100% + 2 * var(--art)); display: flex; gap: calc(2 * var(--art)); pointer-events: none; }
 .cm-blows b { width: calc(5 * var(--art)); height: calc(5 * var(--art)); box-sizing: border-box; background: #45293f; border: var(--art) solid #7f708a; } .cm-blows b.on { background: #f9c22b; border-color: #fbff86; }
 .cm-bar u.past { background-image: var(--cm-used); }
+.cm-bar u.shut { filter: brightness(1.35) drop-shadow(0 0 calc(2 * var(--art)) #f9c22b); animation: cm-shut 0.6s steps(2, jump-none) infinite alternate; } /* (only the boss's trick gets it past this mark) */
+@keyframes cm-shut { from { scale: 1; } to { scale: 1.5; } }
+@media (prefers-reduced-motion: reduce) { .cm-bar u.shut { animation: none; scale: 1.35; } }
 .live-wrap.stone.stone.stone[data-boss="yes"].cm-on .lb-card.foe .hud-bar::after { display: none; }
 `;
 
@@ -230,14 +233,14 @@ export function cardMarks(el, { words = false, magic = false } = {}) {
         }
       }
       const foe = v.adv && v.adv.foes.find((f) => f.id === v.adv.engaged), hp = foe ? foe.hp / Math.max(1, foe.max) : 0, at = free ? linesOf(foe) : [];
-      const key = at.map((k) => `${k}${hp < k - 0.001 ? "x" : ""}`).join();
+      const shut = !!(foe && foe.fin && foe.fin.shut), key = at.map((k) => `${k}${hp < k - 0.001 ? "x" : ""}`).join() + (shut ? "!" : ""), next = shut ? Math.max(...at.filter((k) => hp >= k - 0.001)) : -1; // (`shut`: only its trick gets it past this mark, advtrick.js)
       if (key === bars) return;
       bars = key;
       const bar = el.querySelector(".lb-card.foe .hud-bar");
       bar.querySelector(".cm-bar")?.remove();
       if (!at.length) return;
       const row = h(`<span class="cm-bar"></span>`);
-      for (const k of at) { const i = h(`<u></u>`); i.style.insetInlineStart = `${k * 100}%`; if (hp < k - 0.001) i.className = "past"; row.append(i); }
+      for (const k of at) { const i = h(`<u></u>`); i.style.insetInlineStart = `${k * 100}%`; if (hp < k - 0.001) i.className = "past"; else if (k === next) i.className = "shut"; row.append(i); }
       bar.style.overflow = "visible";
       bar.append(row);
     },

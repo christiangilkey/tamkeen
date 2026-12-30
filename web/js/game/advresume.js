@@ -45,7 +45,7 @@ const SKIP = {
   "": ["rand", "ground", "areaApi", "crewApi", "roadsFn", "hasKey", "events", "fired", "base", "stats", "fallsAt", "glowAt", "foePool", "sealedRoad", "name", "h",
     "routes", "hop", "hopWait", "hopBar"], // (a tapped walk that jumps: the map's links, worked out again, and the walk itself, which leaving ends)
   trail: ["list"],
-  inst: ["rand", "hintRand", "ground", "ask", "sight", "ctl", "ai", "brain", "theirs", "fx", "quiz", "aiming", "aimS", "aimMoment", "aimCan"],
+  inst: ["rand", "hintRand", "ground", "ask", "sight", "ctl", "ai", "brain", "theirs", "fx", "quiz", "aiming", "aimS", "aimMoment", "aimCan", "harm"],
   "inst/mine/*": ["name", "look", "type", "species", "moves", "max", "atk", "def", "spd", "charging", "dash", "act", "air", "under", "thrown", "hold", "vx", "vy"],
   "foes/*": ["path", "row"],
 };
@@ -364,6 +364,7 @@ const shares = (a) => a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.m
 export function midRun(a, base, { start, how = {}, sealed = null, team = [], app = "", now = Date.now() }) {
   const run = { ...start, letters: Math.floor(num(a.run.letters)), items: { ...a.run.items }, relic: a.ist.relic || null, cards: a.run.cards, beaten: { ...a.run.beaten },
     minutes: a.run.minutes, hp: shares(a).map(round), stage: "area", at: Math.max(now / 1000, num(start.at) + 0.001),
+    ...(a.ends && a.run.words ? { words: a.run.words.slice() } : {}), // (prototype last_ending)
     ...(a.run.ups ? { ups: { ...a.run.ups } } : {}), ...(a.crewOn ? { crew: a.run.crew.slice(), crewHome: a.run.crewHome.slice() } : {}), ...(a.sealedShown ? { sealedShown: true } : {}) };
   delete run.mid;
   const from = {};

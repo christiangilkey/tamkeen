@@ -1,0 +1,17 @@
+2447025c	Tumunog ang kadena sa mismong tainga niya. Nasaktan siya!
+b86bd5d9	Kinagat ng nagising na ulo ang isa! Ngayon iyon naman ang tulog: tamaan mo rin.
+afa98ba5	Nabulunan siya sa isda! Masakit iyon, at lumiliit ang baha niya.
+1ed40744	Basag na ang balat niya! Tumira ka na!
+9b1f1da7	Nagsara ulit ang balat niya. Magbagsak ka pa ng isang bato!
+b07d9fc9	Wala nang bato. Umalis ka sa linya niya, at tamaan siya pagkatapos ng bawat sugod!
+f98b1dea	Nasa iyo ang sumbrero niya! Masakit sa kaniya ang bawat isang makuha mo.
+c8f444cb	Hindi ka tinamaan ng singsing, at bumalik sa kaniya ang sarili niyang kulog!
+87816e49	Sinasalo ng balat niya ang tira
+d40e83bb	Ang nakatayong batong nabangga niya ay bumabagsak sa likod niya at binabasag ang balat niya.
+4b2e3100	Binabasag ng batong nabangga niya ang balat niya. Habang nakadapa siya, doble ang bawat tira.
+42568227	Lumalaban si {0} sa tabi mo at tinatamaan ang kalaban mo.
+d34fae5c	Nagpapalipad si {0} ng bato sa kalaban mo.
+bc9847f3	Pinapasablay ni {0} ang mga kalaban gamit ang maliwanag na parol, at ipinapakita ang mga nakatagong bagay.
+0af9bea2	Tapusin mo na!
+59fbb2f0	Sablay!
+ea2e915a	Mga Muffle na kasama mo

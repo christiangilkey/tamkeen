@@ -187,6 +187,7 @@ export function hazardDrawer({ ctx, want }) {
     if (!hv) return;
     // Lantern bay: the low ground under water while the tide is in
     if (hv.tide && hv.tide.state === "flood") tide(hv.tide, now, 1, true);
+    else if (hv.tide) { const soft = SOFT.get(hv.tide.map); if (soft && soft.tideGone) soft.tideGone(ctx, now, view()); } // (it draws back)
     // Ember springs: the vents (quiet for good once their toad is beaten)
     for (const v of hv.vents || []) {
       if (v.boss && thing("ifrit_vent")) continue; // (the Ifrit's own, drawn whole by advboss-dress.js)

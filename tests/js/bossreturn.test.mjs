@@ -95,7 +95,7 @@ test("called but not met: back beside the open way in, on the same map and on on
     const e = device(g).goOn(), p = e.a.place;
     assert.deepEqual(e.said, afresh ? ["boss"] : [], area); assert.equal(p.state, "open", area); assert.ok(waits(e.a), area);
     if (p.lake) assert.ok(p.lake.rows.flat().every((i) => (e.a.map.advTiles || e.a.map.tiles)[i] === "cooled_crust"), "the bridge lies over the lava");
-    assert.ok(Math.hypot(me(e.a).x - p.mouth.x, me(e.a).y - p.mouth.y) < 140, `${area}: beside it`);
+    const by = (p.lake && p.lake.big) || p.steps ? way(e.a) : p.mouth; assert.ok(Math.hypot(me(e.a).x - by.x, me(e.a).y - by.y) < 140, `${area}: beside it`); // (the volcano, the sunken gate: at the foot, the opening is high above)
     run(e.a, 4); assert.equal(p.state, "open", `${area}: it waits`);
   }
 });
@@ -134,11 +134,11 @@ test("nobody is taken in without stepping in: the way in opens and waits, for as
     const a = open(area, seed, { x: 0, y: 40 }); assert.equal(a.place.state, "open", area);
     if (area === "grotto") { assert.ok(!a.place.broke, "someone stands where it breaks: it only cracks"); Object.assign(me(a), { x: a.place.mouth.x + 52, y: a.place.mouth.y }); }
     const at = { x: me(a).x, y: me(a).y }; run(a, 12);
-    assert.equal(a.place.state, "open", area); assert.ok(PL.openNow(a)); assert.ok(Math.hypot(me(a).x - at.x, me(a).y - at.y) < 3, `${area}: left where it stands`);
+    assert.equal(a.place.state, "open", area); assert.ok(PL.openNow(a)); assert.ok(Math.hypot(me(a).x - at.x, me(a).y - at.y) < 3, `${area}: left where it stands ${seed} ${JSON.stringify([at, me(a).x, me(a).y])}`);
     a.things = a.things.filter((t) => t.kind === "waystone"); // (somebody else may stand nearer)
     assert.equal(AB.view(a).adv.near && AB.view(a).adv.near.kind, "enter", `${area}: its button, ${JSON.stringify(AB.view(a).adv.near)} ${dist0(a)}`);
   }
-  for (const area of CAUGHT) { const a = make(newStart(area, 3), ON).a; wake(a); run(a, 0.4); assert.equal(a.place.state, "enter", `${area}: he comes for you`); }
+  for (const area of CAUGHT) { const a = make(newStart(area, 3), { ...ON, grand: false }).a; wake(a); run(a, 0.4); assert.equal(a.place.state, "enter", `${area}: he comes for you`); }
 });
 test("the hole takes who stands over it: whoever stays on the cracks falls, whoever steps off doesn't", () => {
   const a = open("grotto", 4, { x: 0, y: 32 }); assert.ok(a.place.ready && !a.place.broke);
@@ -154,7 +154,7 @@ test("in by the stick, by a tap on the opening and by the button; a tap elsewher
     for (const by of ["stick", "tap", "button", "stick, no button", "tap, no button"]) {
       if (area === "shore" && by.endsWith("no button")) continue; // (there one walks over the bare sea bed: tidewalk.test.mjs)
       const a = open(area, seed, { x: 0, y: 22 }, by.endsWith("no button") ? ON : OLD), z = a.place.mouth; assert.ok(z, area); a.things = a.things.filter((t) => t.kind === "waystone");
-      const s = a.ground.safeSpotNear(a.map, z.x, (z.y2 || z.y) + (area === "shore" && a.place.line[1].y > a.place.line[0].y ? -40 : 44), W, { from: { x: way(a).x, y: way(a).y + 22 } }); Object.assign(me(a), area === "shore" ? { x: z.x, y: z.to.y > 0 ? z.y1 - 6 : z.y2 + 6 } : { x: s.x, y: s.y }, { vx: 0, vy: 0 });
+      const s = a.ground.safeSpotNear(a.map, z.x, (z.y2 || z.y) + (area === "shore" && a.place.line[1].y > a.place.line[0].y ? -40 : 44), W, { from: { x: way(a).x, y: way(a).y + 22 } }); Object.assign(me(a), area === "shore" ? { x: z.x, y: z.to.y > 0 ? z.y1 - 6 : z.y2 + 6 } : a.place.lake && a.place.lake.big ? { x: way(a).x, y: way(a).y + 20 } : { x: s.x, y: s.y }, { vx: 0, vy: 0 }); // (the volcano: from before its bridge)
       run(a, 0.2); if (a.place.state === "open" && !a.place.broke && area === "grotto") run(a, 0.2);
       for (let k = 0; k < 400 && a.place.state === "open"; k++) {
         const d = Math.hypot(z.x - me(a).x, z.y - me(a).y) || 1;

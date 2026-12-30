@@ -10,6 +10,8 @@ const FACE = {
   upsteps: { dx: -8, hw: 32, up: 90, down: 10 }, ride: { dx: 0, hw: 34, up: 60, down: 10 }, crater: { dx: 0, hw: 34, up: 92, down: 8 },
   gate: { dx: 0, hw: 36, up: 68, down: 10 }, icefall: { dx: 0, hw: 26, up: 100, down: 10 }, shelf: { dx: 0, hw: 28, up: 76, down: 12 },
   cart: { dx: 0, hw: 30, up: 82, down: 8 }, stair: { dx: 0, hw: 42, up: 68, down: 10 }, voice: { dx: 0, hw: 28, up: 60, down: 10 },
+  keep: { dx: 0, hw: 32, up: 136, down: 10 }, volcano: { dx: 0, hw: 32, up: 250, down: 4 },
+  willow: { dx: 0, hw: 34, up: 156, down: 10 }, archway: { dx: 0, hw: 36, up: 134, down: 10 }, sunken: { dx: 0, hw: 34, up: 192, down: 8 },
 };
 /** The opening as a box in world px. `z`: its own ground (bossplaces.js mouthOf). */
 export function faceOf(enter, way, z, breach = null) {
@@ -17,6 +19,16 @@ export function faceOf(enter, way, z, breach = null) {
   if (breach) { const far = z.x + breach.side * (z.hw + 8), near = breach.edge - breach.side * 6; return { x0: Math.min(far, near), x1: Math.max(far, near), y0: z.y1 - 3 * T, y1: z.y2 + 6 }; }
   const f = FACE[enter] || { dx: 0, hw: z.hw + 6, up: 60, down: 10 };
   return { x0: way.x + f.dx - f.hw, x1: way.x + f.dx + f.hw, y0: way.y - f.up, y1: way.y + f.down };
+}
+/** px each side of an opening that still count as it, walking. */
+export const WIDER = 16;
+/** Whether someone at `q` who walks along (`x`, `y`) is going in: at the opening or its steps, full width and WIDER more, and towards its
+ * middle, straight on or at a slant; along beside it never. `in`: which way the opening leads. */
+export function goesIn(f, z, q, move) {
+  const n = Math.hypot(move.x, move.y); if (n < 0.2 || !z.to || q.x < f.x0 - WIDER || q.x > f.x1 + WIDER || q.y < f.y0 || q.y > f.y1 + WIDER) return false;
+  const along = (move.x * z.to.x + move.y * z.to.y) / n, mid = { x: (f.x0 + f.x1) / 2, y: z.y1 != null ? Math.min(z.y1, f.y1 - 24) : z.y }, dx = mid.x - q.x, dy = mid.y - q.y, d = Math.hypot(dx, dy) || 1;
+  const at = (move.x * dx + move.y * dy) / (n * d), side = z.to.y < 0 && q.y < f.y1 - 14 && at > 0.8; // (into its side)
+  return side || (along > 0.3 && at > 0.5);
 }
 export const inFace = (f, q) => q.x >= f.x0 && q.x <= f.x1 && q.y >= f.y0 && q.y <= f.y1;
 

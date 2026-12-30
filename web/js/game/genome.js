@@ -2,6 +2,9 @@
 // its look is rebuilt from that, so saves stay tiny and the same seed is always the same creature.
 
 import { BEASTS, GROWN, STAGES, TRAITS, TYPES, TYPE_IDS, VARIANTS, beastsOf } from "./data.js";
+import { feature } from "../prototype.js";
+import { newLook } from "./creatureart.js";
+import { GLASS } from "./glass.js";
 
 /** A small seeded random-number generator (mulberry32). One per creature, never the global one. */
 export function rng(seed) {
@@ -100,10 +103,15 @@ export function describe(genome) {
   else if (variant === "champion") tint = { kind: "champion" };
   // (the colourings earned by feats: each its own look, drawn by forms.js)
   else if (variant && VARIANTS[variant] && (VARIANTS[variant].feat || (VARIANTS[variant].collector && VARIANTS[variant].drawn))) tint = { kind: variant };
+  // the skin for beating the final boss goes over any of these, on a baby too (prototype reward_skin; glass.js): worn as the freed
+  // letters were, in their place
+  const worn = Number(genome.cw) > 0 && !!genome.halo && stage.id !== "egg", glass = worn && feature("reward_skin") && !!newLook(beast.id);
+  if (glass) tint = { kind: GLASS };
   return {
     beast: beast.id, species: beast.plan, stage: stage.id, size: stage.size || "s",
     type: genome.type, variant, tint,
     equipped: { ...(genome.equipped || {}) },
+    ...(!glass && Number(genome.cw) > 0 && genome.halo ? { halo: String(genome.halo), seed: genome.seed } : {}), // (the freed letters of the Word Collector's beater: halo.js)
   };
 }
 

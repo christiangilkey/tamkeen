@@ -31,6 +31,8 @@ import { FOE_ART, stripsOf } from "./advfoeart.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
 import { forkGround, forkOver, rideWagon } from "./roadfork-draw.js"; // (prototype road_fork)
+import { drawEnding, studyGlow, homeGround, homeOver } from "./advending-draw.js";
+import { studyThing, studyThings } from "./advending-room.js"; // (prototype last_ending)
 import { placeDots, placeDraw, placeGround, placeOver } from "./bossplace-draw.js";
 import * as WDRAW from "./advworld-draw.js";
 import { COATS } from "./advcombo.js"; // (prototype adv_combos)
@@ -47,6 +49,8 @@ import { finishDrawer } from "./advfinish-draw.js";
 import { SOFT } from "./softground.js";
 import { DECK, crossingDrawer } from "./bridgedeck.js";
 import { LIES, isDown, isUp, lowOf } from "./advstun.js";
+import { HIT_UP } from "./crowdbattle.js";
+import { shotDrawer } from "./shotdraw.js"; // (prototype shot_looks)
 import { hintGround, openSign } from "./bosshints-draw.js"; // (prototype boss_hints)
 
 const STUN_IN = 52; // (px over a stunned boss's head: its stars, the ring of its time, the arrow)
@@ -60,7 +64,7 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
-export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot = false }) {
+export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot = false, lumAt = () => 0 }) {
   // (prototype adv_progress, `spot`: where the world lay in the last picture drawn with real cards open, so the cards'
   // progress pop-up can keep clear of the creature: at() below)
   let lay = null;
@@ -78,6 +82,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
   const DRESS = bossDress({ ctx, want, strip: (file) => strip(file) }); // (the guardians with one idea each, prototype adv_boss_ideas)
+  const SHOTS = feature("shot_looks") ? shotDrawer({ want, lumAt }) : null; // (prototype shot_looks)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
   // The foes' pictures: asked for at the first frame drawn, not here. The screen shows once every picture asked for here
   // has come or is known to be missing, and a missing one is known only after 8.6 s of retries (render.js RETRY_MS), so
@@ -351,6 +356,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (adv.glows) floorGlows(adv.glows);
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
+    if (adv.home) homeGround(ctx, adv.home, now, want);
     if (adv.fork) forkGround(ctx, adv, now, want);
     if (adv.ride) rideWagon(ctx, adv.ride, now, want, false);
     if (adv.place) placeGround(ctx, adv.place, now, want, v.me, adv); // (prototype adv_boss_places)
@@ -508,6 +514,11 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     const armLine = () => { if (PLANKS) { ctx.lineWidth = 3; ctx.strokeStyle = rgba(R64.ink, 0.75); ctx.stroke(); } ctx.lineWidth = 1; ctx.strokeStyle = arming; ctx.stroke(); }; // (new_ground: over a thin dark rim, as every warning)
     for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
       if (z.kind !== "orb" || z.waiting) continue;
+      if (SHOTS && SHOTS.has(z.element)) { // (in the air it is its picture alone, as wide as what strikes; while it still gathers, the thin line closes in on it)
+        const m = v.me || z, dx = m.x - z.x, dy = m.y - HIT_UP - z.y; SHOTS.shot(ctx, { id: z.id, element: z.element, x: z.x, y: z.y - 8, dx, dy, up: HIT_UP + 8 }, now); // (8 px off the ground; the shadow lies where it strikes)
+        if (!z.landed) { ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); armLine(); }
+        continue;
+      }
       ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 8, 0, Math.PI * 2); armLine(); // (how near it strikes: advbattle.js zonesTick counts 8 px for the creature)
       const fam = FOE_FX ? familyOf(z.move) : null, fly = fam && FLY.has(fam) ? strip(fxFile(fam, "fly")) : null; // its own flying shot, once drawn (advfoefx.js)
       if (fly) {
@@ -527,7 +538,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 2, y - 2, 2, 2);
       if (!z.landed) { ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); armLine(); } // (still arming)
     }
-    if (crew) crew.fx(adv, now, calm);
+    if (SHOTS) SHOTS.rest(ctx, now); // (one that has hit, or is spent: its burst)
+    if (crew) crew.fx(adv, now, calm, SHOTS);
     const f = adv.falls;
     if (!f) return;
     const bow = want("adventure/fx/rainbow.png"), spray = want("adventure/fx/spray.png");
@@ -553,6 +565,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (WORLD && v.me) for (const o of WDRAW.extras(adv, v.me, performance.now())) put(o.y, 11, o);
     if (crew) crew.things(adv, put, seen);
     DRESS.things(v, put, seen);
+    if (adv.study && seen(adv.study.win.x - 120, adv.study.win.y - 100, adv.study.win.x + 120, adv.study.win.y + 8)) studyThings(adv.study, adv.ending, put); // (prototype last_ending)
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
@@ -756,7 +769,8 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (f.leaving) return;
     heads.set(f.id, { x: x + 24, mid: x, y: top + 2, now });
     if (f.coat) { drips(x, y, size, f, now); foeCoat(x - 19, top - 3, f.coat, now, f, x + 14, top - 3); }
-    if (!worn && (f.dizzy || f.confused)) stars(x, top - 2, now, f.confused && !f.dizzy ? "confused" : "stun");
+    if (!worn && (f.dizzy || f.confused)) stars(x, top - (LIES[f.kind] ? 14 : 2), now, f.confused && !f.dizzy ? "confused" : "stun", LIES[f.kind] ? 2 : 1); // (a big one's as big as a guardian's: they were lost over it)
+    if (f.dazed && !worn) dazzle(x, top - 2, now); // (its next attack will miss)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, top, 3, 4); }
     const over = worn ? FIN.skull(x, top - 4, f, now, { w: size > 40 ? 32 : 24 }) + 2 : 0; // (prototype adv_finishers)
     const put = over ? FIN.late : (draw) => draw();
@@ -1015,13 +1029,10 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
    * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each
    * centred 3 px down; the ring already turns the other way); dots while they load. `k` scales it by whole pixels (2
    * over a guardian, so it isn't lost over a big head). */
-  /** A dazzled foe's mark (the Lamplighter's wick): a small gold glint blinking over its head. A stand-in drawn by code. */
-  function dazzle(x, y, now) {
-    const on = Math.floor(now / 140) % 3, cx = Math.round(x), cy = Math.round(y);
-    ctx.fillStyle = R64.gold;
-    ctx.fillRect(cx - 1, cy - 1, 2, 2);
-    if (on !== 2) { ctx.fillRect(cx - 4, cy - 1, 2, 2); ctx.fillRect(cx + 2, cy - 1, 2, 2); ctx.fillRect(cx - 1, cy - 4, 2, 2); ctx.fillRect(cx - 1, cy + 2, 2, 2); }
-    if (on === 1) { ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 1, cy - 1, 2, 2); }
+  /** A dazzled foe's mark (the Lamplighter's wick): a gold star blinking over its head. */
+  function dazzle(x, y, now) { // (the game's own star, blinking: since 2026-12-30, nobody saw the few dots)
+    const img = want("icon/star.png"); if (!img || !img.width) return;
+    ctx.save(); ctx.globalAlpha *= 0.7 + 0.3 * Math.sin(now / 130); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, Math.round(x) + 14, Math.round(y) - 20, 32, 32); ctx.restore();
   }
   function stars(x, y, now, kind = "stun", k = 1) {
     const muddled = kind === "confused";
@@ -1044,6 +1055,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (t.kind === "canyon_shrine" || t.kind === "canyon_arch" || t.kind === "canyon_monument" || t.kind === "canyon_door" || t.kind === "canyon_leg") { cn().thing(t, now, calmNow(), v); return; }
     if (crew && crew.draw(t, now, v, calmNow)) return;
     if (DRESS.thing(t, now)) return;
+    if (/^study_/.test(t.kind) && studyThing(ctx, t, want)) return;
     const sd = secretDraw(t);
     if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, me: v.me, zones: v.zones, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
@@ -1183,6 +1195,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (!adv) return [];
     const out = [];
     for (const t of adv.things) {
+      if (t.kind === "waystone" && adv.sign && adv.sign.map) { out.push({ x: t.x, y: t.y, sign: adv.sign }); continue; } // (prototype way_arrow: its own sign, wayarrow-draw.js)
       if (t.kind === "waystone" && adv.world && !adv.world.shown) continue; // (prototype adv_big_areas: not on the map until it has been seen)
       if (t.kind === "waystone") out.push({ x: t.x, y: t.y, c: t.awake ? R64.tealPale : R64.tealHi });
       else if (adv.map >= 1 && chestSeen(t) && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold }); // (a satchel or any chest; a cloaked one once found)
@@ -1207,6 +1220,6 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   /** The area's own warnings (advhazards-draw.js), drawn with the foes' marks; and whether its dark or fog lies over them. */
   const warnings = (v, now) => { if (v.adv && v.adv.hazard) hz().warnings(v.adv.hazard, now); RIG.marks(v, now); }; // (and a new boss's: the Dokkaebi's prints and its hat)
   const covered = (v) => !!(v.adv && v.adv.hazard && hz().covers(v.adv.hazard));
-  return { ground, bright: (v, now) => RIG.bright(v, now), marks: (v, now) => DRESS.marks(v, now), slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN,
+  return { ground, bright: (v, now, view) => { RIG.bright(v, now); if (view && v.adv && v.adv.home) homeOver(ctx, v.adv.home, now, { want, ink: DRESS.ink, view }); if (view && v.adv && v.adv.study) studyGlow(ctx, v, now); if (view && v.adv && v.adv.ending) drawEnding(ctx, v, now, { want, ink: DRESS.ink, twin, view }); }, marks: (v, now) => DRESS.marks(v, now), slabs, things, drawThing, fx, over, warnings, covered, mapDots, mapSteps: HG.stepMarks, at, finish: FIN,
     headOf: (f, now) => { const h = heads.get(f.id); return h && now - h.now < 500 ? h : null; } };
 }

@@ -210,7 +210,7 @@ function strike(ctx) {
   s.due = null;
   v.struck = { limb, at: T }; v.cut = { ...v.cut, [limb]: word };
   a.finish = false; // (prototype adv_finishers: this is no attack, so no line of its health holds it up)
-  api.pass(f, Math.min(f.max * WITNESS_TUNE.read, Math.max(0, f.hp - 1)));
+  api.pass(f, Math.min(f.max * WITNESS_TUNE.read, Math.max(0, f.hp - 1)), true); // (its number: "limb")
   a.finish = fin;
   fold(ctx, limb, true, Math.round(hp - f.hp));
 }
@@ -248,7 +248,7 @@ function bow(ctx) {
   const slabs = a.things.filter((t) => t.slab && t.of === f.id);
   slabs.forEach((t, i) => { if (api.time > s.overAt - W.restS + 0.5 + i * 0.35) t.peace = true; });
   if (!s.said && api.time > s.overAt - W.restS + 0.5) { s.said = true; api.event({ kind: "say", text: v.word ? "It heard every word. Now it can rest." : "Now it can rest." }); }
-  if (api.time >= s.overAt) { const fin = a.finish; a.finish = false; api.pass(f, f.hp + 1); a.finish = fin; }
+  if (api.time >= s.overAt) { const fin = a.finish; a.finish = false; api.pass(f, f.hp + 1, true); a.finish = fin; }
   return true;
 }
 export const BOSS_HURT = {

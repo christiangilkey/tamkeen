@@ -3,6 +3,8 @@
 // fly: tools/game_art/anim.py), each frame with its eyelids and where worn things sit; worn things go on its
 // own sockets.
 
+import { drawHalo } from "./halo.js";
+import { FLARE, GLASS, brighterRim, flareOf, glassLight, glassParts, keepRim, rimDots } from "./glass.js";
 import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.js";
 import { eggArt, newDir, newLook, shirtsFit } from "./creatureart.js";
 import { beastOf } from "./genome.js";
@@ -447,7 +449,7 @@ async function sheetOf(b, name, look) {
   const ctx = c.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(img, 0, 0);
   const data = ctx.getImageData(0, 0, c.width, c.height);
-  paintSkin(data.data, readMap(pixelsOf(map), c.width, c.height), c.width, c.height, tint, { cell: b.anims.cell, box: b.box, marks: b.marks, colours: b.colours, twin: b.twin });
+  paintSkin(data.data, readMap(pixelsOf(map), c.width, c.height), c.width, c.height, tint, { cell: b.anims.cell, box: b.box, marks: b.marks, colours: b.colours, twin: b.twin, key: b.key });
   ctx.putImageData(data, 0, 0);
   return keepSkin(key, c);
 }
@@ -834,7 +836,7 @@ const mayRim = new WeakSet(), rims = new WeakMap(); // composed frames; a frame 
 /** Whether a creature is a dark one (false for every old look). */
 export async function isDark(look) {
   const b = drawingOf(look), kind = look.tint && look.tint.kind;
-  if (!newLook(look.beast) || kind === "champion" || kind === "nocturne" || FORM_KINDS.has(kind)) return false;
+  if (!newLook(look.beast) || kind === "champion" || kind === "nocturne" || kind === GLASS || FORM_KINDS.has(kind)) return false;
   const id = `${b.dir}|${look.tint ? JSON.stringify(look.tint) : ""}`;
   if (!darkOnes.has(id)) {
     drawn.set(b.dir, b);
@@ -973,11 +975,44 @@ export async function composeCreature(look, pose = {}) {
   item("neck");
   item("held");
   ctx.globalAlpha = 1;
+  if (tint && tint.kind === GLASS && skinOf(look) && pose.act !== "faint") await glassOf(ctx, `${dir}${name}`, b.key, frame, [cw, ch], ox - cx, oy - cy, act === "attack" ? flareOf(frame, anim.frames) : 0);
   if (pose.act !== "faint" && newLook(look.beast) && await isDark(look)) mayRim.add(c);
   return c;
 }
 
 const hitMaps = new WeakMap(); // a skin map's picture -> the same read (skins.js readMap)
+/** Frame `frame` of a skin map's picture laid where the creature is drawn, its cell at (x, y) of `w` x `h` (`rows`: 1 also the eyelids). */
+function mapHere(img, frame, [cw, ch], x, y, w, h, rows) {
+  if (!hitMaps.has(img)) hitMaps.set(img, readMap(pixelsOf(img), img.width, img.height / 3));
+  const map = hitMaps.get(img), here = new Uint8ClampedArray(w * h * 4);
+  for (const row of rows) for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+    const k = ((row * ch + j) * img.width + frame * cw + i) * 4, X = x + i, Y = y + j;
+    if (map[k + 3] && X >= 0 && Y >= 0 && X < w && Y < h) here.set(map.subarray(k, k + 4), (Y * w + X) * 4);
+  }
+  return here;
+}
+// The skin for beating the final boss (glass.js): what shines on each composed frame, and which creatures flare just now (a win).
+const glassy = new WeakMap(), flares = new WeakMap(); // a composed frame -> {parts, flare}; a look -> since when
+async function glassOf(ctx, file, id, frame, cell, x, y, flare) {
+  const { width: w, height: h } = ctx.canvas, img = await loadImage(`${file}_skin.png`).catch(() => null);
+  if (!img) return;
+  const px = ctx.getImageData(0, 0, w, h).data, map = mapHere(img, frame, cell, x, y, w, h, [0]);
+  glassy.set(ctx.canvas, { flare, parts: glassParts(px, map, w, h, id) }); keepRim(ctx.canvas, rimDots(px, map, w, h));
+}
+/** All the light in a creature's glass flares once, from `now` on (it has won): nothing for one that doesn't wear that skin. */
+export function flareGlass(look, now = performance.now()) { if (look && look.tint && look.tint.kind === GLASS) flares.set(look, now); }
+function drawGlass(ctx, frame, look, now) {
+  const g = glassy.get(frame);
+  if (!g) return;
+  const calm = lessMotion(), since = flares.has(look) ? now - flares.get(look) : -1, flare = calm ? 0 : Math.max(g.flare, since >= 0 && since < FLARE ? (since < FLARE * 0.65 ? 1 : 0.4) : 0);
+  const ox = -frame.width / 2, last = ctx.fillStyle;
+  for (const [colour, dots] of glassLight(g.parts, now, { seed: seedOf(look.beast), flare, still: calm })) {
+    ctx.fillStyle = colour;
+    for (const [x, y] of dots) ctx.fillRect(ox + x, y - FRAME, 1, 1);
+  }
+  ctx.fillStyle = last;
+}
+
 /** A new drawing that has just been hit (hitlook.js), before what it wears goes on: its frame's cell at (x, y). */
 async function showHit(ctx, hit, file, frame, shut, [cw, ch], x, y) {
   const { width: w, height: h } = ctx.canvas;
@@ -985,13 +1020,7 @@ async function showHit(ctx, hit, file, frame, shut, [cw, ch], x, y) {
   const data = ctx.getImageData(0, 0, w, h);
   if (hit === "rim") hitRim(data.data, w, h);
   else if (img) {
-    if (!hitMaps.has(img)) hitMaps.set(img, readMap(pixelsOf(img), img.width, img.height / 3));
-    const map = hitMaps.get(img), here = new Uint8ClampedArray(w * h * 4);
-    for (const row of shut ? [0, 1] : [0]) for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
-      const k = ((row * ch + j) * img.width + frame * cw + i) * 4, X = x + i, Y = y + j;
-      if (map[k + 3] && X >= 0 && Y >= 0 && X < w && Y < h) here.set(map.subarray(k, k + 4), (Y * w + X) * 4);
-    }
-    lightenBody(data.data, here);
+    lightenBody(data.data, mapHere(img, frame, [cw, ch], x, y, w, h, shut ? [0, 1] : [0]));
   }
   ctx.putImageData(data, 0, 0);
 }
@@ -1031,8 +1060,13 @@ function frameBox(look) {
  */
 export function drawLiving(ctx, frame, look, now = performance.now(), dark = false) {
   if (!frame) return;
+  if (look && look.halo && look.stage !== "egg") { // (the freed letters circling it, those behind it first: halo.js)
+    const { halo, ...bare } = look, box = frameBox(look), calm = lessMotion();
+    drawHalo(ctx, look, box, FRAME, now, false, calm); drawLiving(ctx, frame, bare, now, dark); drawHalo(ctx, look, box, FRAME, now, true, calm);
+    return;
+  }
   const kind = look && look.tint && look.tint.kind;
-  if (!FORM_KINDS.has(kind)) { ctx.drawImage(dark ? rimmed(frame) : frame, -frame.width / 2, -FRAME); return; }
+  if (!FORM_KINDS.has(kind)) { ctx.drawImage(dark ? rimmed(frame) : frame, -frame.width / 2, -FRAME); if (kind === GLASS) { if (dark) brighterRim(ctx, frame, -frame.width / 2, -FRAME); drawGlass(ctx, frame, look, now); } return; }
   const seed = seedOf(look.beast);
   const alive = skinOf(look) ? skinAlive(kind, now, frameBox(look), seed, frame.height, lessMotion()) : null; // (a new drawing's)
   const rows = alive ? alive.rows : formRows(kind, now, seed, frame.height);
@@ -1101,7 +1135,7 @@ function paintLiving() {
 }
 /** Keep portrait `canvas` (FRAME x FRAME, showing `frame`) alive when `look` has a colouring that moves. */
 export function animatePortrait(canvas, frame, look) {
-  if (!frame || !look || !look.tint || !FORM_KINDS.has(look.tint.kind)) return;
+  if (!frame || !look || !(look.halo || (look.tint && (look.tint.kind === GLASS || FORM_KINDS.has(look.tint.kind))))) return;
   living.add({ canvas, frame, look, born: performance.now(), seen: false });
   if (!livingTimer) livingTimer = setTimeout(paintLiving, 0);
 }

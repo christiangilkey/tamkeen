@@ -264,7 +264,7 @@ test("the foes' marks: an ink trail to a satchel, paper nests that shake down le
     for (let k = 0; k < 60; k++) AB.step(a, 1 / 60);
     const lost = (m.max - m.hp) / m.max;
     if (shield) assert.equal(m.hp, m.max, "nothing through the shield");
-    else assert.ok(lost > 0.03 && lost < 0.05, `knocked once, about 4% (MARKS.logHit): ${lost}`);
+    else assert.ok(lost > 0.02 && lost < 0.04, `knocked once, about 3% (MARKS.logHit, less by DANGER.all): ${lost}`);
   }
 });
 
@@ -513,5 +513,5 @@ test("the run's line at the arena's foot never covers the hint cards, nor the bu
   // the button goes over the relic when both are up; placed again once the line's words and the buttons have changed
   assert.match(UI, /const over = relic\.hidden \? top : top - relic\.offsetHeight - 8;/);
   assert.match(UI, /btn\.style\.top = `\$\{Math\.max\(0, over - btn\.offsetHeight - 8\)\}px`/);
-  assert.match(UI, /CHUI\.buttonText\(near, adv\.letters\)\)?;[\s\S]{0,1500}?\n    \}\n    place\(\);/);
+  assert.match(UI, /CHUI\.buttonText\(near, adv\.letters\)\)?;[\s\S]{0,1900}?\n    \}\n    place\(\);/);
 });

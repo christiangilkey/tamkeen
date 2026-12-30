@@ -92,7 +92,7 @@ const A = {
   erase: ["paper", "drawn"], margin_lines: ["paper", "drawn"], page_fold: ["paper", "drawn"], page_rub: ["paper", "drawn"], page_half: ["paper", "drawn"],
   blank_out: ["paper", "drawn"],
   // the Word Collector: ink and purple fog, his borrowed tricks too
-  jar_toss: ["dusk", "ground"], quill_storm: ["ink", "ink"], ink_tide: ["ink", "ink"], the_collection: ["dusk", "ground"], coll_leap: ["ink", "ink"], coll_bolt: ["ink", "ink"], coll_dark: ["dusk", "drawn"],
+  jar_toss: ["dusk", "ground"], quill_storm: ["ink", "ink"], ink_tide: ["ink", "ink"], the_collection: ["dusk", "ground"], coll_leap: ["ink", "ink"], coll_bolt: ["ink", "ink"], coll_dark: ["dusk", "drawn"], coll_storm: ["dusk", "drawn"], coll_claws: ["ink", "ink"],
   set_jars: ["dusk", "ground", "It hurts nobody: a sign at his feet (livebattle-ui.js atFeet)"], call_makings: ["dusk", "ground", "It hurts nobody: a sign at his feet (livebattle-ui.js atFeet)"],
   // El Testigo
   witness_stamp: ["stone", "drawn"], witness_crack: ["stone", "drawn"], witness_sweep: ["stone", "drawn"], witness_disc: ["stone", "drawn"], witness_disc_back: ["stone", "drawn"], witness_rocks: ["stone", "drawn"],

@@ -27,7 +27,7 @@ export const flip = (r, W) => (r ? { ...r, x: W - r.x - r.w } : r);
 /** `W` by `H` game pixels, `step` px each. `now`: "fight", "page" (a page of the run), "card" (one of the player's own is open) or "choice" (four answers in its
  *  place). `jump`, `aim`: are there these buttons; `pause`; `boss`: the foe's bar is the long one; `turn`: "foe" when the other
  *  side attacks; `hints`: the question has buttons of its own. Left to right; see `mirrored`. */
-export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause = true, boss = false, wide = false, turn = "me", hints = false, count = true, step = 3 } = {}) {
+export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause = true, boss = false, wide = false, turn = "me", hints = false, count = true, step = 3, crew = 0 } = {}) {
   const roomy = wide && H >= 187; // (a computer; a phone on its side has no room to spare)
   // the column beside the picture
   let cw = W;
@@ -38,7 +38,7 @@ export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause =
   }
   const X = wide ? W - cw : 0, Wl = wide ? X - GAP : W; // (the column's left edge; the picture side's width)
   const L = { W, H, wide, now, X, cw, pic: null, frieze: null, hand: null };
-  const row = now === "fight" ? fight(L, { jump, aim, roomy }) : now === "page" ? page(L, { jump, aim, roomy }) : now === "card" ? card(L, { roomy, count }) : choice(L, { roomy, turn, hints });
+  const row = now === "fight" ? fight(L, { jump, aim, roomy, crew }) : now === "page" ? page(L, { jump, aim, roomy }) : now === "card" ? card(L, { roomy, count }) : choice(L, { roomy, turn, hints });
   const last = wide ? H - 7 : row;
   L.last = last;
   // the top: two names, two bars, the pause between them, the close at the end
@@ -60,7 +60,7 @@ export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause =
 export const handStep = (px, room = 1e9) => Math.min(Math.round(53 * px), Math.floor((room - CARD.w * px) / 3));
 
 /** The hand, one row over it, the line under it. */
-function fight(L, { jump, aim, roomy }) {
+function fight(L, { jump, aim, roomy, crew = 0 }) {
   const { X, cw, H, wide, W } = L;
   const high = Math.ceil((CARD.h * ART) / UNIT) + 4; // (its outer cards lie 8 px lower)
   // Jump and Auto aim in one row; a battle without a jump has the vine there instead, and nothing twice
@@ -72,7 +72,9 @@ function fight(L, { jump, aim, roomy }) {
   else if (wide) y = Math.max(6, Math.floor((H - all) / 2));
   else y = H - all;
   const row = y, w = cw - 4 - (aim ? 16 + GAP : 0), x = X + 2;
-  if (jump) L.jump = box(x, y, w, rowH);
+  const cr = jump && crew ? crew * 14 + (crew - 1) * 2 : 0; // (a face for each Muffle walking with you, between Jump and Auto aim)
+  if (cr) L.crew = box(x + w - cr, y, cr, rowH);
+  if (jump) L.jump = box(x, y, w - (cr ? cr + GAP : 0), rowH);
   else L.frieze = box(x, y + 1, w, FRIEZE.h);
   if (aim) L.aim = box(X + cw - 18, y, 16, 16);
   y += rowH + GAP;
@@ -141,7 +143,7 @@ function choice(L, { roomy, turn, hints }) {
   return y - 8;
 }
 
-const RECTS = ["me", "foe", "meBar", "foeBar", "pause", "exit", "frame", "pic", "jump", "aim", "frieze", "hand", "status", "card", "prog", "clock", "undo", "gear", "dock", "turn", "match", "secs", "hints", "slab", "time", "head", "shut"];
+const RECTS = ["me", "foe", "meBar", "foeBar", "pause", "exit", "frame", "pic", "jump", "crew", "aim", "frieze", "hand", "status", "card", "prog", "clock", "undo", "gear", "dock", "turn", "match", "secs", "hints", "slab", "time", "head", "shut"];
 /** The same for a language written from the right: the whole screen turned round (the cards of the hand keep their order). */
 export function mirrored(L) {
   const M = { ...L };
@@ -160,5 +162,5 @@ export function inArt(L, k) {
 /** The parts one sees, for the gaps between them: those of the wall, not what lies on the picture or on a slab. */
 export function partsOf(L) {
   const top = [["me", { ...L.me, y: 3, h: 3 }], ["meBar", { ...L.meBar, y: 2, h: 14 }], ["foe", { x: Math.min(L.foe.x, L.foeBar.x), y: 2, w: Math.max(L.foe.w, L.foeBar.w), h: 14 }]];
-  return [...top, ...["pause", "exit", "frame", "jump", "aim", "frieze", "hand", "status", "card", "prog", "clock", "undo", "gear", "turn", "match", "secs", "hints", "slab"].filter((k) => L[k]).map((k) => [k, L[k]])]; // (a name and its bar are one part)
+  return [...top, ...["pause", "exit", "frame", "jump", "crew", "aim", "frieze", "hand", "status", "card", "prog", "clock", "undo", "gear", "turn", "match", "secs", "hints", "slab"].filter((k) => L[k]).map((k) => [k, L[k]])]; // (a name and its bar are one part)
 }

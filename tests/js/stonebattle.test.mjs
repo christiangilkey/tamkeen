@@ -208,3 +208,10 @@ test("a tight hand ends its words before the next card; the end card lies over t
 test("Jump lets go of its old right edge: right to left, `left` would lose to it", () => {
   assert.match(read("web/css/stone.css"), /\.adv-jump\.bar \{ position: absolute; right: auto; left: var\(--jump-x\)/);
 });
+
+test("a face for each Muffle stands between Jump and Auto aim and covers nothing (Chris, 2026-12-30)", () => {
+  for (const [W, H, wide] of [[120, 227, false], [130, 282, false], [426, 267, true]]) for (const crew of [1, 2]) {
+    const L = layoutOf(W, H, { now: "fight", wide, crew }), end = (b) => b.x + b.w;
+    assert.ok(end(L.jump) < L.crew.x && end(L.crew) < L.aim.x && L.crew.w === crew * 14 + (crew - 1) * 2, `${W} ${crew}`); assert.ok(L.jump.w >= 58, `${W}: Jump ${L.jump.w}`);
+  }
+});

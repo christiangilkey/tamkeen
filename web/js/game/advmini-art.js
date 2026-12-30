@@ -6,6 +6,8 @@
 // 1 art px = 1 game px), and a row in BODY: `parts(s)` gives what is drawn, back to front, from what it is doing. That is all
 // facts and sums; the canvas comes in only in `miniArt` below. artgate.js holds the files back till the switch is on.
 
+import { soft as lightOn } from "./bosshints-draw.js"; // (the hints' own light on the ground)
+
 export const MINI_ART = {
   bluecap: { dir: "boss/mini_bluecap/", cell: 128, at: [64, 124], tall: 108, files: ["cap", "cap_fall", "flame_die", "flame_loop", "flame_narrow", "flame_streak", "gloves", "gloves_fist", "gloves_push", "lamp", "lamp_blue", "lamp_dark", "pick", "pick_spin"] },
 };
@@ -56,7 +58,7 @@ export const STRIP_BODY = {
   alicanto: { faces: -1, sets: ["hungry/", "waking/", "", "blazing/"], stand: ["stand", 5, 0.22, "loop"], rare: ["stand2", 5, 0.16, "once"], walk: ["walk", 8, 0.11, "loop"], hurt: ["hurt", 4, 0.09, "once"], eat: ["eat", 8, 0.12, "loop", 4], doze: ["eat", 1, 1, "once", 0, 3],
     run: ["run", 8, 0.08, "loop"], drag: ["drag", 9, 0.14, "loop"], fall: ["fall", 8, 0.12, "once"],
     dash: { warn: ["dash", 0, 3], go: ["dash", 3, 4, 0.09] }, beat: { warn: ["beat", 0, 4], go: ["beat", 4, 4, 0.11] }, spit: { warn: ["spit", 0, 3], go: ["spit", 3, 5, 0.13], opens: 0.5 } },
-  karkadann: { faces: -1, shade: [46, 9], stand: ["stand", 5, 0.18, "loop"], walk: ["walk", 8, 0.12, "loop"], rest: ["rest", 8, 0.14, "once"], fall: ["fall", 8, 0.12, "once"],
+  karkadann: { faces: -1, shade: [46, 9], stand: ["stand", 5, 0.18, "loop"], walk: ["walk", 8, 0.12, "loop"], rest: ["rest", 8, 0.14, "once"], fall: ["fall", 8, 0.12, "once"], broken: ["fall", 8, 0.07, "once"],
     charge: { warn: ["paw", 0, 7], go: ["charge", 0, 6, 0.06] }, stamp: { warn: ["stamp", 0, 5], go: ["stamp", 5, 3, 0.11] }, rake: { warn: ["rake", 0, 4], go: ["rake", 4, 4, 0.11] } },
   // (it looks at you: only its two blows are mirrored, to the side they come down on. Its three bodies: as it is, swollen (pour), emptied)
   berberoka: { faces: 0, shade: [44, 9], turns: ["slap", "sling"], stand: ["stand", 5, 0.2, "loop"], rest: ["rest", 4, 0.22, "once"], drink: ["drink", 8, 0.13, "loop", 3], choke: ["choke", 8, 0.07, "once"], empty: ["stand_empty", 5, 0.2, "loop"], fall: ["fall", 8, 0.13, "once"],
@@ -98,7 +100,7 @@ const SEEN = { dahu: (pose, f) => (f.fin && f.fin.worn != null ? "down" : pose),
 /** The Dahu's kick: how far its stop runs on past its stones' coming down (DAHU.stopS to their warning). */
 const KICKS = 1.25;
 /** What a fight goes into while its blow still plays out: the pose, and the blow. */
-const LATE = { shake: "charge", empty: "pour" };
+const LATE = { shake: "charge", /* (the stone's top goes over onto it) */ empty: "pour" };
 /** The standing stones in stones.png (32 x 64, the foot on the bottom row), and how high up the Karkadann's back is (px). */
 export const STONES = { whole: 0, scored: 1, cracked: 2, stump: 3, top: 4, rubble: 5 }, BACK = 62;
 /** Which stone is drawn, `since` s after it broke (null: it stands). */
@@ -124,14 +126,25 @@ export function stripFrame(row, m, { pose = "stand", u = null, moving = false, n
   const i = Math.floor(since / s); return { file, i: first + (how === "loop" ? (calm ? again : i < n ? i : again + ((i - again) % (n - again))) : calm ? n - 1 : Math.min(n - 1, i)) };
 }
 
+const cracks = new WeakMap();
+/** Of a picture of the Karkadann only the ember lines in its hide, hot, a yellow core in orange: laid over it while that is broken. */
+function cracksOf(img) {
+  if (cracks.has(img)) return cracks.get(img);
+  if (typeof document === "undefined" || !img.width) return null;
+  const c = document.createElement("canvas"), w = (c.width = img.width), h = (c.height = img.height), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, w, h), p = d.data, hot = new Uint8Array(w * h), out = g.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) hot[i] = p[i * 4 + 3] > 200 && p[i * 4] > 150 && p[i * 4 + 2] < 90 && p[i * 4] - p[i * 4 + 2] > 100 ? 1 : 0;
+  for (let i = w; i < w * (h - 1); i++) { if (!p[i * 4 + 3]) continue; if (!hot[i]) continue; const n = hot[i - 1] + hot[i + 1] + hot[i - w] + hot[i + w]; out.data.set(n >= 3 ? [249, 194, 43, 255] : n === 2 ? [247, 150, 23, 255] : [251, 107, 29, 255], i * 4); }
+  g.putImageData(out, 0, 0); cracks.set(img, c); return c;
+}
 /** On one screen. `want(file)`: its picture loader. Each of these answers falsy where the stand-in is to draw. */
 export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, ring = () => {}, litOf = (img) => img }) { // (`wantsCalm()`: less movement asked for; `puff`, `ring`: the battle's own dust, its "stand here", and a picture one step lighter)
   const memos = new Map(), whole = new Set(), R = Math.round;
   const ready = (id) => { const b = MINI_ART[id]; if (!b) return false; if (whole.has(id)) return true; const got = b.files.map((n) => want(`${b.dir}${n}.png`)); if (!got.every(Boolean)) return false; whole.add(id); return true; };
   const pic = (id, n) => want(`${MINI_ART[id].dir}${n}.png`);
   /** One picture of `id`, its anchor at (x, y). `half`: only the left or the right hand's. */
-  function put(id, { file, i = 0, half = null, flip = false, lit = false }, x, y) {
-    const b = MINI_ART[id], got = pic(id, file), img = got && lit ? litOf(got) : got, c = b.cell, h = b.h || c, x0 = half === "r" ? b.at[0] : 0, w = half ? (half === "r" ? c - b.at[0] : b.at[0]) : c; if (!img) return;
+  function put(id, { file, i = 0, half = null, flip = false, lit = false, through = null }, x, y) {
+    const b = MINI_ART[id], got = pic(id, file), img = got && through ? through(got) : got && lit ? litOf(got) : got, c = b.cell, h = b.h || c, x0 = half === "r" ? b.at[0] : 0, w = half ? (half === "r" ? c - b.at[0] : b.at[0]) : c; if (!img) return;
     if (flip) { ctx.save(); ctx.translate(R(x), R(y)); ctx.scale(-1, 1); ctx.drawImage(img, i * c + x0, 0, w, h, x0 - b.at[0], -b.at[1], w, h); ctx.restore(); } else ctx.drawImage(img, i * c + x0, 0, w, h, R(x) - b.at[0] + x0, R(y) - b.at[1], w, h);
   }
   const NAMES = ["cap", "l", "r", "pick"];
@@ -185,9 +198,11 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
     if (row.sets) { const g = Math.max(0, Math.min(3, f.show.glow | 0)), has = (k) => MINI_ART[id].files.includes(row.sets[k] + fr.file), k = [g, g + 1, g + 2, g - 1, g - 2, g - 3, g + 3].find((q) => row.sets[q] != null && has(q)); fr.file = row.sets[k] + fr.file; } // (the nearest colour that has it)
     ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(f.x) + 1, R(f.y), ...(row.shade || [26, 7]), 0, 0, Math.PI * 2); ctx.fill();
     if (id === "karkadann" && !wantsCalm()) { const beat = `${fr.file}${fr.i}`; if (beat !== m.beat && (fr.file === "charge" ? fr.i % 2 === 0 : (fr.file === "paw" && fr.i > 4) || (fr.file === "stamp" && fr.i === 5))) puff(f.x - (fr.file === "paw" ? -40 : fr.file === "stamp" ? -36 : 44) * m.face, f.y, fr.file === "stamp" ? 10 : 5, 16, now); m.beat = beat; } // (its hooves)
+    if (id === "karkadann" && f.show.rise != null) Object.assign(fr, { file: "fall", i: Math.max(0, 7 - Math.floor(f.show.rise * 8)) }); // (up again the way it went down)
     const quake = inp.pose === "shake" && !m.go && !wantsCalm() ? [0, 2, 0, -2][Math.floor(now / 45) % 4] : 0; // (it shakes the stone off)
     if (f.hurt && !m.was) m.flash = now; m.was = !!f.hurt; // (one drawn without a flinch lights up a moment instead)
     put(id, { ...fr, flip: row.faces ? m.face !== row.faces : m.face > 0, lit: !row.hurt && !wantsCalm() && now - (m.flash ?? -1e9) < 110 }, f.x + quake, f.y - up); if (CROWN[fr.file] && id === "dokkaebi" && (fr.file !== "grab" || f.show.unseen || !f.leaving)) hatOn(CROWN[fr.file][fr.i], m.face > 0, f.x, f.y); if (f.show.glow) shine(v, f.x, f.y - 40, 48 + 14 * f.show.glow, 0.3 + 0.12 * f.show.glow);
+    if (id === "karkadann" && inp.pose === "broken") { ctx.save(); ctx.globalAlpha = (1 - (f.show.rise || 0)) * (wantsCalm() ? 1 : 0.75 + 0.25 * Math.sin(now / 110)); put(id, { ...fr, flip: m.face !== row.faces, through: cracksOf }, f.x, f.y); ctx.restore(); shine(v, f.x, f.y - 30, 62, 0.5); return 58; } // (its hide broken: every crack in it glows; its stars go round where its head is now)
     return MINI_ART[id].tall;
   }
   /** The Dokkaebi's hat, on its head: `at` the crown, in the body's picture. */
@@ -218,6 +233,7 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
   /** The Karkadann's: a standing stone, whole or broken, with its top in pieces where it came down; and its sign, a stone it has scored. */
   THINGS.horn_stone = ["karkadann", (t, v) => {
     const since = t.fell && v && v.adv ? (v.adv.time || 0) - t.fell.at : null; ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(t.x) + 2, R(t.y), 17, 5, 0, 0, Math.PI * 2); ctx.fill();
+    if (t.hits < 2 && v && v.adv && v.adv.foes.some((f) => f.show && f.show.rig === "karkadann" && f.show.up && !f.leaving)) { lightOn(ctx, { x: t.x, y: t.y, r: 34 }, t.ready ? 1 : 0.45, !!t.ready); shine(v, t.x, t.y - 6, t.ready ? 60 : 40, t.ready ? 0.8 : 0.35); } // (a light on the ground, no ring; brighter where a charge at you would run into it)
     if (since > 0.4) stone(STONES.rubble, t.fell.x + (t.fell.x < t.x ? -8 : 8), t.fell.y + 2);
     stone(t.hits < 2 ? STONES.whole : stoneFrame(since ?? 9), t.x, t.y);
   }];
@@ -239,10 +255,10 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
     ctx.drawImage(img, (k < 1 && !calm ? 1 + (Math.floor(k * 12) % 6) : 0) * 80, 0, 80, 48, R(x) - 40, R(y - up) - 36, 80, 48);
   }];
   THINGS.dry_pool = ["berberoka", (t) => { const img = pic("berberoka", "dry_pool_sign"); if (img) ctx.drawImage(img, R(t.x) - 16, R(t.y) - 12); }];
-  /** Over the night: the stones still standing while it is awake, each in its ring; and a broken one's top, going over onto its back. */
+  /** Over the night: the stones still standing while it is awake; and a broken one's top, going over onto its back. */
   const OVER = {
     horn_stone: ["karkadann", (t, now, calm, time, show) => {
-      if (t.hits < 2) { if (show && show.up) { stone(STONES.whole, t.x, t.y); ring(ctx, R(t.x), R(t.y) - 1, now, calm, { r: 21, up: 60 }); } return; }
+      if (t.hits < 2) { if (show && show.up) { stone(STONES.whole, t.x, t.y); } return; }
       const k = t.fell ? (time - t.fell.at - 0.07) / 0.33 : 9; if (k < 0 || k >= 1) return;
       const u = calm ? 1 : k * k, img = pic("karkadann", "stones"), x = t.x + (t.fell.x - t.x) * u, y = t.y - 32 + (t.fell.y - BACK - t.y + 32) * u - Math.sin(Math.PI * k) * 14; if (!img) return;
       ctx.save(); ctx.translate(R(x), R(y)); if (u > 0.35) ctx.rotate(((t.fell.x < t.x ? -1 : 1) * Math.PI) / 2); ctx.drawImage(img, STONES.top * 32, 11, 32, 39, -16, -20, 32, 39); ctx.restore(); // (in quarter turns, so its pixels stay square)

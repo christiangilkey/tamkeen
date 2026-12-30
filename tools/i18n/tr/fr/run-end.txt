@@ -1,0 +1,20 @@
+37897c06	1 pièce
+32fef5d9	Tu as vaincu le Collectionneur de mots !
+d9280b69	Lettres libérées pour {0}
+67a66ea4	Lettres libérées pour ta créature
+1eef3f79	Lettres libérées pour ton équipe
+bde307f4	Les enlever
+122018ec	Les mettre
+c1d33ad5	Étapes
+6c82e6dd	Temps
+5264bb59	Ennemis
+2c6822cc	Cartes
+9e84ad97	1 espèce de créature sur {0} l'a vaincu
+802d0413	{0} espèces de créatures sur {1} l'ont vaincu
+d557d7e6	Ta créature, entourée de lettres libérées
+73f2bff4	Bats le Collectionneur de mots avec cette créature.
+1a051102	Lettres libérées
+f80a4f9b	Touche pour les enlever
+b85e30a9	Touche pour les mettre
+3db96558	{0} Un combat et vos cartes, tous deux faits aujourd'hui : +{1} XP · {2} {3}
+91effe46	Ce qui t'a fait le plus mal : la lave, les pièges et les autres dangers de la zone.

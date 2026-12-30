@@ -90,3 +90,14 @@ test("on dark ground the half of reeds, legs and all, wears the dark creatures' 
   const rims = (halves, night) => { const { D } = screen(), f = halves === "fog" ? fogHalf() : reed({}, { halves, metAt: 1, now: 5, t: 0.3 }), v = { me: { x: 0, y: 0 }, zones: [], adv: { area: "mistmere", foes: [f], darkBoss: () => night } }; D.marks(v, 0); D.ground(v, 0); const fr = D.frame(f, 0); puts.length = 0; D.picture(f, 0, fr, f.x, f.y); return puts.filter((p) => p.length === 9).length; };
   assert.equal(rims("flesh", true), rims("flesh", false) + 1); assert.equal(rims("whole", true), rims("whole", false) + 1); assert.equal(rims("fog", true), rims("fog", false));
 });
+test("standing where its next leap would end in the other half, both open sides are gold; one step out and it goes", () => {
+  const { D } = screen(), at = (me, now, zones = [], sits = false) => go(D, [reed(), fogHalf({}, { sits })], zones, now, me).map((f) => f.p.gold), mid = { x: 140, y: 200 }, out = { x: 140, y: 250 };
+  at(mid, 0); assert.deepEqual(at(mid, 1000), [1, 1]); const [a] = at(out, 1080); assert.ok(a > 0 && a < 1, `it fades: ${a}`); assert.deepEqual(at(out, 1400), [0, 0]);
+  at(mid, 2000); at(mid, 2400); assert.deepEqual(at(mid, 3000, [{ id: 5, foe: 1, move: "nas_claw", kind: "cone", x: 200, y: 180, dx: -1, dy: 0, half: 0.6, r: 84, warn: 1.4, t: 0.2 }]), [0, 0], "not under its arm: there one has to go");
+  assert.deepEqual(at(out, 4000, [line({ t: 0.5 })]).length, 2); assert.ok(M.stoodRight({ me: mid, zones: [], adv: { foes: [reed(), fogHalf({}, { sits: true })] } })); assert.ok(!M.stoodRight({ me: mid, zones: [], adv: { foes: [reed()] } }));
+  for (let k = 0; k < 400; k++) { // (it promises what the rule does)
+    const me = { x: 60 + (k * 37) % 170, y: 140 + (k * 53) % 120 }, r = reed(), f = fogHalf({}, { sits: true }), dx = me.x - r.x, dy = me.y - r.y, n = Math.hypot(dx, dy) || 1;
+    if (M.stoodRight({ me, zones: [], adv: { foes: [r, f] } })) assert.ok(M.meets({ x: r.x, y: r.y - HIT_UP, dx: dx / n, dy: dy / n, len: N.HALVES.len }, f));
+  }
+  puts.length = 0; const [r] = go(D, [reed(), fogHalf()], [], 6000, mid); go(D, [reed(), fogHalf()], [], 7000, mid); const fr = D.frame(reed(), 7001); D.picture(reed(), 7001, fr, 200, 200); assert.ok(puts.filter(([n]) => n === `${DIR}edge_reed.png`).length >= 12, "all its open side, not two glints");
+});

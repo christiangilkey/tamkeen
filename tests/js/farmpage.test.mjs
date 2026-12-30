@@ -10,7 +10,7 @@ const src = (f) => readFileSync(new URL(`../../web/js/game/${f}`, import.meta.ur
 test("released for everybody in v0.78.0; the code still asks its switch", () => {
   assert.equal(PROTOTYPES.farm_page.released, true, "released for everybody in v0.78.0");
   const h = src("habitat.js");
-  assert.match(h, /feature\("farm_page"\) \? tile\("garden", "farm\/seedstand", "Farming"\)/, "Home's Garden tile is Farming with it (the owner's word)");
+  assert.match(h, /feature\("farm_page"\) \? tile\("garden", "farming", "Farming"\)/, "Home's Garden tile is Farming with it (the owner's word)");
   assert.match(h, /if \(feature\("farm_page"\)\) openFarm\(/, "and opens the farm page");
   assert.match(h, /if \(feature\("farm_page"\) && inPen\(x, y, fw, fh\)\) \{ sfx\("tick"\); openFarm\(/, "so does a tap anywhere in the village's farm pen");
 });

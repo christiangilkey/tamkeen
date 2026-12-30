@@ -17,7 +17,7 @@
 //   back into its own drum and takes a piece of its health. Its hide is a drum: blows count for less.
 //   In our world: its step was the village's rain drum. The fog took the count, and it can't stop.
 
-import { HIT_UP as UP, answer, away, hpOf, local, pending, rest, row } from "./advmini-kit.js";
+import { HIT_UP as UP, answer, away, hpOf, local, once, pending, rest, row, say } from "./advmini-kit.js";
 
 export const NAMES_MINI2 = { dokkaebi: "Dokkaebi", kui: "Kui" };
 /** Every number that may still move. `hits`: ordinary attacks to fall, at full worth. */
@@ -141,11 +141,11 @@ export const MINI2_TICK = {
     const hat = a.things.find((t) => t.kind === "magic_hat" && t.of === f.id);
     if (s.mode === "race") {
       if (!hat) { hatOn(ctx, s, v); return true; }
-      if (T > s.at + 0.25 && away(me, hat) < DOKKAEBI.takeR) { // yours
+      if (T > s.at + 0.25 && (hat.take || away(me, hat) < DOKKAEBI.takeR)) { // yours
         a.things = a.things.filter((t) => t !== hat); v.took = { at: T, x: hat.x, y: hat.y, n: s.hats };
         a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed);
         s.hats++; s.mode = "gap"; s.at = T; f.act = null; v.pose = null; v.laugh = true;
-        api.pass(f, s.hats >= DOKKAEBI.hats ? f.hp + 1 : f.max * DOKKAEBI.hat);
+        api.pass(f, s.hats >= DOKKAEBI.hats ? f.hp + 1 : f.max * DOKKAEBI.hat); if (!f.leave && !f.worn) once(s, "toldTook", () => say(api, "You have its hat! Each one you take hurts it badly."));
         return true;
       }
       if (f.act) { v.pose = null; return false; }
@@ -173,7 +173,7 @@ export const MINI2_TICK = {
         v.back = { at: T, x: me.x, y: me.y, r: d, x0: f.x, y0: f.y }; s.home = T + KUI.homeS;
       }
     }
-    if (s.home && T >= s.home) { s.home = 0; api.pass(f, f.max * KUI.beat); if (f.leave || f.worn) return true; }
+    if (s.home && T >= s.home) { s.home = 0; api.pass(f, f.max * KUI.beat); if (f.leave || f.worn) return true; once(s, "toldHome", () => say(api, "The ring missed you, and its own thunder rolls back into it!")); }
     v.air = -1; v.dizzy = false;
     if (s.up) { // on its way over; as it comes down, the ring
       const k = (T - s.up) / KUI.slide;
