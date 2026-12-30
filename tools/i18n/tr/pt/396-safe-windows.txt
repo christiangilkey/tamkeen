@@ -65,3 +65,5 @@ c5a041ec	{0}: {1} até agora
 39f13ee9	{0} dias de atraso
 38350e8c	Em dia
 b52d89ad	Hoje você aprendeu {0} palavras novas. A prática fixa as palavras
+7534e1e0	Voltar ao lago
+8391493b	Voltar à fazenda

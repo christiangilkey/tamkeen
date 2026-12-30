@@ -267,7 +267,9 @@ export function openFarm({ changed = () => {} } = {}) {
     if (now - lastTs < FRAME_MIN_MS) return; // (60 a second at most: lighting.js)
     lastTs = now;
     drew();
-    try { drawNow(now); } catch (err) { if (!drawFailed) { drawFailed = true; console.error("Farm frame failed:", err); } }
+    // (it waits under the end screen of the cards, once what is under way has played: reviewplay.js)
+    const at = rp && rp.time ? rp.time(now, busy || moments.length > 0 || Math.hypot(pet.tx - pet.x, pet.ty - pet.y) > 1) : now;
+    try { drawNow(at); if (at < now) framePrev = 0; } catch (err) { if (!drawFailed) { drawFailed = true; console.error("Farm frame failed:", err); } }
   }
   function drawNow(now) {
     const t0 = performance.now();

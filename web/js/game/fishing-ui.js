@@ -1497,6 +1497,7 @@ export function openPond(opts = {}) {
   let raf = 0;
   let last = performance.now();
   let hudAt = 0;
+  let stood = 0; // since when the pond waits (0: it doesn't)
   let lastTs = -1e9;
   function loop(ts) {
     if (closed) return;
@@ -1504,9 +1505,12 @@ export function openPond(opts = {}) {
     if (ts != null) { if (ts - lastTs < FRAME_MIN_MS) return; lastTs = ts; } // (60 a second at most: a 120 Hz screen draws every other frame, lighting.js)
     drew();
     const now = performance.now();
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const at = rp && rp.time ? rp.time(now, busy || !!trip || sc.mode === "cast" || !frameGate.settled) : now; // (it waits under the end screen of the cards, once its pictures are there: reviewplay.js)
+    if (stood && at === now && sc.t0 <= stood) sc.t0 += now - stood; // (the line goes on where it was)
+    const dt = at < now ? 0 : Math.min(0.1, (now - last) / 1000);
+    stood = at < now ? at : 0;
     last = now;
-    try { paintCardTimer(); tick(dt, now); } catch (err) { if (!loop.failed) { loop.failed = true; console.error("Pond frame failed:", err); } }
+    try { paintCardTimer(); tick(dt, at); if (stood) framePrev = 0; } catch (err) { if (!loop.failed) { loop.failed = true; console.error("Pond frame failed:", err); } }
     if (now - hudAt > 1000) { hudAt = now; if (golden(game) || !$(".fish-golden").hidden) paintHud(); }
   }
 
@@ -1549,7 +1553,7 @@ export function openPond(opts = {}) {
     saved = w.all.length;
     flashDue = w.flashDue;
     dict = d;
-    if (!canFish(game, vocab)) { gate(); return; }
+    if (!canFish(game, vocab) && !feature("practice_cards")) { gate(); return; } // (practice_cards: the cards' own end screen says how to go on, with any number of words)
     $(".fish-gate").hidden = true;
     refresh(true);
     const e = escapedIn(game, pondId);

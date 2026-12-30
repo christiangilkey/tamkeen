@@ -13326,5 +13326,9 @@ word". Read `GRAMMAR-NOTES.md` first: the facts per language and word kind, how 
   picker asks the same rule) and adds words the way Content does (`coursecards.js addListWords`); only the tap on "Add 12
   words and play" adds any. Pick from a folder is the Game words setting: with this switch on, the cards under a game
   come from the folders chosen (`game/reviewplay.js` deck). `.rvf-finds` is the place kept for the list of finds.
+- **The pond and the farm** have the same screen (it is the same code), on every visit where the cards run out, whatever a fight
+  showed that day (`keepGoing` `place`). They stand still under it, "Paused" then "Ready" (`reviewplay.js gameTime`, asked by both
+  games' frames); Content leads back with "Back to the pond" or "Back to the farm". Practice catches and harvests are Uncommon at
+  most (`spotcheck.js PRACTICE_TOP_TIER`): the owner is still to say whether that stays.
 - **Back to your fight**: `game/fightback.js`. Only an Adventure run can be saved; other fights say so before they are left.
 - **The map** (prototype `map_tap`): `game/bigmap.js`.

@@ -36,8 +36,8 @@ const GOAL = { learned: (n) => (n === 1 ? t("Today's goal: 1 new word") : t("Tod
 export const addText = (n) => (n === 1 ? t("Add 1 word and play") : t("Add {0} words and play", n));
 
 /** The ways on, the suggested one first, the others always in the same order: [what it does, its picture, its words, what that is]. */
-export function finishRows({ canPlay = true, folders = true, advice = { pick: "practice" } } = {}) {
-  const ways = [["find", "words", t("Find new cards"), t("From the word lists")], ["folder", "folder", t("Pick from a folder"), t("Your own folders")], ["play", "battle", t("Practice same cards"), t("Words you already know")]]
+export function finishRows({ canPlay = true, folders = true, icon = "battle", advice = { pick: "practice" } } = {}) {
+  const ways = [["find", "words", t("Find new cards"), t("From the word lists")], ["folder", "folder", t("Pick from a folder"), t("Your own folders")], ["play", icon, t("Practice same cards"), t("Words you already know")]]
     .filter(([act]) => (act === "play" ? canPlay : act === "folder" ? folders : true));
   const first = ways.find(([act]) => act === (canPlay && advice.pick !== "new" ? "play" : "find"));
   return [first, ...ways.filter((w) => w !== first)];
@@ -62,6 +62,7 @@ function fitRow(b) {
 
 /**
  * Lay the card in `panel`. `o`:
+ *   icon                         the game's picture (swords in a fight, a rod at the pond)
  *   canPlay, advice, empty       the facts (recommend.js); `empty`: a learner with no words at all
  *   goal                         {key, kind, done, target}: today's part of the goal, or null; `long`: {text, state} of the long-term
  *                                one, or null; neither: "No goal yet" and `setGoal()`

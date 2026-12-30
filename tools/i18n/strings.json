@@ -35160,6 +35160,16 @@
   "f": "web/js/game/festival.js"
  },
  {
+  "id": "7534e1e0",
+  "k": "Back to the pond",
+  "f": "web/js/game/fightback.js"
+ },
+ {
+  "id": "8391493b",
+  "k": "Back to the farm",
+  "f": "web/js/game/fightback.js"
+ },
+ {
   "id": "8fbe8d14",
   "k": "Back to your fight",
   "f": "web/js/game/fightback.js"
