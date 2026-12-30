@@ -21645,6 +21645,11 @@
   "f": "web/js/game/advbag-ui.js"
  },
  {
+  "id": "01ccd648",
+  "k": "Your items",
+  "f": "web/js/game/advbag-ui.js"
+ },
+ {
   "id": "b9881ac7",
   "k": "Not found yet",
   "f": "web/js/game/advbook-ui.js"
@@ -23317,11 +23322,6 @@
  {
   "id": "fbef767d",
   "k": "Step away",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "01ccd648",
-  "k": "Your items",
   "f": "web/js/game/adventure-ui.js"
  },
  {
