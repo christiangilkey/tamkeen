@@ -612,8 +612,6 @@ export function pressNow(el, fn) {
   el.addEventListener("click", () => { if (performance.now() - pressedAt > 700) fn(); });
 }
 
-/** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
-const OWED = [];
 function makeHud(a, pictures = () => null, windowNow = () => null) { // (`windowNow`: what the window shows now, in the arena's px)
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
@@ -786,10 +784,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   // (prototype calm_finds: on the rail under the picture instead, over nothing: railtask.js)
   const RAIL = feature("calm_finds") && wrap.classList.contains("stone");
   const prog = !feature("adv_progress") ? null : RAIL ? railTask({ wrap }) : progressPop({ arena, canvas, wrap });
-  // (with it, the owner 2026-12-23: a spot check never comes up in the middle of a thing's cards. It is owed, one at a
-  // time, and asked once a thing is done: spotcheck.js oweCheck. OWED outlives the area, so one owed at a chest left
-  // part-way is still asked after the next thing, in this area or the next)
-  const owed = prog ? OWED : null;
   // A new boss's lines never lie over the map in the corner (prototypes adv_bosses_new, adv_boss_ideas, adv_minibosses): on
   // a screen too narrow for both, they stand beside it, at the top.
   const NEW_BOSSES = !!(a.bossesNew || a.bossIdeas || a.minibosses);
@@ -997,17 +991,16 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       const s = a.seal;
       if (!s) return { text: "" };
       const text = s.got >= s.need ? "" : kind === "waystone" ? t("Waystone: {0} of {1} cards", s.got, s.need) : CHUI.progress(kind, s.got, s.need);
-      if (s.got >= s.need) setTimeout(async () => { // (done: the cards close; with adv_progress, after the spot check that waited for it)
+      if (s.got >= s.need) setTimeout(() => { // (done: the cards close)
         const d = dock;
-        if (d && owed) await d.settle();
-        if (d && dock === d) d.close();
+        if (d) d.close();
       }, s.need > 1 ? 700 : 320); // (one card: as soon as it has left the table)
       return { text: text && a.place && kind === "waystone" ? PUI.word(a, "count", s.got, s.need) : text };
     };
     dock = await dockReview({
       wrap, foot, kind: "adventure", look: feature("papyrus_cards") ? "papyrus" : "", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
       count: () => (a.seal && a.seal.need > 1 ? { got: a.seal.got, need: a.seal.need } : null),
-      hold: owed ? { owed } : null, // (prototype adv_progress: spot checks wait until the thing is done, reviewplay.js)
+      hold: true, // (no spot checks: a find is one flashcard, reviewplay.js)
       say: (text) => speak(text, 2600),
       turn: () => "",
       act: async (ans) => tell(ans),

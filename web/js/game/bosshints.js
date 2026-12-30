@@ -61,7 +61,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
   beaten = beaten || has("won");
   /** How often it has beaten them, up to twice. */
   const tries = beaten ? 0 : has("lost2") ? 2 : has("lost") ? 1 : 0, rate = tries ? 2 : 1; // (then the meter goes twice as fast)
-  const awake = () => a.foes.find((f) => (H.mini ? f.kind === boss && f.adv && f.adv.mode && f.adv.mode !== "rest" : f.guardian) && !f.leave && f.show) || null;
+  const awake = () => a.foes.find((f) => (H.mini ? f.kind === boss && f.adv && f.adv.mode && f.adv.mode !== "rest" : f.guardian && f.adv) && !f.leave && f.show) || null; // (`adv`: its own memory, there from its own first step on; before that there is nothing to hint at)
   const me = () => a.inst.mine[a.inst.me];
   /** Is `id` this boss, or a part of it (the Nasnas's other half, the Si'lat's bush)? */
   const its = (id, f) => id === f.id || a.foes.some((o) => o.id === id && o.of === f.id);

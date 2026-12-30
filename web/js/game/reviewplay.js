@@ -43,7 +43,7 @@ import { battlePicks, setBattlePicks, setWords } from "./rules.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { answerPart } from "./answersay.js";
 import { CALLS_LUCK_MAX, CALLS_MIN, CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, callsOf, checkFor, clockWhile, dueCheck, nextPractice, noteCall,
-  oweCheck, owedCheck, wantsCheck } from "./spotcheck.js";
+  wantsCheck } from "./spotcheck.js";
 import { feature } from "../prototype.js";
 import { icon } from "./render.js";
 import { appAway } from "./away.js";
@@ -129,7 +129,7 @@ export function chosenSet(vocab, game, folders = []) {
   return { title: picksName(picks, nameOf, t("Not in a folder")), words, own: true };
 }
 
-export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = null, same = null, look = "", moves = null, say: sayLine = null, count = null }) {
+export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false, hold = false, same = null, look = "", moves = null, say: sayLine = null, count = null }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
   const folders = sortFolders(Array.isArray(fl) ? fl : []);
@@ -303,10 +303,10 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
         if (r && r.lucky) sharp = false;
         if (r && r.text) doing(r.text);
       }).catch((e) => stepFailed(kind, e)); // (a moment that went wrong never stops the cards; its cause goes to the console)
-      // (`hold`, Adventure's prototype adv_progress: the cards are opening a thing, so a check is owed rather than asked
-      // in the middle of them; at most one at a time, asked by settle() once the thing is done: spotcheck.js oweCheck)
+      // (`hold`, Adventure's finds and its boss opener: no spot check at all, neither among their cards nor after them. A
+      // find is one flashcard, then it opens and the hand is back: Chris, 2026-12-29)
       // (never of a reading check: a miss would change the word's schedule, which a reading check leaves alone)
-      if (a.remembered && !a.check && wantsCheck()) { if (hold) oweCheck(hold.owed, a.word); else checks.push({ word: a.word, at: answers + CHECK_AFTER }); }
+      if (a.remembered && !a.check && !hold && wantsCheck()) checks.push({ word: a.word, at: answers + CHECK_AFTER });
     }
     if (!checking && !hold) { const c = dueCheck(checks, answers); if (c) setTimeout(() => ask(c.word), 450); }
   }
@@ -665,14 +665,5 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       Promise.resolve(done).catch(() => {}).then(() => { covers = Math.max(0, covers - 1); });
     },
     /** Resolves once no spot check is on screen: a moment that takes the screen waits its turn, never over a timed question. */
-    quiet: () => new Promise((r) => { const look = () => (closed || !checking ? r() : setTimeout(look, 150)); look(); }),
-    /** (`hold`) The thing the cards were opening is done: the spot check owed, if there is one, is asked now, over the
-     * cards as any other; resolves once it is answered (at once with none owed). While something has the whole screen
-     * it stays owed. */
-    settle: () => new Promise((r) => {
-      const c = hold && !closed && !checking && covers === 0 ? owedCheck(hold.owed) : null;
-      if (c) ask(c.word);
-      const look = () => (closed || !checking ? r() : setTimeout(look, 150));
-      look();
-    }) };
+    quiet: () => new Promise((r) => { const look = () => (closed || !checking ? r() : setTimeout(look, 150)); look(); }) };
 }

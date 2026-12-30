@@ -238,3 +238,12 @@ test("El Testigo: never read to, one is told where the words are; read to, right
     }
   }
 });
+
+test("a guardian's first frame, before its own first step has given it anything to remember: no hint row trips over it", () => {
+  for (const boss of Object.values(GUARDIANS).map((g) => g.boss)) {
+    if (!HINTS[boss]) continue;
+    const G = open(boss, 1), was = G.f.adv; G.f.show ||= {}; G.f.adv = undefined;
+    assert.doesNotThrow(() => G.H.hear([{ kind: "foe-hit", foe: G.f.id }, { kind: "hit", target: "me", foe: G.f.id, move: "x", dmg: 1 }]), boss);
+    G.f.adv = was;
+  }
+});
