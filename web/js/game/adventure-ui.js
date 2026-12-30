@@ -419,7 +419,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       if (fork) a = fork.make({ team, cards, v2, ask, seed, level });
       else a = newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), wagon: feature("road_fork"), tideWalk: feature("tide_walk"), walkIn: feature("walk_in_ways"), lost: feature("hidden_foes"), isle: feature("adv_leviathan_island"),
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), wagon: feature("road_fork"), tideWalk: feature("tide_walk"), walkIn: feature("walk_in_ways"), sign: feature("way_arrow"), lost: feature("hidden_foes"), isle: feature("adv_leviathan_island"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), secretButtons: feature("secret_buttons"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
@@ -1098,6 +1098,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
           if (e.kind !== "way-hum") sfx(e.kind === "shop-sold" ? "lucky" : e.kind === "way-seen" || e.kind === "shop-open" ? "surprise" : "tick");
           break;
         }
+        case "way-press": setTimeout(() => { if (!stopped && near && near.kind === "waystone") use(); }, 60); break; // (a tap on the way in itself: as its button)
+        case "way-arrow": speak(PUI.word(a, "find") || t("Find the Waystone"), 3200); sfx("surprise"); break; // (prototype way_arrow)
         case "letters": sfx("tick"); break;
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
         case "ring-near": if (cue) cue.near(e); break; // (a rolling ring is nearly there)

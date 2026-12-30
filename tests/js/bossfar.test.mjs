@@ -34,3 +34,9 @@ test("the same map every time; the creature stands on its start; nobody on top o
   }
   assert.ok(FARAWAY.least >= 2 * SCREEN);
 });
+test("nobody is shut in at the start: map 152 of Mistmere began in the middle of a black pond", () => {
+  for (const [id, s] of [["mistmere", 152], ["mistmere", 5], ["storm", 5], ["ember", 5]]) {
+    const a = area(id, s * 7919), { w, d } = walkOf(a), F = walks(a, Math.floor(a.place.h0 / T), W); assert.ok(d < Infinity && w, `${id} ${s}: a walk to the way in`);
+    assert.ok(F.field.reduce((n, v) => n + (v < Infinity ? 1 : 0), 0) > 400, `${id} ${s}: and round about`); assert.ok(a.things.some((t) => t.kind === "satchel" && F.far(Math.floor(t.x / T), Math.floor(t.y / T)) < Infinity), `${id} ${s}: and to a satchel`);
+  }
+});

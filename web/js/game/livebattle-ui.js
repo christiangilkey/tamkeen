@@ -71,6 +71,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { windowWatch } from "./safewindow.js";
+import { drawWay, markWay } from "./wayarrow-draw.js";
 import { mapTap, mapUnder } from "./bigmap.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight, cardsInFights } from "./battlecard.js";
@@ -1471,7 +1472,8 @@ export function runLiveBattle(setup, vocab) {
     }
     if (GW) warnOver(now); // (last in the world: no creature and no effect hides where an attack will land)
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
-    drawRivalPointer(now);
+    const red = drawRivalPointer(now);
+    if (v.adv && v.adv.sign) drawWay(ctx, want, v.adv.sign, v.me, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, { now, calm: calm(), box: miniBox(now), other: red }); // (prototype way_arrow)
   }
   function warnOver(now) {
     GW.over(now);
@@ -1509,6 +1511,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.restore();
     const el2 = !f.way && want(`icon/type_${f.type}.png`);
     if (el2) ctx.drawImage(el2, Math.round(ax - Math.cos(a) * 15 - 8), Math.round(ay - Math.sin(a) * 15 - 8), 16, 16);
+    return { x: ax, y: ay };
   }
 
   // ----- the minimap: the whole arena, a pixel or two per tile, both creatures and the camera's window -----
@@ -1579,7 +1582,7 @@ export function runLiveBattle(setup, vocab) {
       miniCtx.fillRect(Math.round(p.x * k) - 1, Math.round(p.y * k) - 1, 3, 3);
     }
     if (!ADV) dot(v.foe, "#ff5a5a");
-    if (ADVDRAW) for (const p of ADVDRAW.mapDots(v)) dot(p, p.c);
+    if (ADVDRAW) { const dots = ADVDRAW.mapDots(v); for (const p of dots) if (!p.sign) dot(p, p.c); for (const p of dots) if (p.sign) markWay(miniCtx, want, p.sign, k, performance.now(), calm()); }
     if (RAID) for (const a of v.allies || []) if (!a.out) dot(a, "#7dd3fc");
     dot(v.me, "#7fd3ff");
     miniCtx.setTransform(1, 0, 0, 1, 0, 0);
