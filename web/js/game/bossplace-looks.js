@@ -7,6 +7,7 @@
 //
 // No flash and nothing that blinks fast: the bolt that lights the lamp fades in and out, thin; smoke, fog and spray close and
 // open once. With less motion asked for the screen only fades (bossplace-draw.js).
+import { SOFT } from "./softground.js";
 import { coverOf, seaStands } from "./bossplace-tide-draw.js"; // (prototype tide_walk)
 import { calm } from "./daylight-ui.js";
 import { pieceOf } from "./newprops.js";
@@ -470,7 +471,9 @@ export function lookGround(g, p, now, want, me) {
   if (p.room && p.room.gate && (p.enter === "voice" || p.enter === "willow")) { const img = want("battle/terrain/prop_bramble_hedge.png"); p.room.gate.forEach((q, i) => { if (img && i % 2 === 0) g.drawImage(img, (i % 3) * 32, 0, 32, 16, R(q.x) - 16, R(q.y) - 8, 32, 16); }); }
   else if (p.room && p.room.courtDoor) { if (p.state !== "won" || p.climb) oldDoor(g, p.room.courtDoor.x, p.room.courtDoor.y, !!p.climb, want); }
   else if (p.room && p.room.gate) for (const [i, q] of p.room.gate.entries()) { const w = still() ? 0 : now / 900 + i * 2.1; if (i % 2 === 0) puff(g, q.x + Math.sin(w) * 4, q.y - 4 + Math.cos(w * 0.7) * 3, 13 + (i % 3) * 2, i % 3 ? SMOKE : SLATE, 0.8); }
-  if (p.enter === "ebb" && p.bare) { tide(g, p, now, want, p.eye || me); if (p.walk && !p.down) seaStands(g, p, now, want, p.eye || me); }
+  const soft = p.veil && SOFT.get(p.veil.map), m = soft && soft.sea && g.getTransform && g.getTransform(), edge = m && m.a ? soft.sea(g, p.veil, now, { x0: -m.e / m.a, y0: -m.f / m.d, x1: (g.canvas.width - m.e) / m.a, y1: (g.canvas.height - m.f) / m.d }) : null; // (prototype tide_walk: the sea's own water, seacover.js)
+  if (edge) { if (p.walk && !p.down && p.bare) seaStands(g, { ...p, walk: { ...p.walk, edge } }, now, want, p.eye || me); }
+  else if (p.enter === "ebb" && p.bare && !(p.veil && soft && soft.sea)) { tide(g, p, now, want, p.eye || me); if (p.walk && !p.down) seaStands(g, p, now, want, p.eye || me); }
   if (p.room && p.room.plinth && !feature("adv_boss_art")) { const img = want("boss/lamp_words/lamp_plinth.png"); if (img) g.drawImage(img, R(p.room.plinth.x) - 32, R(p.room.plinth.y) - 16); } // (his small lamp stands on it, with his drawn pictures)
   if (p.rise) rise(g, p.rise, now, want);
   if (p.lake && p.lake.big) drawVolcano(g, p.lake, now, want, still(), p.state === "enter" ? p.t : 0); else if (p.lake) crater(g, p.lake, now, want);

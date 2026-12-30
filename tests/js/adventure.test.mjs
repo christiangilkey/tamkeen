@@ -264,7 +264,7 @@ test("the foes' marks: an ink trail to a satchel, paper nests that shake down le
     for (let k = 0; k < 60; k++) AB.step(a, 1 / 60);
     const lost = (m.max - m.hp) / m.max;
     if (shield) assert.equal(m.hp, m.max, "nothing through the shield");
-    else assert.ok(lost > 0.03 && lost < 0.05, `knocked once, about 4% (MARKS.logHit): ${lost}`);
+    else assert.ok(lost > 0.02 && lost < 0.04, `knocked once, about 3% (MARKS.logHit, less by DANGER.all): ${lost}`);
   }
 });
 

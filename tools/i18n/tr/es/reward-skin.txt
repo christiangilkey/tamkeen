@@ -1,0 +1,6 @@
+11b51178	Nuevo aspecto: {0}
+54b96fa4	Quitárselo
+17ac9409	Tu criatura con su nuevo aspecto
+88174bb8	Cristal de la noche
+596f1df1	Toca para quitárselo
+eb1fe5e2	Toca para ponérselo

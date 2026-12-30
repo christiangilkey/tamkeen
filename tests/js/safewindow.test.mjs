@@ -217,3 +217,36 @@ test("a battle's own four answers, in the cards' place, are no window: their sec
   p.wrap.take(quiz); assert.deepEqual(p.run(500), { open: false, still: false });
   p.wrap.add(box({ cls: "rp-dock", h: 340 })); assert.equal(p.run(500).still, true, "cards left open still hold it");
 });
+
+// ---------- the words' windows: the shield is worn ----------
+test("under \"All cards done\" and \"Get new words\" the creature wears the shield, and two seconds after", () => {
+  // (the owner, 2026-12-30: "While you're in this screen for the Get New Words pop-up, you should have the shield on")
+  const s = SW.wordsShield();
+  assert.deepEqual(s.tick(0), { on: false, left: 0 });
+  assert.deepEqual(s.tick(1000, { up: true, busy: true }), { on: true, left: SW.SHIELD_S });
+  assert.equal(s.tick(60000, { busy: true }).on, true, "the attack's card came back: still on");
+  assert.equal(s.tick(61000).left, 2, "the two seconds start when nothing lies over the fight");
+  assert.deepEqual(s.tick(62500), { on: true, left: 0.5 });
+  assert.deepEqual(s.tick(63000), { on: false, left: 0 });
+  assert.equal(SW.SHIELD_S > SW.SETTLE_S, true, "it outlasts the moment the world stands still");
+});
+
+test("the shield keeps hits off for its seconds, is never shortened and leaves a Guard as it was", () => {
+  const b = LB.newLiveBattle({ mine: [mon(1)], theirs: [mon(2)], map: field(), rand: rng(3) }), f = LB.current(b, "me"), had = JSON.stringify(f.statuses || null);
+  f.grace = 0;
+  LB.input(b, { safe: 0.5 });
+  LB.input(b, { safe: 0.2 });
+  assert.equal(f.grace, 0.5);
+  for (let t = 0; t < 0.6; t += DT) LB.step(b, DT);
+  assert.equal(f.grace, 0, "it ends by itself");
+  assert.equal(JSON.stringify(f.statuses || null), had);
+  LB.input(b, {});
+  assert.equal(f.grace, 0);
+});
+
+test("the card's own buttons go while the words' window is up", () => {
+  assert.match(read("web/css/review.css"), /\.live-wrap\.words-up :is\(\.card-cancel, \.adv-leave\) \{ display: none; \}/);
+  assert.match(read("web/js/game/stonelook.js"), /contains\("words-up"\)\) \{ L\.undo = null; L\.gear = null; \}/, "and their stones aren't painted");
+  assert.match(read("web/css/stone.css"), /\.words-up [^\n]*\.rv-gear[^\n]*display: none/);
+  assert.match(read("web/js/game/livebattle-ui.js"), /classList\.toggle\("words-up", words\)/);
+});

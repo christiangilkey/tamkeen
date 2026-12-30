@@ -45,7 +45,7 @@ const SKIP = {
   "": ["rand", "ground", "areaApi", "crewApi", "roadsFn", "hasKey", "events", "fired", "base", "stats", "fallsAt", "glowAt", "foePool", "sealedRoad", "name", "h",
     "routes", "hop", "hopWait", "hopBar"], // (a tapped walk that jumps: the map's links, worked out again, and the walk itself, which leaving ends)
   trail: ["list"],
-  inst: ["rand", "hintRand", "ground", "ask", "sight", "ctl", "ai", "brain", "theirs", "fx", "quiz", "aiming", "aimS", "aimMoment", "aimCan"],
+  inst: ["rand", "hintRand", "ground", "ask", "sight", "ctl", "ai", "brain", "theirs", "fx", "quiz", "aiming", "aimS", "aimMoment", "aimCan", "harm"],
   "inst/mine/*": ["name", "look", "type", "species", "moves", "max", "atk", "def", "spd", "charging", "dash", "act", "air", "under", "thrown", "hold", "vx", "vy"],
   "foes/*": ["path", "row"],
 };

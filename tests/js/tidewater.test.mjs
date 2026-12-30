@@ -23,7 +23,7 @@ const oval = (cx, cy, r, keep = () => false) => { const out = new Set(); for (le
 let mid = null; for (let y = 10; y < map.rows - 10 && !mid; y++) for (let x = 14; x < map.cols - 14; x++) if ([-6, -3, 0, 3, 6].every((d) => /sand/.test(map.tiles[y * map.cols + x + d]) && /sand/.test(map.tiles[(y + (d >> 1)) * map.cols + x]))) { mid = [x, y]; break; }
 const view = { x0: mid[0] * T - 130, y0: mid[1] * T - 120, x1: mid[0] * T + 130, y1: mid[1] * T + 120 };
 function layer() {
-  const plan = SG.softPlan(map, BM, true), L = SW.waterLayer({ map, BM, want: () => null, tex: {}, canvas, layer() {}, plan: () => plan }); L.of(plan);
+  const plan = SG.softPlan(map, BM, true), L = SW.waterLayer({ map, BM, want: () => null, tex: {}, canvas, layer() {}, plan: () => plan, flows: false }); L.of(plan);
   const made = { n: 0 }, planOf = (tiles, under) => { made.n++; const p = SG.softPlan({ ...map, tiles, under }, BM, true); p.seed = plan.seed; return p; };
   return { L, plan, made, planOf };
 }

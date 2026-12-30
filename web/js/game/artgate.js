@@ -20,6 +20,7 @@ import { bossArtFiles, LAMP_FOR } from "./bossart.js";
 import { foeArtFiles } from "./advfoeart.js";
 import { raidArtFiles } from "./raidbossart.js";
 import { PIECE_FILES } from "./newprops.js";
+import { SHOT_FILES } from "./shotdraw.js";
 import { SHIELD_FILES } from "./magicshield.js";
 
 /** The second floors' four levels: shown with the second floors or with the level art, whichever comes first. */
@@ -118,6 +119,7 @@ wait({ "adventure/warn": "crystal_ground crystal_wave_a crystal_wave_b crystal_w
 wait(CIBOLA, ["adv_starts"]);
 wait(BOSSES, ["adv_boss_ideas"]);
 wait(HINT_ART, ["boss_hints"]);
+for (const f of SHOT_FILES) WAITS.set(f, ["shot_looks"]); // (PixelLab, 2026-12-30; shotdraw.js)
 /** The Geode warden's own pictures, all new (the owner, 2026-12-27; advboss-geode-look.js). */
 wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adventure/fx": "geode_crack geode_dark geode_slam_dust geode_sprout" }, ["adv_geode_look"]);
 /** The Geode warden's place, the lamp, the bell and the arch: their own pieces (PixelLab, 2026-12-28). */

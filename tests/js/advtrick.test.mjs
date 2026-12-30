@@ -38,12 +38,12 @@ test("every one of them: blows without its trick stop at the mark, say so and co
 });
 
 test("the Ifrit: any number of blows while he burns stop at the mark, and say so; one blow while he is out stuns him", () => {
-  const G = open("ifrit", 1, { finish: true }), { a, f } = G, got = []; let burns = 0;
-  play(G, 30, (t, ev) => { if (!f.adv || !f.adv.back || f.show.fire !== "burns") return; for (const v of readyVents(a, f.adv, f.x, f.y)) if (far(v, f) < 30) { f.x += (f.x < v.x ? -1 : 1) * 4; } burns++; const e = []; AB.hurtFoe(a, f, f.max * 0.4, e); got.push(...e); ev.push(...e); });
+  const G = open("ifrit", 1, { finish: true }), { a, f } = G, got = []; let burns = 0, seen = 0;
+  play(G, 30, (t, ev) => { if (G.H.view().point) seen++; if (!f.adv || !f.adv.back || f.show.fire !== "burns") return; for (const v of readyVents(a, f.adv, f.x, f.y)) if (far(v, f) < 30) { f.x += (f.x < v.x ? -1 : 1) * 4; } burns++; const e = []; AB.hurtFoe(a, f, f.max * 0.4, e); got.push(...e); ev.push(...e); });
   assert.ok(burns > 100); assert.equal(f.worn || null, null); assert.equal(f.hp, lineOf(f, rowOf(f)) + 1);
   assert.ok(shutNow(a, f, rowOf(f), G.me(), lineOf(f, rowOf(f)))); assert.ok(AB.view(a).adv.foes.find((q) => q.id === f.id).fin.shut || a.engaged !== f.id);
   assert.ok(got.some((e) => e.kind === "foe-weak" && !e.mark) && got.filter((e) => e.kind === "foe-weak" && e.mark).length > 50);
-  assert.ok(G.said.some((s) => s.key === "bounce")); assert.ok(G.H.view().point, "the arrow");
+  assert.ok(G.said.some((s) => s.key === "bounce")); assert.ok(seen * DT > 1.5 && seen * DT < 9, `the arrow, briefly: ${seen * DT}`);
   a.engaged = f.id; a.chosen = a.chosen || {}; assert.equal(a.inst.cardFor("tackle", true), "free", "a held attack that would bounce asks no flashcard");
   f.adv.mode = "out"; f.adv.at = a.inst.time; f.show.fire = "out"; assert.equal(a.inst.cardFor("tackle", true), "card");
   AB.hurtFoe(a, f, f.max * 0.05, []); assert.ok(f.worn, "stunned"); assert.equal(a.inst.cardFor("tackle", false), "finish");

@@ -1455,7 +1455,7 @@ body.rv-open { overflow: hidden; }
   .live-wrap.rp-on.rp-done.rp-done.rp-done > :is(.fish, .farmp) .rp-bar { display: none; }
 }
 .lb-paused > i { box-sizing: border-box; width: 14px; height: 16px; border: solid var(--papyrus-name); border-width: 0 5px; }
-.lb-arena:has(> .lb-paused) > .card-cancel { display: none; } /* (the card's own ways lead on) */
+.live-wrap.words-up :is(.card-cancel, .adv-leave) { display: none; } /* (the card's own buttons, wherever they lie: the window has its own way back) */
 
 /* ---------- an attack's card as a papyrus card (prototype "papyrus_cards"; the owner, 2026-12-28: "a papyrus card look
    (all the same functionalities remain)") ---------- */

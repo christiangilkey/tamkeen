@@ -1,0 +1,11 @@
+2447025c	La chaîne a sonné en plein dans ses oreilles. Ça lui a fait mal !
+b86bd5d9	La tête réveillée a mordu l'autre ! Maintenant c'est elle qui dort : frappe-la aussi.
+afa98ba5	Le poisson est passé de travers ! Ça lui fait mal, et son inondation rétrécit.
+1ed40744	Sa peau est brisée ! Frappe maintenant !
+9b1f1da7	Sa peau s'est refermée. Fais tomber une autre pierre !
+b07d9fc9	Il ne reste plus de pierre. Sors de sa ligne et frappe-le après chaque charge !
+f98b1dea	Tu as son chapeau ! Chaque chapeau pris lui fait très mal.
+c8f444cb	L'anneau t'a manqué, et son tonnerre lui revient dessus !
+87816e49	Sa peau arrête le coup
+d40e83bb	Une pierre dressée qu'il percute lui tombe sur le dos et brise sa peau.
+4b2e3100	Une pierre qu'il percute brise sa peau. Tant qu'il est à terre, chaque coup compte double.

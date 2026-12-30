@@ -173,6 +173,7 @@
 .live-wrap.stone.stone.stone .rv-docked .rv-top > .rv-undo:disabled { opacity: .5; }
 .live-wrap.stone.stone.stone .rv-docked .rv-top > :is(.rv-undo, .rv-gear) > * { display: none; }
 .live-wrap.stone.stone.stone .rv-docked .rv-top > :is(.rv-undo, .rv-gear)::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; translate: -50% -50%; }
+.live-wrap.stone.stone.stone.words-up .rv-docked .rv-top > :is(.rv-undo, .rv-gear):is(button, button:hover:not(:disabled)) { display: none; } /* (they stood out beside the words' window) */
 .live-wrap.stone.stone.stone .rv-docked .rv-top > .rv-streak { display: none !important; }
 .live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-stage { padding: 0 calc(var(--card-x) - var(--dock-x)); }
 .live-wrap.stone.stone.stone .rv-docked .rv-wrap { width: 100%; }

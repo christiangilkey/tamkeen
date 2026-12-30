@@ -12,6 +12,7 @@
 // Pure: no screen code (bosshints-ui.js), no clock of its own (the run's). The texts are English, for t().
 // The rows, one for each boss: bosshints-rows.js and bosshints-minis.js.
 import { nearStair } from "./advhillstairs.js";
+import { arrowTimes } from "./bosshints-arrow.js";
 import { PACE, asksOf } from "./advtrick.js";
 import { MINI_HINTS } from "./bosshints-minis.js";
 import { GUARDIAN_HINTS } from "./bosshints-rows.js";
@@ -61,11 +62,14 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
   const asks = asksOf(boss);
   const quiet = !!asks && (beaten || has("won") || has("found")); // (they know it already: only once they are stuck)
   const P = asks && !quiet ? { ...STUCK, ...PACE } : STUCK; // (whoever is new to it is told sooner: advtrick.js)
-  const s = { plain: [0, 0, 0], stuck: 0, step: [0, 0, 0], good: [0, 0, 0], part: 0, at: null, partAt: null, last: null, busy: 0, was: {}, hurtBy: {}, told: new Set(), use: [], usedAt: -1, time: a.inst.time };
+  const s = { plain: [0, 0, 0], stuck: 0, step: [0, 0, 0], good: [0, 0, 0], part: 0, at: null, partAt: null, last: null, busy: 0, was: {}, hurtBy: {}, told: new Set(), use: [], shown: [], usedAt: -1, time: a.inst.time };
   a.bossHints = level !== "off";
   beaten = beaten || has("won");
   /** How often it has beaten them, up to twice. */
   const tries = beaten ? 0 : has("lost2") ? 2 : has("lost") ? 1 : 0, rate = tries ? 2 : 1; // (then the meter goes twice as fast)
+  const arrow = arrowTimes({ known: beaten });
+  /** A card or the shield's card over the fight: nobody is looking at the ground. */
+  const covered = () => !!(a.seal || a.picking || a.inst.quiz || a.inst.aiming);
   const awake = () => a.ending ? null : a.foes.find((f) => (H.mini ? f.kind === boss && f.adv && f.adv.mode && f.adv.mode !== "rest" : f.guardian && f.adv) && !f.leave && f.show) || null; // (`adv`: its own memory, there from its own first step on; before that there is nothing to hint at)
   const me = () => a.inst.mine[a.inst.me];
   /** Is `id` this boss, or a part of it (the Nasnas's other half, the Si'lat's bush)? */
@@ -133,19 +137,23 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       if (!f || (a.place && a.place.state === "enter")) return; // (while he still comes in he has nothing to look at yet, and the picture failed)
       let q = 0;
       for (const e of [...(events || []), { kind: "" }]) q += H.after(f, e, s.was, a);
+      if (q > 0 || H.open(f, me(), a)) s.again = null; // (it has just worked: what to do isn't said once more)
+      if (q > 0) arrow.worked(); else if (q < 0) arrow.wrong();
       if (q > 0) { s.stuck = 0; s.good[s.part]++; if (known() && !s.told.has("found")) { s.told.add("found"); keep("found"); } }
       else if (q < 0) s.stuck += rate * STUCK.wrong;
     },
     /** Each step of the run: is there something to say, and what is to be lit? */
     tick() {
       const T = a.inst.time, h = Math.max(0, Math.min(0.2, T - s.time)); s.time = T;
-      const f = awake(); if (!f || a.over) { s.use = []; return null; }
+      const f = awake(); if (!f || a.over) { s.use = s.shown = []; return null; }
       if (s.at == null) s.at = s.partAt = T;
       const part = H.part ? H.part(f) : 0;
       if (part !== s.part) { s.part = part; s.stuck = 0; s.partAt = T; s.turned = true; }
       if (!f.worn && !a.seal && !a.inst.quiz && !(a.place && a.place.state === "enter")) s.stuck += known() ? 0 : rate * h * P.slow;
-      // (lit: only once a hint has been needed, and until it has been found out)
-      if (T - s.usedAt > 0.25) { s.usedAt = T; if (asks && (f.worn || H.open(f, me(), a))) s.shutAt = null; s.use = level !== "off" && (step() > 0 || (asks && (s.bounced || s.plain[s.part] > 0 || (!quiet && T - s.partAt >= PACE.first)))) && (!known() || (asks && s.shutAt != null && T - s.shutAt > 5)) && !f.worn && !f.hidden && me() ? H.use(a, f, me()) : []; }
+      // (what is lit and pointed at, and how long: bosshints-arrow.js)
+      if (T - s.usedAt > 0.25) { s.usedAt = T; if (asks && (f.worn || H.open(f, me(), a))) s.shutAt = null; s.use = level !== "off" && !f.worn && !f.hidden && me() ? H.use(a, f, me()) : []; }
+      const things = H.open(f, me(), a) ? [] : s.use.filter((u) => u.thing), was = arrow.see; arrow.step(h, things.some((u) => !u.still) || (things.length > 0 && was > 0), covered());
+      if (!arrow.see) s.shown = []; else if (!was || !(things[0] && things[0].thing === "dry sand")) s.shown = things; // (the nearest dry sand would go along with the player: it stays where it first pointed)
       if (asks && level !== "off") { // (open to attack: said at once, while it is still new)
         const is = !f.worn && (asks.deeds ? s.wasShut && asks.deeds(f) > (f.adv.deeds0 || 0) : H.open(f, me(), a)), was = s.isOpen; if (is && asks.deeds) s.shutAt = null; s.isOpen = is;
         if (is && !was && asks.now && (asks.soft || s.wasShut) && s.good[0] + s.good[1] + s.good[2] < 3 && !(T - (s.ownAt ?? -9) < 1.5)) { s.wasShut = false; s.busy = T + 1.6; say(tr(asks.now), "now"); return "now"; }
@@ -184,7 +192,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       s.heard = 0; s.busy = T + 5.2; return true;
     },
     /** For the picture: whether it is open to attack now (the same sign for every boss), and what to light. */
-    view() { const f = awake(); return { open: f && !f.hidden && !f.worn && !(a.place && a.place.state === "enter") && level !== "off" && me() && H.open(f, me(), a) ? f.id : null, use: s.use, point: asks && s.use.length && !s.use[0].still ? s.use[0] : null }; },
+    view() { const f = awake(); return { open: f && !f.hidden && !f.worn && !(a.place && a.place.state === "enter") && level !== "off" && me() && H.open(f, me(), a) ? f.id : null, use: s.shown, see: arrow.see, point: asks && s.shown.length && !s.shown[0].still ? { ...s.shown[0], ...(s.shown[0].at || {}) } : null }; },
     /** After a defeat by it: {move: what hurt most, text} or null. */
     lost() {
       const f = awake(); if (!f || level === "off") return null;

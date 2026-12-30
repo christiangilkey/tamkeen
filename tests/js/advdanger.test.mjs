@@ -7,6 +7,7 @@ import { wantOf } from "../../web/js/game/advnear.js";
 import { readFileSync } from "node:fs";
 import { whoHurt, worstOf } from "../../web/js/game/whohurt.js";
 import * as AB from "../../web/js/game/advbattle.js";
+import * as LB from "../../web/js/game/livebattle.js";
 import { HIT_UP } from "../../web/js/game/crowdbattle.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
@@ -44,8 +45,19 @@ test("a bigger team is hit harder, since it stands up again", () => {
 });
 
 test("no blow takes more than its share of the health, so none ends a creature from full", () => {
-  for (const n of [1, 3]) for (const cleared of [0, 3]) assert.ok(blow({ cleared, n, atk: 9000 }) <= AB.DANGER.most + 0.01, `${n} creatures, ${cleared} areas done`);
+  for (const n of [1, 3]) for (const cleared of [0, 3]) assert.ok(blow({ cleared, n, atk: 9000 }) <= AB.DANGER.most * AB.DANGER.all + 0.01, `${n} creatures, ${cleared} areas done`);
   assert.ok(AB.DANGER.most <= 0.4);
+});
+
+test("everything that hurts the player's creature takes a quarter less than it did, by one number; its own blows, healing and shields don't ask it", () => {
+  // (Chris, 2026-12-30: "I think now the game's a little bit too hard. ... It should be like 25% less damage")
+  assert.equal(AB.DANGER.all, 0.75);
+  const at = (all, f) => { const was = AB.DANGER.all; AB.DANGER.all = all; try { return f(); } finally { AB.DANGER.all = was; } };
+  for (const o of [{ cleared: 0, atk: 60 }, { cleared: 4, atk: 60 }, { cleared: 2, n: 3, atk: 40 }, { cleared: 3, atk: 9000 }]) near(at(0.75, () => blow(o)) / at(1, () => blow(o)), 0.75, JSON.stringify(o));
+  const straight = (harm, opts) => { const b = LB.newLiveBattle({ mine: fighters(null, wildTeam(rng(4), 1)), theirs: fighters(null, wildTeam(rng(5), 1)), rand: rng(6) }); if (harm) b.harm = harm; const f = LB.current(b, opts.side), hp = f.hp; LB.hurtFrom(b, opts.side, 40, opts); return hp - f.hp; };
+  assert.deepEqual([straight(0.5, { side: "me" }), straight(0.5, { side: "me", whole: true }), straight(0.5, { side: "foe" }), straight(null, { side: "me" })], [20, 40, 40, 40], "pits, steam and logs; counted already; a foe; every other battle");
+  const src = readFileSync(new URL("../../web/js/game/livebattle.js", import.meta.url), "utf8");
+  assert.equal(src.split("harmOf(b, ").length - 1, 4, "a blow from outside, the spikes, an axe, the burning ground");
 });
 
 test("a guardian hits a creature that is all alone half as hard again at most; teams and ordinary foes as before", () => {

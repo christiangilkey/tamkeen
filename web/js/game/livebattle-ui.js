@@ -37,8 +37,9 @@ import { drawPiece, groundDecals, lampPiece, pieceFiles, pieceOf, propsDrawer } 
 import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
 import { cliffFiles } from "./advheight.js";
+import { isGlass } from "./glass.js";
 import { waitedOut, RAIN_DROPS, RAIN_HAZE, WARN_EDGE, clearRain, nightGlow, rainLight, shownLight } from "./clearview.js";
-import { FRAME, HOLD_MS, animAt, artReady, artStats, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, releaseArt, sceneGate, strideWatch } from "./render.js";
+import { FRAME, HOLD_MS, animAt, artReady, artStats, composeCreature, dashOf, drawLiving, drawingOf, flareGlass, FORGET_MS, icon, iconEl, loadImage, releaseArt, sceneGate, strideWatch } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
 import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
@@ -70,7 +71,7 @@ import { cardSayer, stopDevice } from "../voiceplay.js";
 import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.js";
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
-import { windowWatch } from "./safewindow.js";
+import { windowWatch, wordsShield } from "./safewindow.js";
 import { drawWay, markWay } from "./wayarrow-draw.js";
 import { mapTap, mapUnder } from "./bigmap.js";
 import { freshPress } from "./freshpress.js";
@@ -83,8 +84,9 @@ import { cardMarks, sayOnce } from "./cardmarks.js";
 import { WAYSTONE_CARDS } from "./adventure.js";
 import { coinsSay } from "./clearscreen.js";
 import { FIN, breakBlows } from "./advcombat.js";
-import { hintArrow } from "./bosshints-draw.js";
+import { CHEVRON, bob, chevrons, clearOf, hintArrow, warnSign } from "./bosshints-draw.js";
 import * as trick from "./bosstrick-ui.js";
+import { brokenOpen, glance, trickHit } from "./trickhit-ui.js";
 import { STUN } from "./advstun.js";
 import { borderOf, headOf, helpLines, newLines } from "./cardwords.js";
 import { cardsFor } from "./cardrules.js";
@@ -462,7 +464,7 @@ export function runLiveBattle(setup, vocab) {
   want("fx/shadow_m.png");
   want("ui/digits.png");
   const NEWPROPS = feature("adv_new_props") && (ADV || feature("new_ground")) ? propsDrawer({ map, want, calm }) : null; // (newprops.js: the same props in new pictures; with new_ground in every fight, not only in Adventure)
-  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want: (f) => (NEWPROPS && NEWPROPS.swap(f)) || want(f), bossFrame, twin }) : null; // (Adventure's own pictures)
+  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want: (f) => (NEWPROPS && NEWPROPS.swap(f)) || want(f), bossFrame, twin, groundAt: (x, y) => (map.advTiles || map.tiles)[Math.floor(y / TILE) * map.cols + Math.floor(x / TILE)] }) : null; // (Adventure's own pictures)
   const LOOK = ADV && NET.look ? NET.look() : null; // (prototype adv_light: the area's own look decides its light and weather, advlight.js; null: as before)
   const warmGlow = () => warmAt(LOOK ? LOOK.glow : map && map.glow); // (the look's own share of the glow, else the map's, else all of it)
   const AIR = ADV ? airDrawer({ ctx, want, map, look: LOOK }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
@@ -632,6 +634,8 @@ export function runLiveBattle(setup, vocab) {
   // ----- creatures: each pose composed once, then kept -----
   const frames = new Map();
   const poseKey = (side, i, pose) => `${side}|${i}|${pose.anim}|${pose.frame}|${pose.act || ""}|${pose.t || 0}|${pose.eyes}${pose.hit ? `|${pose.hit}` : ""}`;
+  /** The player's own creature lights up once as it wins, if it wears the skin for beating the final boss (glass.js). */
+  const winFlare = () => { const f = team("me")[v.index.me]; if (f) flareGlass(f.look); };
   function creatureFrame(side, f, i, pose) {
     const key = poseKey(side, i, pose);
     if (!frames.has(key)) { frames.set(key, null); composeCreature(f.look, pose).then((c) => frames.set(key, c)); }
@@ -1331,12 +1335,13 @@ export function runLiveBattle(setup, vocab) {
   const DOMES = feature("magic_shield") ? magicShields({ want, calm }) : null;
   const domeSize = sizesOf(drawingOf);
   const guards = (c) => !!c.statuses && c.statuses.some((s) => s.id === "guard");
-  let domesAsked = "";
+  const NOT_WORN = { on: false, left: 0 };
+  let domesAsked = "", worn = NOT_WORN; // (worn: the words' windows' shield, readWindows)
   function domes(now, put) {
     const adv = v.adv, tell = (who, c, look, on, hit = false, right = false) => { const type = c.type || (look && look.type); DOMES.tell(who, { on, element: type, size: on ? domeSize(look) : "", hit, right }, now); if (DOMES.shows(who, now)) { put(c.y - 0.01, 17, { who, c }); put(c.y + 0.01, 18, { who, c }); } };
     const cardOpen = !RAID && !b.cardLive && !!(v.quiz && v.quiz.card && v.quiz.side === "me"); // (alone, the world stands still round an open card: nothing can hit it)
     const mine = team("me"), f = mine[v.index.me], key = mine.map((q) => q.type).join(); if (domesAsked !== key) { domesAsked = key; for (const q of mine) DOMES.ahead(q.type, domeSize(q.look)); }
-    if (f) tell("me", v.me, f.look, !v.me.fainted && (v.focus > 0 || cardOpen || guards(v.me) || !!(adv && (adv.shield || adv.focus > 0 || adv.shell))), !!(adv && adv.ripple), !!(adv && adv.ripple && adv.ripple.right));
+    if (f) tell("me", v.me, f.look, !v.me.fainted && (v.focus > 0 || cardOpen || worn.on || guards(v.me) || !!(adv && (adv.shield || adv.focus > 0 || adv.shell))), !!(adv && adv.ripple), !!(adv && adv.ripple && adv.ripple.right));
     const foe = !RAID && !ADV && team("foe")[v.index.foe]; if (foe) tell("foe", v.foe, foe.look, !v.foe.fainted && guards(v.foe));
     if (RAID) for (const a of v.allies || []) if (!a.out) tell(`ally:${a.id}`, a, a.look, !a.fainted && a.focus > 0);
   }
@@ -1469,15 +1474,18 @@ export function runLiveBattle(setup, vocab) {
       const label = pixelNumber(n.text, n.color);
       const dark = label && pixelNumber(n.text, "#1b1420");
       const lx = Math.round(n.x - (label ? label.width / 2 : 0)), ly = Math.round(n.y - n.t * 24 - 9);
-      if (label && dark) { ctx.drawImage(dark, lx + 1, ly + 1); ctx.drawImage(label, lx, ly); }
+      if (label && dark && n.big) { const w = label.width * 2, X = Math.round(n.x - label.width); for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1], [2, 2]]) ctx.drawImage(dark, X + i, ly - 10 + j, w, 20); ctx.drawImage(label, X, ly - 10, w, 20); } // (what a boss's own trick did to it: twice the size)
+      else if (label && dark) { ctx.drawImage(dark, lx + 1, ly + 1); ctx.drawImage(label, lx, ly); }
       else { ctx.font = "bold 10px monospace"; ctx.textAlign = "center"; ctx.fillStyle = n.color; ctx.fillText(n.text, n.x, ly + 9); }
       ctx.globalAlpha = 1;
     }
+    const signNow = warnSign(v.zones, v.me, (x, y) => x > drawn.x + 8 && x < drawn.x + viewport.w - 8 && y > drawn.y + 8 && y < drawn.y + viewport.h);
     if (GW) warnOver(now); // (last in the world: no creature and no effect hides where an attack will land)
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
     const led = !!(v.adv && v.adv.sign && v.adv.sign.on && drawWay(ctx, want, v.adv.sign, v.me, { x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h }, wayOpts(now))); // (prototype way_arrow; Chris, 2026-12-30: one arrow at a time, so an enemy's waits meanwhile)
     const red = led ? null : drawRivalPointer(now);
-    if (v.adv && v.adv.hint && v.adv.hint.point) hintArrow(ctx, v.adv.hint, drawn, viewport, want, now); // (a boss that needs its trick: advtrick.js)
+    if (signNow) { const q = clearOf(signNow, v.me); chevrons(ctx, q.x - drawn.x, q.y - drawn.y - bob(now), CHEVRON.warn); } // (something comes down from above there; a jump does not dodge it)
+    if (v.adv && v.adv.hint && v.adv.hint.point) hintArrow(ctx, v.adv.hint, drawn, viewport, now, v.me, !!signNow); // (a boss that needs its trick: advtrick.js)
   }
   function warnOver(now) {
     GW.over(now);
@@ -1540,7 +1548,7 @@ export function runLiveBattle(setup, vocab) {
     boxNow = c && c.width ? { x: (m.left - c.left) / c.width, y: (m.top - c.top) / c.height, w: m.width / c.width, h: m.height / c.height } : null;
     return boxNow;
   };
-  let signNow = null; // (the mark of the way to the boss, wayarrow-draw.js)
+  let mapSign = null; // (the mark of the way to the boss, wayarrow-draw.js)
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
   /** Something under the small map that the player must see or press: their creature, or a thing to use (bigmap.js). */
   let mapGives = false;
@@ -1588,14 +1596,14 @@ export function runLiveBattle(setup, vocab) {
       miniCtx.fillRect(Math.round(p.x * k) - 1, Math.round(p.y * k) - 1, 3, 3);
     }
     if (!ADV) dot(v.foe, "#ff5a5a");
-    if (ADVDRAW) { const dots = ADVDRAW.mapDots(v); signNow = null; for (const p of dots) if (p.sign) signNow = p.sign; else dot(p, p.c); }
+    if (ADVDRAW) { const dots = ADVDRAW.mapDots(v); mapSign = null; for (const p of dots) if (p.sign) mapSign = p.sign; else dot(p, p.c); }
     if (RAID) for (const a of v.allies || []) if (!a.out) dot(a, "#7dd3fc");
     dot(v.me, "#7fd3ff");
     miniCtx.setTransform(1, 0, 0, 1, 0, 0);
-    if (!signNow) return; // (last, over all else; the big map has a mark and a name of its own: bigMark)
+    if (!mapSign) return; // (last, over all else; the big map has a mark and a name of its own: bigMark)
     const opts = { w: mini.width, h: mini.height, y0: floorNow ? floorNow.y0 * MINI : 0, now: performance.now(), calm: calm() };
-    if (bigMap && bigMap.isOpen()) bigMap.paint(mini, (g, px) => markWay(g, want, signNow, k, { ...opts, size: Math.max(1, Math.round(1.2 / px)) }), signNow.boss ? t(signNow.name || "") : t("The way on"));
-    markWay(miniCtx, want, signNow, k, { ...opts, size: Math.max(1, Math.round(mini.width / (parseFloat(mini.style.width) || mini.width))) }); // (the small one is shown at half its size)
+    if (bigMap && bigMap.isOpen()) bigMap.paint(mini, (g, px) => markWay(g, want, mapSign, k, { ...opts, size: Math.max(1, Math.round(1.2 / px)) }), mapSign.boss ? t(mapSign.name || "") : t("The way on"));
+    markWay(miniCtx, want, mapSign, k, { ...opts, size: Math.max(1, Math.round(mini.width / (parseFloat(mini.style.width) || mini.width))) }); // (the small one is shown at half its size)
   }
 
   /** While the fog is up (a raid's "stand on the meaning"), the window holds still on my four patches, with all of them
@@ -2397,12 +2405,7 @@ export function runLiveBattle(setup, vocab) {
   function zoneSigns(z, now, a) {
     if (!z.heal && z.high === false) { // (Adventure's jump, advfoemoves.js attackHigh: a LOW attack wears a dashed edge in the jump button's blue: it can be jumped)
       ctx.setLineDash([5, 4]); ctx.lineDashOffset = -Math.floor(now / 90); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(143, 211, 255, ${Math.min(1, a * 2.2)})`; ctx.stroke(); ctx.setLineDash([]);
-    } else if (!z.heal && z.high === true && (z.kind === "circle" || z.kind === "cone" || z.kind === "line")) { // (a HIGH one: white arrowheads coming down on it; a jump does not dodge it)
-      const hx = z.kind === "circle" ? z.x : z.x + (z.dx || 0) * (z.kind === "cone" ? z.r : z.len) * 0.55, hy = z.kind === "circle" ? z.y - z.r + 4 : z.y + (z.dy || 0) * (z.kind === "cone" ? z.r : z.len) * 0.55; // (a circle's: on its upper rim, clear of whoever stands in it)
-      const drop = (Math.floor(now / 110) % 4) * 2;
-      ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, a * 2)})`;
-      for (let k = 0; k < 2; k++) { const y = Math.round(hy - 12 + k * 7 + drop); ctx.beginPath(); ctx.moveTo(Math.round(hx) - 5, y - 3); ctx.lineTo(Math.round(hx), y + 2); ctx.lineTo(Math.round(hx) + 5, y - 3); ctx.stroke(); }
-    }
+    } // (a HIGH one: one white double chevron over it, bosshints-draw.js warnSign)
     if (z.kind === "ring") { // the way through it: arrowheads going out, so it reads as the way out (ringshape.js)
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       for (const [w, col] of [[4, "rgba(46, 34, 47, 0.7)"], [2, "rgba(255, 255, 255, 0.95)"]]) {
@@ -2543,7 +2546,7 @@ export function runLiveBattle(setup, vocab) {
     } else if (c.thrown) { lift = Math.sin(c.thrown.t * Math.PI) * 26; spin = c.thrown.t * Math.PI * 2 * (c.face < 0 ? -1 : 1); }
     if (body && img) for (const g of body.ghosts) stamp(img, f.look, g, now);
     ctx.save();
-    if (c.grace) ctx.globalAlpha = Math.floor(now / 90) % 2 ? 0.45 : 1; // just stepped in: it can't be hit yet
+    if (c.grace && !(worn.on && c === v.me)) ctx.globalAlpha = Math.floor(now / 90) % 2 ? 0.45 : 1; // just stepped in: it can't be hit yet
     ctx.translate(Math.round(c.x + (body ? body.wx : 0)), Math.round(c.y + (body ? body.wy : 0)));
     const k = BODY();
     if (k !== 1) ctx.scale(k, k); // (smaller creatures: its shadow, body and lift with it)
@@ -2564,9 +2567,9 @@ export function runLiveBattle(setup, vocab) {
       if (body.turn) { ctx.translate(0, -BODY_UP); ctx.rotate(body.turn); ctx.translate(0, BODY_UP); }
       if (body.flip !== 1 || body.sx !== 1 || body.sy !== 1) ctx.scale(body.flip * body.sx, body.sy);
     }
-    const lined = !!(img && side === "me" && NET && NET.rim && !(body && body.hide)); // (one line round it, never two)
-    if (lined) NET.rim(ctx, img, FRAME); // (Adventure's dark levels, prototype adv_floors: a pale line round it; advfloorlight.js)
-    if (img && !(body && body.hide)) drawLiving(ctx, img, f.look, now, !lined && rimAt(side, c.x, c.y, now)); // (as drawImage(img, -FRAME / 2, -FRAME), with a colouring's particles)
+    const lined = !!(img && side === "me" && NET && NET.rim && !(body && body.hide)), glassy = lined && isGlass(img); // (that skin: no line, its own rim a step brighter) // (one line round it, never two)
+    if (lined && !glassy) NET.rim(ctx, img, FRAME); // (Adventure's dark levels, prototype adv_floors: a pale line round it; advfloorlight.js)
+    if (img && !(body && body.hide)) drawLiving(ctx, img, f.look, now, glassy || (!lined && rimAt(side, c.x, c.y, now))); // (as drawImage(img, -FRAME / 2, -FRAME), with a colouring's particles)
     ctx.restore();
     const orbing = c.charging && c.charging.form === "orb" && fx("orb", moveById(c.charging.move).own ? c.type : moveById(c.charging.move).element || c.type);
     const heldK = HOLDING && !c.charging ? heldShare(side) : 0; // (a move held for its heavy version: it gathers power as it charges)
@@ -3443,6 +3446,7 @@ export function runLiveBattle(setup, vocab) {
   function show(events) {
     for (const ev of events || []) {
       const x = ev.x ?? 0, y = ev.y ?? 0;
+      if (ev.kind === "foe-down" && ev.guardian) winFlare(); // (Adventure: a boss is down)
       if (MD) MD.on(ev);
       DRAWN.on(ev);
       switch (ev.kind) {
@@ -3478,7 +3482,7 @@ export function runLiveBattle(setup, vocab) {
           else if (ev.guarded) play("guard", null, x, y - BODY_UP, { range: [4, 5] }); // the bubble breaks
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
           if (ev.mult > 1) float(t("Strong hit!"), x, y - 58, "strong");
-          else if (ev.mult < 1) float(t("Weak hit"), x, y - 58, "weak");
+          else if (ev.mult < 1 && !(ADV && ev.target === "foe" && brokenOpen(v))) float(t("Weak hit"), x, y - 58, "weak");
           if (WORDS && MAGIC && ev.strong && ev.target === "foe") { const e = ev.element || "plain"; play("burst", e, x, y); ring(e, x, y, 46, 0.4); shake = Math.max(shake, 0.2); if (!calm()) { holdS = Math.max(holdS, 0.07); for (let j = 0; j < 4; j++) play("dust", null, x + Math.cos((j * Math.PI) / 2) * 18, y + Math.sin((j * Math.PI) / 2) * 9); } } // (a strong one, paid with a flashcard, looks it)
           if (ev.target === "me") shake = 0.18;
           else if (!ADV) shake = 0.1; // (Adventure: a hit of mine every second or so, at foe after foe, kept the whole screen trembling)
@@ -3507,6 +3511,8 @@ export function runLiveBattle(setup, vocab) {
         }
         case "foe-weak": trick.bounce(ev, { x, y, float, play, sfx, shake: (k) => { if (!calm()) shake = Math.max(shake, k); } }); break; // (a boss struck without its trick: bosstrick-ui.js)
         case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) shake = Math.max(shake, 0.25); break; } // (it shakes itself and roars)
+        case "trick-hit": trickHit(ev, { el, x, y, numbers, play, sfx, calm: calm(), hold: (s, k) => { holdS = Math.max(holdS, s); shake = Math.max(shake, k); } }); break;
+        case "glance": glance(ev, { x, y, numbers, play, sfx, float }); break;
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
         case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the wall breaks open over the staircase)
         case "place-cool": shake = Math.max(shake, 0.6); break; // (prototype lava_stairs)
@@ -3614,7 +3620,7 @@ export function runLiveBattle(setup, vocab) {
           sfx(`break_${fam}`);
           break;
         }
-        case "faint": play("faint", null, x, y); banner(t("{0} is out!", whose(ev.side))); sfx("surprise"); break;
+        case "faint": if (ev.side === "foe") winFlare(); play("faint", null, x, y); banner(t("{0} is out!", whose(ev.side))); sfx("surprise"); break;
         case "swap": {
           const f = team(ev.side)[ev.index];
           warmUp(ev.side, ev.index);
@@ -4068,7 +4074,7 @@ export function runLiveBattle(setup, vocab) {
   let pausedBy = 0; // how many things hold the battle still (the pause box, the leave box)
   const ALONE = HOLDS || !!NET.practice; // (nobody else is in it: a window stands the world still)
   // (any window over the fight, and the moment after it: safewindow.js, one rule for all of them; asked once a frame)
-  const windows = windowWatch(el);
+  const windows = windowWatch(el), wordShield = wordsShield();
   let windowUp = false, still = false, covered = false, waited = false, sign = null;
   function readWindows(now) {
     const w = windows.read(now, { cardOpen: !!(b.quiz && b.quiz.card), sealed: !!(NET && NET.sealed && NET.sealed()), over: b.over });
@@ -4088,6 +4094,11 @@ export function runLiveBattle(setup, vocab) {
       }
     }
     still = ALONE && w.still;
+    // (the words' windows: the shield on the creature, and a moment after them; the card's own buttons go, the window has its way back)
+    const words = !b.over && !!(document.querySelector(".cw-back") || el.querySelector(".rp-dock .rv-panel:not([hidden]) > .rv-finish"));
+    if (words !== el.classList.contains("words-up")) el.classList.toggle("words-up", words);
+    worn = HOLDS && !b.over ? wordShield.tick(now, { up: words, busy: paused() || !!(b.quiz && b.quiz.card) || !!el.querySelector(":scope > .rp-dock:not(.lb-quiz)") }) : NOT_WORN;
+    if (worn.on && !paused()) E.input(b, { safe: worn.left });
     if (!ALONE && RAID && covered !== w.open) { covered = w.open; E.input(b, { cover: covered }); }
   }
   const paused = () => pausedBy > 0 || still;
@@ -4266,6 +4277,7 @@ export function runLiveBattle(setup, vocab) {
       social.reportBattle(setup.rival.id, result.won, { rating: game.rating, ...(setup.folder ? { folder: setup.folder } : {}) }).catch((e) => toast(t("Couldn't tell {0}: {1}", setup.rival.name, e.message), { error: true }));
     }
     import("./friends-game.js").then((m) => m.publishNow(true));
+    if (result.won) winFlare();
     sfx(result.won ? "jackpot" : "surprise");
     if (!paid) for (const id of pay.badges) badgeToast(id);
     // (Adventure: walked through a door in the world, no end card: on at once, the next area's words first; the owner's
