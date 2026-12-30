@@ -12,6 +12,7 @@
 // To release: set the switch `released: true`; later take its names out here and add them to that list.
 import { roomArtFiles } from "./collectorart.js";
 import { stripFiles } from "./bossstrips.js";
+import { BITS } from "./advstorm-draw.js";
 import { ENDING_ART } from "./advending-draw.js";
 import { miniArtFiles } from "./advmini-art.js";
 import { feature } from "../prototype.js";
@@ -158,7 +159,7 @@ wait({ "battle/props": "boulder boulder_b boulder_c boulder_mossy bush bush_b bu
 wait({ "battle/props": "bush_flower tree_birch" }, ["adv_new_props", "fish_new_look"]); // (these two stand at Lantern bay as well: pondwater.js)
 for (const f of bossArtFiles()) WAITS.set(f, ["adv_boss_art"]); // (bosses built from parts: bossart.js)
 for (const f of ["marid", "ifrit", "silat"].flatMap((id) => bossArtFiles(id))) WAITS.set(f, ["adv_boss_art", "raid_boss_art"]); // (raid bosses as well: raidstrips-draw.js)
-for (const f of stripFiles("collector_storm")) WAITS.set(f, ["collector_forms"]); // (the Word Collector's final form: bossstrips.js)
+for (const f of [...stripFiles("collector_storm"), ...Object.values(BITS).map((b) => b.file)]) WAITS.set(f, ["collector_forms"]); // (the Word Collector's final form: bossstrips.js)
 for (const f of ENDING_ART) WAITS.set(f, ["last_ending"]); // (the run's ending: advending-draw.js)
 for (const f of roomArtFiles()) WAITS.set(f, ["adv_collector_room"]); // (the Word Collector's jar, quill and ink: collectorart.js)
 for (const f of miniArtFiles()) WAITS.set(f, ["adv_mini_art"]); // (the mini bosses' drawn pictures: advmini-art.js)

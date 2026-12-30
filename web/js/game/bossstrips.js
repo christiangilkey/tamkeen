@@ -24,7 +24,7 @@ export const STRIPS = {
 export function stormPose({ left = null, past = null, since = 0, hit = null, now = 0, opens = null }, calm = false) {
   const B = "collector_storm";
   if (opens != null && opens < lasts(B, "change")) return { strip: "change", i: calm ? 7 : cellAt(B, "change", opens) };
-  if (left != null) return { strip: "attack", i: calm ? 3 : since < 130 ? 0 : since < 260 ? 1 : since < 420 ? 2 : 3 };
+  if (left != null) return { strip: "attack", i: calm ? 3 : since < 130 ? 0 : since < 260 ? 1 : 2 + (Math.floor((since - 260) / 170) % 2) }; // (held, it goes on moving)
   if (past != null && past < 480) return { strip: "attack", i: 4 + Math.floor(past / 120) };
   if (hit != null && !calm && hit < lasts(B, "hit")) return { strip: "hit", i: cellAt(B, "hit", hit) };
   return { strip: "idle", i: cellAt(B, "idle", now, calm) };

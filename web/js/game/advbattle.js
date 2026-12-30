@@ -1755,10 +1755,10 @@ function beaten(a, f, events) {
 function hallJars(a, f) {
   return (a.map.props || []).filter((p) => /^(study_shelf|word_jar|jar_shelf)$/.test(p.id)).map((p) => ({ x: (p.x + (p.w || 1) / 2) * 16, y: (p.y + 1) * 16 })).filter((p) => Math.abs(p.x - f.x) < 280 && Math.abs(p.y - f.y) < 200).sort((p, q) => dist(p, f) - dist(q, f)).slice(0, 9);
 }
-/** (prototype last_ending) It is over, or skipped: the way on, or the area's end, as ever. */
+/** (prototype last_ending) It is over, or skipped: the area ends, and with it the run (no road goes on from the Archive: advareas.js doorsFor). */
 function endingOver(a, events) {
   const f = a.foes.find((o) => o.id === a.ending.foe) || { x: a.ending.x, y: a.ending.y }; a.ending = null; a.endingSeen = true; f.leave = LEAVE_S * 0.99;
-  if (!roadsRise(a, f, events)) end(a, true, events);
+  end(a, true, events);
 }
 /** (prototype last_ending) A tap, or (`all`) a held press: on to its next part, or to its end. */
 export function endingOn(a, all = false) { if (a.home && !a.over) { if (all || HM.homeNext(a, a.fired)) end(a, true, a.fired); return; } if (!a.ending || a.over) return; if (all || EN.next(a, a.fired)) endingOver(a, a.fired); }

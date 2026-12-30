@@ -83,5 +83,21 @@ test("the way home: the areas where a boss fell and the longest was spent, each 
 test("the final form's strips are in, and each moment has its picture", async () => {
   const { STRIPS, stormPose } = await import("../../web/js/game/bossstrips.js"), fs = await import("node:fs"), S = STRIPS.collector_storm;
   for (const [n, [k]] of Object.entries(S.s)) { const b = fs.readFileSync(new URL(`../../web/game-art/${S.dir}${n}.png`, import.meta.url)); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [k * S.w, S.h], n); }
-  assert.deepEqual(stormPose({ left: 900, since: 700 }), { strip: "attack", i: 3 }); assert.deepEqual(stormPose({ past: 0 }), { strip: "attack", i: 4 }); assert.equal(stormPose({ past: 900, now: 330 }).strip, "idle"); assert.equal(stormPose({ opens: 0 }).i, 0); assert.equal(stormPose({ opens: 0 }, true).i, 7);
+  assert.deepEqual(stormPose({ left: 900, since: 700 }), { strip: "attack", i: 2 }); assert.notEqual(stormPose({ left: 900, since: 500 }).i, stormPose({ left: 700, since: 700 }).i, "never frozen"); assert.deepEqual(stormPose({ past: 0 }), { strip: "attack", i: 4 }); assert.equal(stormPose({ past: 900, now: 330 }).strip, "idle"); assert.equal(stormPose({ opens: 0 }).i, 0); assert.equal(stormPose({ opens: 0 }, true).i, 7);
+});
+
+test("no road, sealed ones included, goes on from the Archive: the ending is always the run's end", async () => {
+  const AR = await import("../../web/js/game/advareas.js"); let k = 0; const rand = () => (k = (k + 0.37) % 1);
+  for (let i = 0; i < 300; i++) for (const loop of [0, 2]) { const d = AR.doorsFor({ ...A.newRun({ first: "archive" }), tier: 5, loop, cleared: 4, portal: i % 2 ? "market" : null }, rand, {}); assert.deepEqual([d.doors.length, d.sealed], [0, null]); }
+});
+
+test("what whirls round him: one clock no move sets back, taking part, fewer on a slow phone, still with reduced motion", async () => {
+  const W = await import("../../web/js/game/advstorm-draw.js"), st = W.begin(), run = (is, ms, each = 16) => { for (let t = 0; t < ms; t += each) { const was = st.turn; W.step(st, { is }, (st.last ?? 0) + each); assert.ok(st.turn >= was); } };
+  assert.ok(W.MANY >= 14 && W.MANY <= 20); run("swirl", 1000); const wide = () => Math.max(...W.PIECES.map((p) => Math.abs(W.placeOf(p, st, { is: "swirl" }).x)));
+  const far = wide(), spin = st.spin; run("rush", 900); assert.ok(st.spin > spin * 1.8); run("flung", 260); assert.ok(st.wide > 1.4 && wide() > far); run("swirl", 2500); assert.ok(st.wide < 1.05, "drawn back");
+  const p = W.PIECES[0], a = W.placeOf(p, st, { is: "swirl" }); run("rush", 16); const b = W.placeOf(p, st, { is: "rush" }); assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 8, "no jump");
+  run("over", 4000); for (const q of W.PIECES) { const l = W.placeOf(q, st, { is: "over" }); assert.ok(l.lies && Math.abs(l.x) >= 20 && Math.abs(l.y) < 12, `${q.i} ${l.x} ${l.y}`); }
+  assert.equal(st.few, false); run("swirl", 5000, 45); assert.equal(st.few, true);
+  const s2 = W.begin(); W.step(s2, { is: "rush" }, 1, true); W.step(s2, { is: "rush" }, 900, true); assert.equal(s2.turn, 0);
+  assert.equal(W.moodOf({ show: { tale: "opens", t: 0.3 } }).is, "gather"); assert.equal(W.moodOf({ act: { kind: "attack", t: 0.1, warnEnd: 0.5 } }).is, "rush");
 });

@@ -7,6 +7,7 @@ import { GROUND, LEAP, LIFT, STRIPS, WATER_FX, cellAt, fxFile, lasts, leapAt, po
 import { LOW, STUN, goesOn, lowPose } from "./advstun.js";
 import { stripPlayer } from "./stripart.js";
 import { LEAP_BURST, OWN_FX } from "./ownfx.js";
+import { stormDraw } from "./advstorm-draw.js";
 import { feature } from "../prototype.js";
 
 const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), LEV = "tide_leviathan", STORM = "collector_storm";
@@ -70,6 +71,7 @@ export function stripDress({ ctx, want, base }) {
   }
 
   const FORMS = feature("collector_forms"); // (the jaws from the second act on, the storm in the third)
+  const whirl = stormDraw({ ctx, want }), whirls = (f) => FORMS && f.stage >= 2;
   const tale = wrap("word_collector", base.tale, (f, now) => {
     const act = Number.isInteger(f.stage) ? f.stage : -1, last = act >= (FORMS ? 1 : 2), s = f.show && f.show.tale, d = doing(f, now, act), t = now - d.m.at;
     const storm = FORMS && act >= 2 && P.img(STORM, "idle") ? STORM : null; if (FORMS && act >= 1) askFor(STORM);
@@ -83,6 +85,11 @@ export function stripDress({ ctx, want, base }) {
     if (s === "opens" && !last && t < lasts("word_collector", "collect")) return as("word_collector", { strip: "collect", i: cellAt("word_collector", "collect", t) }); // (he takes the jar he opens)
     return as("word_collector", pose("word_collector", { ...d, pre: last ? "last_" : "" }, wantsCalm()));
   });
+  const him = tale.picture;
+  tale.picture = (f, now, fr, x, y) => { // (what whirls round him: part of it behind him, part of it before him)
+    if (!whirls(f)) return him(f, now, fr, x, y);
+    whirl.draw(f, now, x, y, "back", memo(f)); const tall = him(f, now, fr, x, y); whirl.draw(f, now, x, y, "front", memo(f)); return tall;
+  };
 
   // ---------- the leviathan ----------
   /** One of its water pictures at (x, y), picture `i`; `side` for those drawn before and after its body. */

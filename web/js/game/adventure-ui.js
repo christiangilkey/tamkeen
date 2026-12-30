@@ -423,7 +423,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       if (e.kind === "foe-down" && e.guardian) backWon((GUARDIANS[e.what] || {}).boss); // (before the win is written down)
       if (e.kind === "foe-down" && e.guardian) flag("guardian", (GUARDIANS[e.what] || {}).boss);
       if (e.kind === "place-fight") flag("place", e.boss); // (prototype adv_boss_places: his entrance has been seen)
-      if (e.kind === "ending" && e.part === "falls") { keepWin(); if (run && !sealed) homeSoon(run, a.run.words, net); } // (prototype last_ending: closing the app during it loses nothing)
+      if (e.kind === "ending" && e.part === "falls") { keepWin(); if (run) homeSoon(run, a.run.words, net); } // (prototype last_ending: closing the app during it loses nothing)
       if (e.kind === "place-won" || e.kind === "place-road") keepWin();
     }
     if (hud) hud.events(events);
