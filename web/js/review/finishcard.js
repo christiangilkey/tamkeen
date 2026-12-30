@@ -36,8 +36,8 @@ const GOAL = { learned: (n) => (n === 1 ? t("Today's goal: 1 new word") : t("Tod
 export const addText = (n) => (n === 1 ? t("Add 1 word and play") : t("Add {0} words and play", n));
 
 /** The ways on, the suggested one first, the others always in the same order: [what it does, its picture, its words, what that is]. */
-export function finishRows({ canPlay = true, folders = true, advice = { pick: "practice" } } = {}) {
-  const ways = [["find", "words", t("Find new cards"), t("From the word lists")], ["folder", "folder", t("Pick from a folder"), t("Your own folders")], ["play", "battle", t("Practice same cards"), t("Words you already know")]]
+export function finishRows({ canPlay = true, folders = true, icon = "battle", advice = { pick: "practice" } } = {}) {
+  const ways = [["find", "words", t("Find new cards"), t("From the word lists")], ["folder", "folder", t("Pick from a folder"), t("Your own folders")], ["play", icon, t("Practice same cards"), t("Words you already know")]]
     .filter(([act]) => (act === "play" ? canPlay : act === "folder" ? folders : true));
   const first = ways.find(([act]) => act === (canPlay && advice.pick !== "new" ? "play" : "find"));
   return [first, ...ways.filter((w) => w !== first)];
@@ -62,6 +62,7 @@ function fitRow(b) {
 
 /**
  * Lay the card in `panel`. `o`:
+ *   icon                         the game's picture (swords in a fight, a rod at the pond)
  *   canPlay, advice, empty       the facts (recommend.js); `empty`: a learner with no words at all
  *   goal                         {key, kind, done, target}: today's part of the goal, or null; `long`: {text, state} of the long-term
  *                                one, or null; neither: "No goal yet" and `setGoal()`
@@ -72,6 +73,7 @@ function fitRow(b) {
  *   load(n)                      the reviews of the next two days with `n` more new words, when that is a lot (else 0)
  *   add(opened, section, words)  resolves to how many were added (0: it failed); the first is dealt by it
  *   play, content, leave         what those ways do
+ *   finds(into)                  puts what was found since the last list into `into`; true when there was something
  */
 export function finishCard(panel, o) {
   const root = el("div", "rv-finish"), sheet = el("i", "rvf-paper"), head = el("div", "rvf-head"), title = el("h2", ""), body = el("div", "rvf-body");
@@ -143,7 +145,9 @@ export function finishCard(panel, o) {
     finishRows({ ...o, folders: o.folders.length > 1 }).forEach(([act, pic, text, sub], i) => body.append(go(pic, text, !i, () => acts[act](), i ? { sub }
       : { label: o.goal || o.long ? t("Best for your goal") : t("Best for today"), sub: reasonText(o.advice) })));
     if (!o.canPlay) body.append(link(t("Not now"), o.leave)); // (nothing to play with: never a dead end)
-    body.append(Object.assign(el("div", "rvf-finds"), { hidden: true })); // (the place for what was found: popups-redo's list)
+    const found = Object.assign(el("div", "rvf-finds"), { hidden: true });
+    body.append(found);
+    found.hidden = !(o.finds && o.finds(found)); // ("What you found", game/foundlist.js; empty it takes no room)
     body.querySelector(".rvf-go").focus({ preventScroll: true });
   }
 

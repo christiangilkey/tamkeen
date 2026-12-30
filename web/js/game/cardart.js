@@ -33,6 +33,9 @@ const SECOND = ["#6e2727", "#ae2334", "#e83b3b"];
  *  straw, its border in bright copper, so it is never taken for a normal card. All of the game's 68 colours. */
 export const CHECK = "check", COPPER = ["#cd683d", "#e6904e", "#fbb954"];
 const SHEET_TO = [["#d4ac6a", "#6e2727"], ["#ab947a", "#9e4539"], ["#855341", "#45293f"], ["#694f62", "#9e4539"]];
+/** The ground of each element's back (card_back_<element>), and the straw of the joined cards it takes the place of; how wide a frame of those is (half as fine again on the stone screen). */
+export const GROUND = { ember: "#6e2727", tide: "#484a77", grove: "#2a6a3c", spark: "#cd683d", stone: "#966c6c", dusk: "#6b3e75", plain: "#7f708a" };
+const STRAW = new Set([0xd4ac6a, 0xab947a]), JOINED_W = { joined_join: 24, joined_burn: 22 };
 const rgb = (hex) => parseInt(hex.slice(1), 16);
 /** What becomes what for an element, and for a second one: Map of colour -> colour, as numbers. */
 export function swapOf(element, second = "") {
@@ -80,18 +83,24 @@ export function loadCards(loadImage) {
 }
 const canvasOf = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 
-export function part(name, element = "", second = "") {
-  const own = fineName(name), at = own ? FINE[own] : SHEET[name];
+/** `coarse`: the older pixels though the stone screen has finer ones (cardtop.js); `dark`: solid as a card's back, its papyrus in the back's ground of `element`, on the right of a joined card of `second`. */
+export function part(name, element = "", second = "", { coarse = false, dark = false } = {}) {
+  const own = coarse ? "" : fineName(name), at = own ? FINE[own] : SHEET[name];
   if (!sheet || !at) return null;
-  const key = `${name}/${element}/${second}`;
+  const key = `${name}/${element}/${second}${coarse ? "/coarse" : ""}${dark ? "/dark" : ""}`;
   if (made.has(key)) return made.get(key);
   const [x, y, w, h] = at, c = canvasOf(w, h), g = c.getContext("2d", { willReadFrequently: true });
   g.drawImage(own ? fine : sheet, x, y, w, h, 0, 0, w, h);
   const swap = swapOf(element, second);
   if (own && FINE_LIT.has(name)) { const s = GLOW[element] || PLAIN; PLAIN.forEach((p, i) => swap.set(rgb(p), rgb(s[Math.min(2, i + 1)]))); }
-  if (swap.size) {
-    const d = g.getImageData(0, 0, w, h), p = d.data;
+  if (swap.size || dark) {
+    const d = g.getImageData(0, 0, w, h), p = d.data, cell = (JOINED_W[name] || 0) * (own ? FINE_BY : 1);
     for (let i = 0; i < p.length; i += 4) {
+      if (dark && p[i + 3] && STRAW.has((p[i] << 16) | (p[i + 1] << 8) | p[i + 2])) {
+        const right = cell ? ((i / 4) % w) % cell >= cell / 2 : name.endsWith("_right"), to = rgb(GROUND[right ? second : element] || GROUND.plain);
+        p[i] = to >> 16; p[i + 1] = (to >> 8) & 255; p[i + 2] = to & 255;
+        continue;
+      }
       const to = p[i + 3] ? swap.get((p[i] << 16) | (p[i + 1] << 8) | p[i + 2]) : undefined;
       if (to !== undefined) { p[i] = to >> 16; p[i + 1] = (to >> 8) & 255; p[i + 2] = to & 255; }
     }
@@ -101,8 +110,8 @@ export function part(name, element = "", second = "") {
   return c;
 }
 /** Frame `i` of a strip `name` whose frames are `w` wide, onto `ctx` at (x, y) in whole pixels. False: not there yet. */
-export function frame(ctx, name, element, i, w, x, y, second = "") {
-  const c = part(name, element, second);
+export function frame(ctx, name, element, i, w, x, y, second = "", look = undefined) {
+  const c = part(name, element, second, look);
   if (!c) return false;
   if (fineName(name)) { // (drawn one and a half times as fine: the same place and size, its own pixels whole)
     const F = FINE_BY, W = w * F, n = Math.max(0, Math.min(Math.floor(c.width / W) - 1, i));

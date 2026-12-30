@@ -38,31 +38,37 @@ export function nextCard(words, { cards, log = {}, asked = new Map(), first = ""
 }
 
 /** What outlives one opening of the cards (a fight opens them anew for every attack): who had their turn, the new words
- *  asked for today, and whether the line "All cards done" was said. */
-const kept = { asked: new Map(), day: 0, picked: new Set(), said: false, shown: false };
+ *  asked for today, whether the line "All cards done" was said, and in which games the end screen was shown. */
+const kept = { asked: new Map(), day: 0, picked: new Set(), said: false, shown: new Set() };
 function today() {
   const d = dayNumber();
-  if (kept.day !== d) { kept.day = d; kept.picked = new Set(); kept.said = false; kept.shown = false; }
+  if (kept.day !== d) { kept.day = d; kept.picked = new Set(); kept.said = false; kept.shown = new Set(); }
   return d;
 }
 
 /**
  * For one opening of the cards. `words()`: every word; `pool()`: the words the player chose for the games (null: all);
  * `began()`: told once when the last due card is done and practice starts, and not again until cards were due in between.
+ * `place`: which game it is ("fish", "farm", else the fights). The end screen is asked for in each on its own (the owner,
+ * 2026-12-29: it "should also show for fishing and for farming"): in the fights, which open the cards for every attack, once a
+ * day; at the pond and the farm, where they stay open, on every visit.
  */
-export function keepGoing({ words, pool = () => null, began = () => {}, note = "" }) {
+export function keepGoing({ words, pool = () => null, began = () => {}, note = "", place = "", icon = "battle" }) {
+  if (place === "fish" || place === "farm") kept.shown.delete(place);
   return {
     /** What becomes of the game when the player goes to look for words (finishcard.js). */
     note,
-    /** Is the end screen to be shown now, before practice begins? Once a day, and once more after new words were asked for;
+    /** The game's picture, on "Practice same cards". */
+    icon,
+    /** Is the end screen to be shown now, before practice begins? Once (`place`), and once more after new words were asked for;
      *  it says what the line would, so that isn't said as well. */
-    asks() { today(); if (kept.shown) return false; kept.shown = kept.said = true; return true; },
+    asks() { today(); if (kept.shown.has(place)) return false; kept.shown.add(place); kept.said = true; return true; },
     /** Other cards were chosen, some of them due: the end screen again when those are done. */
-    again() { today(); kept.shown = false; },
+    again() { today(); kept.shown.delete(place); },
     /** New words asked for: they come though the day's number is reached,
      *  and are still there at the next attack. */
     picks(cards) { today(); return words().filter((v) => reviewable(v) && kept.picked.has(uidOf(v)) && !cards.has(uidOf(v))); },
-    pick(uids) { today(); kept.shown = false; for (const u of uids) kept.picked.add(String(u)); },
+    pick(uids) { today(); kept.shown.delete(place); for (const u of uids) kept.picked.add(String(u)); },
     next(cards, log, first = "") {
       const own = pool(), o = { cards, log, asked: kept.asked, first, today: today() };
       return (own && nextCard(own, o)) || nextCard(words(), o);
@@ -73,4 +79,4 @@ export function keepGoing({ words, pool = () => null, began = () => {}, note = "
   };
 }
 /** (tests) As on the first day. */
-export function forget() { kept.asked = new Map(); kept.day = 0; kept.shown = false; }
+export function forget() { kept.asked = new Map(); kept.day = 0; kept.shown = new Set(); }

@@ -183,7 +183,7 @@ function cardBacksRow(game, done) {
   const picture = (b, px) => {
     const c = Object.assign(document.createElement("canvas"), { width: 33, height: 46, className: "df-back" });
     c.style.width = `${33 * px}px`;
-    loadCards(loadImage).then((ok) => { const p = ok && part(b.art ? `card_back_${b.art}` : "card_blank_resting", b.glow); if (p) c.getContext("2d").drawImage(p, 0, 0); });
+    loadCards(loadImage).then((ok) => { const p = ok && part(`card_back_${b.art || "plain"}`, b.art ? b.glow : "", "", { coarse: true }); if (p) c.getContext("2d").drawImage(p, 0, 0); });
     return c;
   };
   for (const b of BACKS) {

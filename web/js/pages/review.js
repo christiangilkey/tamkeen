@@ -1958,7 +1958,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const list = pickFolder ? [entry("", t("All words")), ...folders().filter((f) => by.has(f.uid) && folderShows(f, lang)).map((f) => entry(f.uid, f.name, true)), ...(by.has(NONE) ? [entry(NONE, t("Not in a folder"))] : [])] : [];
     const waiting = plan(words, cards, today, 1e9).fresh, [one, two] = forecast(all, cards, today, 2);
     finishCard(panel, {
-      canPlay, advice, empty, lang, folders: list,
+      canPlay, advice, empty, lang, folders: list, icon: keepGoing.icon,
       goal: part && { key: `${lang}/${today}/${part.kind}/${part.target}`, kind: part.kind, done: part.done, target: part.target },
       long: aim && { text: aim.text, state: aim.state },
       setGoal: () => {
@@ -1983,6 +1983,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         return made.length;
       },
       play: () => begin(),
+      finds: (into) => { const shown = CALM && placeKey(el) !== "battle" ? foundList(placeKey(el), into, { keepIt: true }) : null; listed = shown || listed; return Boolean(shown); }, // (a battle's end card has the list)
       content: () => leaveFor(CONTENT_WORDS),
       leave: () => close(),
     });

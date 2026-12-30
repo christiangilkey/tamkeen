@@ -84,7 +84,7 @@ function noise(cell, s) {
   }
   noises.set(key, (n = { P, d })); return n;
 }
-const mod = (a, m) => ((a % m) + m) % m, at = (n, x, y) => n.d[mod(y, n.P) * n.P + mod(x, n.P)];
+const mod = (a, m) => { const r = a % m; return r < 0 ? r + m : r; }, at = (n, x, y) => n.d[mod(y, n.P) * n.P + mod(x, n.P)];
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 // ---------- distances ----------
@@ -185,7 +185,7 @@ function puff(f, k, t, put) {
   }
 }
 
-const ROWS = 6; // (rows of water worked out in one go: a slow phone shows a frame in between)
+const ROWS = 3; // (rows of water worked out in one go: a slow phone shows a frame in between)
 /** The frames of w x h pixels from (x0, y0). `land`: the picture of the ground there (RGBA), for the sand that darkens;
  * `cover`: one byte a pixel, 1 where something lies over the water (a bridge, a leaf): left alone. Returns null without
  * water, else { x0, y0, w, h, top, rows, n, data } : data[(t * rows + row) * w + x], a palette place (+128: bright), 0 none.

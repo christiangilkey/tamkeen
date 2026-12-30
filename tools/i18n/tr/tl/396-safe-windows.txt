@@ -65,3 +65,5 @@ c5a041ec	{0}: {1} sa ngayon
 39f13ee9	{0} araw na huli
 38350e8c	Nasa plano
 b52d89ad	Natuto ka ng {0} bagong salita ngayon. Pinatitibay ito ng pagsasanay
+7534e1e0	Bumalik sa lawa
+8391493b	Bumalik sa bukid
