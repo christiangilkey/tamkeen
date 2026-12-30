@@ -49,7 +49,10 @@
   const heap = () => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0);
 
   // ---------- slow spells ----------
-  let spell = null, sum = { from: 0, frames: 0, slow: 0, ms: 0, worst: 0, spells: 0 }, power = "";
+  /** What is counted from one line to the next; single long frames (HITCH ms and more) too, each with what the game was doing. */
+  function none(from) { return { from, frames: 0, slow: 0, ms: 0, worst: 0, spells: 0 }; }
+  const HITCH = 150, EVERY = 180000;
+  let spell = null, sum = none(0), hitches = [], first = true, power = "";
   const send = (o) => { try { fetch("/lag", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, at: Math.round(now() / 1000), ...o }) }).catch(() => {}); } catch { /* never in the game's way */ } };
   /** Of the last `ms`: how much was slow frames, all of it, the page's own work, the longest. */
   function back(ms) { let all = 0, slow = 0, own = 0, worst = 0, c = 0; for (let k = n - 1; k >= 0 && k > n - N && all < ms; k--) { const d = len[k % N]; all += d; own += work[k % N]; c++; if (d > SLOW) slow += d; if (d > worst) worst = d; } return { all, slow, own, worst, c }; }
@@ -74,10 +77,18 @@
       if (!spell && b.slow >= 500 && b.all >= 900) { begin(t); calmFor = 0; }
       else if (spell) { calmFor = b.slow < 150 ? calmFor + d : 0; if (calmFor > 300 || t - spell.t > 30000) finish(t); }
     }
-    if (t - sum.from > 180000) { if (sum.from) send({ kind: "3 minutes", frames: sum.frames, slow: sum.slow, slowSecs: r1(sum.ms / 1000), worst: Math.round(sum.worst), spells: sum.spells, heap: heap(), canvases: canvasSum(), state: stateNow(), power }); sum = { from: t, frames: 0, slow: 0, ms: 0, worst: 0, spells: 0 }; }
+    if (d >= HITCH) hitches.push([t, d]);
+    if (!sum.from) sum.from = t; else if (t - sum.from > (first ? 30000 : EVERY)) soFar("so far"); // (the first line after half a minute: with it in the log, no other line means no slow spell)
+  }
+  /** A line without a slow spell: how it has gone since the last one. Also sent as the page is left, so a short visit leaves one too. */
+  function soFar(kind) {
+    const at = now(); if (sum.frames < 30) return; first = false;
+    const what = (t, d) => { const l = long.filter((q) => q[0] + q[2] > t - d - 60 && q[0] < t + 20).sort((a, b) => b[2] - a[2])[0]; return l ? ` ${l[1]}` : ""; }, st = (t) => { const q = states.filter((q) => q[0] <= t).at(-1); return q ? q[1] : ""; };
+    send({ kind, secs: Math.round((at - sum.from) / 1000), frames: sum.frames, slow: sum.slow, slowSecs: r1(sum.ms / 1000), worst: Math.round(sum.worst), spells: sum.spells, hitches: hitches.length, longest: hitches.sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t, d]) => `${Math.round(d)} ms at ${r1(t / 1000)}, ${st(t)}${what(t, d)}`), heap: heap(), canvases: canvasSum(), state: stateNow(), power });
+    sum = none(at); hitches = [];
   }
   raf(each);
-  document.addEventListener("visibilitychange", () => { hidden = now(); last = 0; spell = null; note("page", document.hidden ? "hidden" : "shown"); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) soFar("left"); hidden = now(); last = 0; spell = null; note("page", document.hidden ? "hidden" : "shown"); });
   if (navigator.getBattery) navigator.getBattery().then((b) => { const f = () => { power = `${Math.round(b.level * 100)}%${b.charging ? " charging" : ""}`; }; f(); b.addEventListener("levelchange", f); b.addEventListener("chargingchange", f); }).catch(() => {});
   addEventListener("load", () => setTimeout(() => send({ kind: "start", screen: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0 }), 3000));
   window.__lag = { join, note, wrap, send, get spell() { return !!spell; } };

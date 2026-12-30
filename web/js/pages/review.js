@@ -1056,7 +1056,15 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   // ----- the back's tools (components/wordtools.js), put away when the card turns or goes -----
   let tools = null;
+  // The back is put together in turns, a piece a frame, while the card turns: its word, meaning and buttons first, then what
+  // lies further down it (all of it in one frame stood a slow phone still for a quarter of a second at every card).
+  let rest = [], restAt = 0;
+  const nextRest = () => { restAt = rest.length ? requestAnimationFrame(() => { const job = rest.shift(); if (job) job(); nextRest(); }) : 0; };
+  /** All that is still to come, now: before anything on the back is pressed. */
+  const finishBack = () => { cancelAnimationFrame(restAt); const jobs = rest; rest = []; for (const job of jobs) job(); };
+  el.addEventListener("pointerdown", finishBack, true);
   function putToolsAway() {
+    cancelAnimationFrame(restAt); rest = [];
     if (tools) tools.close();
     tools = null;
   }
@@ -1108,6 +1116,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   }
 
   function back(v) {
+    const whole = flipped; // (put back by Undo: all at once; turned over: in turns)
     if (editing) closeEditor(true);
     putToolsAway();
     const lang = langAttrs(studyOf(v));
@@ -1145,25 +1154,6 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     memoAt.text = String(v.memo || "");
     memo.addEventListener("blur", () => memoDone(v));
     face.querySelector(".rv-paste").onclick = () => pasteInto(memo, v);
-    // The Vocab list's tools (components/wordtools.js): the Mnemonic maker, a new example sentence, the word's
-    // own recording, its folders; each opens under the row, so a sentence or mnemonics can be made while reviewing.
-    tools = wordTools(face.querySelector(".rv-tools"), face.querySelector(".rv-tool-panel"), v, {
-      studyLang: () => studyOf(v),
-      save: (change) => saveCard(v, change),
-      useMnemonic: (text) => useMnemonic(v, text),
-      shownWord: () => (face.querySelector(".rv-word") || {}).textContent || "",  // (with its vowels, when shown)
-      onLayout: more,
-      sentenceUsed: () => { if (todo[0] !== v) return; cuts.clear(); vowelled = ""; drawAnswer(v); paintListen(v); },
-      typeSentence: () => {
-        const line = face.querySelector(".rv-ans-sentence");
-        if (!line || todo[0] !== v) return;
-        line.hidden = false;  // (a card with no sentence yet: its line is shown for the box)
-        openEditor(v, "sentence", line);
-      },
-      recorded: () => { if (todo[0] === v && flipped) paintListen(v); },
-      folders, setFolder, newFolder,
-      reveal: (p) => p.scrollIntoView({ block: "nearest", behavior: "smooth" }),  // (the card scrolls, not the page)
-    });
     // The meaning and the translation are in the learner's own language (and never run through the
     // app's own translations: translate="no").
     for (const line of face.querySelectorAll(".rv-ans-meaning, .rv-ans-trans")) { line.lang = ownLanguage(); line.dir = ownDir(); }
@@ -1173,25 +1163,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     vowelled = "";
     // (the meaning is the line under the word, tapped to type over: the owner, 2026-11-27, dropped the repeated
     // Meaning box here; the card's meaning itself is untouched)
-    // (their microphones first: a box is measured with its text clear of them)
-    mics = ["notes", "memo"].map((field) => notesMicOf(v, field, face.querySelector(`.rv-details .${field}`))).filter(Boolean);
-    for (const field of ["notes", "memo"]) {
-      const box = face.querySelector(`.rv-details .${field}`);
-      box.value = field === "notes" ? ownNotes(v) : v[field] || "";
-      box.oninput = () => { fit(box); edit(v, field, box.value); more(); };
-      fit(box);
-    }
-    // Its grammar facts (components/grammarnotes.js, prototype grammar_notes)
-    if (grammar) grammar.close();
-    grammar = grammarNotes(face.querySelector(".rv-grammar"), v, { lang: () => v.language || studyOf(v), onChange: () => more() });
     transAsk = translationAsk(v);
     drawAnswer(v);
     paintListen(v);
-    // The picture on the back (components/cardpic.js, prototype card_pictures): a tap changes it.
-    cardPicture(face.querySelector(".rv-pic"), v, { onChange: () => more() });
-    // ... and the first time on this device, a tip on how to add pictures (cardpic.js pictureTip, prototype card_pictures_auto)
-    pictureTip(face.querySelector(".rv-pic-tip")).then(more, () => {});
-
     const wait = nextWait(cards.get(uidOf(v)) || null, dayNumber());
     // ("see it in 2 days" is put in already translated, as one sentence: review/seeit.js says why)
     actions.innerHTML = `
@@ -1200,6 +1174,46 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (practising && practising.going) for (const el of actions.querySelectorAll("small")) el.firstChild.data = `${t("practice")} `; // (its due date stays as it was)
     actions.querySelector(".rv-no").onclick = () => grade(AGAIN);
     actions.querySelector(".rv-yes").onclick = () => grade(GOOD);
+    rest = [() => {
+      // The picture on the back (components/cardpic.js, prototype card_pictures): a tap changes it.
+      cardPicture(face.querySelector(".rv-pic"), v, { onChange: () => more() });
+      // ... and the first time on this device, a tip on how to add pictures (cardpic.js pictureTip, prototype card_pictures_auto)
+      pictureTip(face.querySelector(".rv-pic-tip")).then(more, () => {});
+    }, () => {
+      // Its grammar facts (components/grammarnotes.js, prototype grammar_notes)
+      if (grammar) grammar.close();
+      grammar = grammarNotes(face.querySelector(".rv-grammar"), v, { lang: () => v.language || studyOf(v), onChange: () => more() });
+    }, () => {
+      // (their microphones first: a box is measured with its text clear of them)
+      mics = ["notes", "memo"].map((field) => notesMicOf(v, field, face.querySelector(`.rv-details .${field}`))).filter(Boolean);
+      for (const field of ["notes", "memo"]) {
+        const box = face.querySelector(`.rv-details .${field}`);
+        box.value = field === "notes" ? ownNotes(v) : v[field] || "";
+        box.oninput = () => { fit(box); edit(v, field, box.value); more(); };
+        fit(box);
+      }
+    }, () => {
+      // The Vocab list's tools (components/wordtools.js): the Mnemonic maker, a new example sentence, the word's
+      // own recording, its folders; each opens under the row, so a sentence or mnemonics can be made while reviewing.
+      tools = wordTools(face.querySelector(".rv-tools"), face.querySelector(".rv-tool-panel"), v, {
+        studyLang: () => studyOf(v),
+        save: (change) => saveCard(v, change),
+        useMnemonic: (text) => useMnemonic(v, text),
+        shownWord: () => (face.querySelector(".rv-word") || {}).textContent || "",  // (with its vowels, when shown)
+        onLayout: more,
+        sentenceUsed: () => { if (todo[0] !== v) return; cuts.clear(); vowelled = ""; drawAnswer(v); paintListen(v); },
+        typeSentence: () => {
+          const line = face.querySelector(".rv-ans-sentence");
+          if (!line || todo[0] !== v) return;
+          line.hidden = false;  // (a card with no sentence yet: its line is shown for the box)
+          openEditor(v, "sentence", line);
+        },
+        recorded: () => { if (todo[0] === v && flipped) paintListen(v); },
+        folders, setFolder, newFolder,
+        reveal: (p) => p.scrollIntoView({ block: "nearest", behavior: "smooth" }),  // (the card scrolls, not the page)
+      });
+    }, more];
+    if (whole) finishBack(); else nextRest();
   }
 
   /** Once on this device, on a back: a word on what can be done with it (the app's page guides, components/tour.js:
@@ -2240,6 +2254,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       return;
     }
     const key = (e.key || "").length === 1 ? e.key.toLowerCase() : e.key;
+    finishBack();
     if (key === "Escape") {
       // (docked, Esc closes the settings when they are open; else it is the game page's own, which closes the page)
       if (dock) { if (!settings.hidden) { e.preventDefault(); e.stopPropagation(); settings.hidden = true; } return; }
@@ -2336,6 +2351,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // the next press is the maker's own button, which makes them, then "Make 5 more")
     mnemonic: {
       can: () => {
+        finishBack();
         if (!padCard() || !flipped || !tools) return false;
         const b = face.querySelector(".rv-mnemo-go");
         return !b || !b.disabled;
