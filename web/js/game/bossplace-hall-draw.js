@@ -14,6 +14,7 @@
 //           start; one with `gone` fades away as the wall opens (water that drains). It lies under the wall and everybody
 //           over: true   it lies over the wall's foot, not under it (its far rim closes before the wall)
 //           light: [[names], [names] ..]   the ground's light drawn in steps, before `open`: then nothing is blended
+//   back: { ink, box: [x, y, w, h] }   plain dark behind the whole room, counted from the foot of the steps: its pictures fade into it
 //   veils: [{ file, at, w, h, side, px, from, for }]   fog before the shut wall: it breathes a little, then draws off to its `side`
 //           (-1 left, 1 right) by `px`, from second `from` on, and thins to nothing
 //   stones: [{ name, w, h, from: [x, y], to: [x, y], at }]   loose stones on the wall's canvas: at second `at` one comes up dripping
@@ -83,6 +84,7 @@ function scene(g, H, hall, s, now, want, { still, view, how }) {
   const img = (n) => want(fileOf(n)), x = R(hall.x) - H.at[0], y = R(hall.y) - H.at[1], t = !s ? -1 : s.st === "up" ? 99 : s.t;
   const n = H.stages.length, k = stageOf(n, t, how), whole = k === n - 1, since = k ? t - stageAt(k, n - 1, how) : 9, jolt = !still && s && s.st !== "up" && since < 0.14 ? (since < 0.07 ? 1 : -1) : 0;
   const all = H.stages.map((q) => cutOut(H, img(q), -H.at[0], -H.at[1], H.ground && H.ground.over ? H.h - H.at[1] : undefined)), i = all[k] || all[0], a = H.apron && img(H.apron.name); // (all asked for from the start: none is missing as it opens)
+  if (H.back && g.fillRect) { const [a, b, w, h] = H.back.box; g.fillStyle = H.back.ink; g.fillRect(R(hall.x) + a, R(hall.y) + b, w, h); }
   const lit = litAt(n, t, still, how), floor = () => H.ground && drawGround(g, H.ground, hall, lit, now, want, { still, view, H }); if (!H.ground || !H.ground.over) floor();
   if (k > 0) drawLayers(g, H.layers, x, y, now, want, { under: true, still, view }); // (seen through whatever hole there is by now)
   const fades = H.fade && whole && lit < 1 && all[k - 1]; if (fades) g.drawImage(fades, x, y);

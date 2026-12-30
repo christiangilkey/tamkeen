@@ -126,7 +126,7 @@ wait({ "adventure/things": "crater_gap crater_foot crater_step_1 crater_step_2 c
 /** The Geode warden's hall (PixelLab, 2026-12-30): the wall in five stages, the ground before its steps, the floor. */
 wait({ "adventure/things": "geode_wall_shut geode_wall_1 geode_wall_2 geode_wall_3 geode_wall_open geode_ground geode_join_left geode_join_right", "battle/surface": "geode_floor" }, ["geode_hall"]);
 /** The Marid's lamp from inside (PixelLab, 2026-12-30; Chris's pick A): the wall in five stages, the sky behind its mouth, the floor. */
-wait({ "adventure/things": "lamp_wall_shut lamp_wall_1 lamp_wall_2 lamp_wall_3 lamp_wall_open lamp_sky lamp_dome lamp_ground", "battle/surface": "lamp_plate" }, ["lamp_hall"]);
+wait({ "adventure/things": "lamp_wall_shut lamp_wall_1 lamp_wall_2 lamp_wall_3 lamp_wall_open lamp_sky lamp_ground", "battle/surface": "lamp_plate" }, ["lamp_hall"]);
 /** El Testigo's court (PixelLab, 2026-12-31): the wall with the great door in five stages, its pillars, the whole ground. */
 wait({ "adventure/things": "court_wall_shut court_wall_1 court_wall_2 court_wall_3 court_wall_open court_ground", "battle/surface": "court_calm" }, ["testigo_hall"]);
 /** Static's junkyard (PixelLab, 2026-12-31): the wall behind the scrap heap in five stages, the pipes over its joins, the ground before it, the floor. */

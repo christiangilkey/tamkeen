@@ -30,7 +30,7 @@ export const stays = (B, x, y, foot = 1e9) => { const d = Math.min(insideBy(B, x
 const cuts = new WeakMap(), rims = new WeakMap();
 /** Picture `img` of the room `H` with its upper left corner at (x, y), cut along the room's edge; itself where nothing can be made. */
 export function cutOut(H, img, x, y, foot = undefined) { // (`foot`: a wall that ends under a round floor laid over it is ragged there too)
-  if (typeof document === "undefined" || !img || !img.width) return img;
+  if (typeof document === "undefined" || !img || !img.width || H.back) return img; // (`back`: it fades into plain dark by itself)
   let c = cuts.get(img); if (c) return c;
   const B = boxesOf(H), g = (c = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height })).getContext("2d");
   g.drawImage(img, 0, 0);
@@ -42,7 +42,7 @@ export function cutOut(H, img, x, y, foot = undefined) { // (`foot`: a wall that
 }
 /** The shadow over the edge, the room's side and the rock's alike. `x`, `y`: the foot of the steps. */
 export function rimShade(g, H, x, y) {
-  if (typeof document === "undefined") return;
+  if (typeof document === "undefined" || H.back) return;
   const B = boxesOf(H), S = RIM.shade, n = 2, all = B.ground ? [B.wall, B.ground] : [B.wall], x0 = Math.min(...all.map((b) => b[0])) - S, y0 = B.wall[1] - S, x1 = Math.max(...all.map((b) => b[2])) + S, y1 = B.ground ? B.ground[3] + S : B.wall[3];
   let c = rims.get(H);
   if (!c) {

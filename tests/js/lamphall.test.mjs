@@ -53,7 +53,7 @@ test("less movement: open at once; left while it opens: open when one comes back
 });
 test("its pictures are there, all on one canvas; it opens slowly and all the way, and every moment can be drawn", () => {
   const H = EXITS.lamp.art.hall, size = (f) => { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-  for (const f of hallFiles(H)) assert.deepEqual(size(f), /dome/.test(f) ? [544, 106] : /ground/.test(f) ? [608, 368] : /sky/.test(f) ? [256, 80] : [H.w, H.h], f);
+  for (const f of hallFiles(H)) assert.deepEqual(size(f), /ground/.test(f) ? [608, 368] : /sky/.test(f) ? [256, 80] : [H.w, H.h], f);
   const how = ST.timesOf("lamp"); let was = 0; for (let t = 0; t <= how.roof + 1e-9; t += 0.02) { const k = stageOf(H.stages.length, t, how); assert.ok(k === was || k === was + 1, "never a stage left out"); was = k; } assert.equal(stageOf(H.stages.length, -1, how), 0); assert.equal(stageOf(H.stages.length, how.roof, how), H.stages.length - 1);
   for (const s of [null, ...Array.from({ length: 40 }, (_, i) => ({ st: "rises", t: i / 10 })), { st: "up" }]) { const n = []; drawHall({ drawImage: (f, ...q) => { assert.ok(q.every(Number.isInteger), `${f} ${q}`); n.push(f); } }, H, { x: 500, y: 300 }, s, 1234, (f) => f); assert.ok(n.length >= 1 && /lamp_(wall|sky)/.test(n[0])); if (!s) assert.match(n[0], /shut/); if (s && s.st === "up") assert.ok(n.some((f) => /open/.test(f))); }
 });

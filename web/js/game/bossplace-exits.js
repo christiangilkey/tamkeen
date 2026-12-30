@@ -45,7 +45,7 @@ EXITS.geode = {
 EXITS.lamp = {
   room: { down: 185, rx: 243, ry: 166, neck: { half: 40 } }, // (its round floor, bossplaces.js inRound; `neck`: {half}, a passage between the steps and the round, once it is drawn so)
   on: "lampHall", mark: "lamp_stairs", lays: "temple_floor", shape: { wide: 3, half: 24, edges: [0, 11, 21, 30, 35, 40, 46], n: 6, door: 46, flank: 1, narrow: 37, across: 66, there: true },
-  art: { chunk: "ice_chunk_", hall: { w: 544, h: 188, at: [270, 99], above: 106, stages: ["lamp_wall_shut", "lamp_wall_1", "lamp_wall_2", "lamp_wall_3", "lamp_wall_open"], joins: [{ name: "lamp_dome", at: [0, -106] }], layers: [{ file: "adventure/things/lamp_sky.png", at: [243, 6], w: 50, h: 46, wide: 256, slide: 4, under: true }],
+  art: { chunk: "ice_chunk_", hall: { w: 544, h: 188, at: [270, 99], back: { ink: "#2e222f", box: [-640, -240, 1360, 640] }, stages: ["lamp_wall_shut", "lamp_wall_1", "lamp_wall_2", "lamp_wall_3", "lamp_wall_open"], layers: [{ file: "adventure/things/lamp_sky.png", at: [243, 6], w: 50, h: 46, wide: 256, slide: 4, under: true, round: true }],
     ground: { at: [-301, 1], over: true, sides: [48, 48], pieces: [{ name: "lamp_ground", at: [0, 0], w: 608, h: 368 }] } } },
   look: { spray: ["#f9c22b", "#e6904e", "#cd683d"], drift: ["#fbff86", "#fbb954"], rises: false, beam: "255, 244, 210", warm: "251, 185, 84", blows: null, glow: [255, 225, 170], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.3, clean: true, cone: { up: 74, down: 100, from: 22, to: 78 } },
   sounds: { thud: "lava_thud", last: "lava_thud", roof: "lucky" },
