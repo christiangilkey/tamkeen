@@ -62,7 +62,7 @@ test("how many come goes by how far the run is, never by the clock", () => {
   assert.deepEqual([0, 2, 4].map((n) => at(n, 0)[0]), [3, 3, 4]);
   assert.ok(at(30, 0)[0] <= AB.MAX_FOES);
   // the director's points, half an hour of clock apart: the same
-  const pts = [0, 30].map((minutes) => { const a = area("shore", 3, { minutes }); a.points = -1000; for (let i = 0; i < 300; i++) AB.step(a, DT); return a.points; });
+  const pts = [0, 30].map((minutes) => { const a = area("shore", 4, { minutes }); a.points = -1000; for (let i = 0; i < 300; i++) AB.step(a, DT); return a.points; });
   assert.ok(Math.abs(pts[0] - pts[1]) < 1e-6, pts.join(" "));
 });
 

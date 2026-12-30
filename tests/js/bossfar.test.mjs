@@ -1,0 +1,36 @@
+// How far a boss's way in lies from the start, on every zone's maps (web/js/game/bossplace-far.js; Chris, 2026-12-30: "I spawned
+// really close to it, so I found it immediately, and I skipped the entire level").
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as AB from "../../web/js/game/advbattle.js";
+import { FOES } from "../../web/js/game/advfoes.js";
+import { fighters, wildTeam } from "../../web/js/game/battle.js";
+import { rng } from "../../web/js/game/genome.js";
+import { FARAWAY, walks } from "../../web/js/game/bossplace-far.js";
+import { realRules } from "../../tools/game_sim/real-rules.mjs";
+
+const T = 16, W = { type: "grove", species: null }, SCREEN = 330;
+const ON = { ...realRules(), places: true, walkIn: true, bossIdeas: true, bossesNew: true, floors: true, levelArt: true, minibosses: true, wagon: true, big: true };
+const area = (id, seed) => AB.newArea({ area: id, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask: null, rand: rng(seed), seed, v2: true, roads: () => [], ...ON });
+const ZONES = ["fort", "archive", "dungeon", "storm", "pass", "mines", "willow", "ember", "mistmere", "grotto", "shore", "wells"], SMALL = ["market", "steps"];
+function walkOf(a) {
+  const w = a.things.find((t) => t.kind === "waystone"), F = walks(a, Math.floor(a.place.h0 / T), W), tx = Math.floor(w.x / T), ty = Math.floor(w.y / T); let d = Infinity;
+  for (let y = ty - 2; y <= ty + 4; y++) for (let x = tx - 3; x <= tx + 3; x++) d = Math.min(d, F.far(x, y));
+  return { w, d, longest: F.longest };
+}
+test("no way in is found within a screen of the start, and in the middle it's more than two away", () => {
+  for (const id of [...ZONES, ...SMALL]) {
+    const all = []; for (let s = 1; s <= 12; s++) { const a = area(id, s * 7919); assert.ok(a.place, id); const { d } = walkOf(a); if (d < Infinity) all.push(d); }
+    assert.ok(all.length >= 11, `${id}: one can walk there`); all.sort((p, q) => p - q);
+    assert.ok(all[SMALL.includes(id) ? 1 : 0] > SCREEN * 0.9, `${id}: ${Math.round(all[0])}`); assert.ok(all[Math.floor(all.length / 2)] > (SMALL.includes(id) ? SCREEN * 1.3 : SCREEN * 2), `${id}: ${Math.round(all[Math.floor(all.length / 2)])}`);
+  }
+});
+test("the same map every time; the creature stands on its start; nobody on top of it; no mini boss's lair beside the way in", () => {
+  for (const id of ZONES) for (const s of [3, 8]) {
+    const a = area(id, s * 7919), b = area(id, s * 7919), me = a.inst.mine[a.inst.me], at = a.inst.starts.me, look = (q) => JSON.stringify([q.inst.starts.me, q.things.map((t) => [t.kind, t.x, t.y]), q.foes.map((f) => [f.kind, f.x, f.y])]);
+    assert.equal(look(a), look(b), id); assert.ok(Math.hypot(me.x - at.x, me.y - at.y) < 40 && a.ground.canStand(a.map, me.x, me.y, W), id);
+    assert.ok(a.foes.every((f) => Math.hypot(f.x - at.x, f.y - at.y) > 90), `${id}: nobody beside the start`);
+    const { w } = walkOf(a); if (w.way !== "bell" && id !== "wells") for (const f of a.foes) if (FOES[f.kind].mini) assert.ok(Math.hypot(f.x - w.x, f.y - w.y) > 200, `${id}: ${f.kind}`);
+  }
+  assert.ok(FARAWAY.least >= 2 * SCREEN);
+});
