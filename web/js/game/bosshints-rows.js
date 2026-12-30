@@ -8,7 +8,10 @@
 //   open(f, m, a)    it is open to attack now. `m`: the player
 //   weak(f, m, a)    a blow now hardly counts
 //   after(f, e, was, a)   what an event says of the trick: 1 it went right, -1 wrong, 0 nothing. Also asked once a step with {}
-//   use(a, f, m)     what lies on the ground to be used now: [{x, y, r}], lit softly once a hint was needed
+//   use(a, f, m)     where to go now: [{x, y, r, thing, still, at}]. `thing`: something real that stands in a place and that one
+//                    could miss; only that is lit and pointed at (Chris, 2026-12-30: "if it's not necessary for a fight, then
+//                    don't put in the arrows"). None: bare ground, the boss itself, a spot that moves with somebody. `still`: lit, no arrow.
+//                    When and how long: bosshints-arrow.js
 //   text(key, a, f)  a line that depends on the fight (null: the row's own)
 import { wetAt } from "./advboss-tide.js";
 import { readyVents } from "./advboss-ifrit.js";
@@ -60,7 +63,7 @@ export const GUARDIAN_HINTS = {
       for (let r = 16; r <= 150; r += 10) for (let k = 0; k < 16; k++) {
         const x = m.x + Math.cos(k * 0.3927) * r, y = m.y + Math.sin(k * 0.3927) * r;
         if (![[0, 0], [14, 0], [-14, 0], [0, 12], [0, -12]].every(([p, q]) => dry(x + p, y + q) && a.ground.canStand(a.map, x + p, y + q, { type: m.type, species: m.species }))) continue;
-        return [{ x: Math.round(x), y: Math.round(y), r: 20 }];
+        return [{ x: Math.round(x), y: Math.round(y), r: 20, thing: "dry sand" }];
       }
       return [];
     },
@@ -87,10 +90,10 @@ export const GUARDIAN_HINTS = {
     use(a, f, m) {
       const s = f.adv, all = s ? s.lights : [];
       if (!m || !all.length) return [];
-      if (f.show.geode === "curls" && s.after) return [{ x: s.after.x, y: s.after.y, r: 30 }];
+      if (f.show.geode === "curls" && s.after) return [{ x: s.after.x, y: s.after.y, r: 30, thing: "fallen light" }];
       const dark = a.zones.some((z) => z.foe === f.id && z.move === "geode_dark" && !z.landed);
       const l = all.filter((q) => !q.going).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
-      return l ? [{ x: l.x, y: l.y, r: 28, still: !dark && s.atMark == null }] : []; // (lit as soon as one lies there; the arrow only as the dark comes)
+      return l ? [{ x: l.x, y: l.y, r: 28, thing: "fallen light", still: !dark && s.atMark == null }] : []; // (lit as soon as one lies there; the arrow only as the dark comes)
     },
   },
   mumbler: {
@@ -124,7 +127,7 @@ export const GUARDIAN_HINTS = {
         for (const k of [1.3, -1.3, 1.7, -1.7, 2.2, -2.2]) { const x = Math.round(f.x + Math.cos(g + k) * r), y = Math.round(f.y + Math.sin(g + k) * r); if (a.ground.canStand(a.map, x, y, { type: m.type, species: m.species })) return [{ x, y, r: 20 }]; }
         return [];
       }
-      const c = f.adv.two && nearest((f.show.chains || []).filter((q) => q.ready), f); return c ? [{ x: c.x, y: c.y, r: 18 }] : [];
+      const c = f.adv.two && nearest((f.show.chains || []).filter((q) => q.ready), f); return c ? [{ x: c.x, y: c.y, r: 18, thing: "chain" }] : [];
     },
     text(key, a, f) { return key >= "4" && key <= "6" && !f.adv.chains.some((c) => c.state === "hangs") ? "Keep moving. It hears where you were a moment ago." : null; }, // (no chain left to rattle)
   },
@@ -176,7 +179,7 @@ export const GUARDIAN_HINTS = {
     use(a, f, m) {
       const s = f.adv;
       if (s.mode === "whole") { if (sideOf(f, m.x, m.y) === s.lit) return []; const p = nearest(PIECES.filter((q) => q.id === s.lit).map((q) => ({ x: Math.round(f.x + Math.cos(q.at) * 44), y: Math.round(f.y + Math.sin(q.at) * 44) })), m); return p ? [{ ...p, r: 16 }] : []; }
-      const q = s.hid && s.lying.find((o) => o.id === s.hid.id); return q ? [{ x: q.x, y: q.y, r: 22 }] : [];
+      const q = s.hid && s.lying.find((o) => o.id === s.hid.id); return q ? [{ x: q.x, y: q.y, r: 22, thing: "piece it hides in" }] : [];
     },
     text(key, a, f) { return key >= "4" && key <= "6" && f.adv.mode === "spark" && !f.adv.lying.length ? "It has nowhere left to hide. Strike it as it stops for breath!" : null; },
   },
@@ -221,7 +224,8 @@ export const GUARDIAN_HINTS = {
     use(a, f, m) {
       const t = f.adv.trick; if (!t) return [];
       const spots = t.wells || t.pens || t.lights || (t.gap ? [t.gap] : t.pen ? [t.pen] : t.side != null ? [{ x: f.x + Math.cos(t.side) * 44, y: f.y + Math.sin(t.side) * 44 }] : t.jar ? a.foes.filter((o) => o.id === t.jar && !o.leave) : []);
-      return spots.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y), r: 20 }));
+      const thing = t.wells ? "ink well" : t.pens || t.pen ? "pen" : t.lights ? "light" : undefined; // (a gap, one of his sides or a jar that walks: nothing that stands in a place)
+      return spots.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y), r: 20, thing }));
     },
     text(key, a, f) {
       const id = f.adv.tricks && f.adv.tricks[Math.max(0, f.adv.act)], T = TRICK_STEPS[id]; if (!T) return null;
@@ -276,7 +280,7 @@ export const GUARDIAN_HINTS = {
       return 0;
     },
     /** The vent nearest to you that is ready. */
-    use(a, f, m) { const v = f.adv.mode === "burns" ? readyVents(a, f.adv, m.x, m.y)[0] : null; return v ? [{ x: Math.round(v.x), y: Math.round(v.y), r: 22, still: far(v, f) < 40 }] : []; }, // (no arrow across him while he stands on it)
+    use(a, f, m) { const v = f.adv.mode === "burns" ? readyVents(a, f.adv, m.x, m.y)[0] : null; return v ? [{ x: Math.round(v.x), y: Math.round(v.y), r: 22, thing: "steam vent", still: far(v, f) < 40 }] : []; }, // (no arrow across him while he stands on it)
   },
   marid: {
     name: "The Marid", word: "rain",
@@ -301,7 +305,7 @@ export const GUARDIAN_HINTS = {
     /** The nearest rod that stands, and the ground behind it. */
     use(a, f, m) {
       const r = nearest(f.adv.rods.filter((q) => q.state === "up" && far(q, f) > 24), m); if (!r) return [];
-      const n = far(r, f) || 1; return [{ x: Math.round(r.x + ((r.x - f.x) / n) * 24), y: Math.round(r.y + ((r.y - f.y) / n) * 24), r: 18 }];
+      const n = far(r, f) || 1; return [{ x: Math.round(r.x + ((r.x - f.x) / n) * 24), y: Math.round(r.y + ((r.y - f.y) / n) * 24), r: 18, thing: "lightning rod", at: { x: Math.round(r.x), y: Math.round(r.y) } }]; // (`at`: the rod itself, where the sign goes; one stands behind it)
     },
   },
   stone_witness: {
@@ -320,6 +324,6 @@ export const GUARDIAN_HINTS = {
     weak: () => true,
     after(f, e, was) { const n = (f.adv && f.adv.reads) || 0; if (n > (was.reads || 0)) { was.reads = n; return 1; } return 0; },
     /** The writing that can be read now. */
-    use(a, f) { const t = a.things.find((q) => q.kind === "stone" && q.of === f.id && !q.secret && !q.lit); return t ? [{ x: t.x, y: t.y, r: 20 }] : []; },
+    use(a, f) { const t = a.things.find((q) => q.kind === "stone" && q.of === f.id && !q.secret && !q.lit); return t ? [{ x: t.x, y: t.y, r: 20, thing: "writing stone" }] : []; },
   },
 };

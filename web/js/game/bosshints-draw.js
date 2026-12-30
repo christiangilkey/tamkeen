@@ -35,10 +35,10 @@ function carved(ctx, { x, y, boss }, want) {
 export function hintGround(ctx, hint, now, want) {
   if (!hint) return;
   if (hint.clue) carved(ctx, hint.clue, want);
-  if (hint.use && hint.use.length) { const k = lightNow(now); for (const u of hint.use) soft(ctx, u, k, u === hint.use[0]); }
+  if (hint.use && hint.use.length) { const k = lightNow(now) * (hint.see ?? 1); for (const u of hint.use) soft(ctx, u, k, u === hint.use[0]); }
 }
 /** The same lights for the dark (livebattle-ui.js lightArena): `share`: how dark it is, 0 to 1. */
-export const hintLights = (hint, now, share) => (hint && hint.use && hint.use.length ? hint.use.map((u, i) => [Math.round(u.x), Math.round(u.y), Math.round(u.r * (i ? 1.7 : 2.1)), (i ? 0.7 : 0.9) * share * lightNow(now), undefined, [255, 246, 214]]) : []);
+export const hintLights = (hint, now, share) => (hint && hint.use && hint.use.length ? hint.use.map((u, i) => [Math.round(u.x), Math.round(u.y), Math.round(u.r * (i ? 1.7 : 2.1)), (i ? 0.7 : 0.9) * share * (hint.see ?? 1) * lightNow(now), undefined, [255, 246, 214]]) : []);
 const SIGN = { file: "adventure/fx/open_sign.png", w: 25, h: 18, each: 520 };
 /** Over the health bar whose middle is at (x, y), and over the arrow of the one aimed at. Two pictures: the halves draw apart.
  * `top`: the upper edge of what is seen of the world: with no room under it for the sign (a tall boss), it stands beside the bar. */
@@ -50,9 +50,9 @@ export function openSign(ctx, x, y, want, now, top = null) {
 // chevrons: "there's 2 for no reason. There should only be 1 ... It should be transparent") -----
 export const CHEVRON = { warn: "#ffffff", hint: "#8ff8e2", see: 0.5, wide: 11, tall: 12 }; // (white: something comes down here; pale teal: go here. `see`: how much of it is there)
 /** Two slim chevrons whose middle is (x, y), in whole pixels: `turn` quarter turns from pointing down (1 left, 2 up, 3 right). */
-export function chevrons(ctx, x, y, col, turn = 0) {
+export function chevrons(ctx, x, y, col, turn = 0, see = 1) {
   const spin = [(a, b) => [a, b], (a, b) => [-b, a], (a, b) => [-a, -b], (a, b) => [b, -a]][turn]; x = Math.round(x); y = Math.round(y);
-  ctx.save(); ctx.globalAlpha = CHEVRON.see; ctx.fillStyle = col;
+  ctx.save(); ctx.globalAlpha = CHEVRON.see * see; ctx.fillStyle = col;
   for (const at of [-6, 1]) for (let a = -5; a <= 5; a++) { const b = at + 5 - Math.abs(a), [x0, y0] = spin(a, b), [x1, y1] = spin(a, b + 1); ctx.fillRect(x + Math.min(x0, x1), y + Math.min(y0, y1), Math.abs(x1 - x0) + 1, Math.abs(y1 - y0) + 1); }
   ctx.restore();
 }
@@ -84,5 +84,5 @@ export function hintArrow(ctx, hint, at, view, now, me = null, busy = false) {
     const dx = x - view.w / 2, dy = y - view.h / 2, k = Math.min((view.w / 2 - m) / Math.max(1e-6, Math.abs(dx)), (view.h / 2 - m) / Math.max(1e-6, Math.abs(dy))), side = Math.abs(dx) / view.w > Math.abs(dy) / view.h;
     turn = side ? (dx > 0 ? 3 : 1) : dy > 0 ? 0 : 2; X = view.w / 2 + dx * k; Y = view.h / 2 + dy * k; if (side) X -= Math.sign(dx) * hop; else Y -= Math.sign(dy) * hop;
   }
-  chevrons(ctx, X, Y, CHEVRON.hint, turn); return { x: Math.round(X), y: Math.round(Y), turn };
+  chevrons(ctx, X, Y, CHEVRON.hint, turn, hint.see ?? 1); return { x: Math.round(X), y: Math.round(Y), turn };
 }
