@@ -14,6 +14,7 @@ export const ROOM_GROUND = {
   geode_heart: { ...ROCKY, crystal_floor: "crystals", glow_moss: "moss_grass" },
   geode_hall: { ...ROCKY, crystal_floor: "crystals", glow_moss: "moss_grass", cave_floor: "geode_floor" }, // (the same room with the wall that opens: bossplaces.js `look`)
   marsh_twice: { black_water: "bog_water", black_shallows: "bog_shallows", grass: "marsh_moss", flowers: "marsh_moss", tall_grass: "marsh_moss", marsh: "marsh_moss" },
+  marsh_shore: { black_water: "bog_water", black_shallows: "bog_shallows", grass: "marsh_moss", flowers: "marsh_moss", tall_grass: "marsh_moss", marsh: "marsh_moss" }, // (the same island with the broken arch; one picture lies over it: bossplace-exits.js)
   marsh_road: { black_water: "bog_water", black_shallows: "bog_shallows" },
   yard_hall: { broken_flags: "yard_plate" }, // (Static's junkyard with the wall that breaks)
   names_hall: { flooded_floor: "hall_water" }, // (the Mumbler's hall with the grate; its floor is one picture: bossplace-exits.js)

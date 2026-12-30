@@ -172,6 +172,7 @@ export const PLACES = {
     enter: "fog", hail: 2, wakes: true,
     arena: { room: "marsh_twice", rows: 30, name: "The marsh, twice over", air: false, still: { halves: "splits", t: 0 } },
     out: { look: "whole_arch", solid: [[-3, 0], [3, 0]], say: "The arch has found its other half. Walk through.", button: "Walk through the arch", dark: "#45293f" },
+    hall: { arena: { rows: 42, look: "marsh_shore" }, out: { exit: "marsh", solid: null, stair: "The arch has found its other half. Walk through.", climb: "Walk through the arch", dark: "#fdcbb0" } }, // (prototype nasnas_hall: the same island, twelve rows more over it for the far shore)
     road: { room: "marsh_road", rows: 24, from: "arch", hole: [2, -1], solid: [[-3, 0], [3, 0]], name: "The causeway", hour: 9, say: "The fog lifts. Two ways on.", sayOne: "The fog lifts. The causeway goes on." },
   },
   // The map itself changes: the tide draws back past the map's old edge and one runs down onto the bare seabed. It comes
@@ -498,7 +499,7 @@ export const ROOMS = {
    * way round, on an island in black water. `from`: {map, x, y} the tile the player stood on. The middle is cleared of
    * water and stones, so that both halves have room to leap. */
   marsh_twice(cols, rows, rand, from) {
-    const p = paper(cols, rows, "black_water"), cx = Math.floor(cols / 2), cy = Math.floor(rows / 2) + 1, rx = 20, ry = 13, m = from.map, G = m.advTiles || m.tiles;
+    const up = from.hall ? 12 : 0, p = paper(cols, rows, "black_water"), cx = Math.floor(cols / 2), cy = Math.floor((rows - up) / 2) + 1 + up, rx = 20, ry = 13, m = from.map, G = m.advTiles || m.tiles;
     const KEEP = new Set(["grass", "marsh", "flowers", "reed_bed", "mud", "tall_grass"]);
     const SLOW = { marsh: "grass", mud: "dirt", shadow: "dirt", reed_bed: "grass", tall_grass: "grass" }; // (what slows one down, or hides whoever stands in it, is only at the edge: every leap and drop can be walked out of; and nothing in there looks like water but the water)
     for (let y = 1; y < rows - 1; y++) for (let dx = 0; dx <= rx; dx++) {
@@ -510,7 +511,7 @@ export const ROOMS = {
     const pairs = [["standing_stone", 15, -6], ["standing_stone", 15, 6], ["blue_caps", 10, -9], ["blue_caps", 17, 1], ["blue_caps", 9, 10]];
     for (const [id, dx, dy] of pairs) for (const side of [-1, 1]) p.put(id, cx + side * dx, cy + dy, { solid: id === "standing_stone", flip: side > 0 });
     close(p, cx - 3, cy + 2); // (side by side as they meet: a phone shows all of him, his head too)
-    return { p, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx, cy + 5), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
+    return { p, ...(up ? { hall: { x: cx * T + 8, y: (cy - 12) * T } } : {}), land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: up ? px(cx, cy - 11) : px(cx, cy + 5), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
   },
   /** The Tide leviathan's seabed: bare sand with four black rocks to stand behind, deep water all round. `rings`: the floor's
    * edge, the outermost first, for the sea to take back. */

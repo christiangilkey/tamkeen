@@ -74,6 +74,15 @@ EXITS.names = {
   look: { spray: ["#8fd3ff", "#c7dcd0", "#7f708a"], drift: ["#c7dcd0", "#8fd3ff"], rises: false, beam: "255, 244, 210", warm: "253, 203, 176", blows: null, glow: [220, 235, 240], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.35, clean: true },
   sounds: { thud: "lava_thud", last: "break_stone", roof: "break_stone" },
 };
+/** The Nasnas's shore: the feet of a broken arch in the fog. Beaten, it grows together, the fog turns to dawn and a causeway of planks
+ * leads out over the water: a flat way, nothing to step up on (`lift` 0). */
+EXITS.marsh = {
+  on: "nasnasHall", mark: "marsh_stairs", lays: "grass", shape: { wide: 3, half: 24, edges: [0, 15, 30, 45, 60, 75, 90], n: 6, door: 80, flank: 1, narrow: 42, across: 66, lift: 0, there: true },
+  art: { chunk: "crater_chunk_", hall: { w: 544, h: 240, at: [264, 240], stages: ["marsh_wall_shut", "marsh_wall_1", "marsh_wall_2", "marsh_wall_3", "marsh_wall_open"], fade: true, joins: [{ name: "marsh_snag", at: [120, 32] }, { name: "marsh_snag", at: [376, 32] }],
+    ground: { at: [-416, 0], pieces: [{ name: "marsh_ground", at: [0, 0], w: 832, h: 464 }] } } },
+  look: { spray: ["#c7dcd0", "#9babb2", "#92a984"], drift: ["#fdcbb0", "#c7dcd0"], rises: false, beam: "253, 203, 176", warm: "253, 203, 176", blows: null, glow: [255, 225, 205], fills: ["#fdcbb0", "253, 203, 176", "199, 220, 208"], glint: false, bright: 0.25, clean: true },
+  sounds: { thud: "lava_thud", last: "break_stone", roof: "lucky" },
+};
 /** The way out of a boss's place (a row of bossplaces.js PLACES) that rises, or null: it has none, or its switch is off. */
 export const exitOn = (a, row) => { const e = row && row.out && EXITS[row.out.exit]; return e && a[e.on] ? e : null; };
 /** Every switch, for newArea. */
