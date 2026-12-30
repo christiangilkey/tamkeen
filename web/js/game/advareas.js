@@ -1013,7 +1013,7 @@ export const DOORS = {
   fogChests: 1,        // ...one more big chest
   fogGuardian: 1.25,   // ...and a harder guardian
   sealedChance: 0.35,  // the sealed third door, at most once a run
-  sealedCards: 3,      // three real cards open it (advsecrets.js keeps the seal, adventure.js newSeal)
+  sealedCards: 1,      // one real card opens it (advsecrets.js keeps the seal, adventure.js newSeal)
   chests: 4,           // the satchels a stone "remembers" (the glimpse through the arch)
 };
 /** The areas of tier `tier` that can be played. */
@@ -1030,7 +1030,7 @@ export function firstArea(rand = Math.random, opts = {}) {
  *     or a loop walks tier 4's deep places after tier 3). If only one is open, one door; if none, the open area of an
  *     earlier tier not yet played (there is always a way on).
  *   - now and then one of them fogged (from the second Waystone on): its name hidden, the place richer and harder.
- *   - at most once a run, a sealed third door (3 real cards) to a hidden place: the Quiet Market or the Lost Steps.
+ *   - at most once a run, a sealed third door (1 real card) to a hidden place: the Quiet Market or the Lost Steps.
  *     A hidden place doesn't count as an area: after it, the two doors wait again.
  *   - the Archive is the last door (one arch), when its row is on; without it the run ends after tier 3.
  */

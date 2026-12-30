@@ -291,7 +291,7 @@ test("a ware is paid for in letters and real cards, once, whatever the answers w
 
 test("left before its last card a ware costs nothing; without the letters it doesn't open", () => {
   const a = openStall(21), s = a.shop;
-  AB.openWare(a, s.id, "soup"); card(a); AB.closeSeal(a);
+  AB.openWare(a, s.id, "soup"); AB.closeSeal(a);
   assert.equal(a.run.letters, 500); assert.ok(!s.wares.find((w) => w.id === "soup").sold);
   a.run.letters = 0;
   assert.deepEqual(AB.openWare(a, s.id, "soup"), { ok: false, why: "letters" });
@@ -330,7 +330,7 @@ test("the lamp door: seen early and shut; with the Bluecap's lantern it opens, a
     a.run.beaten.bluecap = 1; // (the mini boss beaten in this run: that is the key, adventure-contracts.md)
     assert.ok(run(a, 0.3).some((e) => e.kind === "secret" && e.what === "lamp_door"));
     assert.ok(t.open && !shrine.hidden);
-    assert.deepEqual(CH.priceOf(shrine, 2), { letters: 0, cards: 3 });
+    assert.deepEqual(CH.priceOf(shrine, 2), { letters: 0, cards: 1 });
   }
   assert.ok(far < 480, "near the way in");
 });

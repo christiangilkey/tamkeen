@@ -35,7 +35,7 @@ test("the half over a foe is the engine's coat, for as long as that, with its ma
   a.inst.time = COAT_S - 0.1; assert.equal(coatNow(a, f), "wet"); a.inst.time = COAT_S + 0.1; assert.equal(coatNow(a, f), null);
   const DRAW = read("web/js/game/adventure-draw.js");
   assert.equal((DRAW.match(/foeCoat\(x - \d+/g) || []).length, 4, "every kind of foe");
-  assert.match(DRAW, /const foeCoat = \(x, y, id, now\) => \(JOIN \? waitingHalf\([^\n]* : coatMark\(x, y, id\)\);/);
+  assert.match(DRAW, /const foeCoat = \(x, y, id, now, f, cx, cy\) => \(COIN \? [^\n]* : JOIN \? waitingHalf\([^\n]* : coatMark\(x, y, id\)\);/);
   let marks = 0; waitingHalf(pen(), 0, 0, "wet", 0, true, () => marks++); assert.equal(marks, 1);
   waitingHalf(pen(), 0, 0, "nope", 0, true, () => marks++); assert.equal(marks, 1);
 });

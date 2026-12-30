@@ -3,3 +3,11 @@
 65080933	Pangitaa
 5ef10c6b	Bukas na
 4ba646a9	Kinahanglan pa og {0} ka letra: pildiha ang mga kaaway aron makakita og dugang
+44f9ad4c	Ang yuta dinhi: {0}
+b6f5b71b	Tubaga ang usa ka card, ug imo na.
+a5636dcf	Dakong kaban: tubaga ang usa ka card
+4de1a279	Bodega: tubaga ang usa ka card
+1b5b2a9c	Altar sa pulong: tubaga ang usa ka card
+b6add0b9	Tubaga ang usa ka card aron gubaon ang mga silyo.
+582a7adb	Puwesto: tubaga ang usa ka card
+8fdbe743	Tubaga ang usa ka card aron mauli ang mga pulong.

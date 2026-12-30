@@ -8,8 +8,9 @@
 // never pay coins here (they pay what they always pay in the reviewer: glow, XP, rolls).
 
 // ---------- the numbers ----------
-export const WAYSTONE_CARDS = 10;       // real cards that wake a Waystone (the owner, 2026-12-13: "a waystone should probably be like another 10 cards"; was 5)
-export const SATCHEL_CARDS = 10;        // and a satchel (the owner, 2026-12-10: chests ask for cards too; 2026-12-13: "chest should take 10 cards to open", was 1)
+export const WAYSTONE_CARDS = 5;        // real cards that open a boss fight (Chris, 2026-12-29: "The one to open up the boss makes sense to be more, but like maybe let's make it like 5"; was 10)
+export const FIND_CARDS = 1;            // and everything one finds: chests, shrines, doors, Muffles, the stall (Chris, 2026-12-29: "Everything else should take one"; "you'll find things, and instead of being rewarded by it, you're hit with the check")
+export const SATCHEL_CARDS = FIND_CARDS; // (a chest was 10, 13 with the finishing moves)
 export const SATCHEL_LETTERS = 5;       // a satchel's letters at the start of a run; times fog^1.25 later (owner, decision 14 C, 2026-12-12: was 25)
 /** Numbers a simulation may change for a test (A.TUNE.foeLetters = 1: the old letters). foeLetters: a beaten foe's
  * letters, times this (the owner's pick 9 A, 2026-12-12: half; runs ended with too many letters to spare). */
@@ -43,8 +44,8 @@ import { cleanCrew } from "./advcrew.js";
 // ---------- real flashcards ----------
 /**
  * A seal of real cards (a Waystone's 5, a satchel's 1): it fills on answers, right or wrong (never only on
- * "Remembered": the cards are self-graded, and paying for "Remembered" would teach players to lie), and an answer
- * given under FAST_MS after the last one (or after the cards opened) doesn't count. A practice answer (nothing due:
+ * "Remembered": the cards are self-graded, and paying for "Remembered" would teach players to lie). Every
+ * answer counts, however quick (Chris, 2026-12-29). A practice answer (nothing due:
  * `again`) counts too: it is still study, and it never moves a schedule.
  */
 export function newSeal(need, now = Date.now()) {
@@ -54,10 +55,8 @@ export function newSeal(need, now = Date.now()) {
  * counted once, as the first time. */
 export function sealAnswer(seal, answer, now = Date.now()) {
   if (!seal || seal.got >= seal.need) return !!seal;
-  const quick = now - seal.last < FAST_MS;
   seal.last = now;
   if (answer && answer.redo) return seal.got >= seal.need;
-  if (quick) { seal.fast++; return false; }
   seal.got++;
   return seal.got >= seal.need;
 }

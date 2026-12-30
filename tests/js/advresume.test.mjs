@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AB, RS, A, AR, rng, AREAS, ON, OFF, TEAM, make, newStart, leaveAndBack, dump, differ, player } from "./helpers-advresume.mjs";
 import { walkIn } from "./helpers-places.mjs";
+import * as CH from "../../web/js/game/advchests.js";
 import { joinRuns } from "../../web/js/game/adventure.js";
 import {  } from "../../web/js/game/merge.js";
 import { settle } from "../../web/js/game/advbattle.js";
@@ -80,8 +81,11 @@ test("fifty times left and come back to: not a letter, item, card or bit of heal
 });
 
 const chestOf = (a) => a.things.find((t) => t.kind === "satchel" && !t.open && !t.hidden);
-test("a chest half answered keeps its count, and its cards are closed, not lost", () => {
+test("a chest half answered keeps its count, and its cards are closed, not lost", (tc) => {
+  const row = CH.CHEST_KINDS[chestOf(make(newStart("willow", 99), ON).a).kind], now = row.cards;
+  tc.after(() => { row.cards = now; });
   for (const how of [ON, OFF]) {
+    row.cards = 10; // (a run saved when a chest took ten)
     const start = newStart("willow", 99), w = make(start, how), m = w.a.inst.mine[0], c = chestOf(w.a);
     w.a.run.letters = 200;
     m.x = c.x; m.y = c.y + 6;
@@ -97,6 +101,11 @@ test("a chest half answered keeps its count, and its cards are closed, not lost"
     const cb = b.things.find((t) => t.id === c.id);
     assert.ok(b.run.letters <= letters && b.run.letters >= letters - (cb.letters || 0) - (w.a.seal.letters || 0) - 60);
     assert.equal(b.run.cards, cards);
+    row.cards = now; // (put back into an app where it takes one: the next answer opens it)
+    const d = leaveAndBack(w, start, how).a, cd = d.things.find((t) => t.id === c.id);
+    AB.openSeal(d, c.id);
+    AB.sealAnswer(d, { remembered: false }, 1e9 + 9000 + Date.now());
+    assert.ok(cd.open || cd.choices, "open");
   }
 });
 

@@ -81,6 +81,7 @@ import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice
 import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
 import { checkFace, fitCheck, readingChecks, readingInGames, wearReverse } from "../review/readcheckview.js";
 import { readingLevel, setReadingLevel } from "../review/readcheck.js";
+import { cardButtonsShown } from "../review/cardbuttons.js";
 import { readingShareControl, readingShareOn } from "../components/readingshare.js";
 import { TRANSLATION_KEY, showTranslationOn, translationButton } from "../review/showtranslation.js";
 import { askAi, definerConfig } from "../define-service.js";
@@ -238,6 +239,7 @@ async function play(el, frames, options) {
  *   cardMoves    {in (card) => boolean, out (card, from) => Promise}: the game moves the card itself (an attack's card, prototype
  *                papyrus_cards, game/papyruscard.js): dealt in (false: laid as always), and taken off once marked, the same
  *                whatever the mark: then no stamp, no lean and no cheer or sigh of the reviewer's own either
+ *   count        () => {got, need} or null: the cards of what the game is opening, on the bar instead of the session's
  *   keepGoing    (prototype practice_cards, review/keepgoing.js) with nothing left to do the cards go on with learned words
  *                instead of the end screen, recording nothing; a card that comes due takes over by itself
  *   leaveTo      (hash) => void: a fight's own way of being left for another page ("Find words in Content")
@@ -252,7 +254,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
   practice = null, practiceFirst = null, stopAudio = () => {},
   dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null, evenLuck = false, first = "", cardMoves = null,
-  keepGoing = null, leaveTo = null, pickFolder = null }) {
+  keepGoing = null, leaveTo = null, pickFolder = null, count = null }) {
   if (document.querySelector(".rv")) return null;
   // A practice round on now ({title, words}): see review/practice.js. Nothing below sends an answer, moves a memory
   // state, rolls, pays or counts toward the day while it is set.
@@ -350,13 +352,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   if (dock) { el.setAttribute("role", "region"); el.removeAttribute("aria-modal"); }  // (docked: a part of the game's page)
   const $ = (s) => el.querySelector(s);
   const card = $(".rv-card"), face = $(".rv-scroll"), actions = $(".rv-actions"), fx = $(".rv-fx"), panel = $(".rv-panel");
-  // The end screen in a game is told by class to the cards (rv-done) and, while it shows, to the game (rp-done): rules
+  // The end screen in a game is told by class, while it shows, to the cards (rv-done) and to the game (rp-done): rules
   // that looked for it with :has() made the browser work out the whole reviewer's styles anew at every change on a card,
   // up to 50 ms each time on a phone, twenty times as a card turned (measured 2026-12-29).
   const tellDone = () => {
-    const there = !!panel.querySelector(":scope > .rv-finish"), game = el.closest(".live-wrap");
+    const there = !panel.hidden && !!panel.querySelector(":scope > .rv-finish"), game = el.closest(".live-wrap");
     if (el.classList.contains("rv-done") !== there) el.classList.toggle("rv-done", there);
-    if (game && game.classList.contains("rp-done") !== (there && !panel.hidden)) game.classList.toggle("rp-done", there && !panel.hidden);
+    if (game && game.classList.contains("rp-done") !== there) game.classList.toggle("rp-done", there);
   };
   if (dock && typeof MutationObserver === "function") new MutationObserver(tellDone).observe(panel, { childList: true, attributes: true, attributeFilter: ["hidden"] });
 
@@ -547,7 +549,11 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // figure's width, and the bar beside it grew)
     const going = Boolean(practising && practising.going), newWords = $(".rv-newwords"); // (practice under a game has no end to count down to: the way to new words stands there)
     if (newWords) { newWords.hidden = !going || !panel.hidden; $(".rv-left").hidden = going; }
-    if (going) $(".rv-progress i").style.width = "100%";
+    // (in a game the bar tells what the game needs: a thing that takes several cards, how far it is; an attack is one card and
+    // practice has no end, so neither has a bar: Chris, 2026-12-29)
+    const c = count && count(), line = $(".rv-progress");
+    if (c) line.firstElementChild.style.width = `${Math.min(100, (c.got / Math.max(1, c.need)) * 100)}%`;
+    line.classList.toggle("rv-nobar", inGame && !c && (going || !!cardMoves));
     holdFigures($(".rv-left"), todo.length ? t("{0} left", todo.length) : "", { never: "narrower" });
     paintLuck();
     $(".rv-undo").disabled = !undo.length;
@@ -1243,8 +1249,14 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     otherSound();     // (nor is it listened over: voice typing stops with its card)
     mics = [];
     panel.hidden = true;
+    if (inGame) {  // (the end screen goes for good, before the card is measured: left in the page, it kept the top row away and the card's paper over the answers: Chris, 2026-12-29)
+      const end = panel.querySelector(":scope > .rv-finish");
+      if (end) end.remove();
+      tellDone();
+    }
     $(".rv-wrap").hidden = false;
     actions.hidden = false;
+    seeToButtons();
     lean(0);
     flipped = showBack;
     if (showBack) clearChips();
@@ -1261,6 +1273,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     cardKind = !state ? "new" : state.learning && state.day === dayNumber() ? "again" : "review";
     cardWatch.start();
     tableWatch.start();
+    wanted = null;
     flippedAt = showBack ? Date.now() : 0;
     cardOut = false;
     startSide();
@@ -1268,6 +1281,36 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (cardMoves && cardMoves.in(card)) return;
     play(card, [{ transform: "translateY(20px) scale(.93)", opacity: 0 }, { transform: "none", opacity: 1 }],
          { duration: 280, easing: "cubic-bezier(.2, 1.35, .4, 1)" });
+  }
+
+  /**
+   * A card in a game never stays without its buttons or its top row (Chris, 2026-12-29: new words came with neither, and
+   * the fight couldn't go on). Looked at half a second after a card is laid or turned, once nothing moves; whatever hid them is
+   * taken off, and buttons that aren't there are built anew. If that isn't enough, `rv-plain` shows them whatever else says.
+   */
+  /**
+   * In a game every answer counts, however quick (Chris, 2026-12-29: turning quick ones down "seems to be messing up with the
+   * flow of the game"). The answers are live as they come into view; one pressed while the card still lands is taken as it
+   * lies flat. Only the press that turned the card, or one before its answers are there, presses nothing.
+   */
+  const IN_VIEW_MS = 150; // (of the turn's second half: from here the answers fade in)
+  let turnedAt = -1e9, landing = false, wanted = null;
+  let seeing = 0;
+  function seeToButtons() {
+    if (!inGame) return;
+    clearTimeout(seeing);
+    seeing = setTimeout(() => {
+      if (closed || !panel.hidden || !todo.length) return;
+      if (busy || hold()) { seeToButtons(); return; }
+      if (cardButtonsShown(el)) return;
+      console.warn("Cards: the buttons weren't there and were put back:", el.className, "/", dock.className);
+      el.classList.remove("rv-done");
+      dock.classList.remove("rp-prep", "pc-wait", "pc-away", "pc-gone");
+      actions.hidden = false;
+      actions.style.opacity = "";
+      if (!actions.querySelector("button")) { if (check) drawCheck(flipped); else (flipped ? back : front)(todo[0]); }
+      el.classList.toggle("rv-plain", !cardButtonsShown(el));
+    }, 500);
   }
 
   async function flip() {
@@ -1287,6 +1330,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       if (onPaper) { await play(actions, [{ opacity: 1 }, { opacity: 0 }], { duration: 60 }); actions.style.opacity = "0"; }
       await play(card, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(90deg)" }], { duration: 140, easing: "ease-in" });
       if (check) drawCheck(true); else back(v);
+      turnedAt = performance.now();
+      landing = inGame;
+      wanted = null;
       flipped = true;
       flippedAt = Date.now();
       if (listening) watchSide();  // (held before the back's countdown starts: it waits for the word and sentence)
@@ -1299,9 +1345,11 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       actions.style.opacity = "";
       await flat;
     } finally {
-      busy = false;
+      busy = landing = false;
       actions.style.opacity = "";
     }
+    seeToButtons();
+    if (wanted !== null) { const r = wanted; wanted = null; grade(r); return; }
     if (!check) editHint();
   }
 
@@ -1331,6 +1379,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     .catch((e) => toast(`That answer wasn't saved: ${e.message}`, { error: true }));
 
   async function grade(rating, from = "") {
+    if (landing && flipped && performance.now() - turnedAt >= IN_VIEW_MS) { wanted = rating; return; }
     if (!flipped || busy || !todo.length || hold()) return;
     cutListen(true);  // (answered: the sentence still to come is not played)
     otherSound();     // (and voice typing stops, its words kept: notesMicOf)
@@ -1392,7 +1441,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // A remembered card rolls for a reward; a missed one ends the run of right answers (game/loot.js).
     // ("Too fast" goes by the time the card was on the table, not by the card's own clock: tableWatch.)
     if (reading) reading.answered();  // (each normal card earns its part of a reading check)
-    const lucky = rollCard({ correct: remembered, ms: Math.max(entry[3], tableWatch.ms()) + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid), even: evenLuck });
+    const lucky = rollCard({ correct: remembered, ms: inGame ? Infinity : Math.max(entry[3], tableWatch.ms()) + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid), even: evenLuck });
     step.lucky = lucky;
     if (cardMoves) buzz("tick"); else cheer(remembered, earned, lucky);
     if (lucky && lucky.rolled) finds[lucky.tier]++;
@@ -1402,7 +1451,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // Docked beside a game: the game plays its moment for this answer, everything above done as always.
     const redo = retaken.delete(uid);
     // (`last`: no card is left after this one, so a game finishes what it has under way: the pond lands its fish)
-    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo.length }); } catch { /* the game must never stop the cards */ } }
+    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo.length, ms: Infinity }); } catch { /* the game must never stop the cards */ } }
     if (remembered && !cardMoves) { const bar = $(".rv-progress"); bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); }
     await leaves({ remembered, from, told, lucky });
   }
@@ -1421,13 +1470,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     reading.keep(check, remembered);
     const earned = practising ? null : reward({ type: "review", quiet: true });
     if (earned) session.xp += earned.xp;
-    const lucky = practising ? null : rollCard({ correct: remembered, ms: tableWatch.ms(), uid: `reading:${uid}`, due: true, extra: false, even: true });
+    const lucky = practising ? null : rollCard({ correct: remembered, ms: inGame ? Infinity : tableWatch.ms(), uid: `reading:${uid}`, due: true, extra: false, even: true });
     if (cardMoves) buzz("tick"); else cheer(remembered, earned, lucky, false);
     if (lucky && lucky.rolled) finds[lucky.tier]++;
     const told = chipsFor(false, earned, lucky);  // (what it paid; never a run of right answers)
     clearChips();
     header();
-    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky, earned, redo: false, last: false, check: true, ...(practising ? { again: true } : {}) }); } catch { /* the game must never stop the cards */ } }
+    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky, earned, redo: false, last: false, check: true, ms: Infinity, ...(practising ? { again: true } : {}) }); } catch { /* the game must never stop the cards */ } }
     await leaves({ remembered, from, told, lucky });
   }
 
@@ -1541,7 +1590,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     header();
     const redo = retaken.delete(uid);
     if (practising.going) { todo = []; keepGoing.practised(uid); } // (what comes next is worked out afresh: goOn)
-    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky: null, earned: null, redo, again: true }); } catch { /* the game must never stop the cards */ } }
+    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky: null, earned: null, redo, again: true, ms: Infinity }); } catch { /* the game must never stop the cards */ } }
     if (remembered && !cardMoves) { const line = $(".rv-progress"); line.classList.remove("bump"); void line.offsetWidth; line.classList.add("bump"); }
     try {
       await flyOff(remembered, from);
@@ -1957,7 +2006,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   }
 
   /** (a goal set from the end screen: it comes back with it) */
-  const goalSet = () => { if (!closed && panel.querySelector(".rv-finish")) finishInGame(); };
+  const goalSet = () => { if (!closed && !panel.hidden && panel.querySelector(".rv-finish")) finishInGame(); };
   /** (practice_cards) The end screen under a game (review/finishcard.js): the first time a day the cards run out, by "Other
    *  cards" while practising, and whenever there is nothing to practise. */
   function finishInGame() {
@@ -2405,6 +2454,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (reading) reading.cancel();  // (a reading check on the table goes with it)
     if (editing) closeEditor(true);  // (the phone's back button with a text box open: what was typed is kept)
     closed = true;
+    clearTimeout(seeing);
     if (listed) clearFinds(placeKey(el), listed);
     if (grammar) grammar.close();
     clearChips();

@@ -1,0 +1,35 @@
+# What a move asks, in words, 2026-12-29
+fb593d28	Saltar la tarjeta
+c8520e95	Remate:
+efcdc173	1 tarjeta
+4fd559b9	Remate · golpe {0} de {1}
+dc38fc3c	Remate
+1d19b024	Ataque pesado: {0}
+ac2a7f17	¡En llamas! {0} las extiende a los enemigos cercanos.
+36a4a094	¡Empapado! {0} salpica a los enemigos cercanos.
+bbd4407e	¡Cubierto de raíces! {0} las extiende a los enemigos cercanos.
+4ec815d4	¡Cubierto de chispas! {0} las extiende a los enemigos cercanos.
+6ea14e02	¡Cubierto de polvo! {0} lo extiende a los enemigos cercanos.
+fe870a9a	¡Cubierto de aceite! {0} lo extiende a los enemigos cercanos.
+17d2845d	Aceite y fuego: {0} lo hace estallar en llamas.
+08e88de4	Agua y chispas: {0} lo aturde.
+f5d5a4cd	Agua y fuego: {0} levanta vapor, y los enemigos dentro fallan.
+852be94b	Cada movimiento pide 1 tarjeta.
+5d9d79d9	¡Agotado! 1 tarjeta lo remata.
+5da78361	Último remate: 1 tarjeta.
+1701b81c	¡Agotado! {0} remates, 1 tarjeta cada uno.
+f5da60da	Los ataques son gratis. Desgástalo hasta la marca y remátalo con 1 tarjeta.
+2b27211a	Tocar un ataque es gratis. Mantenerlo pulsado pide 1 tarjeta y golpea el doble de fuerte.
+5c73cf3c	La recuerdes o no, el movimiento sale igual.
+8d3fb957	el doble de fuerte
+a5214460	golpe normal
+3a5e284d	La guardia, la curación, las mejoras, los cofres y los hallazgos piden 1 tarjeta cada uno. Despertar al jefe pide {0}.
+0d10e908	Un enemigo agotado hasta la marca de su barra de vida necesita un remate: 1 tarjeta. Un jefe necesita {0} cada vez, 1 tarjeta por remate.
+f26dba35	Abrir · {0} letras + 1 tarjeta
+6e4ff117	Abrir · 1 tarjeta
+d4dacd98	Ayuda a {0} a recordar · 1 tarjeta
+13205b2a	Abriendo el cofre
+2ed252fc	Ayudando a {0} a recordar
+f7c097be	Santuario de palabras
+2c7267b7	Puerta sellada
+78aceee8	En el puesto

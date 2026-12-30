@@ -907,6 +907,7 @@ body.rv-open { overflow: hidden; }
     calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
     calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
 .rv-docked .rv-show { box-shadow: none; }
+.rv-docked .rv-progress.rv-nobar { visibility: hidden; }
 .rv-docked .rv-ring { box-shadow: none; }
 /* The summary beside a game: what is only read scrolls, its buttons (Done, Learn more) stay at the bottom in view (the
    owner, 2026-11-28: "the buttons stay visible ... extra information that's non-functional ... can be viewed by scrolling
@@ -1374,6 +1375,8 @@ body.rv-open { overflow: hidden; }
 .rv-panel .rv-finish { margin-top: calc(-1 * var(--s-48)); max-height: 480px; }
 .rv-docked.rv-done .rv-stage { z-index: 3; }
 .rv-docked.rv-done .rv-top { visibility: hidden; }
+.rv-docked.rv-plain :is(.rv-top, .rv-actions) { visibility: visible !important; opacity: 1 !important; } /* (the safety net: pages/review.js seeToButtons) */
+.rv-docked.rv-plain .rv-actions { position: relative; z-index: 4; }
 .rv-docked.rv-done .rv-panel { overflow: visible; }
 .rv-finish:is([data-view="folders"], [data-view="find"], [data-view="words"]) .rvf-head h2 { font-size: var(--fs-16); }
 /* (the folders, then the words of one: rows on the straw itself; only the list scrolls, the button stays) */

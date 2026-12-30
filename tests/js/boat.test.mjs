@@ -134,7 +134,7 @@ test("the village: the boat drawn, lit and tapped only with the prototype; the c
   assert.match(HAB, /if \(inYard\(\) && boatOn\(\)\) for \(const \[x, y, r, a\] of boatGlows\(/);
   assert.match(HAB, /else if \(inYard\(\) && boatOn\(\) && boatAt\(x, y\)\)/);
   assert.match(HAB, /openPond\(\{ \.\.\.\(boatOn\(\) \? \{ pond: HOME_POND \} : \{\}\)/);
-  assert.match(HAB, /cameraFor\(pet\.x, boatOn\(\)\)/);
+  assert.match(HAB, /: cameraFor\(x, boatOn\(\)\)\);/);
 });
 
 test("Lantern bay: with the boat the starting pond is renamed, redrawn by hand and its two fish named plainly", async () => {

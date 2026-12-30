@@ -46,8 +46,13 @@ let clock = Date.now() + 60000;
 const card = (a, ans = { remembered: true }) => AB.sealAnswer(a, ans, (clock += 9000));
 
 // every thing in a run that takes real cards, and how many: the pop-up shows each of them
+// (Every find asks one card since 2026-12-29. The pop-up's counting, and a thing keeping the cards answered, are for things
+// of several cards, so they are tried here with the counts chests had before: the rows are put back to them.)
+const MANY = 10;
+for (const kind of ["satchel", "cloaked", "big", "cart"]) CH.CHEST_KINDS[kind].cards = MANY;
+CH.CHEST_KINDS.vault.cards = 15; CH.CHEST_KINDS.shrine.cards = 3;
 const CHESTS = [
-  ["satchel", A.SATCHEL_CARDS, {}], ["cloaked", A.SATCHEL_CARDS, { found: true }], ["big", A.SATCHEL_CARDS, {}], ["cart", A.SATCHEL_CARDS, { cart: "small" }],
+  ["satchel", MANY, {}], ["cloaked", MANY, { found: true }], ["big", MANY, {}], ["cart", MANY, { cart: "small" }],
   ["vault", 15, {}], ["shrine", 3, {}], ["stone", 1, {}], ["lantern", 1, {}], ["capsule", 1, {}], ["altar", 1, {}], ["cracked_jar", 1, {}],
 ];
 
@@ -107,7 +112,7 @@ test("every chest kind: the pop-up comes up with the right count, in the run's o
     const title = P.titleOf(task);
     assert.ok(title && !/\d/.test(title), `${kind}: a title`);
     titles.add(title);
-    assert.equal(P.countOf(task), cards === 1 ? "1 more card" : `${cards} more cards`, kind);
+    assert.equal(P.countOf(task), `0 of ${cards}`, kind);
     assert.equal(P.spoken(task), `${title}: ${P.countOf(task)}`);
     assert.ok(P.doneOf(task), `${kind}: a line for its last card`);
   }
@@ -134,7 +139,7 @@ test("each answer ticks it, the same for either answer; the last one says done, 
     let prev = null;
     const look = () => { const task = P.taskOf(a); const fx = P.change(prev, task); seen.push([fx, task && task.got, task && task.left, task && P.countOf(task)]); prev = task; };
     look();
-    for (let k = 1; k <= A.SATCHEL_CARDS; k++) { card(a, ans(k)); look(); }
+    for (let k = 1; k <= MANY; k++) { card(a, ans(k)); look(); }
     AB.closeSeal(a);
     look();
     look();
@@ -143,8 +148,8 @@ test("each answer ticks it, the same for either answer; the last one says done, 
   const remembered = run(() => ({ remembered: true })), missed = run(() => ({ remembered: false })), mixed = run((k) => ({ remembered: k % 2 === 0 }));
   assert.deepEqual(missed, remembered, "\"Not remembered\" fills it exactly as \"Remembered\" does");
   assert.deepEqual(mixed, remembered);
-  assert.deepEqual(remembered[0], ["open", 0, 10, "10 more cards"]);
-  for (let k = 1; k < 10; k++) assert.deepEqual(remembered[k], ["tick", k, 10 - k, 10 - k === 1 ? "1 more card" : `${10 - k} more cards`], `answer ${k}`);
+  assert.deepEqual(remembered[0], ["open", 0, 10, "0 of 10"]);
+  for (let k = 1; k < 10; k++) assert.deepEqual(remembered[k], ["tick", k, 10 - k, `${k} of 10`], `answer ${k}`);
   assert.equal(remembered[10][0], "done");
   assert.equal(remembered[10][2], 0);
   assert.deepEqual(remembered[11], ["close", null, null, null], "the cards closed after the last one: it stays its moment, then goes");
@@ -152,21 +157,19 @@ test("each answer ticks it, the same for either answer; the last one says done, 
   assert.ok(P.DONE_MS >= 1000 && P.DONE_MS <= 2500, "long enough to read, gone soon after");
 });
 
-test("an answer too quick to count, or one taken back, doesn't tick; a practice answer does", () => {
+test("a quick answer ticks and so does a practice answer; one taken back doesn't", () => {
   const a = newArea(13);
   const t = thingAt(a, "shrine");
   AB.openSeal(a, t.id);
   let prev = P.taskOf(a);
   const step = (ans, ms) => { AB.sealAnswer(a, ans, (clock += ms)); const task = P.taskOf(a); const fx = P.change(prev, task); prev = task; return fx; };
   assert.equal(step({ remembered: true }, 9000), "tick");
-  assert.equal(step({ remembered: true }, 200), null, "under a second after the last: not counted, nothing ticks");
-  assert.equal(prev.left, 2);
   assert.equal(step({ remembered: true, redo: true }, 9000), null, "an answer taken back and given again counts once");
-  assert.equal(step({ practice: true }, 9000), "tick", "a practice answer (nothing due) is still study");
+  assert.equal(step({ practice: true }, 200), "tick", "a practice answer (nothing due) is still study");
   assert.equal(step({ remembered: false, again: true }, 9000), "done");
 });
 
-test("the Waystone: 10 cards, and it keeps the ones answered when the cards close early", () => {
+test("the Waystone: 5 cards, and it keeps the ones answered when the cards close early", () => {
   const a = newArea(15);
   const way = atWaystone(a);
   assert.equal(AB.openSeal(a, way.id).ok, true);
@@ -174,22 +177,22 @@ test("the Waystone: 10 cards, and it keeps the ones answered when the cards clos
   assert.equal(P.titleOf(P.taskOf(a)), "Waking the Waystone");
   for (let k = 0; k < 3; k++) card(a, { remembered: k === 1 });
   const before = P.taskOf(a);
-  assert.deepEqual([before.got, before.left], [3, 7]);
+  assert.deepEqual([before.got, before.left], [3, 2]);
   AB.closeSeal(a); // (closed early)
   assert.equal(P.taskOf(a), null);
   assert.equal(P.change(before, null), "cancel", "closed early: gone at once");
   AB.openSeal(a, way.id);
   const again = P.taskOf(a);
-  assert.deepEqual([again.got, again.need, again.left, again.done], [3, 10, 7, false], "back at it: the three still count");
+  assert.deepEqual([again.got, again.need, again.left, again.done], [3, 5, 2, false], "back at it: the three still count");
   assert.equal(P.change(null, again), "open");
-  assert.equal(P.countOf(again), "7 more cards");
-  for (let k = 0; k < 6; k++) card(a);
+  assert.equal(P.countOf(again), "3 of 5");
+  card(a);
   assert.equal(P.taskOf(a).left, 1);
-  assert.equal(P.countOf(P.taskOf(a)), "1 more card");
+  assert.equal(P.countOf(P.taskOf(a)), "4 of 5");
   const ev = card(a);
   assert.ok(ev.some((e) => e.kind === "waystone"), "the Waystone wakes");
   const last = P.taskOf(a);
-  assert.deepEqual([last.got, last.left, last.done], [10, 0, true]);
+  assert.deepEqual([last.got, last.left, last.done], [5, 0, true]);
   assert.equal(P.doneOf(last), "The Waystone is awake.");
   assert.equal(P.spoken(last), "The Waystone is awake.");
 });
@@ -260,7 +263,7 @@ test("a puzzle's word stones: one card each, and the pop-up counts the stones li
   AB.openSeal(b, lone.id);
   assert.equal(P.taskOf(b).group, false);
   assert.equal(P.titleOf(P.taskOf(b)), "Lighting the lantern");
-  assert.equal(P.countOf(P.taskOf(b)), "1 more card");
+  assert.equal(P.countOf(P.taskOf(b)), "0 of 1");
 });
 
 test("another thing's cards take the pop-up over; the same thing with nothing new changes nothing", () => {
@@ -344,7 +347,7 @@ test("on the run's screen: asked every frame, kept clear of the creature, the th
   assert.match(POP, /const mini = arena\.querySelector\("\.lb-mini:not\(\[hidden\]\)"\);/);
   // the run's own buttons at the picture's foot (the use button, the relic's, the jump's of prototype adv_jump) show
   // in the moment before the cards come up and after they close: it lies over them, never on them
-  assert.match(UI, /const tops = dock \? \[\] : \[btn, relic, \.\.\.\(BAR \? \[\] : \[jumpBtn\]\)\]\.filter\(\(b\) => !b\.hidden && b\.offsetHeight > 0\)\.map\(\(b\) => b\.offsetTop\);/);
+  assert.match(UI, /const tops = dock \? \[\] : \[\.\.\.\(SLOT \? \[\] : \[btn\]\), relic, \.\.\.\(BAR \? \[\] : \[jumpBtn\]\)\]\.filter\(\(b\) => !b\.hidden && b\.offsetHeight > 0\)\.map\(\(b\) => b\.offsetTop\);/);
   assert.match(UI, /const foot = Math\.max\(CARDS \? 0 : line\.offsetHeight \+ 6, tops\.length \? bottom - Math\.min\(\.\.\.tops\) \+ 2 : 0\);/);
   assert.match(UI, /hold: tops\.length > 0 && !!a\.seal \}\);/);
   assert.match(POP, /if \(!hold\) side = P\.sideFor\(/);
@@ -388,8 +391,8 @@ test("left early, a chest keeps its cards: coming back the pips are filled and t
   const task = P.taskOf(a);
   assert.deepEqual(task, { id: t.id, kind: "big", got: 3, need: 10, left: 7, done: false, group: false });
   assert.equal(P.change(null, task), "open");
-  assert.equal(P.countOf(task), "7 more cards");
-  assert.equal(P.spoken(task), "Opening the big chest: 7 more cards");
+  assert.equal(P.countOf(task), "3 of 10");
+  assert.equal(P.spoken(task), "Opening the big chest: 3 of 10");
 });
 
 test("answers count once and the chest pays once, on opening: nothing to farm by leaving and coming back", () => {
@@ -398,13 +401,13 @@ test("answers count once and the chest pays once, on opening: nothing to farm by
   const items = () => Object.values(a.run.items).reduce((s, n) => s + n, 0);
   const had = items();
   const seen = [];
-  // four visits: 3 cards, 0 cards, 4 cards (one of them too quick, one taken back), then the last 3
+  // four visits: 3 cards, 0 cards, 4 cards (one of them quick, one taken back), then the last 3
   AB.openSeal(a, t.id); seen.push(...card(a), ...card(a), ...card(a)); AB.closeSeal(a);
   AB.openSeal(a, t.id); AB.closeSeal(a);
   assert.equal(t.kept, 3, "opening and closing gives nothing and loses nothing");
   AB.openSeal(a, t.id);
-  seen.push(...card(a), ...card(a), ...card(a));
-  seen.push(...AB.sealAnswer(a, { remembered: true }, (clock += 200))); // (under a second after the last: not counted)
+  seen.push(...card(a), ...card(a));
+  seen.push(...AB.sealAnswer(a, { remembered: true }, (clock += 200))); // (however quick: it counts)
   seen.push(...AB.sealAnswer(a, { remembered: true, redo: true }, (clock += 9000))); // (an answer taken back and given again: counted the first time only)
   seen.push(...card(a));
   AB.closeSeal(a);
@@ -465,7 +468,7 @@ test("never more kept than one short of the price: the last card is always answe
   assert.deepEqual([near(a).cards, near(a).kept, near(a).of], [1, 2, 3]);
   AB.openSeal(a, t.id);
   assert.equal(P.taskOf(a).left, 1);
-  assert.equal(P.countOf(P.taskOf(a)), "1 more card");
+  assert.equal(P.countOf(P.taskOf(a)), "2 of 3");
   // letters gone by the last card: the chest stays shut, and asks one more card when they are found
   const b = newArea(22, KEEP), u = thingAt(b, "satchel");
   AB.openSeal(b, u.id);
@@ -519,7 +522,7 @@ test("the cards under a thing: held checks are never asked mid-way, and settle()
   assert.match(answered, /if \(!checking && !hold\) \{ const c = dueCheck\(checks, answers\); if \(c\) setTimeout\(\(\) => ask\(c\.word\), 450\); \}/);
   const handle = RP.slice(RP.indexOf("  return { close: () => { if (!closed) handle.close(); }"));
   assert.match(handle, /settle: \(\) => new Promise\(\(r\) => \{\n {6}const c = hold && !closed && !checking && covers === 0 \? owedCheck\(hold\.owed\) : null;\n {6}if \(c\) ask\(c\.word\);/);
-  assert.match(RP, /evenLuck = false, hold = null, same = null, look = "", moves = null, say: sayLine = null \}\) \{/, "nothing is held unless the game asks: the pond and the farm are as they were");
+  assert.match(RP, /evenLuck = false, hold = null, same = null, look = "", moves = null, say: sayLine = null, count = null \}\) \{/, "nothing is held unless the game asks: the pond and the farm are as they were");
   // the run's screen: the list lives for the visit to the area, only with the switch; the thing's cards hold, the
   // fight's single card does not; done, the cards close after the check that waited
   assert.match(UI, /\nconst OWED = \[\];\nfunction makeHud\(/, "one list for the whole visit, not one for each area");
@@ -528,7 +531,7 @@ test("the cards under a thing: held checks are never asked mid-way, and settle()
   assert.equal(UI.match(/\bhold: owed/g).length, 1, "only the cards that open a thing");
   const fight = UI.slice(UI.indexOf("  async function fightCard() {"), UI.indexOf("opening = false;", UI.indexOf("  async function fightCard() {")));
   assert.doesNotMatch(fight, /hold/, "the fight's single card holds nothing");
-  assert.match(UI, /if \(s\.got >= s\.need\) setTimeout\(async \(\) => \{[^\n]*\n {8}const d = dock;\n {8}if \(d && owed\) await d\.settle\(\);\n {8}if \(d && dock === d\) d\.close\(\);\n {6}\}, 700\);/);
+  assert.match(UI, /if \(s\.got >= s\.need\) setTimeout\(async \(\) => \{[^\n]*\n {8}const d = dock;\n {8}if \(d && owed\) await d\.settle\(\);\n {8}if \(d && dock === d\) d\.close\(\);\n {6}\}, s\.need > 1 \? 700 : 320\);/);
 });
 
 // ---------- "Step away" (the owner, 2026-12-23) ----------

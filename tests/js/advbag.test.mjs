@@ -48,7 +48,7 @@ test("the strip opens the bag (prototype adv_bag): not from the hint chip, not w
   assert.match(UI, /if \(feature\("adv_bag"\)\) \{\n    line\.classList\.add\("tappable"\);/);
   assert.match(UI, /line\.addEventListener\("click", \(e\) => \{ if \(!e\.target\.closest\("\.lb-hints"\)\) openIt\(\); \}\);/);
   assert.match(UI, /if \(stopped \|\| dock \|\| a\.over\) return;\n      if \(bag\) \{ bag\.close\(\); return; \}/);
-  assert.match(UI, /openBag\(\{ items: carried\.items, relic: carried\.relic, hold: wrap\.lbHold,/);
+  assert.match(UI, /openBag\(\{ items: carried\.items, relic: carried\.relic, ground: groundWords\(\), hold: wrap\.lbHold,/);
   assert.match(UI, /carried = \{ items: adv\.items, relic: adv\.relic \|\| null \};/);
   assert.match(UI, /if \(bag\) bag\.close\(\);/, "the bag closes with the area");
   assert.match(UI, /\.adv-hud\.tappable \{ pointer-events: auto; cursor: pointer; border: 1px solid rgba\(241, 207, 123, \.55\); \}/);
