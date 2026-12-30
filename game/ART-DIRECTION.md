@@ -175,3 +175,4 @@ Pictures in `decision-pictures/` beside the project:
 - 2026-12-28: one pixel size everywhere (Chris); battle screens, battle cards, clothes, boss colour versions, the paper serpent.
 - 2026-12-28: built floors are straight and structured, grown ground is organic (Chris, on the market).
 - 2026-12-28: depth in objects; Chris preferred today's bench, lamp, carts, table, barrel, banner and well to our flat new ones.
+- 2026-12-28: map art live in the game today stays wherever it is better; a new piece goes in only if it clearly wins beside it (Chris).
