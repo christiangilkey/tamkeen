@@ -4,13 +4,14 @@
 // The join between wall and ground is left alone: only the outline of the two together counts. Each picture is cut once.
 
 /** How deep the ragged edge reaches in, px; how far the shadow reaches to each side, and how dark it is on the line itself. */
-export const RIM = { deep: 14, shade: 26, dark: 0.6 };
+export const RIM = { deep: 14, shade: 26, dark: 0.75 };
 const INK = "27, 20, 32", hash = (x, y) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Smooth noise, 0 .. 1, in lumps of `n` px. */
 const lumps = (x, y, n) => { const X = Math.floor(x / n), Y = Math.floor(y / n), s = (k) => k * k * (3 - 2 * k), u = s(x / n - X), v = s(y / n - Y), a = hash(X, Y), b = hash(X + 1, Y), c = hash(X, Y + 1), d = hash(X + 1, Y + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
-/** The room's two boxes, counted from the foot of the steps: {wall, ground} as [x0, y0, x1, y1]; no ground of its own: null. */
+/** The room's two boxes, counted from the foot of the steps: {wall, ground} as [x0, y0, x1, y1]; no ground of its own: null.
+ * `sides`: px of plain dark at the left and right of the wall's picture, where nothing is drawn: the rock is seen there instead. */
 export function boxesOf(H) {
-  const wall = [-H.at[0], -H.at[1], H.w - H.at[0], H.h - H.at[1]], G = H.ground; if (!G) return { wall, ground: null };
+  const [l, r] = H.sides || [0, 0], wall = [l - H.at[0], -H.at[1], H.w - r - H.at[0], H.h - H.at[1]], G = H.ground; if (!G) return { wall, ground: null };
   const q = G.pieces, X = (f, k) => f(...q.map((p) => p.at[0] + (k ? p.w : 0))), Y = (f, k) => f(...q.map((p) => p.at[1] + (k ? p.h : 0)));
   return { wall, ground: [G.at[0] + X(Math.min, 0), G.at[1] + Y(Math.min, 0), G.at[0] + X(Math.max, 1), G.at[1] + Y(Math.max, 1)] };
 }
