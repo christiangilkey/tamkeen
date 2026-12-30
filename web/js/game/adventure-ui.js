@@ -1182,7 +1182,9 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const key = `${lost}|${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${by ? by.kind + by.thing + ":" + by.can + ":" + by.cards + ":" + by.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
     if (key === shown) return;
     shown = key;
-    line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
+    const fogEl = line.querySelector(".adv-fog"), how = t("{0} · foe level {1}", t(adv.label), adv.level);
+    fogEl.textContent = a.run && a.run.seen ? t("Stage {0} of {1}", A.stageOf(a.run), A.RUN_STAGES) : how; // (Chris, 2026-12-30: how far the run is; the fog and the foes' level in its tooltip)
+    fogEl.title = how;
     line.querySelector(".adv-fogi").style.backgroundPosition = `${-12 * Math.max(0, A.FOG_LABELS.indexOf(adv.label))}px 0`; // (the fog clock's face for this step)
     countLetters(adv.letters);
     const wayEl = line.querySelector(".adv-way");

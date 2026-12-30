@@ -2,7 +2,7 @@
 // simulation, and every change is simulated again). The plan's target (ADVENTURE-PLAN.md section 12): about half of
 // first runs reach the Archive, and items at most roughly double a creature's damage by then.
 //
-// A run, as the game plays it (adventure.js newRun, areaDone, enterArea): an area of tier 1, 2 and 3 (RUN_TIERS; a door
+// A run, as the game plays it (adventure.js newRun, areaDone, enterArea): an area of tier 1, 2, 3 and 4 (advareas.js RUN_STAGES; a door
 // picks between two, here one at random), then the Archive and the Word Collector. In each area, as a careful first-time
 // player: fight the nearest foe; whenever the letters cover a satchel (its real price), walk to it and open it (1 real
 // card); after EXPLORE seconds (60 in the Archive), walk to the Waystone, answer its cards and beat the guardian. Between
@@ -153,8 +153,7 @@ for (const kv of String(flag("--fin", "")).split(",").filter(Boolean)) { // (thi
 }
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
-const DEEP = flag("--deep", "").split(",").filter(Boolean); // (the long run: after tier 3 one deep area, tier 4, or more, then the Archive: --deep mines or --deep mines,fort,dungeon)
-const TIERS = A.RUN_TIERS + DEEP.length; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
+const TIERS = Math.max(2, Number(flag("--stages", A.RUN_STAGES)) || A.RUN_STAGES) - 1; // (the zones before the Archive; --stages 4: the run as it was before 2026-12-30)
 const STARTS = bool("--starts"); // (prototype "adv_starts": the new first areas can start a run too; without it they are left out, as in the game with the switch off)
 const FIRST = flag("--first", ""); // (every run starts in this area: --starts --first wells, to measure one first area)
 const inTier = (t) => AREA_IDS.filter((id) => AREA_ROWS[id].tier === t && (STARTS || AREA_ROWS[id].flag !== "adv_starts"));
@@ -358,14 +357,14 @@ function playRun(k) {
   const rand = rng(5000 + k);
   const team = fighters(null, wildTeam(rand, TEAM));
   const base = team.map((f) => ({ max: f.max, atk: f.atk, def: f.def, spd: f.spd }));
-  const pick = (t) => { const ids = inTier(t); return ids[Math.floor(rand() * ids.length)]; };
+  const pick = (t, seen = []) => { const ids = inTier(t).filter((id) => !seen.includes(id)); return ids[Math.floor(rand() * ids.length)]; };
   const start = pick(1); // (rolled either way, so --first changes nothing else about a run)
   const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: FIRST && AREA_ROWS[FIRST] ? FIRST : start });
   if (CREW_GIVE.length) run.crew = CREW_GIVE.slice();
   const clock = { ms: 1e12 };
   const stats = { by: {}, heldCards: 0, chains: {}, pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
-    if (n > 0) A.enterArea(run, n < TIERS ? (n >= A.RUN_TIERS ? DEEP[n - A.RUN_TIERS] : pick(n + 1)) : "archive");
+    if (n > 0) A.enterArea(run, n < TIERS ? pick(Math.min(4, n + 1), run.seen) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
     if (n === 0) { for (const kv of String(GIVE).split(",").filter(Boolean)) { const [id, c] = kv.split("="); if (IT.itemById(id)) run.items[id] = Number(c) || 1; } if (GIVE_RELIC && IT.relicById(GIVE_RELIC)) run.relic = GIVE_RELIC; }
     stats.hpIn.push(run.hp.length ? run.hp.reduce((x, y) => x + y, 0) / run.hp.length : 1);

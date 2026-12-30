@@ -225,11 +225,10 @@ test("the doors: two arches to the next tier, a fogged one now and then, the sea
     assert.deepEqual(d2.doors.map((d) => d.area).sort(), ["grotto", "mistmere"]);
     assert.ok(d2.doors.filter((d) => d.fogged).length <= 1);
     const d3 = AR.doorsFor({ area: "grotto", cleared: 3, seen: ["shore", "storm", "grotto"] }, rand, all);
-    assert.deepEqual(d3.doors.map((d) => d.area), ["archive"], "the short run: tier 3, then the Archive");
-    const deep = AR.doorsFor({ area: "grotto", cleared: 3, seen: ["shore", "storm", "grotto"], long: true }, rand, all);
-    assert.ok(deep.doors.every((d) => AR.AREAS[d.area].tier === 4), "a long run walks the deep places");
-    const after = AR.doorsFor({ area: "fort", cleared: 4, seen: ["shore", "storm", "grotto", "fort"], long: true, deepDone: 1 }, rand, all);
-    assert.deepEqual(after.doors.map((d) => d.area), ["archive"]);
+    assert.ok(d3.doors.length === 2 && d3.doors.every((d) => AR.AREAS[d.area].tier === 4), "the fourth zone is a deep place");
+    const d4 = AR.doorsFor({ area: "fort", cleared: 4, seen: ["shore", "storm", "grotto", "fort"] }, rand, all);
+    assert.deepEqual(d4.doors.map((d) => d.area), ["archive"], "four zones, then the Archive");
+    assert.deepEqual(AR.doorsFor({ area: "archive", cleared: 5, seen: ["shore", "storm", "grotto", "fort", "archive"] }, rand, all).doors, [], "and nothing after it");
     assert.equal(AR.doorsFor({ area: "shore", cleared: 1, sealedShown: true }, rand, all).sealed, null, "once a run");
   }
   let fogged = 0, sealed = 0;
@@ -606,6 +605,37 @@ test("a fog portal: placed by its chance in tier 2-4 areas; walked into, it adds
     const next = AB.newArea({ area: "storm", team: fighters(null, wildTeam(rngX(4), 3)), cards: 400, ask: askX, rand: rngX(5), seed: 5, auto: true, run });
     assert.equal(next.run.portal, null, "it counts only for the area it was woken in");
   } finally { row.chance = was; }
+});
+
+test("a whole run: RUN_STAGES stages, the Archive last, no zone twice, hidden places not counted (Chris, 2026-12-30)", () => {
+  assert.equal(AR.RUN_STAGES, 5);
+  const only = (...ids) => ({ feature: () => true, pondOpen: (p) => ids.includes(p) });
+  for (const opts of [{ feature: () => true, pondOpen: () => true }, only("tide", "ember", "stone"), only()]) for (let seed = 1; seed <= 200; seed++) {
+    const rand = AR.seeded(seed), run = AX.newRun({ seed, first: AR.firstArea(rand, opts) }), stages = [AR.stageOf(run)];
+    for (let k = 0; k < 12 && run.stage !== "over"; k++) {
+      AX.areaDone(run, { won: true, hp: [1] });
+      if (run.stage === "over") break;
+      const { doors, sealed } = AR.doorsFor({ ...run, tier: AX.runTier(run) }, rand, opts);
+      if (sealed) { AX.enterArea(run, sealed.area, { sealed: true }); assert.equal(AR.stageOf(run), stages.at(-1), "a hidden place is no stage"); continue; }
+      assert.ok(doors.length, `${run.seen}: a way on`);
+      AX.enterArea(run, doors[0].area); stages.push(AR.stageOf(run));
+      assert.deepEqual(AX.cleanRun(JSON.parse(JSON.stringify(run))).seen, run.seen, "saved as it is");
+    }
+    assert.ok(run.won && run.area === "archive");
+    assert.equal(new Set(run.seen).size, run.seen.length, "nothing twice");
+    if (opts.pondOpen("grove")) assert.deepEqual(stages, [1, 2, 3, 4, 5]);
+    assert.equal(stages.at(-1), 5);
+  }
+});
+
+test("a run saved before runs were longer goes on: from its third zone to a fourth, and to the Archive if it stood at its door", () => {
+  const all = { feature: () => true, pondOpen: () => true }, old = { ...AX.newRun({ seed: 3, first: "shore" }), seen: ["shore", "storm", "grotto"], area: "grotto", cleared: 2 };
+  const run = AX.areaDone(AX.cleanRun(old), { won: true, hp: [1] });
+  assert.equal(AR.stageOf(run), 3);
+  assert.ok(AR.doorsFor({ ...run, tier: 3 }, () => 0.5, all).doors.every((d) => AR.AREAS[d.area].tier === 4));
+  const inArchive = AX.cleanRun({ ...old, area: "archive", seen: [...old.seen, "archive"], cleared: 3 });
+  assert.equal(AR.stageOf(inArchive), 5);
+  assert.ok(AX.areaDone(inArchive, { won: true, hp: [1] }).won);
 });
 
 test("the Lost Steps wait for 1,000 known words: no sealed door, no fog portal or its road before that (the owner, 2026-12-13)", () => {
