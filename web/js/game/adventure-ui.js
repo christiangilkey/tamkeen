@@ -389,7 +389,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     start({ ask = null } = {}) {
       a = newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), isle: feature("adv_leviathan_island"),
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), isle: feature("adv_leviathan_island"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
@@ -397,6 +397,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         routesLater: true, keep: feature("adv_progress") }); setTimeout(() => AB.readyRoutes(a, (f) => setTimeout(f, 12)), 60); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       a.roomArt = feature("adv_collector_room"); // (the ink counts where its drawn pools are: collectorart.js)
       a.miniArt = feature("adv_mini_art"); // (the Alicanto stands beside its gold to eat, its beak on it: advminiboss.js)
+      a.stillPicture = lessMotion(); // (prototype ice_stairs: with less movement they are simply there)
       if (a.place) a.place.seen = L.flagsOf(getGame()).has(`place-${a.place.boss}`), a.place.art = feature("adv_boss_art"), a.place.grabs = a.place.art && a.place.row.enter === "lamp" && !lessMotion(); // (prototype adv_boss_places: seen before, his entrance can be skipped)
       flag("enter", area);
       if (keep) a.heard = keep.heard;
@@ -1082,7 +1083,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
         case "road-taken": sfx("lucky"); break;
-        case "place-tell": case "place-open": case "place-cracks": case "place-ready": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
+        case "place-tell": case "place-open": case "place-cracks": case "place-ready": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": case "place-roof": case "place-thud": case "place-glint": case "place-stairs": case "place-left": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(PUI.word(a, "open") || t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
