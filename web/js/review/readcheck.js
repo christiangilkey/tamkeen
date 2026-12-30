@@ -11,7 +11,9 @@
 //   1. words that need reading practice (missed NEED_RUN times in a row; cleared after CLEAR_RUN right in a row);
 //   2. words the learner tapped in the player, a reader, a book or a class item while already having a card for them
 //      (they didn't know it there), the oldest tap first;
-//   3. words remembered for a long time (a wait of LONG_KNOWN_DAYS days or more), the longest unchecked first.
+//   3. words remembered for a long time (a wait of LONG_KNOWN_DAYS days or more), the longest unchecked first;
+//   4. every other word they know (remembered last time, first answered before today), the longest wait first: a learner
+//      whose cards are all young gets their share too (Chris, 2026-12-29: "I haven't gotten the 30%" in an entire run).
 // The sentence, in this order: where they met the word (the line they tapped it in, kept from the first tap), the
 // card's own sentence, then one the learner's AI writes (fetched ahead and kept: readcheckview.js).
 //
@@ -178,16 +180,19 @@ export function sentenceFor(v, rec) {
 
 // ---------- which word ----------
 const longKnown = (c) => Boolean(c && c.known && !c.learning && c.ivl >= LONG_KNOWN_DAYS);
+/** Known, though not for long: never a word still being learned, nor one first seen today. */
+const youngKnown = (c, today) => Boolean(c && c.known && !c.learning && !(c.first >= today));
 
 /**
- * The words that could be checked now, best first: [{word, reason}] with reason "need", "tap" or "known". `words`:
+ * The words that could be checked now, best first: [{word, reason}] with reason "need", "tap", "known" or "young". `words`:
  * the cards to choose from; `cards`: their memory states (deck.js states); `skip`: uids not to take (checked this
  * session). Only words with a sentence (sentenceFor) unless `withoutSentence` (the AI is asked for one ahead).
  * `plan` (prototype reading_schedule: readsched.js readingPlan): words with a reading record come first, reason "due",
  * the most overdue for reading first, and only when they are due, or were looked up again since; the rest as above.
+ * `today`: the learner's day (readsched.js readingDay); without it the last group, "young", is left out.
  */
-export function candidates({ words, cards, store, now = Date.now(), skip = new Set(), withoutSentence = false, plan = null }) {
-  const due = [], need = [], tap = [], known = [];
+export function candidates({ words, cards, store, now = Date.now(), skip = new Set(), withoutSentence = false, plan = null, today = null }) {
+  const due = [], need = [], tap = [], known = [], young = [];
   for (const v of words || []) {
     if (!v || v.deleted || !String(v.text || "").trim()) continue;
     const uid = uidOf(v);
@@ -201,13 +206,16 @@ export function candidates({ words, cards, store, now = Date.now(), skip = new S
     else if (reading) { if (c && c.known) tap.push({ word: v, reason: "tap", key: rec.tap }); }
     else if (rec && rec.need) need.push({ word: v, reason: "need", key: rec.at });
     else if (rec && rec.tap && c && c.known) tap.push({ word: v, reason: "tap", key: rec.tap });
-    else if (longKnown(c) && (!rec || now - rec.at >= RECHECK_DAYS * DAY_MS)) known.push({ word: v, reason: "known", key: rec ? rec.at : 0, s: c.ivl });
+    else if (rec && now - rec.at < RECHECK_DAYS * DAY_MS) continue; // (checked lately: it rests)
+    else if (longKnown(c)) known.push({ word: v, reason: "known", key: rec ? rec.at : 0, s: c.ivl });
+    else if (today !== null && youngKnown(c, today)) young.push({ word: v, reason: "young", key: rec ? rec.at : 0, s: c.ivl });
   }
   due.sort((a, b) => (a.key - b.key) || (a.s - b.s));
   need.sort((a, b) => a.key - b.key);
   tap.sort((a, b) => a.key - b.key);
   known.sort((a, b) => (a.key - b.key) || (b.s - a.s));
-  return [...due, ...need, ...tap, ...known].map(({ word, reason }) => ({ word, reason }));
+  young.sort((a, b) => (b.s - a.s) || (a.key - b.key));
+  return [...due, ...need, ...tap, ...known, ...young].map(({ word, reason }) => ({ word, reason }));
 }
 
 /** The next word to check, or null. */

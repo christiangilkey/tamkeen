@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 import * as readcheck from "../../web/js/review/readcheck.js";
 import * as readsched from "../../web/js/review/readsched.js";
-import { AGAIN, GOOD } from "../../web/js/review/fsrs.js";
+import { AGAIN, GOOD, answer as answerCard, replay } from "../../web/js/review/fsrs.js";
 import { uidOf } from "../../web/js/review/deck.js";
 import { newState, earn } from "../../web/js/game/rules.js";
 import { lootState, rollAnswer } from "../../web/js/game/loot.js";
@@ -183,4 +183,48 @@ test("a fight's own menu has the share of reading checks: the same one value", (
   const ui = read("web/js/components/readingshare.js"), at = ui.slice(ui.indexOf("export function readingShareLine"), ui.indexOf("/** Settings, Review cards: the control"));
   assert.match(at, /feature\("reading_in_games"\)\) return null/); assert.match(at, /slider\.value = String\(readingShare\(\)\); slider\.oninput = \(\) => \{ setReadingShare\(slider\.value\)/);
   assert.match(read("web/js/game/livebattle-ui.js"), /const share = CARDS \|\| ADV \? readingShareLine\(\) : null;/); assert.match(read("web/js/game/advresume-ui.js"), /"stay", dress, readingShareLine\(\)\)/);
+});
+
+// A player whose cards are all young (Chris, 2026-12-29: "I haven't gotten the 30% of the forward translation cards at all
+// in my entire run yet"): 45 words answered once, three days ago, under the real memory model.
+const DAY0 = readsched.readingDay();
+const once = (day) => replay([[1, GOOD, day]]);
+function youngRun(n, { words, state = () => once(DAY0 - 3), practice = false }) {
+  const g = game({ words }), log = [];
+  for (const [i, v] of words.entries()) { const c = state(i); if (c) g.cards.set(v.uid, c); else g.cards.delete(v.uid); }
+  const before = JSON.stringify([...g.cards]);
+  let k = 0;
+  for (let i = 0; i < n; i++) {
+    const reading = g.open(), it = reading.lay();
+    if (it) { reading.keep(it, i % 2 === 0); log.push(it.word.uid); }
+    else { if (!practice && k < words.length) { const u = words[k++].uid; g.cards.set(u, answerCard(g.cards.get(u) || null, GOOD, DAY0)); } reading.answered(); log.push(""); }
+    g.clock.now += 20000;
+  }
+  return { ...g, log, before, checks: log.filter(Boolean) };
+}
+const many = (n) => Array.from({ length: n }, (_, i) => word(`w${i}`));
+
+test("only young cards: the share comes all the same, on due cards and in practice, each word once", () => {
+  for (const practice of [false, true]) {
+    const r = youngRun(40, { words: many(45), practice });
+    assert.ok(Math.max(...[...r.cards.values()].map((c) => c.ivl)) < readcheck.LONG_KNOWN_DAYS, "none is known for a long time");
+    assert.ok(Math.abs(r.checks.length - 12) <= 1, `${practice ? "practice" : "due"}: ${r.checks.length} of 40`);
+    assert.equal(new Set(r.checks).size, r.checks.length);
+    if (practice) assert.equal(JSON.stringify([...r.cards]), r.before, "a check never moves a card");
+  }
+});
+
+test("young cards: never a word first seen today, still being learned or never answered; long-known words go first", () => {
+  const states = [once(DAY0), replay([[1, GOOD, DAY0 - 5], [2, AGAIN, DAY0]]), replay([[1, AGAIN, DAY0 - 1]]), null];
+  assert.deepEqual(youngRun(40, { words: many(4), state: (i) => states[i], practice: true }).checks, []);
+  const mixed = youngRun(12, { words: many(3), state: (i) => [once(DAY0 - 3), known(40), { ...known(9), first: DAY0 - 20 }][i], practice: true });
+  assert.deepEqual(mixed.checks, ["w1", "w2", "w0"], "the longest wait first");
+});
+
+test("the learner's AI isn't asked for sentences for young words", () => {
+  const src = VIEW.slice(VIEW.indexOf("function prefetch("), VIEW.indexOf("/** How many of `words` need reading practice"));
+  assert.match(src, /candidates\(\{ words, cards, store, withoutSentence: true, plan: planNow\(\) \}\)/);
+  const words = [{ ...word("a"), sentence: "" }], cards = new Map([["a", once(DAY0 - 3)]]), store = readcheck.emptyStore();
+  assert.equal(readcheck.candidates({ words, cards, store, withoutSentence: true }).length, 0);
+  assert.equal(readcheck.candidates({ words, cards, store, withoutSentence: true, today: DAY0 }).length, 1);
 });
