@@ -2030,7 +2030,7 @@ export function input(a, cmd = {}) {
   // (prototype adv_floors: just arrived by a stairway, the creature stands on it until it has stepped off. A tap on that
   // stairway, a walk asked to where it stands, is the player asking for it: it takes them back without the step away)
   if (a.floors && a.floors.cool && cmd.goTo && m && dist(cmd.goTo, a.floors.cool) <= FL.STAIR_R + 8 && dist(m, a.floors.cool) <= FL.STAIR_R) { a.floors.cool = null; a.floors.dwell = 0; }
-  if (cmd.attack && (!a.engaged || !m || m.fainted)) cmd = { ...cmd, attack: null }; // (nothing near to aim at)
+  if (cmd.attack && (!m || m.fainted || (!a.engaged && moveById(cmd.attack).kind === "attack"))) cmd = { ...cmd, attack: null }; // (nothing near to aim at; a guard, a heal or a boost needs nobody)
   if (cmd.attack && a.freeHeavy) { cmd = { ...cmd, heavy: true }; a.freeHeavy = false; } // (Glyph chalk: this one goes off held)
   LB.input(a.inst, cmd, "me");
   if (cmd.fire === true && a.inst.aiming) a.fired.push(...LB.fire(a.inst));
