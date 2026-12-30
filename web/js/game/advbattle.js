@@ -2486,7 +2486,7 @@ export function nearThing(a) {
     // what it asks now is the rest, never fewer than one. `of`: its whole price, `kept`: the cards already in it)
     const kept = a.keepCards ? Math.min(price.cards - 1, Math.max(0, Math.floor(best.kept) || 0)) : 0, cards = price.cards - kept;
     if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best) && !CH.givesLetters(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
-    return { thing: best.id, kind: best.kind, ...(best.look ? { look: best.look } : {}), letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
+    return { thing: best.id, kind: best.kind, ...(best.look ? { look: best.look } : {}), ...(best.chest ? { last: true } : {}), letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
              ...(kept ? { kept, of: price.cards } : {}) };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null };
@@ -2557,7 +2557,7 @@ export function sealAnswer(a, ans, now = Date.now()) {
     if (CH.lights(t)) { // (a puzzle's stone or lantern: lit, nothing rolled; advsecrets.js opens the puzzle once all are)
       t.lit = true; t.said = inkOf(ans && ans.word); // (`said`: El Testigo's stones keep the word read there, prototype adv_bosses_new)
       const g = t.group ? a.things.filter((x) => x.group === t.group) : [t];
-      events.push({ kind: "lit", chest: t.kind, ...(t.look ? { look: t.look } : {}), thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
+      events.push({ kind: "lit", chest: t.kind, ...(t.look ? { look: t.look } : {}), ...(t.chest ? { last: true } : {}), thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
       return events;
     }
     let ids = t.holds || CH.roll(t, a.rand, a.run.items);

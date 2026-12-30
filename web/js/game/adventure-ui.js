@@ -1076,7 +1076,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "relic": found(); showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
         case "satchel": sfx("surprise"); break;
         case "chest-found": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break;
-        case "lit": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break; // (a puzzle's stone or lantern, advsecrets.js)
+        case "lit": { const l = CHUI.eventLine(e); if (l) speak(l, 2200); sfx("surprise"); break; } // (a puzzle's stone or lantern, advsecrets.js)
         case "sealed-door": speak(CHUI.eventLine(e), 3200); sfx("surprise"); break; // (advsealed.js)
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
@@ -1093,6 +1093,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "secret-step": if (LINES[e.what] && LINES[e.what].step) speak(t(LINES[e.what].step), 1600); sfx("tick"); break;
         case "secret-wrong": if (LINES[e.what] && LINES[e.what].wrong) speak(t(LINES[e.what].wrong), 1600); sfx("surprise"); break;
+        case "limb": sfx("break_stone"); break; // (El Testigo: a limb of its turns to stone; the line comes with it)
         case "say": if (e.text) speak(t(e.text), e.flee ? 3200 : 2400); break; // (a guardian's line: a new phase, the Collector fleeing)
         case "chain": if (e.first) { // (prototype adv_combos: found for the first time ever: what it is, once; the Item book keeps it)
           const game = getGame(), has = cleanBook(game.adventure).chains;

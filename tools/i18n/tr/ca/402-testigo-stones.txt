@@ -1,0 +1,12 @@
+# What a stone read to El Testigo does, 2026-12-30
+e79d27fb	T'ha sentit. Una cama s'ha tornat pedra, en queden 3.
+b81b77e3	T'ha sentit. En queden 2, i ja no pot caminar.
+d2a0ad81	T'ha sentit. Un braç s'ha tornat pedra, en queda 1.
+85470a65	Acota el cap. Llegeix les últimes paraules al pit.
+6015b13a	Una cama s'ha tornat pedra, en queden 3.
+a9a315bc	En queden 2, i ja no pot caminar.
+f3c9e73c	Un braç s'ha tornat pedra, en queda 1.
+765a21a4	Les paraules antigues s'il·luminen. Cada una que llegeixes torna pedra una extremitat!
+1047576c	Llegeix les seves últimes paraules · 1 targeta
+ea696d3c	Llegeix: una extremitat es torna pedra · 1 targeta
+12a7022f	Extremitats de pedra: {0} de {1}

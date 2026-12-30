@@ -27,11 +27,18 @@ export const WITNESS_TUNE = {
   read: 0.1,                         // what a piece read out takes, a share of its health
   whole: 0.72, bowed: 1.5, last: 0.05,            // what a hit counts for; once it has bowed its head; what no hit takes it below before that
   folds: [0.7, 0.42, 0.2, 0.08],      // a limb folds by itself when its health has come down to this
-  wakeS: 3.4, hearS: 0.9,             // how long it takes to wake; how long it bends to hear you
+  wakeS: 3.4, hearS: 0.5,             // how long it takes to wake; how long it bends to hear you once the word has struck
+  strikeS: 0.6,                       // how long the word flies from where it was read to the limb it turns to stone
   restS: 2.6,                         // from its last word to its rest
   lights: 2.4,                        // how long after one stone the next lights up
   stuckS: 3.6, armS: 1.5,             // how long its hand stays in the ground; how long before the other arm strikes again
   discOut: 1.1, discBack: 0.9,        // the disc: how long before it turns, and its warning on the way back
+};
+/** What one limb turned to stone means, under Jump (Chris, 2026-12-30: "it's not really clear to me what it did"): by how many
+ * are stone now, read to it or only hit. The two at the back go first (LIMB_ORDER): those are its legs. */
+export const LIMB_SAYS = {
+  read: ["It heard you. One leg turned to stone, 3 to go.", "It heard you. 2 to go, and it can't walk any more.", "It heard you. One arm turned to stone, 1 to go.", "It bows its head. Read the last words on its chest."],
+  hit: ["One leg turned to stone, 3 to go.", "2 to go, and it can't walk any more.", "One arm turned to stone, 1 to go.", "It bows its head. Read the last words on its chest."],
 };
 /** Where the four stones stand, from the middle of the court (a phone shows about 240 x 197 round the player). */
 export const SLABS = [[-70, -34], [70, -34], [-70, 46], [70, 46]];
@@ -58,7 +65,8 @@ export const WITNESS_ROW = {
 
 const mem = (f) => f.adv || (f.adv = { reads: 0 });
 /** What the drawing needs to know (advbattle.js foeView passes it on as `show`). `still`: the limbs folded away, in the
- * order they went; `stuck`: {limb, x, y} the hand in the ground; `heard`: the last word read, on its way to it. */
+ * order they went; `stuck`: {limb, x, y} the hand in the ground; `heard`: the last word read, on its way to `limb`, there at
+ * `hit`; `struck`: {limb, at} the limb it struck last; `cut`: {limb: the word cut in it}. */
 const show = (f) => f.show || (f.show = { rig: "witness", pose: null, limb: null, still: [], stuck: null, heard: null, disc: true, now: 0 });
 /** Zones of a move laid straight down, outside its own attack (the crack after the stamp, the disc on its way back). */
 function lay(ctx, mv, from, shapes) {
@@ -152,6 +160,7 @@ export const BOSS_TICK = {
     if (T < s.wakeAt + W.wakeS) { v.pose = "wake"; v.t = (T - s.wakeAt) / W.wakeS; f.rising = true; return true; }
     v.pose = null; f.rising = false;
     if (v.heard && T - v.heard.at > 1.4) v.heard = null;
+    if (s.due && T >= s.due.at) strike(ctx);
     if (f.worn) { s.disc = null; v.disc = true; letGo(ctx); v.pose = "down"; v.limb = LIMB_ORDER.find((l) => !v.still.includes(l)) || "fl"; return true; } // (worn down, adv_finishers: nothing of its attack goes on)
     for (const t of a.things) if (t.of === f.id && t.lit && !t.heard) { hear(ctx, t); if (f.leave) return true; }
     // a limb folds by itself as its health goes (with finishing moves: as each of its breaks is struck through)
@@ -172,10 +181,10 @@ export const BOSS_TICK = {
       if (!a.things.some((t) => t.slab && t.of === f.id && !t.secret) && T >= s.lightAt && me) {
         const seen = (q) => (Math.abs(q.x - me.x) < 104 && Math.abs(q.y - me.y) < 84 ? 0 : 1); // (one a phone shows from where you stand, if there is one)
         const t = a.things.filter((q) => q.slab && q.of === f.id && !q.heard).sort((p, q) => seen(p) - seen(q) || (seen(p) ? far(p, me) - far(q, me) : far(q, me) - far(p, me)))[0];
-        if (t) { t.secret = false; t.at = T; if (!s.told) { s.told = true; if (!a.met.has("stone_witness")) answer(a, api, "The old words light up. Go and read them to it!", "", { taught: "stone_witness" }); } }
+        if (t) { t.secret = false; t.at = T; if (!s.told) { s.told = true; if (!a.met.has("stone_witness")) answer(a, api, "The old words light up. Each one you read turns a limb to stone!", "", { taught: "stone_witness" }); } }
       }
     } else for (const t of a.things) if (t.slab && t.of === f.id && !t.heard) t.secret = true;
-    if (s.stuck && T >= s.stuck.until) letGo(ctx);
+    if (s.stuck && T >= s.stuck.until && !s.due) letGo(ctx); // (read there: it stays till the word has struck it)
     if (T < (s.hearing || 0)) { v.pose = "listen"; return true; }
     return false;
   },
@@ -183,33 +192,43 @@ export const BOSS_TICK = {
 /** Its hand comes out of the ground again, and the writing with it. */
 function letGo({ a, f }) { const s = mem(f); if (s.stuck) drop(a, s.stuck.thing); s.stuck = null; show(f).stuck = null; }
 /** One limb folds up against the pillar and is stone again: `limb`, or the next in order. */
-function fold({ a, f, api }, limb = null) {
+function fold({ a, f, api }, limb = null, read = false) {
   const v = show(f), id = limb || LIMB_ORDER.find((l) => !v.still.includes(l));
   if (!id || v.still.includes(id)) return;
   letGo({ a, f });
   v.still = [...v.still, id];
   v.foldAt = api.time;
+  api.event({ kind: "limb", limb: id, x: f.x, y: f.y });
+  api.event({ kind: "say", text: LIMB_SAYS[read ? "read" : "hit"][v.still.length - 1] });
   if (v.still.length === 2) { mem(f).last = null; f.nextAt = Math.max(f.nextAt, api.time + 0.9); }
 }
 /** Its attack stops where it is. */
 function quiet({ a, f }) { const s = mem(f); a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); f.act = null; f.repeat = null; s.disc = null; show(f).roll = null; show(f).disc = true; }
+/** The word has reached it: that limb is stone, and a piece of its health goes with it. */
+function strike(ctx) {
+  const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time, { limb, word } = s.due, fin = a.finish;
+  s.due = null;
+  v.struck = { limb, at: T }; v.cut = { ...v.cut, [limb]: word };
+  a.finish = false; // (prototype adv_finishers: this is no attack, so no line of its health holds it up)
+  api.pass(f, Math.min(f.max * WITNESS_TUNE.read, Math.max(0, f.hp - 1)));
+  a.finish = fin;
+  fold(ctx, limb, true);
+}
 /** A piece was read out to it. */
 function hear(ctx, t) {
-  const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time, W = WITNESS_TUNE, last = !!t.chest, hand = t.hand && s.stuck ? s.stuck.limb : null;
+  const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time, W = WITNESS_TUNE, last = !!t.chest, limb = (t.hand && s.stuck ? s.stuck.limb : null) || LIMB_ORDER.find((l) => !v.still.includes(l));
+  if (s.due) strike(ctx);
   t.heard = true; t.secret = true;
   s.reads++;
   quiet(ctx);
-  v.heard = last ? null : { at: T, x: t.x, y: t.y, word: t.said || null };
+  v.heard = last ? null : { at: T, x: t.x, y: t.y, word: t.said || null, limb, hit: T + W.strikeS };
   // the word is cut in a stone of the court again: the one it was read from, or the next one still blank
   const slab = t.slab ? t : a.things.find((q) => q.slab && q.of === f.id && !q.heard);
   if (slab) { slab.heard = true; slab.secret = true; slab.word = t.said || null; slab.cutAt = T; }
   if (!t.slab) drop(a, t.id);
-  const fin = a.finish; a.finish = false; // (prototype adv_finishers: this is no attack, so no line of its health holds it up)
-  if (last) { a.finish = fin; v.word = t.said || null; v.peace = true; s.overAt = T + W.restS; return; } // (bow() ends it)
-  api.pass(f, Math.min(f.max * W.read, Math.max(0, f.hp - 1)));
-  a.finish = fin;
-  fold(ctx, hand);
-  s.foldAt = T + 0.8; s.hearing = T + W.hearS; s.lightAt = T + W.lights;
+  if (last) { v.word = t.said || null; v.peace = true; s.overAt = T + W.restS; return; } // (bow() ends it)
+  s.due = { at: T + W.strikeS, limb, word: t.said || null };
+  s.foldAt = T + W.strikeS + 0.8; s.hearing = T + W.strikeS + W.hearS; s.lightAt = T + W.lights;
   f.nextAt = Math.max(f.nextAt, s.hearing + 0.5);
 }
 /** All four limbs folded: it bows its head and strikes no more. The last words are on its chest. */
