@@ -272,6 +272,31 @@
 .live-wrap.stone.stone.stone .lb-side .lb-quiz.dock .lbq-opt.lbq-opt.lbq-opt:is(.wrong, .wrong:disabled) { border-image-source: var(--sp-answer-wrong); }
 .live-wrap.stone.stone.stone .lb-side.asking.asking.asking > .lb-groundrow { visibility: hidden; }
 
+/* ----- a page of the run in the game's own frame (advbag-ui.js openBagPage): the items in the window, their words on the stone below ----- */
+.live-wrap.stone.stone.stone.st-page > .lb > :is(.lb-side, .adv-foot), .live-wrap.stone.stone.stone.st-page :is(.lb-groundrow, .lb-arena > .lb-mini, .lb-arena > .adv-relic, .lb-paused), .live-wrap.stone.stone.stone.st-page > :is(.adv-act, .st-say) { visibility: hidden !important; }
+.live-wrap.stone.stone.stone.st-page .lb-arena > * { pointer-events: none; }
+.live-wrap.stone.stone.stone > .st-pack { position: static; }
+.live-wrap.stone.stone.stone .st-pack-in { position: absolute; z-index: 7; left: var(--pic-x); top: var(--pic-y); box-sizing: border-box; width: var(--pic-w); height: var(--pic-h); display: grid; grid-template-columns: repeat(var(--n, 4), var(--px, 80px)); grid-auto-rows: var(--px, 80px); place-content: safe center; background: color-mix(in srgb, var(--st-dark) 78%, transparent); }
+.live-wrap.stone.stone.stone .st-pack-item:is(button, :hover:not(:disabled)) { position: relative; display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--st-ink); }
+.live-wrap.stone.stone.stone .st-pack-item .ab-pic { width: calc(40 * var(--art)) !important; height: calc(40 * var(--art)) !important; }
+.live-wrap.stone.stone.stone .st-pack-item .ab-pic img:not(.ab-frame) { width: calc(32 * var(--art)); height: calc(32 * var(--art)); }
+.live-wrap.stone.stone.stone .st-pack-item.small .ab-pic { width: calc(20 * var(--art)) !important; height: calc(20 * var(--art)) !important; }
+.live-wrap.stone.stone.stone .st-pack-item.small .ab-pic img:not(.ab-frame) { width: calc(16 * var(--art)); height: calc(16 * var(--art)); }
+.live-wrap.stone.stone.stone .st-pack-item[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: calc(2 * var(--art)) solid var(--teal); pointer-events: none; }
+.live-wrap.stone.stone.stone .st-pack-item > b { position: absolute; inset-inline-end: calc(3 * var(--art)); bottom: calc(3 * var(--art)); padding: 0 var(--s-4); background: var(--st-dark); font-size: var(--fs-14); font-weight: 600; line-height: 1.2; }
+.live-wrap.stone.stone.stone .st-pack-nav { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: var(--s-16); font-size: var(--fs-14); }
+.live-wrap.stone.stone.stone .st-pack-nav > button:is(button, :hover:not(:disabled)) { width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; background: none; color: var(--st-ink); font-size: var(--fs-26); }
+.live-wrap.stone.stone.stone .st-pack-nav > button:disabled { opacity: .35; }
+.live-wrap.stone.stone.stone .st-pack-head { position: absolute; z-index: 7; left: calc(var(--head-x) + 2 * var(--st)); top: calc(var(--head-y) + 2 * var(--st)); box-sizing: border-box; width: calc(var(--head-w) - 4 * var(--st)); height: calc(var(--head-h) - 4 * var(--st)); margin: 0; padding: 0 var(--s-12); overflow: hidden; background: var(--st-face); color: var(--st-ink); font-family: var(--ui-font); font-weight: 600; line-height: calc(var(--head-h) - 4 * var(--st)); text-align: start; white-space: nowrap; }
+.live-wrap.stone.stone.stone .st-pack-say { position: absolute; z-index: 7; left: calc(var(--slab-x) + 2 * var(--st)); top: calc(var(--slab-y) + 2 * var(--st)); box-sizing: border-box; width: calc(var(--slab-w) - 4 * var(--st)); height: calc(var(--slab-h) - 4 * var(--st)); padding: var(--s-16); overflow: hidden; display: flex; flex-direction: column; gap: var(--s-4); background: var(--st-face); color: var(--st-ink); font-family: var(--ui-font); font-variant-ligatures: normal; text-align: start; line-height: var(--lh-text); overflow-wrap: anywhere; }
+.live-wrap.stone.stone.stone .st-pack-say > p { flex: none; margin: 0; }
+.live-wrap.stone.stone.stone .st-pack-name { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--pp-title); font-weight: 600; line-height: var(--lh-head); }
+.live-wrap.stone.stone.stone .st-pack-say:not(:lang(ar), :lang(fa), :lang(hi), :lang(th)) .st-pack-name { letter-spacing: .039em; word-spacing: .034em; }
+.live-wrap.stone.stone.stone .st-pack-tier { margin-bottom: var(--s-8) !important; padding-bottom: var(--s-12); border-bottom: var(--art) solid var(--st-dark); color: var(--tier, var(--st-ink)); font-size: .875em; font-weight: 600; }
+.live-wrap.stone.stone.stone .st-pack-per { color: var(--st-quiet); font-size: .875em; }
+.live-wrap.stone.stone.stone .st-pack-shut:is(button, :hover:not(:disabled)) { position: absolute; z-index: 7; left: var(--shut-x); top: var(--shut-y); box-sizing: border-box; width: var(--shut-w); height: var(--shut-h); min-height: 0; margin: 0; padding: 0 var(--s-8); border: calc(2 * var(--st)) solid transparent; border-radius: 0; border-image: var(--act-teal-up) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; background: none; box-shadow: none; color: var(--st-pressink); font-family: var(--fun-font); font-weight: 600; image-rendering: pixelated; }
+.live-wrap.stone.stone.stone .st-pack-shut:is(button, :hover:not(:disabled)):active { transform: none; border-image-source: var(--act-teal-down); }
+
 /* ----- the pause, and the box that asks before leaving: the end's slab, their buttons at its foot ----- */
 .modal-back.st-box.st-box.st-box { display: block; padding: 0; background: color-mix(in srgb, var(--st-dark) 60%, transparent); backdrop-filter: none; font-family: var(--fun-font); font-variant-ligatures: none; animation: none; }
 .modal-back.st-box.st-box.st-box > .st-end { position: absolute; image-rendering: pixelated; }

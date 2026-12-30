@@ -44,7 +44,7 @@ test("the relic is as small as the ground's square, it takes no tap beyond what 
 test("the satchel: a button of its own at the bar's start, open after a find until it has been looked at", () => {
   assert.match(UI, /sack\.setAttribute\("aria-label", t\("Your items"\)\);/);
   assert.match(UI, /case "item": \{ found\(\);/); assert.match(UI, /case "relic": found\(\);/);
-  assert.match(UI, /sack\.classList\.remove\("new"\);\n\s*const m = openBag/);
+  assert.match(UI, /sack\.classList\.remove\("new"\);\n[^\n]*\n\s*const m = \(inFrame \? openBagPage : openBag\)/);
   assert.match(UI, /prefers-reduced-motion: reduce\) \{ \.adv-sack\.new img \{ animation: none; \} \}/);
   for (const f of ["satchel", "satchel_open"]) { const png = readFileSync(new URL(`../../web/game-art/adventure/ui/${f}.png`, import.meta.url)); assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [16, 16]); }
 });
