@@ -1603,7 +1603,7 @@ function stairTick(a, h, events, api) {
 export function settled(a) {
   const p = a.place; if (p && p.walks && p.state === "open" && !p.ready) { ebb(a); p.o = p.sea.ends; p.ready = true; }
   const s = a.place && a.place.stair;
-  if (s && s.n && Math.abs(s.n * ICE.shapeOf(s).step - (s.y - s.top)) > 0.5) { // (saved with the staircase as it was before 2026-12-30, narrowing and shut above: the old way out stands at its foot, with its button)
+  if (s && s.n && !(Math.abs(ICE.tall(s) - (s.y - s.top)) < 0.5)) { // (saved with the staircase as it was before 2026-12-30, narrowing and shut above: the old way out stands at its foot, with its button)
     a.things = a.things.filter((t) => !/_stairs$/.test(t.look || "")); a.place.stair = null; oldWayOut(a, { x: s.x, y: s.y + 14 }); return;
   }
   if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; layGround(a, []); }

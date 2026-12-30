@@ -26,7 +26,8 @@ export const RISES = { quiet: 1.4, first: 0.4, last: 1.75, each: 0.26, cracks: 1
  * the room's first row to the top step's back edge, where the opening `door` px high stands on it; `rows` those its foot may be
  * in: eight steps, or nine (`more` further down, only when no other place will do); `wide` tiles; `side` tiles off the room's
  * middle at most; `flank`: tiles of rock or ice beside it that nobody walks on; `keep`: how far off its middle one may walk, px;
- * `n`: that many steps and no other number (its picture is one piece: then `top` follows from its foot); `pace`: how fast one walks
+ * `edges`: where each step begins, px over the foot, and last where the top one ends, for a drawing whose steps are not all alike
+ * (`n` of them and no other number: then `top` follows from the foot); `pace`: how fast one walks
  * on it, as a share of walking. A place's own numbers: bossplace-exits.js, `shape`. */
 export const ICE = { step: 16, half: 32, top: 48, door: 64, rows: [10, 11], more: 3, wide: 4, side: 6, flank: 1, keep: 99, n: 0, pace: 0.78, lift: 4 };
 /** The measures of a staircase that stands: by its place's row. */
@@ -51,7 +52,7 @@ export function outOf(k, n, t) {
 export function plan({ spot, mid, y0, clear = [], free, reach, look = "ice" }) {
   const S = shapeOf({ look }), cx = Math.floor(mid.x / T), list = [];
   for (let r = S.rows[0]; r <= S.rows[1] + S.more; r++) for (let x0 = cx - S.side - 2; x0 <= cx + S.side - 2; x0++) {
-    const y = (y0 + r + 1) * T, s = { look, x: (x0 + S.wide / 2) * T, y, top: S.n ? y - S.n * S.step : y0 * T + S.top }; s.n = S.n || (s.y - s.top) / S.step;
+    const y = (y0 + r + 1) * T, s = { look, x: (x0 + S.wide / 2) * T, y, top: S.edges ? y - S.edges[S.n] : y0 * T + S.top }; s.n = S.n || (s.y - s.top) / S.step;
     if (clear.some((q) => Math.abs(q.x - s.x) < S.half + S.flank * T + 9 && q.y > s.top - 8 && q.y < s.y + 14)) continue;
     let good = true;
     for (let ty = y0 + r; ty <= y0 + r + 2 && good; ty++) for (let tx = x0; tx < x0 + S.wide; tx++) if (!free(tx, ty)) { good = false; break; }
@@ -77,7 +78,12 @@ export function shut(s) {
 /** Whether a spot lies under it, or under the ice at its sides. */
 export const under = (s, p, more = 0) => Math.abs(p.x - s.x) < shapeOf(s).half + shapeOf(s).flank * T + more && p.y > s.top - more && p.y < s.y + more;
 /** Step `k`'s place: {low: px over the foot where it begins, deep, wide}. */
-export const stepAt = (s, k) => ({ low: k * shapeOf(s).step, deep: shapeOf(s).step, wide: 2 * shapeOf(s).half });
+export function stepAt(s, k) {
+  const { edges: e, step, half } = shapeOf(s);
+  return e ? { low: e[k], deep: e[k + 1] - e[k], wide: 2 * half } : { low: k * step, deep: step, wide: 2 * half };
+}
+/** How high it is with `n` steps. */
+export const tall = (s) => stepAt(s, s.n - 1).low + stepAt(s, s.n - 1).deep;
 /** Which step the creature stands on (0 the lowest), -1 beside it. */
 export function stepOf(s, m) {
   if (Math.abs(m.x - s.x) >= shapeOf(s).half || m.y >= s.y || m.y <= s.top - T) return -1;
