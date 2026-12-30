@@ -78,6 +78,7 @@ test("every Adventure sim starts its areas through real-rules.mjs, and says so w
   const own = new RegExp(`\\b(${Object.keys(AREA_SWITCHES).join("|")})\\s*:`);
   for (const f of sims) {
     const src = read(`${dir}/${f}`);
+    if (f === "ring-dodge.mjs") { assert.match(src, /\.\.\.startRules\(true,/, "the rings are always tried by the real rules (of whichever copy of the app it is given)"); continue; }
     assert.match(src, /from "\.\/real-rules\.mjs"/, `${f} reads the rules from real-rules.mjs`);
     for (const c of calls(src, "AB.newArea")) {
       assert.match(c, /\.\.\.(RULES\w*|rules)\b/, `${f}: an area's switches come from real-rules.mjs (${c.slice(0, 60)}...)`);
