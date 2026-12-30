@@ -70,7 +70,7 @@ import { cardSayer, stopDevice } from "../voiceplay.js";
 import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.js";
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
-import { windowWatch } from "./safewindow.js";
+import { windowWatch, wordsShield } from "./safewindow.js";
 import { drawWay, markWay } from "./wayarrow-draw.js";
 import { mapTap, mapUnder } from "./bigmap.js";
 import { freshPress } from "./freshpress.js";
@@ -1331,12 +1331,13 @@ export function runLiveBattle(setup, vocab) {
   const DOMES = feature("magic_shield") ? magicShields({ want, calm }) : null;
   const domeSize = sizesOf(drawingOf);
   const guards = (c) => !!c.statuses && c.statuses.some((s) => s.id === "guard");
-  let domesAsked = "";
+  const NOT_WORN = { on: false, left: 0 };
+  let domesAsked = "", worn = NOT_WORN; // (worn: the words' windows' shield, readWindows)
   function domes(now, put) {
     const adv = v.adv, tell = (who, c, look, on, hit = false, right = false) => { const type = c.type || (look && look.type); DOMES.tell(who, { on, element: type, size: on ? domeSize(look) : "", hit, right }, now); if (DOMES.shows(who, now)) { put(c.y - 0.01, 17, { who, c }); put(c.y + 0.01, 18, { who, c }); } };
     const cardOpen = !RAID && !b.cardLive && !!(v.quiz && v.quiz.card && v.quiz.side === "me"); // (alone, the world stands still round an open card: nothing can hit it)
     const mine = team("me"), f = mine[v.index.me], key = mine.map((q) => q.type).join(); if (domesAsked !== key) { domesAsked = key; for (const q of mine) DOMES.ahead(q.type, domeSize(q.look)); }
-    if (f) tell("me", v.me, f.look, !v.me.fainted && (v.focus > 0 || cardOpen || guards(v.me) || !!(adv && (adv.shield || adv.focus > 0 || adv.shell))), !!(adv && adv.ripple), !!(adv && adv.ripple && adv.ripple.right));
+    if (f) tell("me", v.me, f.look, !v.me.fainted && (v.focus > 0 || cardOpen || worn.on || guards(v.me) || !!(adv && (adv.shield || adv.focus > 0 || adv.shell))), !!(adv && adv.ripple), !!(adv && adv.ripple && adv.ripple.right));
     const foe = !RAID && !ADV && team("foe")[v.index.foe]; if (foe) tell("foe", v.foe, foe.look, !v.foe.fainted && guards(v.foe));
     if (RAID) for (const a of v.allies || []) if (!a.out) tell(`ally:${a.id}`, a, a.look, !a.fainted && a.focus > 0);
   }
@@ -2537,7 +2538,7 @@ export function runLiveBattle(setup, vocab) {
     } else if (c.thrown) { lift = Math.sin(c.thrown.t * Math.PI) * 26; spin = c.thrown.t * Math.PI * 2 * (c.face < 0 ? -1 : 1); }
     if (body && img) for (const g of body.ghosts) stamp(img, f.look, g, now);
     ctx.save();
-    if (c.grace) ctx.globalAlpha = Math.floor(now / 90) % 2 ? 0.45 : 1; // just stepped in: it can't be hit yet
+    if (c.grace && !(worn.on && c === v.me)) ctx.globalAlpha = Math.floor(now / 90) % 2 ? 0.45 : 1; // just stepped in: it can't be hit yet
     ctx.translate(Math.round(c.x + (body ? body.wx : 0)), Math.round(c.y + (body ? body.wy : 0)));
     const k = BODY();
     if (k !== 1) ctx.scale(k, k); // (smaller creatures: its shadow, body and lift with it)
@@ -4062,7 +4063,7 @@ export function runLiveBattle(setup, vocab) {
   let pausedBy = 0; // how many things hold the battle still (the pause box, the leave box)
   const ALONE = HOLDS || !!NET.practice; // (nobody else is in it: a window stands the world still)
   // (any window over the fight, and the moment after it: safewindow.js, one rule for all of them; asked once a frame)
-  const windows = windowWatch(el);
+  const windows = windowWatch(el), wordShield = wordsShield();
   let windowUp = false, still = false, covered = false, waited = false, sign = null;
   function readWindows(now) {
     const w = windows.read(now, { cardOpen: !!(b.quiz && b.quiz.card), sealed: !!(NET && NET.sealed && NET.sealed()), over: b.over });
@@ -4082,6 +4083,11 @@ export function runLiveBattle(setup, vocab) {
       }
     }
     still = ALONE && w.still;
+    // (the words' windows: the shield on the creature, and a moment after them; the card's own buttons go, the window has its way back)
+    const words = !b.over && !!(document.querySelector(".cw-back") || el.querySelector(".rp-dock .rv-panel:not([hidden]) > .rv-finish"));
+    if (words !== el.classList.contains("words-up")) el.classList.toggle("words-up", words);
+    worn = HOLDS && !b.over ? wordShield.tick(now, { up: words, busy: paused() || !!(b.quiz && b.quiz.card) || !!el.querySelector(":scope > .rp-dock:not(.lb-quiz)") }) : NOT_WORN;
+    if (worn.on && !paused()) E.input(b, { safe: worn.left });
     if (!ALONE && RAID && covered !== w.open) { covered = w.open; E.input(b, { cover: covered }); }
   }
   const paused = () => pausedBy > 0 || still;

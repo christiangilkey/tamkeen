@@ -86,8 +86,10 @@ export const FOE_HIT = 0.42;       // a foe move's power times this, times its a
  * first two for a new player, twice from the third on. That is for one creature. A team stands up again and again, two or three
  * healths for one, so every further creature in it makes foes hit `team` harder still: at twice the damage a team of three never
  * lost a run in the sim. `most`: no single blow takes more than this share of the creature's health, so none ends it from full.
- * Pits, steam, logs and the like stay as they are. Tuned by tools/game_sim/adventure-run-sim.mjs (--danger, --team). */
-export const DANGER = { by: [1.4, 1.7, 2], team: 0.5, most: 0.4, alone: 1.5, ease: [1.1, 1.2, 2] }; // (against a single creature: `alone`, the most a guardian's blow is multiplied by; `ease`, in the place of `by`)
+ * `all`: on top of everything, whatever hurts the player's creature in Adventure (blows and their cap, burning, pits, steam, logs,
+ * spikes) takes this share of it (Chris, 2026-12-30: "I think now the game's a little bit too hard", then "It should be like 25%
+ * less damage"). The one number to turn: 1 is as hard as before that. Healing, shields and the player's blows don't ask it. Tuned by tools/game_sim/adventure-run-sim.mjs (--danger, --team). */
+export const DANGER = { by: [1.4, 1.7, 2], team: 0.5, most: 0.4, alone: 1.5, ease: [1.1, 1.2, 2], all: 0.75 }; // (against a single creature: `alone`, the most a guardian's blow is multiplied by; `ease`, in the place of `by`)
 export const dangerOf = (run, team = 1, guardian = false) => { const l = team <= 1 ? DANGER.ease : DANGER.by, by = l[Math.min(l.length - 1, Math.max(0, (run && run.cleared) || 0))] * (1 + DANGER.team * (Math.max(1, team) - 1)); return guardian && team <= 1 ? Math.min(DANGER.alone, by) : by; };
 const danger = (a, f) => dangerOf(a.run, a.inst.mine.length, !!(f && f.guardian)); // `f`: whose blow it is
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -219,6 +221,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto, breakProps, focus: !!focus, cardMode: !!cardMode,
   });
   inst.map = shared;
+  inst.harm = DANGER.all; // (livebattle.js harmOf: pits, steam, logs, spikes, the ground)
   // no hint cards in Adventure (the owner, 2026-12-13): letter capsules instead (advcapsule.js)
   inst.nextHint = Infinity;
   const proxy = inst.theirs[0];
@@ -1665,11 +1668,11 @@ function hitMe(a, f, z) {
     return [{ kind: "shielded", x: m.x, y: m.y }];
   }
   const mv = moveOf(z.move);
-  const raw = Math.min(m.max * DANGER.most, Math.max(1, mv.power * FOE_HIT * danger(a, f) * (f.atk / Math.max(1, m.def)) * matchup(mv.element, m.type)));
+  const cap = m.max * DANGER.most * DANGER.all, raw = Math.min(cap, DANGER.all * Math.max(1, mv.power * FOE_HIT * danger(a, f) * (f.atk / Math.max(1, m.def)) * matchup(mv.element, m.type)));
   const r = IT.onHurt(a.ist, a.run.items, { dmg: raw, hp: m.hp, max: m.max, time: a.inst.time, rand: a.rand });
   const out = doFx(a, r.fx, f);
   if (r.dodged) return [...out, { kind: "dodged", x: m.x, y: m.y }];
-  let dmg = Math.min(m.max * DANGER.most, Math.max(0, r.dmg)); // (an item that makes blows harder doesn't lift the most one may take)
+  let dmg = Math.min(cap, Math.max(0, r.dmg)); // (an item that makes blows harder doesn't lift the most one may take)
   a.lastHurt = a.inst.time;
   if (dmg <= 0) return [...out, { kind: r.shrugged ? "shrugged" : "shielded", x: m.x, y: m.y }];
   if (a.shell && a.inst.time < a.shell.until && a.shell.hp > 0) { // the Tide shell's shield takes it first
@@ -1680,9 +1683,9 @@ function hitMe(a, f, z) {
   }
   const dir = unit(m.x - z.x, m.y - z.y); // (as tuned: the knock-back's direction)
   const then = mv.then === "burn" ? null : mv.then || null;
-  const out2 = LB.hurtFrom(a.inst, "me", dmg, { then, move: mv.id, element: mv.element, dir }).map((e) => ({ ...e, foe: f.id }));
+  const out2 = LB.hurtFrom(a.inst, "me", dmg, { then, move: mv.id, element: mv.element, dir, whole: true }).map((e) => ({ ...e, foe: f.id }));
   if (mv.push) pushMe(a, dir, mv.push); // (`push` px: thrown back along the blow)
-  if (mv.then === "burn" || mv.burn) a.meBurn = { until: a.inst.time + (mv.burn && mv.burn.s || 3), dps: (mv.burn && mv.burn.dps * danger(a, f)) || Math.max(1, dmg * 0.15) };
+  if (mv.then === "burn" || mv.burn) a.meBurn = { until: a.inst.time + (mv.burn && mv.burn.s || 3), dps: (mv.burn && mv.burn.dps * danger(a, f)) || Math.max(1, (dmg / DANGER.all) * 0.15) };
   return out2;
 }
 /** The player's creature thrown `px` along `dir`, as far as it can stand. */
@@ -1722,11 +1725,11 @@ function slideMe(a, m, dx, dy) {
 function hurtMe(a, dmg, { element = "plain", foe = null, move = "foe" } = {}) {
   const m = me(a);
   if (!m || m.fainted || shielded(a) || m.grace > 0 || !(dmg > 0)) return [];
-  a.meAcc = (a.meAcc || 0) + dmg; // (small amounts each moment add up to whole points)
+  a.meAcc = (a.meAcc || 0) + dmg * DANGER.all; // (small amounts each moment add up to whole points)
   if (a.meAcc < 1) return [];
   const n = Math.floor(a.meAcc);
   a.meAcc -= n;
-  return LB.hurtFrom(a.inst, "me", n, { move, element }).map((e) => ({ ...e, foe }));
+  return LB.hurtFrom(a.inst, "me", n, { move, element, whole: true }).map((e) => ({ ...e, foe }));
 }
 
 // ---------- the foes being hit ----------

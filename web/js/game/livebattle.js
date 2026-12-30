@@ -379,6 +379,7 @@ export function input(b, cmd = {}, side = "me") {
     const tiles = crackAt(b, cmd.open.x, cmd.open.y);
     if (tiles) { c.open = { tiles, walking: false }; c.move = null; }
   }
+  if (cmd.safe > 0) { const f = current(b, side); f.grace = Math.max(f.grace, cmd.safe); } // (back from the words' window: safewindow.js wordsShield)
   if (cmd.attack) { c.attack = cmd.attack; c.heavy = !!(cmd.heavy && b.v2); }
   if ("hold" in cmd) {
     const f = current(b, side);
@@ -1039,11 +1040,14 @@ function faint(b, d, events) {
  * Damage from outside this battle (a raid boss's move, crowdbattle.js) to `side`'s creature now out: `dmg` health, then
  * a stagger, and `then` ("slow" | "stun") if given; it faints at 0 as from any hit. Returns the events.
  */
-export function hurtFrom(b, side, dmg, { then = null, move = null, element = null, dir = null, mult = 1 } = {}) {
+/** What the ground and foes from outside do to my own creature is `b.harm` times what it says (Adventure's one factor, advbattle.js
+ * DANGER.all); no other battle has one. */
+const harmOf = (b, side) => (side === "me" && b.harm > 0 ? b.harm : 1);
+export function hurtFrom(b, side, dmg, { then = null, move = null, element = null, dir = null, mult = 1, whole = false } = {}) { // (`whole`: b.harm is in it already)
   const events = [];
   const d = current(b, side);
   if (b.over || !d || d.fainted) return events;
-  const amount = Math.max(1, Math.round(Number(dmg) || 0));
+  const amount = Math.max(1, Math.round((Number(dmg) || 0) * (whole ? 1 : harmOf(b, side))));
   d.hp = Math.max(0, d.hp - amount);
   d.act = { kind: "hurt", t: 0, dur: 0.35 };
   if (dir) { d.vx += dir.x * KNOCK; d.vy += dir.y * KNOCK; }
@@ -1472,7 +1476,7 @@ function traps(b, events) {
     if (rising) {
       const g = groundAt(b, f);
       if (g.spikes > 0) {
-        const dmg = Math.max(1, Math.round(f.max * g.spikes));
+        const dmg = Math.max(1, Math.round(f.max * g.spikes * harmOf(b, side)));
         f.hp = Math.max(0, f.hp - dmg);
         f.act = { kind: "hurt", t: 0, dur: 0.3 };
         events.push({ kind: "trap", trap: "spikes", side, dmg, hp: f.hp, x: f.x, y: f.y });
@@ -1485,7 +1489,7 @@ function traps(b, events) {
       const bx = h.x + (h.reach || 42) * Math.sin((deg * Math.PI) / 180);
       if (Math.abs(f.x - bx) > 13 || Math.abs(f.y - h.y) > 9) continue;
       h.hit[side] = b.time;
-      const dmg = Math.max(1, Math.round(f.max * AXE_HIT));
+      const dmg = Math.max(1, Math.round(f.max * AXE_HIT * harmOf(b, side)));
       f.hp = Math.max(0, f.hp - dmg);
       f.vx += dir * AXE_PUSH;
       f.act = { kind: "hurt", t: 0, dur: 0.35 };
@@ -1554,7 +1558,7 @@ function groundTick(b, f, h, events) {
     events.push({ kind: "terrain-tick", side: f.side, terrain: g.id, heal: amount, hp: f.hp, x: f.x, y: f.y });
   }
   if (g.burn > 0) {
-    const amount = Math.max(1, Math.round(f.max * g.burn));
+    const amount = Math.max(1, Math.round(f.max * g.burn * harmOf(b, f.side)));
     f.hp = Math.max(0, f.hp - amount);
     events.push({ kind: "terrain-tick", side: f.side, terrain: g.id, dmg: amount, hp: f.hp, x: f.x, y: f.y });
     if (f.hp <= 0) faint(b, f, events);
