@@ -1,11 +1,13 @@
 // How long a boss lies stunned in a fight, measured by the boss sims with --stagger (Chris, 2026-12-29: "when bosses
 // stagger, they stagger for far too long"). Only the player who knows the fight's idea then plays; while the boss is
 // worn down that player walks straight up and finishes it. A card is read outside the area's time: CARD_S each.
-export const STAGGER = process.argv.includes("--stagger"), CLUMSY = process.argv.includes("--clumsy"), CARD_S = CLUMSY ? 8 : 5;
+export const STAGGER = process.argv.includes("--stagger"), FOLLOW = process.argv.includes("--follow"), CLUMSY = FOLLOW || process.argv.includes("--clumsy"), CARD_S = CLUMSY ? 8 : 5;
 /** --clumsy: a player who doesn't know the trick, sees a warning late, now and then taps somewhere beside the point (then
  * walks there for a while), never guards, and takes longer over a card. */
 /** ...and walks out of a warning this often. */
 export const DODGE = CLUMSY ? 0.35 : 0.7;
+/** --follow: the same clumsy player, who does what the arrow and the line say, from this many seconds into the fight on. */
+export const KNOWS = FOLLOW ? 13 : CLUMSY ? Infinity : 0;
 export const SEES = CLUMSY ? 0.6 : 0.3, WRONG = CLUMSY ? 0.15 : 0, WRONG_S = 0.8;
 /** Where a wrong tap sends it from `m`: {x, y, until}. */
 export const wrongTap = (m, t, rand) => { const g = rand() * Math.PI * 2; return { x: m.x + Math.cos(g) * 70, y: m.y + Math.sin(g) * 70, until: t + WRONG_S }; };

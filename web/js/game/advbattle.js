@@ -1720,7 +1720,7 @@ function beaten(a, f, events) {
   f.act = null;
   if (f.show && f.guardian) BM.restSleeper(a, f); // (the Stone witness: a pillar again)
   a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed);
-  const info = statsOf(f);
+  const info = statsOf(f), gone = hookOf(f, "GONE", "hurt"); if (gone) gone(foeCtx(a, f)); // (what it brought along goes with it)
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
   a.run.beaten[f.kind] = (a.run.beaten[f.kind] || 0) + 1; // (the guardian by its own name: "silat")
   const el = f.elite ? FM.ELITES[f.elite] : null;

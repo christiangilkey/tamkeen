@@ -1,0 +1,46 @@
+// A boss needs its trick (web/js/game/advtrick.js; Chris, 2026-12-30: "all I did is I just mashed buttons until I killed
+// them"): without it down to the mark, never past it; it says so; the trick is always on offer; no flashcard for a blow
+// that bounces off. Run with: node --test tests/js/advtrick.test.mjs
+import { test } from "node:test";
+import { lineOf } from "../../web/js/game/advcombat.js";
+import { ASKS, shutNow } from "../../web/js/game/advtrick.js";
+import { GUARDIANS } from "../../web/js/game/advfoes.js";
+import { GUARDIAN_HINTS } from "../../web/js/game/bosshints-rows.js";
+import { readyVents } from "../../web/js/game/advboss-ifrit.js";
+import { AB, DT, assert, far, go, open, play } from "./bosshints-kit.mjs";
+
+const rowOf = (f) => GUARDIANS[f.guardian];
+test("each of them has its words, short enough for the screen, and a test of its own for a blow without the trick", () => {
+  assert.equal(Object.keys(ASKS).length, 19, "every boss shows what to use");
+  for (const [id, A] of Object.entries(ASKS).filter(([, q]) => q.need)) {
+    for (const k of ["float", "bounce", "now"]) assert.ok(A[k], `${id} ${k}`);
+    assert.ok(A.float.length <= 30 && A.bounce.length <= 60 && A.now.length <= 40, id); assert.ok(!/—/.test(A.float + A.bounce + A.now));
+    if (GUARDIAN_HINTS[id]) assert.equal(typeof GUARDIAN_HINTS[id].weak, "function");
+  }
+});
+
+test("the Ifrit: any number of blows while he burns stop at the mark, and say so; one blow while he is out stuns him", () => {
+  const G = open("ifrit", 1, { finish: true }), { a, f } = G, got = []; let burns = 0;
+  play(G, 30, (t, ev) => { if (!f.adv || !f.adv.back || f.show.fire !== "burns") return; for (const v of readyVents(a, f.adv, f.x, f.y)) if (far(v, f) < 30) { f.x += (f.x < v.x ? -1 : 1) * 4; } burns++; const e = []; AB.hurtFoe(a, f, f.max * 0.4, e); got.push(...e); ev.push(...e); });
+  assert.ok(burns > 100); assert.equal(f.worn || null, null); assert.equal(f.hp, lineOf(f, rowOf(f)) + 1);
+  assert.ok(shutNow(a, f, rowOf(f), G.me(), lineOf(f, rowOf(f)))); assert.ok(AB.view(a).adv.foes.find((q) => q.id === f.id).fin.shut || a.engaged !== f.id);
+  assert.ok(got.some((e) => e.kind === "foe-weak" && !e.mark) && got.filter((e) => e.kind === "foe-weak" && e.mark).length > 50);
+  assert.ok(G.said.some((s) => s.key === "bounce")); assert.ok(G.H.view().point, "the arrow");
+  a.engaged = f.id; a.chosen = a.chosen || {}; assert.equal(a.inst.cardFor("tackle", true), "free", "a held attack that would bounce asks no flashcard");
+  f.adv.mode = "out"; f.adv.at = a.inst.time; f.show.fire = "out"; assert.equal(a.inst.cardFor("tackle", true), "card");
+  AB.hurtFoe(a, f, f.max * 0.05, []); assert.ok(f.worn, "stunned"); assert.equal(a.inst.cardFor("tackle", false), "finish");
+});
+
+test("the Ifrit: a vent is ready within 8 s, all through the fight, however often they burst; and they go with him", () => {
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const G = open("ifrit", seed, { finish: true }), { a, f } = G; let dry = 0, worst = 0, n = 0;
+    play(G, 150, (t) => {
+      if (!f.adv || !f.adv.back) return; if (t > 60) { f.hp = Math.min(f.hp, f.max * 0.45); }
+      const v = readyVents(a, f.adv, f.x, f.y); dry = v.length ? 0 : dry + DT; worst = Math.max(worst, dry);
+      const now = readyVents(a, f.adv, G.me().x, G.me().y)[0]; if (now && f.adv.mode === "burns") { go(G, (x, y) => far({ x, y }, now) < 10, now, 0); if (!now.telling && far(now, f) > 30 && n < 400) { n++; f.x = now.x; f.y = now.y; } }
+    });
+    assert.ok(worst < 8, `seed ${seed}: ${worst.toFixed(1)} s without a vent`);
+    const of = () => a.hazard.parts.vents.list.filter((v) => v.boss).length; assert.ok(of() >= 3);
+    f.brk = 3; f.adv.mode = "out"; f.show.fire = "out"; f.adv.at = a.inst.time; AB.hurtFoe(a, f, f.max * 2, []); assert.ok(of() >= 3, "stunned for the last time he may still get his breath back");
+  }
+});

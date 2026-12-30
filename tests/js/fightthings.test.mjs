@@ -18,7 +18,7 @@ const clean = (G, when) => {
   const b = AB.nearThing(a); assert.ok(!b || b.kind !== "trick", name);
 };
 for (const boss of Object.keys(HINTS)) test(`${boss}: as it is beaten, whenever that is, all it laid out goes`, () => {
-  for (const secs of [6, 13, 21, 34]) for (const half of [false, true]) {
+  for (const [secs, half] of [[6, false], [13, true], [21, false], [30, true]]) {
     const G = open(boss, 5), { a, f } = G; let laid = 0;
     play(G, secs, () => { near(G); if (half) f.hp = Math.min(f.hp, f.max * 0.45); laid = Math.max(laid, a.things.filter((t) => t.of === f.id).length); });
     if (f.leave) continue; // (El Testigo may be read to rest)

@@ -20,7 +20,7 @@ import { PIECES, sideOf } from "../../web/js/game/advboss-static.js";
 import { TALE, TRICKS } from "../../web/js/game/advboss-collector.js";
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { DT, guardian, wayOut } from "./walkout.mjs";
-import { CLUMSY, DODGE, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
+import { CLUMSY, DODGE, KNOWS, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
 
 const args = process.argv.slice(2), AREA = args[0], N = args[1] && !args[1].startsWith("--") ? +args[1] : 16, REAL = args.includes("--real"), LEVELS = args.includes("--levels"), RIGHT = args.includes("--right") ? +args[args.indexOf("--right") + 1] : 0.8;
 const rules = (o) => startRules(REAL, { jump: LEVELS, high: LEVELS, floors: LEVELS, levelArt: LEVELS, ...o });
@@ -125,12 +125,14 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
   const on = { bossIdeas: ideas, ...(ideas && args.includes("--showings") ? { showings: true } : {}), ...(ideas && args.includes("--drawn") ? { drawn: true } : {}) }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on), ...(AREA === "archive" ? { run: { beaten: beatenBy(seed) } } : {}) });
   if (args.includes("--roomart")) a.roomArt = true; // (the Collector's ink in its drawn size: collectorart.js)
   const f = guardian(a), me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set(), modes = {};
-  const W = watch(); let off = null;
+  if (args.includes("--slow")) for (const c of a.inst.mine) Object.defineProperty(c, "spd", { get: () => 0, set() {}, configurable: true }); // (the slowest walker one can own, and slower)
+  const W = watch(); let off = null, lastHp = null; const dealt = {};
   let t = 0, at = 0, hits = 0, cards = 0, move = null, lost = 0, was = null, opens = 0, onIdea = 0;
   for (; t < 240 && !a.over && f.hp > 0 && !f.leave; t += DT) {
     const m = me(), q = a.inst.quiz, mode = (f.adv || {}).mode;
     a.foes = a.foes.filter((o) => o === f || o.of === f.id || o.jarOf === f.id);
     for (const c of a.inst.mine) { const h = hp0.get(c); if (c.hp < h) lost += h - c.hp; hp0.set(c, c.hp); }
+    { const hp = f.hp; if (lastHp != null && hp < lastHp) (dealt[mode] = (dealt[mode] || 0) + (lastHp - hp) / f.max); lastHp = hp; }
     modes[mode] = (modes[mode] || 0) + DT; if (mode !== was) { was = mode; if (OPEN.has(mode)) opens++; }
     W.step(f, DT, !!(q && q.card));
     if (q && q.card) { cards++; AB.cardAnswer(a, { remembered: rand() < RIGHT, ms: 4000, word: "word" + cards }); AB.step(a, DT); continue; }
@@ -145,20 +147,20 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
     else if (move && move.r && t < move.until) AB.input(a, { goTo: { x: move.x, y: move.y } });
     else {
       move = null;
-      const d = Math.hypot(f.x - m.x, f.y - m.y), up = STAGGER && f.worn, spot = uses && !up && PLAN[AREA] ? PLAN[AREA](a, f, m) : null;
+      const d = Math.hypot(f.x - m.x, f.y - m.y), up = STAGGER && f.worn, spot = uses && t >= KNOWS && !up && PLAN[AREA] ? PLAN[AREA](a, f, m) : null;
       const can = m.moves.filter((id) => moveById(id).kind === "attack" && !LB.whyNot(a.inst, "me", id));
       const list = one ? can.filter((id) => id === m.moves.find((x) => moveById(x).kind === "attack")) : can.filter((id) => !(uses && f.adv && f.adv.trick && f.adv.trick.id === "silat" && id === f.adv.wrote && can.length > 1)).sort((x, y) => (m.usedAt?.[x] || 0) - (m.usedAt?.[y] || 0));
       if (spot) { if (Math.hypot(spot.x - m.x, spot.y - m.y) > 5) AB.input(a, { goTo: { x: spot.x, y: spot.y } }); }
       else if (!f.hidden && d > 46) AB.input(a, { goTo: { x: f.x + ((m.x - f.x) / d) * 34, y: f.y + ((m.y - f.y) / d) * 34 } });
-      const there = up ? true : uses && READY[AREA] ? READY[AREA](a, f, m) : !spot || AREA !== "mines" || Math.hypot(spot.x - m.x, spot.y - m.y) < 12; // (who knows about the gaps writes in one)
+      const there = up ? true : uses && t >= KNOWS && READY[AREA] ? READY[AREA](a, f, m) : !spot || AREA !== "mines" || Math.hypot(spot.x - m.x, spot.y - m.y) < 12; // (who knows about the gaps writes in one)
       if (!f.hidden && there && d < (spot ? 110 : 80) && list.length) { (m.usedAt ||= {})[list[0]] = t; AB.input(a, { attack: list[0] }); hits++; if (OPEN.has(mode) || (READY[AREA] && READY[AREA](a, f, m)) || (AREA === "mines" && (mode === "lies" ? onClean(f, f.adv, m.x, m.y) : gapAt(f.adv || { gaps: [] }, m.x, m.y)))) onIdea++; }
     }
     AB.step(a, DT);
   }
-  return { st: W.done(), won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, opens, onIdea: onIdea / Math.max(1, hits), modes, words: (f.adv && f.adv.won) || 0, log: (f.adv && f.adv.log) || [] };
+  return { st: W.done(), won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, opens, dealt, onIdea: onIdea / Math.max(1, hits), modes, words: (f.adv && f.adv.won) || 0, log: (f.adv && f.adv.log) || [] };
 }
 const OPEN = new Set(["dry", "out", "curls", "whole"]); // (their openings)
-if (STAGGER) { const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, { ideas: true, uses: !CLUMSY, dodge: DODGE })); console.log(AREA.padEnd(10), line(r)); process.exit(0); }
+if (STAGGER) { const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, { ideas: true, uses: KNOWS < 1e9, dodge: DODGE })); console.log(AREA.padEnd(10), line(r)); if (args.includes("--modes")) { const d = {}, m = {}; for (const x of r) { for (const k in x.dealt) d[k] = (d[k] || 0) + x.dealt[k] / N; for (const k in x.modes) m[k] = (m[k] || 0) + x.modes[k] / N; } console.log("   openings", (r.reduce((q, x) => q + x.opens, 0) / N).toFixed(1), " damage by mode", Object.entries(d).map(([k, n]) => `${k} ${Math.round(100 * n)}%`).join(", "), " seconds", Object.entries(m).map(([k, n]) => `${k} ${n.toFixed(0)}`).join(", ")); } process.exit(0); }
 const mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
 for (const [name, o] of [["today, varied", { ideas: false }], ["today, one attack", { ideas: false, one: true }], ["new, varied, uses it", { ideas: true, uses: true }], ["new, varied, guesses", { ideas: true }], ["new, one attack, uses it", { ideas: true, one: true, uses: true }], ["new, one attack, guesses", { ideas: true, one: true }], ["new, varied, never dodges", { ideas: true, dodge: 0 }]]) {
   const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, o));

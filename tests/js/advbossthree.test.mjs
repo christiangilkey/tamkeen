@@ -219,7 +219,7 @@ test("each says one short line, the first time a player ever sees its trick, and
 test("with finishing moves on (adv_finishers) each can be worn down and beaten, and nothing breaks", () => {
   for (const area of ["shore", "mines", "ember"]) {
     const { a, f } = open(area, 2, { finish: true }); run(a, 5); let n = 0;
-    for (let i = 0; i < 80 && !f.leave; i++) { if (f.worn) { n++; f.worn = null; f.hp = Math.max(1, f.hp - f.max * 0.2); } a.myWord = { text: "sea", n: i + 1 }; a.myLast = { id: i % 2 ? "tackle" : "cinder", n: i + 1 }; AB.hurtFoe(a, f, f.max * 0.09, []); run(a, 0.6); }
+    for (let i = 0; i < 80 && !f.leave; i++) { if (f.worn) { n++; f.worn = null; f.hp = Math.max(1, f.hp - f.max * 0.2); } a.myWord = { text: "sea", n: i + 1 }; a.myLast = { id: i % 2 ? "tackle" : "cinder", n: i + 1 }; if (area === "ember" && f.adv.mode === "burns") { f.adv.mode = "out"; f.adv.at = a.inst.time; f.show.fire = "out"; } AB.hurtFoe(a, f, f.max * 0.09, []); run(a, 0.6); } // (the Ifrit only once he is put out: advtrick.js)
     assert.ok(n > 0, `${area}: worn ${n} times`);
   }
 });

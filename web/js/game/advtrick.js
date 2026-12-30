@@ -13,7 +13,7 @@ const ROWS = { ...GUARDIAN_HINTS, ...MINI_HINTS };
 /** float: the words over it as a blow bounces off. bounce: said under the picture the first time. now: said as it is open. */
 export const ASKS = {
   ...Object.fromEntries(Object.keys(ROWS).map((id) => [id, {}])), // (all of them show what to use; the plain line is the third step of their hint row)
-  ifrit: { float: "His fire takes the blow", bounce: "His fire is too hot. Lead him onto a steam vent.", now: "His fire is out. Now strike!" },
+  ifrit: { need: true, float: "His fire takes the blow", bounce: "His fire is too hot. Lead him onto a steam vent.", now: "His fire is out. Now strike!" },
 };
 /** What the hints of such a boss go by (bosshints.js STUCK holds the rest). */
 export const PACE = { weak: 1 / 4, slow: 1 / 25, first: 7, gap: 14, times: 3 }; // (first: s of the fight till the plain line, the light and the arrow; gap: till it is said once more, while the trick isn't done; times: how often in a half)

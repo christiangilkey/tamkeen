@@ -11,7 +11,7 @@ import { moveById } from "../../web/js/game/data.js";
 import { rng } from "../../web/js/game/genome.js";
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { DT, guardian, wayOut } from "./walkout.mjs";
-import { CLUMSY, DODGE, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
+import { CLUMSY, DODGE, KNOWS, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? +args[i + 1] : d; };
 const N = args[0] && !args[0].startsWith("--") ? +args[0] : 20, RIGHT = flag("--right", 0.8), THINK = flag("--think", 2.5), REAL = args.includes("--real");
@@ -54,7 +54,7 @@ function fight(seed, { ideas, one, sees, dodge }) {
   return { st: W.done(), won: f.hp <= 0 || !!f.leave, t, hits, cards, lost: lost / full, know: know / t, tricks: n.two || 0, opens: n.slip || 0, modes };
 }
 
-if (STAGGER) { const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, { ideas: true, sees: !CLUMSY, dodge: DODGE })); console.log("willow".padEnd(10), line(r)); process.exit(0); }
+if (STAGGER) { const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, { ideas: true, sees: KNOWS < 1e9, dodge: DODGE })); console.log("willow".padEnd(10), line(r)); process.exit(0); }
 const mean = (r, k) => r.reduce((s, x) => s + x[k], 0) / r.length;
 for (const [name, o] of [["today, mixed", { ideas: false, dodge: 0.7 }], ["today, one attack", { ideas: false, one: true, dodge: 0.7 }], ["new, mixed, sees her", { ideas: true, sees: true, dodge: 0.7 }], ["new, mixed, guesses", { ideas: true, dodge: 0.7 }], ["new, one attack, sees her", { ideas: true, one: true, sees: true, dodge: 0.7 }], ["new, one attack, guesses", { ideas: true, one: true, dodge: 0.7 }], ["new, never dodges, guesses", { ideas: true, dodge: 0 }]]) {
   const r = []; for (let s = 1; s <= N; s++) r.push(fight(s, o));
