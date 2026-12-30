@@ -19,7 +19,7 @@ const size = (n) => { const b = fs.readFileSync(new URL(`../../web/game-art/batt
 
 test("a hidden switch of its own, and the rules never hear of it", () => {
   assert.equal(PROTOTYPES.adv_new_props.released, false);
-  assert.match(src("livebattle-ui.js"), /const NEWPROPS = ADV && feature\("adv_new_props"\) \? propsDrawer\(/);
+  assert.match(src("livebattle-ui.js"), /const NEWPROPS = feature\("adv_new_props"\) && \(ADV \|\| feature\("new_ground"\)\) \? propsDrawer\(/);
   for (const line of src("livebattle-ui.js").split("\n").filter((l) => /NEWPROPS\b/.test(l) && !/const NEWPROPS/.test(l))) assert.match(line, /NEWPROPS && NEWPROPS\./, line.trim());
   for (const f of ["advbattle.js", "battlemap.js", "livebattle.js", "advareas.js"]) assert.doesNotMatch(src(f), /newprops|paleshadow/, f);
 });
