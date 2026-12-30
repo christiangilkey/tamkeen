@@ -70,6 +70,7 @@ import * as LOST from "./advlost.js";
 import * as CW from "./advcrew.js";
 import * as PL from "./bossplaces.js";
 import * as NR from "./advnear.js";
+import { tidyFight } from "./advtidy.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -1729,6 +1730,7 @@ function beaten(a, f, events) {
   // when beaten, each one leaves something in its place (the plan, 6.6 "When beaten"; advfoemoves.js BEATEN)
   const left = FOES[f.kind] && FM.BEATEN[FOES[f.kind].beaten || f.kind]; // (a row's `beaten`, else the entry named after the foe)
   if (left) left(foeCtx(a, f));
+  if (f.guardian || f.adv) tidyFight(a, f); // (nothing a boss's fight laid out outlasts it)
   if (f.guard) guardDown(a, f, events);
   if (a.engaged === f.id) a.engaged = null;
   events.push({ kind: "foe-down", foe: f.id, what: f.guardian || f.kind, making, x: f.x, y: f.y, letters: free ? 0 : n, guardian: !!f.guardian });
