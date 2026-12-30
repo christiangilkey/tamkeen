@@ -56,3 +56,14 @@ test("in the window only the item's square and the small map take a tap; a tap a
   assert.match(LB, /box\.setAttribute\("role", more && !STONE \? "button" : "status"\);/);
   assert.doesNotMatch(CSS, /\.lb-ground::after/);
 });
+
+test("what can be pressed is teal, what only tells something or can't be pressed yet is dark stone; its words are easy to read", async () => {
+  const { TEAL } = await import("../../web/js/game/stonelook.js");
+  assert.match(CSS, /:is\(\.adv-act:not\(\.cant\), \.adv-relic:not\(\.wait\), \.lb-potion\)[^{]*:not\(:disabled\) \{ border-image-source: var\(--act-teal-up\); color: var\(--st-pressink\); \}/);
+  assert.doesNotMatch(rule(".st-say"), /teal/);
+  const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }, ink = /--st-pressink: (#[0-9a-f]{6})/.exec(CSS)[1];
+  assert.ok(ratio(TEAL.up.face, ink) >= 6.5, ratio(TEAL.up.face, ink)); assert.ok(ratio(TEAL.down.face, ink) >= 4.5, ratio(TEAL.down.face, ink));
+  assert.equal(TEAL.up.face, /data-theme="dark"[\s\S]*?--teal: (#[0-9a-f]{6})/.exec(read("css/app.css"))[1], "the menus' own teal");
+  assert.match(CSS, /prefers-reduced-motion: reduce\) \{ \.live-wrap\.stone\.stone\.stone > \.adv-act:not\(\.cant\)::before \{ content: none; \} \}/);
+});

@@ -31,6 +31,19 @@ function urlOf(name) {
   }
   return urls.get(name);
 }
+/** The raised tablet with a face to press (the owner, 2026-12-29: "needs to be our brands blue when a pressable button shows
+ *  up"): the same bronze, its stone in the brand's teal, lit from above and shaded at its foot; and the same pushed in. */
+export const TEAL = { up: { edge: "#8ff8e2", face: "#2bb8c6", foot: "#0b8a8f" }, down: { edge: "#0b8a8f", face: "#1fa3b0", foot: "#2bb8c6" } };
+function tealOf(k) {
+  const name = `teal_${k}`;
+  if (!urls.has(name)) {
+    const [x, y, w, h] = STONE.tablet_raised_near, c = canvasOf(w, h), q = c.getContext("2d");
+    q.drawImage(sheet, x, y, w, h, 0, 0, w, h);
+    for (const [part, top, tall] of [["edge", 2, 1], ["face", 3, h - 6], ["foot", h - 3, 1]]) { q.fillStyle = TEAL[k][part]; q.fillRect(2, top, w - 4, tall); }
+    urls.set(name, `url("${c.toDataURL()}")`);
+  }
+  return urls.get(name);
+}
 
 /** How many pixels of a piece are its corner: they go with the sheet. */
 export const CUT = { tablet: 4, bar: 2, button: 4, main: 5, frame: 8, slab: 6, jump: 30, clasp: 2 };
@@ -206,6 +219,7 @@ export function stoneLook(el, { loadImage, calm = () => false }) {
       set(`--sh-${k}`, `${h * art}px`);
       if (sheet) set(`--sp-${k}`, urlOf(n));
     }
+    if (sheet) { set("--act-teal-up", tealOf("up")); set("--act-teal-down", tealOf("down")); }
   }
   /** `known`: the screen has the size it had (a card opens or closes), so nothing is asked of the page: each question then, and
    *  each value set once more, had the whole fight styled anew, some 50 ms on a phone. */
