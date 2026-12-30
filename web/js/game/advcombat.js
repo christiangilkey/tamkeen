@@ -31,11 +31,9 @@ export const FIN = {
   miniCards: 2,       // a mini boss
   breaks: [0.75, 0.5, 0.25, 0], // a guardian is worn down at these shares of its health
   // The cards that free attacks take out of a run, asked for here instead (the owner, 2026-12-24: "Chests and bosses, ask a
-  // few more, sure"). Without the finishing moves a chest asks 10 and a vault 15 (advchests.js CHEST_KINDS), as ever;
-  // breakCards: 3, chestCards: 10, vaultCards: 15 puts it back.
+  // few more, sure"). The chests ask one again since 2026-12-29 (adventure.js
+  // FIND_CARDS); breakCards: 3 puts the bosses back.
   breakCards: 4,      // ...and each asks this many blows, one card each
-  chestCards: 13,     // a chest that costs letters (satchel, cloaked, big, cart), and the stall's shown item, priced as one
-  vaultCards: 20,     // a sealed vault, still the dearest
   bossBreath: 0.08,   // a guardian left alone gets this share of its health back (never past the break before)
   // The blow, in seconds: the creature gathers itself, its move goes off, and the blow lands when the move hits, or at the
   // latest `hitS` after the card; the others of a group follow one by one, `beat` apart (never more than `allS` for them all).

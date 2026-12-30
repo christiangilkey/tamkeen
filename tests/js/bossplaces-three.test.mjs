@@ -168,7 +168,7 @@ test("the Ifrit's lava cools into a bridge, a row for every few cards, and nobod
     if (seed > 4) continue;
     a.foes.length = 0; goTo(a, { x: w.x, y: w.y + 18 }); assert.ok(AB.openSeal(a, w.id).ok); const got = [];
     for (let k = 0; k < A.WAYSTONE_CARDS; k++) { AB.sealAnswer(a, { remembered: k % 2 > 0 }, (clock += 9000)); run(a, 0.1); got.push([0, 1, 2, 3].filter(row).length); }
-    assert.deepEqual(got, [0, 0, 1, 1, 2, 2, 2, 3, 3, 4]); AB.closeSeal(a); walkIn(a); run(a, 1.0);
+    assert.deepEqual(got, [0, 1, 2, 3, 4]); AB.closeSeal(a); walkIn(a); run(a, 1.0);
     assert.ok(me(a).y < w.y - 28, `over the bridge: ${me(a).y - w.y} ${p.state} ${p.t}`); run(a, 2.2); assert.equal(p.state, "arena");
   }
   assert.ok(lakes >= 48, `${lakes} of 60 maps have room for the lake`);

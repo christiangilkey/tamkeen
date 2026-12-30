@@ -14,7 +14,7 @@
 //   - letters come only from play (never money, coins or gems), and the letters spent here are missing at the next chests;
 //   - what is sold only here (Jamshid's cup) helps to find things, not to fight.
 import * as IT from "./advitems.js";
-import { SATCHEL_LETTERS, SATCHEL_CARDS } from "./adventure.js";
+import { SATCHEL_LETTERS, FIND_CARDS } from "./adventure.js";
 import { behindCrown } from "./advworld.js";
 import { AREAS, seeded } from "./advareas.js";
 
@@ -23,9 +23,9 @@ import { AREAS, seeded } from "./advareas.js";
 export const STALL_NAME = "The Dokkaebi stall";
 /** What the counter holds. `letters`: in satchels' prices (they grow with the fog as a chest's do); `cards`: real cards. */
 export const SHOP_WARES = [
-  { id: "soup", letters: 2, cards: 3, heal: 0.4 },                       // the whole team, now
-  { id: "cup", letters: 2, cards: 5, item: "jamshids_cup" },            // sold nowhere else
-  { id: "shown", letters: 4, cards: SATCHEL_CARDS, chest: true, tier: "uncommon" },   // one uncommon item, seen before it is paid for (`chest`: as many cards as a chest, however many that is)
+  { id: "soup", letters: 2, cards: FIND_CARDS, heal: 0.4 },                       // the whole team, now
+  { id: "cup", letters: 2, cards: FIND_CARDS, item: "jamshids_cup" },            // sold nowhere else
+  { id: "shown", letters: 4, cards: FIND_CARDS, tier: "uncommon" }, // one uncommon item, seen before it is paid for
 ];
 /** How often an ordinary area has the stall; a big area always has it (the walk back is the point). */
 export const SHOP_CHANCE = 0.3;
@@ -53,8 +53,8 @@ export function shopFor(a, seed, spotAt) {
   } finally { a.rand = own; }
   return null;
 }
-/** What a ware costs now (`more`: as advchests.js priceOf). */
-export const priceOf = (w, fog = 1, mult = 1, more = null) => ({ letters: Math.round(Math.round(SATCHEL_LETTERS * w.letters * Math.max(1, fog) ** 1.25) * mult), cards: more && w.chest ? more.chestCards : w.cards });
+/** What a ware costs now. */
+export const priceOf = (w, fog = 1, mult = 1) => ({ letters: Math.round(Math.round(SATCHEL_LETTERS * w.letters * Math.max(1, fog) ** 1.25) * mult), cards: w.cards });
 /** Whether the stall has anything left. */
 export const open = (t) => !!t && t.kind === "stall" && !!t.up && t.wares.some((w) => !w.sold);
 

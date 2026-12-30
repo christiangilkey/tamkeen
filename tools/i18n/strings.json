@@ -22530,6 +22530,11 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "b6f5b71b",
+  "k": "Answer a card, and it is yours.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "f8720593",
   "k": "Answer {0} cards, and it is yours.",
   "f": "web/js/game/advchests-ui.js"
@@ -22545,8 +22550,18 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "a5636dcf",
+  "k": "Big chest: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "bf81470c",
   "k": "Big chest: answer {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "4de1a279",
+  "k": "Vault: answer a card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22572,6 +22587,11 @@
  {
   "id": "9a4630cc",
   "k": "Cloaked chest: answer {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "1b5b2a9c",
+  "k": "Word shrine: answer a card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22605,8 +22625,18 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "b6add0b9",
+  "k": "Answer a card to break the seals.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "ddc2ec18",
   "k": "Answer {0} cards to break the seals.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "582a7adb",
+  "k": "The stall: answer a card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -22922,6 +22952,11 @@
  {
   "id": "3a738cc1",
   "k": "The shield is up: each card you answer gives {0} a word back.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "8fdbe743",
+  "k": "Answer a card to give the words back.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {

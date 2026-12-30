@@ -4,3 +4,10 @@
 5ef10c6b	És obert
 4ba646a9	Calen {0} lletres més: venç enemics per trobar-ne
 44f9ad4c	El terreny aquí: {0}
+b6f5b71b	Respon una targeta i és teu.
+a5636dcf	Cofre gran: respon una targeta
+4de1a279	Volta: respon una targeta
+1b5b2a9c	Santuari de paraules: respon una targeta
+b6add0b9	Respon una targeta per trencar els segells.
+582a7adb	La parada: respon una targeta
+8fdbe743	Respon una targeta per tornar les paraules.
