@@ -3,12 +3,14 @@
 // today's (`base`), which goes on drawing what stands round them: vents and steam, jars, pens, ink, borrowed tricks. Only
 // pictures: the fights are advboss-ifrit.js, -silat.js, -collector.js, -tide.js, and with those off today's in advfoes.js.
 import { calm as wantsCalm } from "./daylight-ui.js";
-import { GROUND, LEAP, LIFT, STRIPS, WATER_FX, cellAt, fxFile, lasts, leapAt, pose } from "./bossstrips.js";
+import { GROUND, LEAP, LIFT, STRIPS, WATER_FX, cellAt, fxFile, lasts, leapAt, pose, stormPose } from "./bossstrips.js";
 import { LOW, STUN, goesOn, lowPose } from "./advstun.js";
 import { stripPlayer } from "./stripart.js";
 import { LEAP_BURST, OWN_FX } from "./ownfx.js";
+import { stormDraw } from "./advstorm-draw.js";
+import { feature } from "../prototype.js";
 
-const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), LEV = "tide_leviathan";
+const R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), LEV = "tide_leviathan", STORM = "collector_storm";
 /** The strips of the body as it fights on land: only today's fight needs them. */
 const LAND = /\/(idle|warn|attack_\w+|hit)\.png$/;
 
@@ -30,7 +32,7 @@ export function stripDress({ ctx, want, base }) {
   function stand(f, now, fr, x, y, face = f.face) {
     const B = STRIPS[fr.boss], jolt = f.hurt && !wantsCalm() && !/hit$/.test(fr.strip) ? (Math.floor((f.hurtT || 0) * 8) % 2 ? 1 : -1) : 0;
     if (B.shade) shade(x, y, B.shade, 9);
-    P.cell(fr.boss, fr.strip, fr.i, x + jolt, y, { face, rim: f.leaving ? 0 : 0.8 });
+    P.cell(fr.boss, fr.strip, fr.i, x + jolt, y, { face: fr.boss === STORM ? -1 : face, rim: f.leaving || fr.strip.startsWith("body_") ? 0 : 0.8 });
     return fr.tall;
   }
   const fall = (boss, strip, f) => as(boss, { strip, i: goesOn(f.leaveT / 0.75, STRIPS[boss].s[strip][0], memo(f).low ? Math.max(...LOW[boss].hold.filter((q) => q < 6)) : 0) }, 60);
@@ -68,14 +70,29 @@ export function stripDress({ ctx, want, base }) {
     return P.cell("silat", p.strip, p.i, x, y, { face: f.face, rim: 0.8 });
   }
 
+  const FORMS = feature("collector_forms"); // (the jaws from the second act on, the storm in the third)
+  const whirl = stormDraw({ ctx, want }), whirls = (f) => FORMS && f.stage >= 2;
   const tale = wrap("word_collector", base.tale, (f, now) => {
-    const act = Number.isInteger(f.stage) ? f.stage : -1, last = act >= 2, s = f.show && f.show.tale, d = doing(f, now, act), t = now - d.m.at;
-    if (f.leaving) return fall("word_collector", "last_faint", f);
+    const act = Number.isInteger(f.stage) ? f.stage : -1, last = act >= (FORMS ? 1 : 2), s = f.show && f.show.tale, d = doing(f, now, act), t = now - d.m.at;
+    const storm = FORMS && act >= 2 && P.img(STORM, "body_idle") ? STORM : null; if (FORMS && act >= 1) askFor(STORM);
+    if (f.leaving) return storm ? as(STORM, { strip: memo(f).low ? "collapse_worn" : "collapse", i: goesOn(f.leaveT / 0.75, 8) }, 60) : fall("word_collector", "last_faint", f);
     const L = low("word_collector", f, now, last ? "word_collector" : "collector_book"); if (L) return L;
+    if (storm && (s !== "opens" || f.show.t > 0.5)) { // (out of the dark of the change it comes)
+      const L = low(STORM, f, now); if (L) return L;
+      return as(STORM, stormPose({ ...d, opens: s === "opens" ? (f.show.t - 0.5) * 2700 : null }, wantsCalm()));
+    }
     if (last && d.m.before != null && t < lasts("word_collector", "change")) return as("word_collector", { strip: "change", i: wantsCalm() ? 7 : cellAt("word_collector", "change", t) });
     if (s === "opens" && !last && t < lasts("word_collector", "collect")) return as("word_collector", { strip: "collect", i: cellAt("word_collector", "collect", t) }); // (he takes the jar he opens)
     return as("word_collector", pose("word_collector", { ...d, pre: last ? "last_" : "" }, wantsCalm()));
   });
+  const him = tale.picture;
+  tale.picture = (f, now, fr, x, y) => { // (what whirls round him: part of it behind him, part of it before him)
+    if (!whirls(f)) return him(f, now, fr, x, y);
+    const body = fr.own && fr.boss === STORM && fr.strip.startsWith("body_"), i = whirl.cell(f);
+    whirl.draw(f, now, x, y, "back", memo(f)); if (body) P.cell(STORM, "storm_back", i, x, y, { rim: 0.8 });
+    const tall = him(f, now, fr, x, y);
+    if (body) P.cell(STORM, "storm_front", i, x, y); whirl.draw(f, now, x, y, "front", memo(f)); return tall;
+  };
 
   // ---------- the leviathan ----------
   /** One of its water pictures at (x, y), picture `i`; `side` for those drawn before and after its body. */

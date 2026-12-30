@@ -341,12 +341,20 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
             fed = max(_num(c.get("fedAt")), _num(roster[at[seed]].get("fedAt")))
             # (an egg's lowest talent roll, web/js/game/talents.js: the higher of the two)
             tf = max(_num(c.get("tf")), _num(roster[at[seed]].get("tf")))
+            # (web/js/game/halo.js: beaten the Word Collector on either copy, the earlier time; and its letters)
+            was_ = roster[at[seed]]
+            wins = [w for w in (_num(c.get("cw")), _num(was_.get("cw"))) if w > 0]
+            worn = next((x["halo"] for x in (c, was_) if isinstance(x.get("halo"), str)), None)
             if _num(c.get("growth")) > _num(roster[at[seed]].get("growth")):
                 roster[at[seed]] = c
             if fed > 0:
                 roster[at[seed]] = {**roster[at[seed]], "fedAt": _clean(fed)}
             if tf > 0:
                 roster[at[seed]] = {**roster[at[seed]], "tf": _clean(tf)}
+            if wins:
+                roster[at[seed]] = {**roster[at[seed]], "cw": _clean(min(wins))}
+            if worn is not None and not isinstance(roster[at[seed]].get("halo"), str):
+                roster[at[seed]] = {**roster[at[seed]], "halo": worn}
     if roster:
         ra_ = _roster(a)
         i = int(_num(a.get("active")))

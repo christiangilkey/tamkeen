@@ -11,10 +11,25 @@ export const STRIPS = {
   word_collector: { dir: "boss/collector_book/", w: 128, h: 128, at: [68, 123], tall: 112, shade: 42,
     s: { idle: [8, 130, "loop"], move: [8, 120, "loop"], warn: [8, 110], attack_jar: [8, 110], attack_quill: [8, 110], attack_ink: [8, 120], hit: [4, 110], collect: [8, 130], change: [8, 150], down: [4, 900, "loop"],
       last_idle: [8, 120, "loop"], last_move: [8, 120, "loop"], last_warn: [8, 110], last_attack_jar: [7, 100], last_attack_quill: [7, 100], last_attack_ink: [8, 120], last_hit: [3, 110], last_faint: [8, 160] } },
+  // (his final form, prototype collector_forms: Chris picked design B, 2026-12-30: a spiral of pages and ink round a fanged book, two
+  // arms with claws of glass. It faces the viewer, so it is never turned. PixelLab's strips)
+  collector_storm: { dir: "boss/collector_storm/", w: 256, h: 192, at: [128, 176], tall: 136, shade: 78,
+    s: { body_idle: [8, 110, "loop"], body_raise: [4, 120], body_hold: [8, 110, "loop"], body_strike: [8, 110], body_hit: [3, 110], storm_back: [8, 110, "loop"], storm_front: [8, 110, "loop"], // (the storm is a picture of its own, behind and before the body: advstorm-draw.js keeps its clock)
+      change: [8, 130], collapse: [8, 200], collapse_worn: [8, 200], worn_in: [8, 90], worn: [4, 500, "loop"] } },
   tide_leviathan: { dir: "boss/lantern_eel/", w: 128, h: 128, at: [62, 84], tall: 74, shade: 0, // (`at`: the waterline, in the water; on sand GROUND)
     s: { swim: [8, 150, "loop"], w_warn: [8, 120], w_attack_slam: [6, 120], w_attack_tail: [8, 110], w_attack_spit: [8, 110], w_hit: [3, 110], dive: [8, 120], leap_up: [8, 100], leap_land: [8, 110], strand: [8, 120], stranded: [4, 200, "loop"], faint: [4, 260],
       idle: [8, 150, "loop"], warn: [8, 120], attack_slam: [6, 120], attack_tail: [8, 110], attack_spit: [8, 110], hit: [3, 110] } }, // (the last six: its whole body, where it fights on land)
 };
+/** Which strip the final form's body wears, and which picture: as `pose`; `opens`: ms into its change (null: not changing). The claws
+ * rise, are held high as long as the warning lasts, strike as it lands and stay planted a moment. */
+export function stormPose({ left = null, past = null, since = 0, hit = null, now = 0, opens = null }, calm = false) {
+  const B = "collector_storm", up = lasts(B, "body_raise");
+  if (opens != null && opens < lasts(B, "change")) return { strip: "change", i: calm ? 7 : cellAt(B, "change", opens) };
+  if (left != null) return calm ? { strip: "body_hold", i: 0 } : since < up ? { strip: "body_raise", i: cellAt(B, "body_raise", since) } : { strip: "body_hold", i: cellAt(B, "body_hold", since - up) };
+  if (past != null && past < lasts(B, "body_strike")) return { strip: "body_strike", i: cellAt(B, "body_strike", past) };
+  if (hit != null && !calm && hit < lasts(B, "body_hit")) return { strip: "body_hit", i: cellAt(B, "body_hit", hit) };
+  return { strip: "body_idle", i: cellAt(B, "body_idle", now, calm) };
+}
 /** The row its body lies on, on sand: standing, and on its back. */
 export const GROUND = { stands: 113, lies: 117 };
 /** The leviathan's foam, splashes and warning (fx/): cells w x h, the point of them on their spot, [pictures, ms]. */
@@ -35,7 +50,7 @@ export const stripFiles = (boss) => [...Object.keys(STRIPS[boss].s).map((n) => s
 const BLOW = {
   ifrit: { smoke_breath: ["attack_breath", 1], ember_spit: ["attack_spit", 3], "*": ["attack_slam", 4] }, // (he comes down out of his leap with his fist: no leap was drawn)
   silat: { thorn_lash: ["attack_lash", 2], bramble_snare: ["attack_snare", 1], thicket_ring: ["attack_snare", 1], vine_lattice: ["attack_snare", 1], bramble_spiral: ["attack_snare", 1], "*": ["attack_voice", 3] },
-  word_collector: { jar_toss: ["attack_jar", 4], ink_tide: ["attack_ink", 1], coll_dark: ["attack_ink", 1], coll_leap: ["attack_ink", 1], the_collection: ["collect", 3], set_jars: ["collect", 3], call_makings: ["collect", 3], "*": ["attack_quill", 5] },
+  word_collector: { jar_toss: ["attack_jar", 4], ink_tide: ["attack_ink", 1], coll_dark: ["attack_ink", 1], coll_storm: ["attack_ink", 1], coll_claws: ["attack_quill", 5], coll_leap: ["attack_ink", 1], the_collection: ["collect", 3], set_jars: ["collect", 3], call_makings: ["collect", 3], "*": ["attack_quill", 5] },
   tide_leviathan: { tidal_slam: ["attack_slam", 1], undertow: ["attack_tail", 2], whirlpool: ["attack_tail", 2], "*": ["attack_spit", 3] },
 };
 const LAST = { attack_jar: 3, attack_quill: 3, attack_ink: 2, collect: 3 }; // (the Word Collector's last shape: the same blows, a little sooner)

@@ -24,6 +24,8 @@
 
 import * as WR from "./wagonride.js";
 import * as RF from "./roadfork-run.js"; // (prototype road_fork)
+import * as EN from "./advending.js"; // (prototype last_ending)
+import * as HM from "./advending-home.js"; // (prototype last_ending: the way home)
 import { DOORS as FOG_ROAD } from "./advareas.js";
 import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
@@ -85,8 +87,8 @@ export const FOE_HIT = 0.42;       // a foe move's power times this, times its a
  * healths for one, so every further creature in it makes foes hit `team` harder still: at twice the damage a team of three never
  * lost a run in the sim. `most`: no single blow takes more than this share of the creature's health, so none ends it from full.
  * Pits, steam, logs and the like stay as they are. Tuned by tools/game_sim/adventure-run-sim.mjs (--danger, --team). */
-export const DANGER = { by: [1.4, 1.7, 2], team: 0.5, most: 0.4, alone: 1.5 }; // (alone: the most a guardian's blow is multiplied by against a single creature)
-export const dangerOf = (run, team = 1, guardian = false) => { const by = DANGER.by[Math.min(DANGER.by.length - 1, Math.max(0, (run && run.cleared) || 0))] * (1 + DANGER.team * (Math.max(1, team) - 1)); return guardian && team <= 1 ? Math.min(DANGER.alone, by) : by; };
+export const DANGER = { by: [1.4, 1.7, 2], team: 0.5, most: 0.4, alone: 1.5, ease: [1.1, 1.2, 2] }; // (against a single creature: `alone`, the most a guardian's blow is multiplied by; `ease`, in the place of `by`)
+export const dangerOf = (run, team = 1, guardian = false) => { const l = team <= 1 ? DANGER.ease : DANGER.by, by = l[Math.min(l.length - 1, Math.max(0, (run && run.cleared) || 0))] * (1 + DANGER.team * (Math.max(1, team) - 1)); return guardian && team <= 1 ? Math.min(DANGER.alone, by) : by; };
 const danger = (a, f) => dangerOf(a.run, a.inst.mine.length, !!(f && f.guardian)); // `f`: whose blow it is
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
 export const START_FOES = 7;
@@ -184,7 +186,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, secretButtons = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, lavaStairs = false, tideWalk = false, lost = false, walkIn = false, sign = false, grand = false, wagon = false, fork = null, near = foesNew } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, lavaStairs = false, tideWalk = false, lost = false, walkIn = false, sign = false, grand = false, wagon = false, fork = null, home = null, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -311,6 +313,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
   a.wagonOn = !!wagon; // (prototype road_fork: after a guardian one wagon waits, and the road is chosen on it)
   if (places && !map && (!laid || bossesNew)) PL.begin(a, a.calm ? null : GUARDIANS[guardianIdOf(a)].boss, { lair: (f) => !!(statsOf(f) || {}).mini }); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
+  if (home) { a.jumpOn = false; HM.beginHome(a, home); return a; } // (prototype last_ending: the way home, nothing on it to fight)
   if (a.place && !fork) { // (nobody starts beside the way in: bossplace-far.js)
     const stays = (f) => !nearApi(a).may(f) || !!f.guardian, w = a.things.find((t) => t.kind === "waystone"), old = a.inst.starts.me;
     const to = w && startFor(a, w, Math.floor(a.place.h0 / battlemap.TILE), walker("grove"), (x, y) => !!flightsOf(a) && SW.inKeep(a.floors.flights, x, y), stays, (f) => !!(statsOf(f) || {}).mini);
@@ -1782,8 +1785,19 @@ function beaten(a, f, events) {
       addItem(a, id, events);
     }
   }
-  if (f.guardian) { a.phase = "cleared"; if (!roadsRise(a, f, events)) end(a, true, events); }
+  if (f.guardian) { a.phase = "cleared"; if (EN.ends(a, f)) { EN.begin(a, f, events, { spots: hallJars(a, f), still: !!a.stillPicture, stand: (x, y) => a.ground.canStand(a.map, x, y, { type: "stone" }) }); return; } if (!roadsRise(a, f, events)) end(a, true, events); } // (prototype last_ending: the run's ending first)
 }
+/** (prototype last_ending) The shelves and jars standing in the hall round `f`, nearest first: they burst too. */
+function hallJars(a, f) {
+  return (a.map.props || []).filter((p) => /^(study_shelf|word_jar|jar_shelf)$/.test(p.id)).map((p) => ({ x: (p.x + (p.w || 1) / 2) * 16, y: (p.y + 1) * 16 })).filter((p) => Math.abs(p.x - f.x) < 280 && Math.abs(p.y - f.y) < 200).sort((p, q) => dist(p, f) - dist(q, f)).slice(0, 9);
+}
+/** (prototype last_ending) It is over, or skipped: the area ends, and with it the run (no road goes on from the Archive: advareas.js doorsFor). */
+function endingOver(a, events) {
+  const f = a.foes.find((o) => o.id === a.ending.foe) || { x: a.ending.x, y: a.ending.y }; a.ending = null; a.endingSeen = true; f.leave = LEAVE_S * 0.99;
+  end(a, true, events);
+}
+/** (prototype last_ending) A tap, or (`all`) a held press: on to its next part, or to its end. */
+export function endingOn(a, all = false) { if (a.home && !a.over) { if (all || HM.homeNext(a, a.fired)) end(a, true, a.fired); return; } if (!a.ending || a.over) return; if (all || EN.next(a, a.fired)) endingOver(a, a.fired); }
 /** The guardian down with the run's sealed door due: the door rises near it, on ground the player can walk to
  * (advsealed.js), the other foes go, and the area stays open: break the seals, or walk on (walkOn). False: no room
  * for it anywhere reachable, and the area ends as before (the door screen shows it instead, adventure-ui.js). */
@@ -2133,7 +2147,7 @@ const secretCtx = (a, s, t) => ({ a, s, t, api: areaApi(a) });
 
 // ---------- the player's controls ----------
 export function input(a, cmd = {}) {
-  if (a.over) return;
+  if (a.over || a.ending || a.home) return;
   if (a.fork) { RF.hurry(a); if (cmd.goTo) { const i = RF.roadAt(a.fork, cmd.goTo); if (i >= 0) RF.pickRoad(a, i); } return; } // (prototype road_fork: a tap on a road takes it)
   if (PL.holding(a)) cmd = { ...("move" in cmd ? { move: cmd.move } : {}), ...(cmd.jumpHold === false ? { jumpHold: false } : {}) }; // (prototype adv_boss_places: the world stands still; only which way the keys are held is kept)
   const m = me(a);
@@ -2424,7 +2438,7 @@ const wrote = (a, word) => { a.myWord = { text: inkOf(word), n: ((a.myWord && a.
 export function answer(a, choice) {
   if (a.over) return [];
   const q = a.bossIdeas && a.inst.quiz && a.inst.quiz.q; // (the word asked, for Blank Page: whatever is answered, prototype adv_boss_ideas)
-  if (q) wrote(a, q.word || (q.reverse ? (q.options || [])[q.answer] : q.prompt));
+  if (q) EN.learned(a, q.word); if (q) wrote(a, q.word || (q.reverse ? (q.options || [])[q.answer] : q.prompt));
   const ev = noted(a, LB.answer(a.inst, choice));
   const got = ev.find((e) => e.kind === "answer" && e.side === "me" && !e.dodge);
   if (got) ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { right: !!got.correct }), null));
@@ -2449,6 +2463,7 @@ export function cardAnswer(a, ans = {}) {
   if (a.over || !a.inst.quiz || !a.inst.quiz.card) return [];
   if (a.inst.quiz.finish != null) return finishAnswer(a, ans); // (prototype adv_finishers)
   const held = a.chosen && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack" ? a.inst.quiz.move : null;
+  EN.learned(a, ans.word);
   if (a.bossIdeas) wrote(a, ans.word); // (before the attack goes off: it carries the word)
   const ev = noted(a, LB.cardAnswer(a.inst, ans));
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
@@ -2465,7 +2480,8 @@ export function cardAnswer(a, ans = {}) {
 }
 /** A finishing move's card answered (prototype adv_finishers; advcombat.js): counted as any fight's card is, right or wrong
  * the same; the last one asked sets the blow off. */
-function finishAnswer(a, { remembered = false } = {}) {
+function finishAnswer(a, { remembered = false, word = null } = {}) {
+  EN.learned(a, word);
   const qz = a.inst.quiz, m = me(a), f = a.foes.find((x) => x.id === qz.finish);
   a.inst.answers.cards++;
   const ev = [{ kind: "card-answer", side: "me", move: qz.move, remembered: !!remembered, x: m.x, y: m.y, finish: true }];
@@ -2613,7 +2629,7 @@ export function sealAnswer(a, ans, now = Date.now()) {
   const before = s.got;
   const full = A.sealAnswer(s, ans, now);
   const events = [];
-  if (s.got > before) { a.run.cards++; if (t && (t.kind === "waystone" || t.kind === "sealed_door")) t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
+  if (s.got > before) { a.run.cards++; EN.learned(a, ans && ans.word); if (t && (t.kind === "waystone" || t.kind === "sealed_door")) t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
   if (CW.isCrew(t)) { if (s.got > before) events.push(...CW.remembered(a, t, s.got, full, crewApi(a))); return events; } // (prototype adv_crew)
   if (!full || !t) return events;
   if (t.kind === "sealed_door") { // (the seals broken: the door swings open, and the area ends through it)
@@ -2759,6 +2775,8 @@ export function step(a, dt) {
     return events;
   }
   if (a.endAt && inst.time >= a.endAt) { a.seal = null; end(a, true, events); LB.step(inst, h); return events; } // (through the sealed door)
+  if (a.home) { a.endAt = 0; a.time += h; LB.step(inst, h); if (HM.homeTick(a, h, events)) end(a, true, events); return events; } // (prototype last_ending)
+  if (a.ending) { a.time += h; LB.step(inst, h); if (EN.tick(a, h, events, { leaveS: LEAVE_S, line: "Words always find their way home... but I collect faster.", brighten: (o) => { if (a.hazard) HZ.brighten(a.hazard, o); } })) endingOver(a, events); return events; } // (prototype last_ending: the world stands still for it)
   if (a.ride) { LB.step(inst, h); WR.drive(a, h); return events; } // (prototype road_fork: up the road on the wagon, nothing else moves)
   if (a.sign) WA.tick(a, h, events, !!fightOn(a)); // (before the cards: its clock runs on while one is open)
   if (inst.quiz && inst.quiz.card) return events; // (the card fights: while a card is open the clock, foes, hazards and marks all stand still)
@@ -3097,6 +3115,10 @@ export function view(a) {
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
   if (a.place) v.adv.place = PL.view(a); // (prototype adv_boss_places)
+  if (a.forms && v.me) { const f = a.foes.find((o) => o.boss === "word_collector" && !o.leave && o.show && o.show.tale === "opens" && o.show.act > 0); if (f) v.adv.formEye = { x: f.x + (v.me.x - f.x) * 0.3, y: f.y - 34 + (v.me.y - f.y + 34) * 0.3 }; } // (prototype collector_forms: the picture turns to him while his shape changes)
+  if (a.study) v.adv.study = a.study; // (prototype last_ending: the jars and the window of his study)
+  if (a.home) { v.adv.home = HM.homeView(a); if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; const up = HM.gladAt(a.home); if (up && v.me) { v.me.sortY = v.me.y; v.me.y -= up; } } // (prototype last_ending)
+  if (a.ending) { v.adv.ending = EN.view(a); const up = EN.gladAt(a.ending); if (up && v.me) { v.me.sortY = v.me.y; v.me.y -= up; } if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; } // (prototype last_ending)
   if (a.ride) v.adv.ride = { ...a.ride }; // (prototype road_fork)
   if (a.fork) { v.adv.fork = { ...a.fork, now: a.inst.time }; if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; } // (prototype road_fork)
   if (a.floors && !PL.away(a)) v.adv.floors = { at: a.floors.at, n: a.place ? a.place.floor0 : a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian" && !PL.waiting(a), links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
@@ -3158,6 +3180,7 @@ export function result(a) {
            letters: a.run.letters, items: { ...a.run.items }, beaten: { ...a.run.beaten }, cards: a.run.cards, fightCards: ans.cards || 0, // (fightCards: the card fights' own)
            minutes: a.run.minutes, areas: a.won ? 1 : 0,
            ...(a.moveUps && a.run.ups ? { ups: { ...a.run.ups } } : {}), // (prototype adv_move_ups)
+           ...(a.ends ? { words: EN.cleanWords(a.run.words) } : {}), // (prototype last_ending: the words answered on this run)
            area: a.area, relic: a.ist.relic || null, portal: a.run.portal || null,
            sealed: a.won && a.sealedTaken ? a.sealedTaken : null, sealedShown: !!a.sealedShown, sealedLeft: a.sealedLeft || null, // (the sealed door: taken, seen, or no room for it)
            ...(a.won && a.wagonTaken ? { wagon: true } : {}), // (prototype road_fork)

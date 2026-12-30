@@ -3,6 +3,7 @@
 // fly: tools/game_art/anim.py), each frame with its eyelids and where worn things sit; worn things go on its
 // own sockets.
 
+import { drawHalo } from "./halo.js";
 import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.js";
 import { eggArt, newDir, newLook, shirtsFit } from "./creatureart.js";
 import { beastOf } from "./genome.js";
@@ -1031,6 +1032,11 @@ function frameBox(look) {
  */
 export function drawLiving(ctx, frame, look, now = performance.now(), dark = false) {
   if (!frame) return;
+  if (look && look.halo && look.stage !== "egg") { // (the freed letters circling it, those behind it first: halo.js)
+    const { halo, ...bare } = look, box = frameBox(look), calm = lessMotion();
+    drawHalo(ctx, look, box, FRAME, now, false, calm); drawLiving(ctx, frame, bare, now, dark); drawHalo(ctx, look, box, FRAME, now, true, calm);
+    return;
+  }
   const kind = look && look.tint && look.tint.kind;
   if (!FORM_KINDS.has(kind)) { ctx.drawImage(dark ? rimmed(frame) : frame, -frame.width / 2, -FRAME); return; }
   const seed = seedOf(look.beast);
@@ -1101,7 +1107,7 @@ function paintLiving() {
 }
 /** Keep portrait `canvas` (FRAME x FRAME, showing `frame`) alive when `look` has a colouring that moves. */
 export function animatePortrait(canvas, frame, look) {
-  if (!frame || !look || !look.tint || !FORM_KINDS.has(look.tint.kind)) return;
+  if (!frame || !look || !(look.halo || (look.tint && FORM_KINDS.has(look.tint.kind)))) return;
   living.add({ canvas, frame, look, born: performance.now(), seen: false });
   if (!livingTimer) livingTimer = setTimeout(paintLiving, 0);
 }

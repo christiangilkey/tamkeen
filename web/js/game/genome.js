@@ -104,6 +104,7 @@ export function describe(genome) {
     beast: beast.id, species: beast.plan, stage: stage.id, size: stage.size || "s",
     type: genome.type, variant, tint,
     equipped: { ...(genome.equipped || {}) },
+    ...(Number(genome.cw) > 0 && genome.halo ? { halo: String(genome.halo), seed: genome.seed } : {}), // (the freed letters of the Word Collector's beater: halo.js)
   };
 }
 

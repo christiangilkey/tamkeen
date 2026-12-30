@@ -22,6 +22,7 @@ import { sheet } from "./info.js";
 import { art, grid, progressText, tile } from "./screenparts.js";
 import { marketStall } from "./market.js";
 import { feature } from "../prototype.js";
+import { lettersPlace } from "./halo-ui.js";
 import { BACKS, backsOn, hasBack, wearBack, wornBack } from "./cardbacks.js";
 import { loadCards, part } from "./cardart.js";
 import { barnKey, barnList } from "./farm.js";
@@ -152,6 +153,10 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
       }
       body.append(row);
     }
+
+    // the freed letters, won by beating the Word Collector with this creature (halo.js)
+    const letters = lettersPlace(c, () => { changed(); paint(); });
+    if (letters) body.append(letters);
 
     // the back of its battle cards (prototype cards_backs): the player's, whichever creature is dressed
     if (backsOn()) body.append(cardBacksRow(game, () => { changed(); paint(); }));

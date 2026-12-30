@@ -11,6 +11,9 @@
 // pictures (tests/js/fixtures/live-level-art.txt), which is for one everyone may see at once.
 // To release: set the switch `released: true`; later take its names out here and add them to that list.
 import { roomArtFiles } from "./collectorart.js";
+import { stripFiles } from "./bossstrips.js";
+import { BITS } from "./advstorm-draw.js";
+import { ENDING_ART } from "./advending-draw.js";
 import { miniArtFiles } from "./advmini-art.js";
 import { feature } from "../prototype.js";
 import { bossArtFiles, LAMP_FOR } from "./bossart.js";
@@ -121,6 +124,8 @@ wait({ "boss/geode_beast": "claws crouch hurt idle leave move shell slam", "adve
 wait({ "adventure/things": "crater crystal_steps drain_mouth floor_break geode_eyes great_lamp hill_hole ice_fall ice_roof_hole jar_shelf lamp_spout leaf_1 leaf_2 leaf_3 marsh_arch marsh_arch_half mine_tunnel paper_edge paper_floor rails_down rest_fire ride_cart ride_cart_side signpost word_board_wood tide_bell tide_raft wall_breach whisper_stair yard_gate yard_gate_bars" }, ["adv_boss_places"]);
 /** The staircase out of the lake under High pass, and the stone stairs up the snow hills (PixelLab, 2026-12-29). */
 wait({ "adventure/things": "ice_hole ice_foot ice_step_a ice_step_b ice_step_c ice_chunk_1 ice_chunk_2 ice_chunk_3 ice_chunk_4" }, ["ice_stairs"]);
+/** The light behind the team on the clear screen (PixelLab, 2026-12-30; clearscreen.js). */
+wait({ "adventure/fx": "win_light" }, ["run_end"]);
 /** The great ways in: the willow and the arch (PixelLab, 2026-12-30). */
 wait({ "adventure/things": "willow_way_shut willow_way_open willow_way_light arch_way_shut arch_way_open arch_way_light fog_stone_1 fog_stone_2 fog_stone_3 volcano volcano_lava volcano_smoke keep_way_shut keep_way_open keep_torch sunken_way sunken_way_water sunken_way_bars" }, ["grand_ways"]);
 /** The steps out of the Ifrit's crater. PixelLab's flight 1 (Chris's pick). In the art session's own cut (2026-12-30). */
@@ -162,6 +167,8 @@ wait({ "battle/props": "boulder boulder_b boulder_c boulder_mossy bush bush_b bu
 wait({ "battle/props": "bush_flower tree_birch" }, ["adv_new_props", "fish_new_look"]); // (these two stand at Lantern bay as well: pondwater.js)
 for (const f of bossArtFiles()) WAITS.set(f, ["adv_boss_art"]); // (bosses built from parts: bossart.js)
 for (const f of ["marid", "ifrit", "silat"].flatMap((id) => bossArtFiles(id))) WAITS.set(f, ["adv_boss_art", "raid_boss_art"]); // (raid bosses as well: raidstrips-draw.js)
+for (const f of [...stripFiles("collector_storm"), ...BITS]) WAITS.set(f, ["collector_forms"]); // (the Word Collector's final form: bossstrips.js)
+for (const f of ENDING_ART) WAITS.set(f, ["last_ending"]); // (the run's ending: advending-draw.js)
 for (const f of roomArtFiles()) WAITS.set(f, ["adv_collector_room"]); // (the Word Collector's jar, quill and ink: collectorart.js)
 for (const f of miniArtFiles()) WAITS.set(f, ["adv_mini_art"]); // (the mini bosses' drawn pictures: advmini-art.js)
 for (const f of raidArtFiles()) WAITS.set(f, ["raid_boss_art"]); // (raidbossart.js)

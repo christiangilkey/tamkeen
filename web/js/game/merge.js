@@ -309,9 +309,12 @@ export function combine(mine, theirs) {
     // (its last meal, idle.js hunger: the later of the two, whichever copy is kept)
     const fed = Math.max(num(c.fedAt), num(roster[i].fedAt));
     const tf = Math.max(num(c.tf), num(roster[i].tf)); // (talents.js: an egg's lowest roll, raised on either copy)
+    const wins = [num(c.cw), num(roster[i].cw)].filter((x) => x > 0), worn = [c, roster[i]].find((x) => typeof x.halo === "string"); // (halo.js: beaten the Word Collector on either copy, the earlier time; and its letters)
     if (num(c.growth) > num(roster[i].growth)) roster[i] = c;
     if (fed > 0) roster[i] = { ...roster[i], fedAt: fed };
     if (tf > 0) roster[i] = { ...roster[i], tf };
+    if (wins.length) roster[i] = { ...roster[i], cw: Math.min(...wins) };
+    if (worn && typeof roster[i].halo !== "string") roster[i] = { ...roster[i], halo: worn.halo };
   }
   if (roster.length) {
     const was = seedOf(rosterOf(a)[num(a.active)] || rosterOf(a)[0]);

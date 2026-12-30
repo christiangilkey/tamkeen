@@ -81,6 +81,7 @@ import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
 import { cardMarks, sayOnce } from "./cardmarks.js";
 import { WAYSTONE_CARDS } from "./adventure.js";
+import { coinsSay } from "./clearscreen.js";
 import { FIN, breakBlows } from "./advcombat.js";
 import { hintArrow } from "./bosshints-draw.js";
 import * as trick from "./bosstrick-ui.js";
@@ -1022,7 +1023,7 @@ export function runLiveBattle(setup, vocab) {
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     if (ADVDRAW && ADVDRAW.finish) ADVDRAW.finish.top(blowT += dt);
     if (ADVDRAW) isleMark(now);
-    if (ADVDRAW && v.adv) ADVDRAW.bright(v, now); // (a word read out on its way: gold, never darkened)
+    if (ADVDRAW && v.adv) ADVDRAW.bright(v, now, { x: ox, y: oy, w: viewport.w, h: viewport.h }); // (a word read out on its way: gold, never darkened)
     drawEffects(now, dt);
     if (SEALS && SHOWS) SHOWS.stamps(ctx, want);
     if (RAID) paintFog();
@@ -1655,7 +1656,7 @@ export function runLiveBattle(setup, vocab) {
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
     if (ADV && tallScene() !== isleSeen) { isleSeen = !isleSeen; fit(); }
-    const me = (v.adv && v.adv.fork && v.adv.fork.eye) || (v.adv && v.adv.place && v.adv.place.eye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
+    const me = (v.adv && v.adv.ending && v.adv.ending.eye) || (v.adv && v.adv.home && v.adv.home.eye) || (v.adv && v.adv.fork && v.adv.fork.eye) || (v.adv && v.adv.place && v.adv.place.eye) || (v.adv && v.adv.formEye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
     if (map.floors) { // (Adventure's floors: the creature on another floor now: the window is put there at once, and the minimap shows that floor)
       const f = map.floors.find((x) => v.me.y >= x.y0 * TILE && v.me.y < (x.y0 + x.rows) * TILE) || floorNow;
       if (f !== floorNow) { floorNow = f; cam.ready = false; cam.at = null; cam.vx = 0; cam.vy = 0; miniBase = null; mini.height = f.rows * MINI; }
@@ -4251,28 +4252,29 @@ export function runLiveBattle(setup, vocab) {
     releasePad(); // the end card's buttons are moved between with the D-pad, as anywhere
     releasePad = () => {};
     const result = NET && NET.result ? NET.result() : battleResult(b);
-    const pay = finishBattle(game, { ...result, wellKnown: graduated }); // its XP: the words made well known
+    const paid = NET && NET.paid; // (the way home after the last boss: the fight before it was paid, its card says that pay, and nothing is paid twice)
+    const pay = paid || finishBattle(game, { ...result, wellKnown: graduated }); // its XP: the words made well known
     saveGame();
-    announce({ type: "battle", xp: pay.xp, tier: result.won ? "lucky" : "common" });
+    if (!paid) announce({ type: "battle", xp: pay.xp, tier: result.won ? "lucky" : "common" });
     if (setup.mode === "friend" && setup.rival && setup.rival.id) {
       social.reportBattle(setup.rival.id, result.won, { rating: game.rating, ...(setup.folder ? { folder: setup.folder } : {}) }).catch((e) => toast(t("Couldn't tell {0}: {1}", setup.rival.name, e.message), { error: true }));
     }
     import("./friends-game.js").then((m) => m.publishNow(true));
     sfx(result.won ? "jackpot" : "surprise");
-    for (const id of pay.badges) badgeToast(id);
+    if (!paid) for (const id of pay.badges) badgeToast(id);
     // (Adventure: walked through a door in the world, no end card: on at once, the next area's words first; the owner's
     // decision 18, adventure-ui.js `through`)
-    if (ADV && NET.through && NET.through()) { NET.finish(result.won, null); close(); (setup.again || openBattleMenu)(); return; }
+    if (ADV && NET.through && NET.through(pay)) { NET.finish(result.won, null); close(); (setup.again || openBattleMenu)(); return; }
     const answers = b.answers || { right: 0, wrong: 0 };
     const lines = [
-      `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${pay.coins} coins` : ""}`,
+      `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${coinsSay(pay.coins)}` : ""}`,
       STONE && ADV ? "" : CARDS ? cardsInFights(answers.cards || 0) : // (Adventure says its cards itself, below)
         `${answers.right} right, ${answers.wrong} wrong${graduated ? ` · ${graduated} word${graduated === 1 ? "" : "s"} now well known` : ""}`,
       pay.rating ? `${icon("rating")} Skill ${pay.rating > 0 ? "+" : ""}${pay.rating} ${icon("arrow")} ${game.rating}` : "",
       pay.tags.includes("flawless") ? icon("trophy") + (CARDS ? " " + t("Won with every creature standing: the Champion colouring and the move Perfect Form are now open.") : " Not one wrong answer: the Champion colouring and the move Perfect Form are now open.") : "",
       pay.tags.includes("comeback") ? icon("trophy") + " Won from the brink: the Champion colouring and the move Second Wind are now open." : "",
       pay.egg ? icon("egg_mystery") + " The wild creature left you an egg." : "",
-      pay.both ? `${icon("check")} A battle and your flashcards, both done today: +${pay.both.xp} XP · ${icon("coin")} ${pay.both.coins} coins` : "",
+      pay.both ? `${icon("check")} A battle and your flashcards, both done today: +${pay.both.xp} XP · ${icon("coin")} ${coinsSay(pay.both.coins)}` : "",
       ...gymLines(pay.gym),
     ].filter(Boolean);
     const box = $(".lb-end");
@@ -4292,6 +4294,7 @@ export function runLiveBattle(setup, vocab) {
     card.querySelector("#lb-again").onclick = () => { close(); (setup.again || openBattleMenu)(); };
     if (RAID && !ADV) card.querySelector("#lb-again").hidden = true; // (another raid is gathered from the raid's own panel)
     (RAID && !ADV ? card.querySelector("#lb-done") : card.querySelector("#lb-again")).focus({ preventScroll: true });
+    card.pay = pay; // (the clear screen says it: adventure-ui.js cleared)
     if (NET) NET.finish(result.won, card.querySelector(".lb-end-lines"));
     if (feature("calm_finds")) foundList("battle", card.querySelector(".lb-end-lines"), { game: STONE });
     if (ADV) card.querySelector("#lb-again").textContent = NET.againLabel ? NET.againLabel(result.won) : t("New run"); // (after finish: the run knows if it goes on)
@@ -4301,7 +4304,7 @@ export function runLiveBattle(setup, vocab) {
   function endSlab(box, card, won, pay) {
     box.classList.toggle("lost", !won);
     const first = card.querySelector(".lb-end-lines").firstElementChild && [...card.querySelectorAll(".lb-end-lines > div")].find((d) => d.textContent.startsWith("+"));
-    if (first) { first.className = "st-pay"; first.innerHTML = `<span>+${pay.xp} XP</span>${pay.coins ? `<span>${icon("coin", 24)}${pay.coins} coins</span>` : ""}`; }
+    if (first) { first.className = "st-pay"; first.innerHTML = `<span>+${pay.xp} XP</span>${pay.coins ? `<span>${icon("coin", 24)}${coinsSay(pay.coins)}</span>` : ""}`; }
     endStop = slabUnder(box, card, won ? "win" : "lose");
   }
   /** The slab, the vine and their light under `card`, which stands at the foot of `box` (in its middle on a wide screen): the
@@ -4360,17 +4363,19 @@ export function runLiveBattle(setup, vocab) {
   // owner: the camera stays the same distance from the creature the entire fight). A new size of the screen only
   // changes how much of the arena shows; the zoom is picked again only if it would leave too small a window on the
   // world (a phone turned on its side).
-  let zoom = 0, isleZoom = null, isleSeen = false;
+  let zoom = 0, cineWas = 0, isleZoom = null, isleSeen = false;
   function fit() {
     const stage = $(".lb-stage");
     const sw = stage.clientWidth, sh = stage.clientHeight;
     if (!sw || !sh) return;
     const dpr = window.devicePixelRatio || 1;
-    const dw = sw * dpr, dh = sh * dpr;
+    const dw = sw * dpr, dh = sh * dpr, cine = Number(el.dataset.cine) || 0;
+    if (cine) zoom = cine; else if (cineWas) zoom = 0; // (prototype last_ending: the picture alone on the screen)
+    cineWas = cine;
     // (Adventure's cards open beside the arena: the same zoom in what is left of it. On a phone held sideways that is a thin
     // strip, and the arena shrank to a quarter of its size for it and then stayed so for the rest of the fight)
     const cards = (ADV || SAME) && zoom && !!el.closest(".rp-on");
-    if (!zoom || (!cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
+    if (!zoom || (!cards && !cine && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
       let best = null;
       for (let px = 1; px <= 10; px++) {
         const w = Math.floor(dw / px), h = Math.floor(dh / px);
@@ -4394,7 +4399,7 @@ export function runLiveBattle(setup, vocab) {
     }
     // (on the leviathan's island a small phone's view steps back, so that its shores are seen; and closer again afterwards)
     if (isleZoom != null) { zoom = isleZoom; isleZoom = null; }
-    if (ADV && v && tallScene() && Math.floor(dh / zoom) < 200) { isleZoom = zoom; while (Math.floor(dh / zoom) < 200 && zoom > Math.max(1, Math.round(dpr))) zoom--; }
+    if (ADV && v && !cine && tallScene() && Math.floor(dh / zoom) < 200) { isleZoom = zoom; while (Math.floor(dh / zoom) < 200 && zoom > Math.max(1, Math.round(dpr))) zoom--; }
     const fullW = Math.floor(dw / zoom), fullH = Math.floor(dh / zoom);
     // never more than the arena (and the strip above it): then it all shows, centred
     const w = Math.min(fullW, W), h = Math.min(fullH, H + TOP);
