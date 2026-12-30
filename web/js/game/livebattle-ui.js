@@ -37,15 +37,15 @@ import { drawPiece, groundDecals, lampPiece, pieceFiles, pieceOf, propsDrawer } 
 import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
 import { cliffFiles } from "./advheight.js";
-import { ENTRY_MS, RAIN_DROPS, RAIN_HAZE, WARN_EDGE, clearRain, nightGlow, rainLight, shownLight } from "./clearview.js";
-import { FRAME, HOLD_MS, animAt, artReady, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, releaseArt, sceneGate, strideWatch } from "./render.js";
+import { waitedOut, RAIN_DROPS, RAIN_HAZE, WARN_EDGE, clearRain, nightGlow, rainLight, shownLight } from "./clearview.js";
+import { FRAME, HOLD_MS, animAt, artReady, artStats, composeCreature, dashOf, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, releaseArt, sceneGate, strideWatch } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
 import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
 import * as social from "../social.js";
 import { badgeToast, battleDictionary, moveHelp, moveLine, moveTagText, openBattleMenu } from "./battle-ui.js";
 import * as arena from "./battlemap.js";
-import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, propCell, roofRows } from "./battlemap.js";
+import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, litCell, propCell, roofRows } from "./battlemap.js";
 import { calm, rainDrops, rainShade } from "./daylight-ui.js";
 import { SHADE, groundLum, nightLum, rimWatch } from "./darkrim.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
@@ -93,7 +93,7 @@ import { newJoins } from "./cardjoin.js";
 import { backName } from "./cardtop.js";
 import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
-import { endWall, stoneLook } from "./stonelook.js";
+import { FILE as STONE_FILE, endWall, stoneLook } from "./stonelook.js";
 import { ART as STONE_PX } from "./stonelayout.js";
 import { jumpHint, walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
@@ -471,8 +471,10 @@ export function runLiveBattle(setup, vocab) {
   // (prototype new_ground: every fight's ground as Adventure's new one, softground.js; adv_soft_ground and its two companions: Adventure's alone.
   // A battle against somebody on another device never waits for its ground longer than it did: the two must stay in step)
   const NEWGROUND = feature("new_ground"), SOFTG = typeof arena.drawCorners === "function" && (NEWGROUND || (ADV && feature("adv_soft_ground"))), CALMG = SOFTG && (NEWGROUND || feature("adv_ground_calm")), WATERG = SOFTG && (NEWGROUND || feature("adv_new_water")), WAITS = CALMG && (ADV || !NET);
-  const gate = sceneGate(canvas, WAITS ? ENTRY_MS : HOLD_MS);
   const arenaAsked = performance.now();
+  const longEnough = (now) => (WAITS ? waitedOut(now, arenaAsked, artStats.came) : now - arenaAsked > HOLD_MS);
+  const gate = sceneGate(canvas, WAITS ? longEnough : HOLD_MS);
+  if (STONE && WAITS) { arenaFiles.push(STONE_FILE); el.classList.add("st-wait"); } // (its stone as well: until both are there only the line from the story shows)
   let arenaIn = false, rested = false;
 
   // ----- the ground: drawn once into its own canvas, the moving tiles (water, lava…) every frame -----
@@ -1506,7 +1508,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.fill();
     ctx.restore();
     const el2 = !f.way && want(`icon/type_${f.type}.png`);
-    if (el2) ctx.drawImage(el2, Math.round(ax - Math.cos(a) * 15 - 8), Math.round(ay - Math.sin(a) * 15 - 8));
+    if (el2) ctx.drawImage(el2, Math.round(ax - Math.cos(a) * 15 - 8), Math.round(ay - Math.sin(a) * 15 - 8), 16, 16);
   }
 
   // ----- the minimap: the whole arena, a pixel or two per tile, both creatures and the camera's window -----
@@ -1684,7 +1686,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.ellipse(x, y, 6, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
     const img = want("icon/hint.png");
-    if (img) ctx.drawImage(img, x - 8, y - 22 + bob);
+    if (img) ctx.drawImage(img, x - 8, y - 22 + bob, 16, 16);
     else { ctx.fillStyle = "#ffd54a"; ctx.fillRect(x - 5, y - 20 + bob, 10, 12); }
     if ((now + p.id * 700) % 1600 < 260) { // the glint
       ctx.fillStyle = "#fff";
@@ -1726,7 +1728,9 @@ export function runLiveBattle(setup, vocab) {
       if (p.fade) ctx.globalAlpha = crownAlpha(p, cx, bottom, fw, img.height);
       ctx.translate(Math.round(cx), bottom);
       if (p.flip) ctx.scale(-1, 1);
-      ctx.drawImage(img, (propCell(p, now, calm()) + (p.alt && info.looks > 1 ? own : 0)) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      const lit = litCell(p, now, calm()), fire = lit && want(lit.art); // (the small kiln's fire)
+      if (fire) ctx.drawImage(fire, lit.k * fw, 0, fw, fire.height, -Math.round(fw / 2), -fire.height, fw, fire.height);
+      else ctx.drawImage(img, (propCell(p, now, calm()) + (p.alt && info.looks > 1 ? own : 0)) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
       ctx.restore();
       return;
     }
@@ -4436,7 +4440,8 @@ export function runLiveBattle(setup, vocab) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
-    if (!arenaIn) arenaIn = (artReady(arenaFiles) && groundFiles && artReady(groundFiles) && (!CLEAR || CLEAR.failed || CLEAR.whole({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h })) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > (WAITS ? ENTRY_MS : HOLD_MS);
+    if (!arenaIn) arenaIn = (artReady(arenaFiles) && groundFiles && artReady(groundFiles) && (!CLEAR || CLEAR.failed || CLEAR.whole({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h })) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || longEnough(now);
+    if (arenaIn && !rested) el.classList.remove("st-wait");
     if (wish) wishTick(now);
     if (DRAG && DRAG.on() && ((paused() && !resting()) || b.quiz || b.over || b.aiming || (v && v.me.fainted))) fingers.clear(); // (whatever stops the fight sends a dragged card home)
     else if (DRAG && DRAG.on()) DRAG.warn((v.zones || []).some((z) => !z.landed && !z.heal) || !!v.foe.charging || v.fx.some((p) => p.warn && p.side !== "me") || !!(v.adv && v.adv.hazard && dangerZones(v.adv.hazard.cues).length)); // (a mark on the ground now; a boss merely about is none)

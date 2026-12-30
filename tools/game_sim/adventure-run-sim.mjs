@@ -219,7 +219,8 @@ function playArea(team, run, clock, stats) {
       // what to walk to: an affordable chest (any kind the player can see), the Waystone once it is time, else the
       // nearest foe; a cart opened shows three and the player takes the first (they're of one tier)
       const near = AB.nearThing(a);
-      if (picking(near)) for (const e of AB.pickCart(a, near.thing, near.choices[0])) note(e, stats);
+      if (near && near.kind === "secret" && !near.info && !a.seal) for (const e of AB.pressSecret(a, near.key)) note(e, stats); // (prototype secret_buttons)
+      else if (picking(near)) for (const e of AB.pickCart(a, near.thing, near.choices[0])) note(e, stats);
       else if (near && near.can && !a.seal && (wanted(near.kind) || near.kind === "crew" || (near.kind === "waystone" && t >= explore))) {
         if (AB.openSeal(a, near.thing).ok) {
           const ev = []; answerSeal(a, clock, ev); for (const e of ev) note(e, stats);

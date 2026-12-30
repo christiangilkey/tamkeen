@@ -94,7 +94,7 @@ export function progress(kind, got, need) {
     case "capsule": return t("Letter capsule: {0} of {1}", got, need);
     case "altar": return t("Fog altar: {0} of {1}", got, need);
     case "cracked_jar": return t("Cracked jar: {0} of {1}", got, need);
-    case "sealed": return t("Seals: {0} of {1}", got, need); // (as on the door screen)
+    case "sealed": return t("Seals: {0} of {1} flashcards", got, need); // (as on the door screen)
     case "stall": return t("The stall: {0} of {1}", got, need);
     default: return t("Satchel: {0} of {1}", got, need);
   }
