@@ -60,7 +60,7 @@ export function iceStairs(g, s, now, want, adv = null) {
     if (adv) { adv.glows = [{ x, y: s.top - 16, r: 120, k: 1.5 * day * fade, rgb: [255, 240, 205] }]; for (let y = s.top + 40; y <= s.y + 8; y += 40) adv.glows.push({ x, y, r: 92, k: 1.1 * day * fade, rgb: [255, 240, 205] }); } // (its own light in the dark cave)
   }
   if (!calm) {
-    if (s.st === "rises") falls(g, s, t, x);
+    if (s.st === "rises") falls(g, s, t, x, want);
     const n = day > 0 ? 26 : 0; // snow drifting down in the light, for good
     for (let i = 0; i < n; i++) { const u = (now / (3600 + (i % 5) * 500) + i * 0.137) % 1, y = s.top - 30 + u * (s.y - s.top + 40), wide = 22 + 30 * u; g.fillStyle = i % 3 ? WHITE : PALE; g.globalAlpha = fade * day * Math.min(1, u * 8, (1 - u) * 8); g.fillRect(R(x - wide + ((roll(i, 2) / 1023) * 2 * wide) + Math.sin(now / 700 + i) * 4), R(y), 1 + (i % 4 === 0 ? 1 : 0), 1); }
   }
@@ -86,7 +86,7 @@ function shaft(g, s, x, day) {
   g.fillStyle = sh; for (const [a, b] of [[24, 58], [18, 46]]) { g.beginPath(); g.moveTo(x - a, s.top - 30); g.lineTo(x + a, s.top - 30); g.lineTo(x + b, s.y + 26); g.lineTo(x - b, s.y + 26); g.closePath(); g.fill(); }
 }
 /** What flies about while they rise: pieces of roof, spray and snow at every step, the glint on the last. */
-function falls(g, s, t, x) {
+function falls(g, s, t, x, want) {
   const bits = [1, 2, 3, 4].map((k) => want(`adventure/things/ice_chunk_${k}.png`));
   for (let i = 0; i < 9; i++) { // the roof comes down
     const at = RISES.roof + (roll(i, 5) % 100) / 400, u = t - at;

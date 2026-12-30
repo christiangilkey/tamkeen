@@ -31,7 +31,7 @@ const isArabicScript = (lang) => lang === "ar" || lang === "fa" || lang === "ur"
 
 /** One word as it is compared: its key (no marks, one alef: exampledata.js wordsOf) and, in Arabic script, the same
  * without the little words in front. */
-function keysOf(token, lang) {
+export function keysOf(token, lang) {
   const w = wordsOf(token, lang);
   const k = w.k.join("");
   return { k, b: w.b ? w.b.join("") : k };

@@ -1,0 +1,2 @@
+8f147190 Atordoado! 1 golpe final: 1 cartão de estudo.
+d41ef445 Um inimigo esgotado até a marca na barra de vida precisa de um golpe final: 1 cartão de estudo. Um chefe precisa de um em cada marca e {0} na última, 1 cartão cada.

@@ -1,0 +1,8 @@
+# The pause page, 2026-12-30
+9919720a	Tippe oder zieh, um zu laufen.
+292ea629	Lauf mit dem linken Stick oder dem Steuerkreuz.
+b223d7fb	Lauf mit W A S D oder den Pfeiltasten, oder klick, wohin du willst.
+09b55b91	Extrakarten: Lies ein Wort in einem Satz.
+57f3c959	Tipps im Kampf
+251d9978	Tipp für diesen Ort
+a60cd3ed	Der Boden hier

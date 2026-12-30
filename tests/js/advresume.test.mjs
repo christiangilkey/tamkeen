@@ -1,7 +1,6 @@
 // Leaving an Adventure run in the middle of an area and carrying on later (prototype "adv_resume"): advresume.js (the area
 // written down and put back) and advkeep.js (when and where). A player that does a bit of everything plays every area,
 // and is stopped at many moments; the area put back must be the one that was left.
-import * as ICE from "../../web/js/game/bossplace-stair.js";
 import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -134,7 +133,7 @@ test("a guardian already awake keeps its health, and nothing attacks in the firs
 });
 
 test("a guardian's own place (adv_boss_places): left on the way in, in the fight, beaten, or on the road, it all goes on from there", () => {
-  let places = 0; const HOW = { ...ON, finish: false }, ROADS = { roads: () => [{ area: "willow", label: null }, { area: "mines", label: null }] }; // (a beaten one falls at once)
+  let places = 0, stairs = 0; const HOW = { ...ON, finish: false }, ROADS = { roads: () => [{ area: "willow", label: null }, { area: "mines", label: null }] }; // (a beaten one falls at once)
   for (const area of AREAS) {
     const start = newStart(area, 5), w = make(start, HOW, ROADS);
     if (!w.a.place) continue;
@@ -155,16 +154,21 @@ test("a guardian's own place (adv_boss_places): left on the way in, in the fight
     assert.ok(g && c.ground.canStand(c.map, c.inst.mine[c.inst.me].x, c.inst.mine[c.inst.me].y, { type: "grove", species: null }), area);
     for (let k = 0; k < 6 && !g.leave; k++) AB.hurtFoe(c, g, g.max * 50, ev, { self: k > 0 });
     run(c, (a) => a.place.state === "won");
-    const d = again(c, "won"), out = d.things.find((t) => t.kind === "way_out");
-    if (d.place.stair) { // (prototype ice_stairs: no way out with a button, but steps to walk up)
-      run(d, (a) => a.place.stair.st === "up"); const e = again(d, "won"), s = e.place.stair; assert.equal(s.st, "up"); Object.assign(e.inst.mine[e.inst.me], { x: s.x, y: s.y - ICE.straight(s) * 16 + 5 });
-      run(e, (a) => a.place.state === "road"); again(e, "road"); continue;
+    let d = again(c, "won");
+    if (d.place.stair) { // (prototype ice_stairs: nothing to leave by at first, then a staircase rises. Left before it, while it rises and once it stands, it is always there in the end, and is walked up)
+      stairs++;
+      assert.equal(d.place.stair.st, "waits", area); run(d, (x) => x.place.stair && x.place.stair.st === "rises");
+      d = again(d, "won"); assert.equal(d.place.stair.st, "up", area);
+      d = again(d, "won"); assert.equal(d.place.stair.st, "up", area);
     }
-    Object.assign(d.inst.mine[d.inst.me], { x: out.x, y: out.y + 14 }); AB.input(d, { goTo: null }); AB.step(d, 1 / 30); AB.usePlaceThing(d, out.id);
+    const out = d.things.find((t) => t.kind === "way_out"); assert.ok(out, `${area}: a way out`);
+    if (d.place.stair) { const s = d.place.stair, q = d.inst.mine[d.inst.me]; Object.assign(q, { x: s.x, y: s.y + 20 }); AB.step(d, 1 / 30); AB.input(d, { goTo: { x: s.x, y: s.top - 40 } }); }
+    else { Object.assign(d.inst.mine[d.inst.me], { x: out.x, y: out.y + 14 }); AB.input(d, { goTo: null }); AB.step(d, 1 / 30); AB.usePlaceThing(d, out.id); }
     run(d, (a) => a.place.state === "road");
     again(d, "road");
   }
   assert.ok(places >= 9, `${places} guardians have a place`);
+  assert.ok(stairs >= 1, "one is left by a staircase");
 });
 
 test("saved in the moment a creature faints: it stays fainted, and the next one steps in", () => {

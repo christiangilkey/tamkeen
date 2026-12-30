@@ -1,0 +1,8 @@
+# The pause page, 2026-12-30
+9919720a	Toca o arrastra para caminar.
+292ea629	Camina con el stick izquierdo o la cruceta.
+b223d7fb	Camina con W A S D o las flechas, o haz clic adonde quieras ir.
+09b55b91	Tarjetas extra: lee una palabra en una frase.
+57f3c959	Pistas en los combates
+251d9978	Pista para este lugar
+a60cd3ed	El terreno aquí

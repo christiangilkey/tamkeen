@@ -12,3 +12,4 @@ b6add0b9	Beantworte eine Karte, um die Siegel zu brechen.
 582a7adb	Der Stand: eine Karte beantworten
 8fdbe743	Beantworte eine Karte, um die Worte zurückzugeben.
 2404c4bd	Kein Gegner zu sehen
+6574c4f3	Ausgang

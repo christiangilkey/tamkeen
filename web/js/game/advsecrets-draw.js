@@ -8,11 +8,11 @@
 // stand-in until the asset chat draws them (game/adventure-areas-art-brief.md). Nothing is drawn once a secret is open
 // except its lit markers; what it held (a satchel) is the engine's own.
 import { calm } from "./daylight-ui.js";
+import { drawPost, sealFrame } from "./advsigns.js";
 import { AREA_PROPS } from "./advareas.js";
 import { CHEST_DRAW } from "./advchests-draw.js";
 import { RUNES, drawRune } from "./newprops.js";
 import { MOMENT_IDS, signOf } from "./advmoments.js";
-import { t as tr } from "../i18n.js";
 
 // Resurrect 64
 const C = { ink: "#2e222f", stone: "#9babb2", dark: "#625565", gold: "#f9c22b", teal: "#30e1b9", violet: "#a884f3", wood: "#9e4539", white: "#ffffff", chalk: "#c7dcd0" };
@@ -223,7 +223,7 @@ const hollow = { layer: "under", draw(g, t) {
 const none = { layer: "under", draw() {} };
 
 /** The sealed door in the world (advsealed.js; the door screen's art, things/door_sealed.png, 48 x 64): its seals
- * break one by one as the cards are answered (frames 0-3), then it swings open (4, then 5). Drawn upright, its feet
+ * break one after the other once its flashcard is answered (frames 1-3), then it swings open (4, then 5). Drawn upright, its feet
  * at the door's tile, a soft violet glow behind it while it stands shut. */
 const opened = new Map(); // (when each door was first seen open, for its opening frames: drawing only)
 const sealedDoor = {
@@ -232,7 +232,7 @@ const sealedDoor = {
     const key = `${t.id}:${t.x}:${t.y}`;
     if (t.open && !opened.has(key)) opened.set(key, now);
     const since = t.open ? now - opened.get(key) : 0;
-    const fr = t.open ? (since < 500 ? 4 : 5) : Math.min(3, Math.round(((t.got || 0) / Math.max(1, t.need || 3)) * 3));
+    const fr = t.open ? sealFrame(since) : Math.min(3, Math.round(((t.got || 0) / Math.max(1, t.need || 3)) * 3));
     if (!t.open) {
       const k = 0.75 + 0.25 * Math.sin(now / 420), halo = g.createRadialGradient(t.x, t.y - 26, 2, t.x, t.y - 26, 34);
       halo.addColorStop(0, `rgba(168, 132, 243, ${0.35 * k})`); halo.addColorStop(1, "rgba(0, 0, 0, 0)");
@@ -244,14 +244,13 @@ const sealedDoor = {
       g.fillStyle = "#625565"; g.fillRect(Math.round(t.x - 16), Math.round(t.y - 40), 32, 48); // (stand-in: a stone door, its seals)
       for (let i = 0; i < 3; i++) if (i >= fr) { g.fillStyle = "#e83b3b"; g.fillRect(Math.round(t.x - 10 + i * 8), Math.round(t.y - 20), 4, 4); }
     }
-    if (t.label && !t.open) doorLabel(g, t, want);
   },
 };
 
 /** A road on, standing in the world where the guardian fell (the owner's decision 15 B, 2026-12-12; advbattle.js
  * roadsRise): the door screen's arch (things/door_arch.png: rises once 0-2, its idle loop 3-5, swallowing the player
  * 6-7), a road under fog (door_fog.png: 0-3 a loop, 4-5), or a fog portal's road (portal.png, 32 x 48, a loop), with a
- * soft glow in the road's light behind it and its label over it. Less motion asked for: one still frame each. */
+ * soft glow in the road's light behind it, and a signpost with the zone's picture beside an arch (advsigns.js). Less motion asked for: one still frame each. */
 const LIGHT = { tide: "#4d9be6", grove: "#1ebc73", ember: "#fb6b1d", spark: "#f9c22b", stone: "#8fd3ff", dusk: "#a884f3" };
 const born = new Map(), entered = new Map(); // (when each road was first seen, and first seen taken: drawing only)
 const still = calm; // (asked many times a frame: daylight-ui.js keeps the answer)
@@ -291,55 +290,10 @@ const road = {
         g.fillStyle = C.dark; g.fillRect(x - 18, y - 48, 36, 56);
         g.fillStyle = kind === "fog" ? rgba(C.chalk, 0.7) : light; g.fillRect(x - 11, y - 40, 22, 48);
       }
+      if (kind === "arch" && !t.open) drawPost(g, x + 34, y + 6, d, want);
     }
-    if (t.label && !t.open) doorLabel(g, t, want);
   },
 };
-/** A door's label over it, so each road reads on a 390 px phone: its word (else the place's name), a small line under
- * it (the meaning, "Fog portal", the sealed door's cards), then its sign and its chests; on a plain dark plate. */
-let arFont = null;
-const LABEL_W = 128; // (px of world: within advsealed.js DOOR_GAP, so two labels side by side never touch)
-export function doorLabel(g, t, want) {
-  const L = t.label, top = Math.round(t.y) + 8 - 66;
-  let x = Math.round(t.x);
-  if (arFont === null) {
-    try { arFont = getComputedStyle(document.documentElement).getPropertyValue("--ar-font").trim() || "serif"; } catch { arFont = "serif"; }
-  }
-  const lines = [];
-  // (sizes in world px: the arena shows the world at about 3/4 on a 390 px phone, so 16 here reads as 12 there)
-  lines.push({ text: L.title, font: L.ar ? `20px ${arFont}` : L.word ? "17px Pixelify Sans, monospace" : "14px Pixelify Sans, monospace", h: L.ar ? 22 : L.word ? 18 : 15, color: C.white });
-  if (L.sub) lines.push({ text: L.sub, font: "12px Pixelify Sans, monospace", h: 13, color: C.chalk });
-  const chests = L.chests ? tr("{0} chests", L.chests) : null;
-  const icon = L.element ? want(`icon/type_${L.element}.png`) : null;
-  if (chests || icon) lines.push({ text: chests || "", font: "12px Pixelify Sans, monospace", h: 14, color: C.gold, icon });
-  g.save();
-  g.textAlign = "center"; g.textBaseline = "middle";
-  let w = 0;
-  for (const l of lines) { g.font = l.font; l.w = Math.min(LABEL_W, g.measureText(l.text).width + (l.icon ? 14 : 0)); w = Math.max(w, l.w); }
-  const H = lines.reduce((n, l) => n + l.h, 0) + 6, W = Math.ceil(w) + 10;
-  let y = top - H;
-  // kept inside the part of the world on screen, so a door near the view's edge still shows its whole label
-  const view = g.getTransform && g.canvas ? g.getTransform() : null;
-  if (view && view.a > 0 && view.d > 0) {
-    const left = -view.e / view.a, right = (g.canvas.width - view.e) / view.a, upper = -view.f / view.d;
-    x = Math.round(Math.max(left + W / 2 + 4, Math.min(right - W / 2 - 4, x)));
-    y = Math.max(upper + 4, y);
-  }
-  g.fillStyle = rgba(C.ink, 0.82);
-  g.beginPath(); if (g.roundRect) g.roundRect(x - W / 2, y, W, H, 3); else g.rect(x - W / 2, y, W, H); g.fill();
-  y += 3;
-  for (const l of lines) {
-    g.font = l.font; g.fillStyle = l.color;
-    const cy = y + l.h / 2;
-    if (l.icon) {
-      const left = x - l.w / 2;
-      g.drawImage(l.icon, Math.round(left), Math.round(cy - 6), 12, 12);
-      if (l.text) { g.textAlign = "left"; g.fillText(l.text, Math.round(left + 14), Math.round(cy), LABEL_W - 14); g.textAlign = "center"; }
-    } else g.fillText(l.text, x, Math.round(cy), LABEL_W);
-    y += l.h;
-  }
-  g.restore();
-}
 /** Cíbola's seal room (advcanyon.js): four standing stones, each with its own sign (seal_stone.png: four stones 16 x 32
  * side by side, dull in the top row, lit in the bottom one; the sign 8 x 8 at 4, 8 in each), and the slab against the
  * wall (order_slab.png, 48 x 32) whose four squares, 10 px apart from 5, 7, carry those signs in the order to touch

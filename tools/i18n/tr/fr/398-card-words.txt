@@ -33,3 +33,92 @@ d4dacd98	Aide {0} à se souvenir · 1 carte
 f7c097be	Sanctuaire des mots
 2c7267b7	Porte scellée
 78aceee8	À l'étal
+f4fd33bb	Lieu secret · 1 carte
+e55b31e3	Lieu secret · {0} cartes
+76fb91dd	Route sous la brume
+117a53de	On ne voit pas où elle mène
+324b5db0	Une route scellée. 1 carte l'ouvre.
+d6eaac2e	Une route scellée. {0} cartes l'ouvrent.
+121cf85a	1 coffre
+ed488576	{0} cartes à réviser
+430545fc	Bouclier levé : réponds à une carte pour ouvrir le grand coffre.
+d220a738	Le bouclier est levé : réponds à {0} cartes pour ouvrir le grand coffre.
+abbac738	Bouclier levé : réponds à une carte pour briser le sceau de mot de la chambre forte.
+4e128a43	Le bouclier est levé : réponds à {0} cartes pour briser le sceau de mot de la chambre forte.
+a6d22911	Le bouclier est levé : réponds à une carte pour découvrir la charrette.
+dea67b73	Le bouclier est levé : réponds à {0} cartes pour découvrir la charrette.
+92c89f75	Le bouclier est levé : réponds à une carte pour ouvrir le coffre voilé.
+983ad2c8	Le bouclier est levé : réponds à {0} cartes pour ouvrir le coffre voilé.
+a32c0b1e	Bouclier levé : réponds à une carte au sanctuaire des mots.
+50a74c29	Le bouclier est levé : réponds à {0} cartes au sanctuaire des mots.
+6ed4740e	Le bouclier est levé : réponds à une carte pour allumer la pierre à mots.
+cd261021	Le bouclier est levé : réponds à une carte pour allumer la lanterne.
+d16c3999	Le bouclier est levé : réponds à une carte pour ouvrir la capsule.
+34db18e5	Le bouclier est levé : réponds à une carte à l'autel de brume.
+d6d7a221	Le bouclier est levé : réponds à une carte pour ouvrir la jarre fêlée.
+b22de386	Le bouclier est levé : réponds à 1 carte pour briser les sceaux.
+aff5a644	Le bouclier est levé : réponds à {0} cartes pour briser les sceaux.
+796903ff	Réponds à une carte, et c'est à toi.
+a41c0f9b	Réponds à {0} cartes, et c'est à toi.
+36a02112	Le bouclier est levé : réponds à une carte pour ouvrir la besace.
+17f82b93	Le bouclier est levé : réponds à {0} cartes pour ouvrir la besace.
+444aabd0	Grand coffre : réponds à une carte
+c1693351	Grand coffre : réponds à {0} cartes
+c1abec78	Chambre forte : réponds à une carte
+2a92c803	Chambre forte : réponds à {0} cartes
+a578ac07	Charrette des Muffle : réponds à une carte
+423e921e	Charrette des Muffle : réponds à {0} cartes
+c6d2ab02	Coffre voilé : réponds à une carte
+91e89e31	Coffre voilé : réponds à {0} cartes
+98e66bc8	Sanctuaire des mots : réponds à une carte
+00fc345a	Sanctuaire des mots : réponds à {0} cartes
+2fb90144	Pierre à mots : réponds à une carte
+a84cbb18	Lanterne : réponds à une carte
+cbe440ff	Capsule de lettres : réponds à une carte
+774f447d	Autel de brume : réponds à une carte
+f437e624	Jarre fêlée : réponds à une carte
+1842f925	Réponds à une carte pour briser les sceaux.
+ddfa34ab	Réponds à {0} cartes pour briser les sceaux.
+66fd6243	L'étal : réponds à une carte
+f3b02f74	L'étal : réponds à {0} cartes
+67197cee	Besace : réponds à une carte
+cb649e3c	Besace : réponds à {0} cartes
+fcae7f60	Bouclier levé : chaque carte répondue rend un mot à {0}.
+23d718e6	Réponds à une carte pour rendre les mots.
+e17ac5e7	Réponds à {0} cartes pour rendre les mots.
+062762cc	Le bouclier est levé : réponds à 1 carte pour réveiller la Pierre du Chemin.
+43acbde5	Le bouclier est levé : réponds à {0} cartes pour réveiller la Pierre du Chemin.
+338adfc7	On ne pourra plus la continuer. Le Livre des objets garde tes trouvailles, et les cartes répondues comptent toujours pour tes mots.
+87aed59b	Quatre pierres à mots se dressent, sombres, autour d'un creux. Réponds à une carte devant chacune pour l'allumer.
+62e316e8	Un bouton bien fermé. Il semble écouter quand tu réponds aux cartes.
+f688b6cd	Bouclier levé : réponds à {0} cartes pour fendre la géode.
+2bf85871	Bouclier levé : réponds à 1 carte pour fendre la géode.
+975ffffb	Bouclier levé : réponds à {0} cartes pour allumer la lampe.
+e083eb20	Bouclier levé : réponds à 1 carte pour allumer la lampe.
+2139a385	Bouclier levé : réponds à {0} cartes pour appeler dans le brouillard.
+a6684565	Bouclier levé : réponds à 1 carte pour appeler dans le brouillard.
+986e1165	Bouclier levé : réponds à {0} cartes pour sonner la cloche.
+af470d6f	Bouclier levé : réponds à 1 carte pour sonner la cloche.
+3ed2118c	Bouclier levé : réponds à {0} cartes pour refroidir la lave.
+b257c737	Bouclier levé : réponds à 1 carte pour refroidir la lave.
+48677f26	Bouclier levé : réponds à {0} cartes pour entendre ce qu'il y a en bas.
+ed558393	Bouclier levé : réponds à 1 carte pour entendre ce qu'il y a en bas.
+5d0fb855	Bouclier levé : réponds à {0} cartes pour relever la grille.
+97f0551c	Bouclier levé : réponds à 1 carte pour relever la grille.
+70e77231	Bouclier levé : réponds à {0} cartes pour suivre la voix.
+3ebaadea	Bouclier levé : réponds à 1 carte pour suivre la voix.
+2419be1d	Bouclier levé : réponds à {0} cartes pour desserrer le frein.
+3dc31031	Bouclier levé : réponds à 1 carte pour desserrer le frein.
+a0c29fdf	Bouclier levé : réponds à {0} cartes pour allumer les bocaux.
+6c8a9a94	Bouclier levé : réponds à 1 carte pour allumer les bocaux.
+85e32040	Bouclier levé : réponds à {0} cartes pour ouvrir les yeux de pierre.
+2e964585	Bouclier levé : réponds à 1 carte pour ouvrir les yeux de pierre.
+f1107a9c	Bouclier levé : réponds à {0} cartes pour briser la glace.
+357189e7	Bouclier levé : réponds à 1 carte pour briser la glace.
+1b27d87d	Bouclier levé : réponds à {0} cartes pour allumer les lanternes.
+0f92e68b	Bouclier levé : réponds à 1 carte pour allumer les lanternes.
+cba85d8d	Bouclier levé : réponds à {0} cartes pour lever le brouillard.
+ee2d1c26	Bouclier levé : réponds à 1 carte pour lever le brouillard.
+0970e44b	{0} réponses à tes cartes à réviser · {1} ennemis vaincus · il reste {2} lettres égarées
+348a1e18	1 carte à réviser répondue
+f2812983	Chaque carte à réviser à laquelle tu réponds pendant l'expédition : +2 % à toutes les statistiques (jusqu'à 30 cartes)

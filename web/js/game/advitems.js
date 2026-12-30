@@ -181,7 +181,7 @@ export const ITEMS = [
     "The watchmen's captain wore it on the tallest tower.", { more: 1 }),
   it("leviathan_scale", "legendary", "Leviathan scale", "add", 0.4, "+40% health; hits smaller than 5% of your health do nothing", "+40% health a copy",
     "One scale of the bay's old guardian. It is warm, like a hand."),
-  it("scholars_quill", "legendary", "Scholar's quill", "add", 0.02, "Every real card you answer this run: +2% to all stats (up to 30 cards)", "+2% a card a copy",
+  it("scholars_quill", "legendary", "Scholar's quill", "add", 0.02, "Every flashcard you answer this run: +2% to all stats (up to 30 cards)", "+2% a card a copy",
     "The pen the Collector wrote his first list with. It prefers you."),
   it("twin_shadow", "legendary", "Twin shadow", "add", 0.6, "Each move also fires a shadow copy at 60%", "+30% a copy",
     "A Nasnas's missing half is out there. Is this it?", { more: 0.3 }),

@@ -28,16 +28,16 @@ test("the skull's picture is there: two frames of 16 by 16", () => {
   assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [SKULL_PX * 2, SKULL_PX]);
 });
 
-test("the skull stands over the gold bar, 500 ms a frame, faster near the end; less movement: the first frame, still", () => {
+test("the skull stands in the gold ring of its time, 500 ms a frame, faster near the end; less movement: the first frame, still", () => {
   const frames = (d, f, times) => times.map((now) => { d.ctx.calls.length = 0; d.F.skull(100, 60, f, now); assert.equal(d.ctx.calls.length, 0, "it waits for the light to be drawn"); d.F.top(0); const i = d.of("drawImage")[0]; return [i[2] / SKULL_PX, i[7]]; });
   const d = drawer();
   assert.deepEqual(frames(d, foe(), [0, 499, 500, 1000]).map((x) => x[0]), [0, 0, 1, 0]);
   assert.deepEqual(frames(d, foe({ fin: { worn: 0.2 } }), [0, 170, 330]).map((x) => x[0]), [0, 1, 0]);
   const still = frames(drawer({ still: true }), foe({ fin: { worn: 0.2 } }), [0, 170, 500, 900]);
   assert.ok(still.every((x) => x[0] === 0 && x[1] === still[0][1]));
-  assert.equal(d.F.skull(100, 60, foe(), 0), SKULL_PX + 5, "what stands over it is told how high it is");
-  const bar = d.of("fillRect").filter((c) => c[5] === "#f9c22b");
-  assert.ok(bar.length && bar[0][3] < 24, "the gold bar has run down a little");
+  assert.ok(d.F.skull(100, 60, foe(), 0) > SKULL_PX + 5, "what stands over it is told how high it is");
+  const lit = (worn) => { const q = drawer(); q.F.skull(100, 60, foe({ fin: { worn } }), 0); q.F.top(0); return q.of("fillRect").filter((c) => c[5] === "#f9c22b").length; };
+  assert.ok(lit(1) > lit(0.8) && lit(0.8) > lit(0.3) && lit(0.3) > 0, "the gold ring runs out");
   const later = drawer({ art: null });
   later.F.skull(100, 60, foe(), 0); later.F.top(0);
   assert.equal(later.of("drawImage").length, 1, "while the picture loads, one drawn by code");

@@ -9,7 +9,7 @@ import * as RS from "../../web/js/game/advresume.js";
 import { reachable } from "../../web/js/game/advsealed.js";
 import { eye } from "../../web/js/game/bossplace-stair.js";
 import fs from "node:fs";
-import { iceFiles, stepName } from "../../web/js/game/bossplace-stair-draw.js";
+import { iceFiles, iceStairs, stepName } from "../../web/js/game/bossplace-stair-draw.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { walkIn } from "./helpers-places.mjs";
@@ -107,4 +107,13 @@ test("the timing: about three seconds, later steps faster; the picture starts an
   const names = (m) => Array.from({ length: m }, (_, k) => stepName(m - 1 - k, m + 6)).join("").replace(/ice_step_/g, ""); assert.deepEqual([names(5), names(7)], ["aabbc", "aaabbcc"]);
   const size = (f) => { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
   IC.UPPER.deep.forEach((d, i) => assert.deepEqual(size(`adventure/things/${stepName(7 + i, 13)}.png`), [112, d])); for (const f of iceFiles()) assert.ok(size(f)[0] === (/chunk/.test(f) ? 16 : 112), f);
+});
+
+test("every moment of it can be drawn, and the drawing is left as it was found", () => {
+  let depth = 0, pics = 0;
+  const g = new Proxy({ globalAlpha: 1, save: () => depth++, restore: () => depth--, drawImage: () => pics++, createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }) }, { get: (o, k) => (k in o ? o[k] : () => {}) });
+  const seen = new Set(), want = (f) => { seen.add(f); return { width: /chunk/.test(f) ? 16 : 112, height: 24 }; }, s = { x: 100, y: 300, top: 100, n: 13, at: 0, now: 5, high: 0.5 };
+  for (let t = 0; t <= IC.RISES.ends; t += 1 / 30) { iceStairs(g, { ...s, st: "rises", t }, t * 1000, want, {}); assert.equal(depth, 0, `${t}`); }
+  iceStairs(g, { ...s, st: "up", t: 9 }, 9000, want, {}); assert.equal(depth, 0); assert.ok(pics > 0);
+  for (const f of iceFiles()) if (!/ice_step_[abc]/.test(f)) assert.ok(seen.has(f), f);
 });
