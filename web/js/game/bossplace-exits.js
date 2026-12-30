@@ -97,6 +97,18 @@ EXITS.marsh = {
   look: { spray: ["#c7dcd0", "#9babb2", "#92a984"], drift: ["#fdcbb0", "#c7dcd0"], rises: false, beam: "253, 203, 176", warm: "253, 203, 176", blows: null, glow: [255, 225, 205], fills: ["#fdcbb0", "253, 203, 176", "199, 220, 208"], glint: false, bright: 0.25, clean: true },
   sounds: { thud: "lava_thud", last: "break_stone", roof: "lucky" },
 };
+/** The Si'lat's clearing: a great ring of old roots in the wood's edge, woven shut; they loosen, and the path runs out through it. */
+EXITS.wood = {
+  // a shiver through the leaves (`shivers`), then the roots draw back step by step (`from` .. `roof`), each picture fading into the next (`blends`)
+  times: { first: 0.35, last: 0.9, from: 1.3, roof: 3.4, glint: 3.5, back: 4.5, ends: 5.1 },
+  room: { down: 154, rx: 236, ry: 152, neck: { half: 54 } },
+  on: "silatHall", mark: "wood_stairs", lays: "moss_grass", shape: { wide: 3, half: 24, edges: [0, 14, 28, 42, 56, 70, 84], n: 6, door: 84, flank: 1, narrow: 42, across: 66, lift: 0, there: true },
+  art: { chunk: "crater_chunk_", hall: { w: 544, h: 240, at: [272, 226], stages: ["wood_wall_shut", "wood_wall_1", "wood_wall_2", "wood_wall_3", "wood_wall_open"], blends: 0.65, shivers: { from: 0.3, for: 1.3 }, back: { ink: "#2e222f", box: [-640, -366, 1280, 860] },
+    floats: [{ file: "battle/fx/status_leaf.png", w: 8, h: 8, n: 4, many: 34, from: 0.45, for: 3.6, box: [120, 8, 300, 90], fall: 190, sway: 16 }, { file: "adventure/fx/firefly.png", w: 4, h: 4, n: 4, many: 26, from: 1.5, for: 3.4, box: [196, 40, 152, 90], fall: 150, sway: 12 }],
+    ground: { at: [-320, -30], pieces: [{ name: "wood_ground", at: [0, 0], w: 640, h: 416 }] } } },
+  look: { spray: ["#a2a947", "#547e64", "#cd683d"], drift: ["#fbff86", "#fbb954"], rises: false, beam: "255, 244, 210", warm: "251, 185, 84", blows: null, glow: [255, 235, 190], fills: ["#ffffff", "255, 255, 255", "255, 236, 179"], glint: false, bright: 0.25, clean: true, cone: { up: 92, down: 150, from: 18, to: 92 } },
+  sounds: { thud: "plant", last: "plant", roof: "lucky" },
+};
 /** The way out of a boss's place (a row of bossplaces.js PLACES) that rises, or null: it has none, or its switch is off. */
 export const exitOn = (a, row) => { const e = row && row.out && EXITS[row.out.exit]; return e && a[e.on] ? e : null; };
 /** Every switch, for newArea. */

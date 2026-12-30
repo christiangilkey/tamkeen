@@ -21,7 +21,7 @@ const call = src.slice(src.indexOf("a = newArea({ area, team"), src.indexOf("if 
 const ALL = Object.fromEntries([...call.matchAll(/(\w+): feature\("\w+"\)/g)].map((m) => [m[1], true]));
 /** What a player gets: only the switches that are released (a boss's new room that isn't yet keeps today's place). */
 const OUT = Object.fromEntries([...call.matchAll(/(\w+): feature\("(\w+)"\)/g)].map((m) => [m[1], PROTOTYPES[m[2]].released === true]));
-const HALLS = { geode_warden: "geodeHall", marid: "lampHall", stone_witness: "testigoHall", static: "staticHall", mumbler: "mumblerHall", nasnas: "nasnasHall" };
+const HALLS = { geode_warden: "geodeHall", marid: "lampHall", stone_witness: "testigoHall", static: "staticHall", mumbler: "mumblerHall", nasnas: "nasnasHall", silat: "silatHall" };
 const HOME = { silat: "willow", geode_warden: "grotto", marid: "storm", nasnas: "mistmere", tide_leviathan: "shore", ifrit: "ember", mumbler: "dungeon", static: "fort", blank_page: "mines", pass_leviathan: "pass", stone_witness: "wells" };
 const ROADS = [{ area: "market", label: { title: "moon" } }, { area: "ruins", fogged: true, label: { title: "key" } }];
 const DT = 1 / 30, run = (a, s, out = []) => { for (let t = 0; t < s - 1e-9; t += DT) out.push(...AB.step(a, DT)); return out; };

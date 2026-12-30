@@ -276,6 +276,7 @@ Object.assign(PLACES, {
     enter: "voice", hail: 2.6,
     arena: { room: "wrong_clearing", rows: 44, name: "The wrong clearing", hour: 6.6, air: false, still: { silat: "you", t: 0, now: 0, steps: [], knows: false, burst: null }, stir: unmasks },
     out: { look: "true_path", say: "The wood lets go. This is the real way out.", button: "Walk out of the wood", dark: "#165a4c" },
+    hall: { arena: { look: "silat_wood" }, out: { exit: "wood", solid: null, stair: "The wood lets go. This is the real way out.", climb: "Walk out of the wood", dark: "#d5e04b" } }, // (prototype silat_hall: her clearing as one drawn place, the ring of roots in its far side)
     road: { room: "brook_road", rows: 24, from: "willows", solid: [[-2, -2], [-1, -2], [1, -2], [2, -2]], name: "The brook path", hour: 10.5, say: "The real wood again. Two ways on.", sayOne: "The real wood again. The path goes on." },
   },
   // The mines' own map book, and the room it is rubbing out: at first the middle is bare paper, then more of it goes (`rubs`:
@@ -472,6 +473,13 @@ function drawnLamp(cols, rows) {
   close(p, cx - 3, cy + 2);
   return { p, gate: [], hall: { x: cx * T + 8, y: foot * T }, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx, foot + 1), mid: px(cx, cy), half: { x: R.rx, y: R.ry } };
 }
+/** (prototype silat_hall) The Si'lat's clearing as it is drawn: the round floor inside its undergrowth, open where the path comes in. */
+function drawnClearing(cols, rows) {
+  const R = EXITS.wood.room, p = paper(cols, rows, "dungeon_wall"), cx = Math.floor(cols / 2), foot = 18, cy = foot + Math.floor(R.down / T);
+  for (let y = foot; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) if (inRound(R, (x - cx) * T, (y - foot) * T + 8)) p.set(x, y, "moss_grass");
+  close(p, cx - 3, cy + 2);
+  return { p, gate: [], hall: { x: cx * T + 8, y: foot * T }, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx, foot + 1), mid: px(cx, cy), half: { x: R.rx, y: R.ry } };
+}
 /** (prototype testigo_hall) El Testigo's court as it is drawn: the rocks at the wall's foot leave the first row open only before the
  * steps; he stands on the worn ring, further down than in his old court, so that his statue never hides who walks to the door. */
 function drawnCourt(cols, rows) {
@@ -648,6 +656,7 @@ export const ROOMS = {
   /** The Si'lat's clearing: the ground round the level's own start (`from.start`), the wrong way round, inside a wood nobody gets
    * through. `gate`: brambles over the real path till she is beaten. The middle is kept plain: her thorns are seen on it. */
   wrong_clearing(cols, rows, rand, from) {
+    if (from && from.hall) return drawnClearing(cols, rows);
     const p = paper(cols, rows, "forest_floor"), cx = Math.floor(cols / 2) - 2, cy = Math.floor(rows / 2), rx = 16.4, ry = 11, m = from.map, G = m.advTiles || m.tiles, s = from.start, gate = [], posts = [];
     const a1 = rand() * 6.28, d = (x, y) => { const th = Math.atan2((y - cy) / ry, (x - cx) / rx); return Math.hypot((x - cx) / rx, (y - cy) / ry) / (1 + 0.04 * Math.sin(3 * th + a1)); }, KEEP = new Set(["grass", "moss_grass", "flowers", "dirt"]);
     for (let y = 1; y < rows - 1; y++) for (let x = 1; x < cols - 1; x++) {

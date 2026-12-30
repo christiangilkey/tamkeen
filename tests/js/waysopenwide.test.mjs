@@ -10,7 +10,7 @@ import { rng } from "../../web/js/game/genome.js";
 import { walkIn } from "./helpers-places.mjs";
 
 const T = 16, DT = 1 / 30, ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
-const ROOMS = { geode: "grotto", lamp: "storm", court: "wells", yard: "fort", names: "dungeon", marsh: "mistmere" };
+const ROOMS = { geode: "grotto", lamp: "storm", court: "wells", yard: "fort", names: "dungeon", marsh: "mistmere", wood: "willow" };
 const make = (area, seed, o) => AB.newArea({ area, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand: rng(seed), seed, auto: false, roads: () => [{ area: "market" }, { area: "shore" }],
   run: { v: 1, seed, level: 1, area, seen: [area], cleared: 0, minutes: 0, letters: 50, items: {}, kills: 0, opened: 0 }, places: true, bossesNew: true, bossIdeas: true, jump: true, high: true, crew: true, levelArt: true, ...o });
 let clock = 1e6;
