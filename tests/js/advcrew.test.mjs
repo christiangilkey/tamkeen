@@ -320,3 +320,13 @@ test("on the screen: a Muffle's hit has a teal number with its face, a dazzled f
   const draw = readFileSync(new URL("../../web/js/game/adventure-draw.js", import.meta.url), "utf8"), rig = draw.slice(draw.indexOf("function rigFoe("), draw.indexOf("function guardian("));
   assert.match(rig, /f\.dazed && !worn\) dazzle\(/);
 });
+
+test("each of them acts as a fight begins (Chris, 2026-12-30): within about a second, a lighter blow than later ones, and never past the floor", () => {
+  for (const who of CW.CREW_IDS) {
+    const a = area(3, { run: { crew: [who] } }), m = me(a), f = a.foes[0]; a.foes = [f]; a.zones.length = 0; a.points = -1e9; a.engaged = null; steps(a, 60, () => { a.engaged = null; f.nextAt = 1e9; f.state = "wander"; });
+    const got = []; let t0 = null;
+    for (let i = 0; i < 30 * 9; i++) { m.hp = m.max; f.nextAt = 1e9; f.act = null; f.state = "chase"; a.engaged = f.id; Object.assign(f, { x: m.x + 30, y: m.y }); t0 ??= a.inst.time; const was = f.hp, ev = AB.step(a, DT); if (ev.some((e) => e.kind === "crew-hit" || (e.kind === "dazzled" && e.crew))) got.push([a.inst.time - t0, (was - f.hp) / f.max]); }
+    assert.ok(got.length && got[0][0] <= 1.2, `${who}: ${JSON.stringify(got)}`);
+    if (CW.KINDS[who].first) { assert.ok(Math.abs(got[0][1] - CW.KINDS[who].first) < 0.01, `${who} ${got[0][1]}`); assert.ok(got[1] && got[1][1] > got[0][1], who); }
+  }
+});
