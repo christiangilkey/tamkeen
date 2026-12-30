@@ -101,7 +101,7 @@
 .live-wrap.stone.stone.stone.cards-hand .lh-rest:not(:empty)::before { width: calc(7 * var(--art)); height: calc(9 * var(--art)); }
 .live-wrap.stone.stone.stone.cards-hand .lb-move.resting .lb-sub { top: calc(30 * var(--art)); }
 .live-wrap.stone.stone.stone.cards-hand .lb-move.resting .lh-signed .lb-sub { top: calc(45 * var(--art)); }
-.live-wrap.stone.stone.stone.cards-hand .lb-move.resting .lh-signed .lb-cd { color: #ffffff; text-shadow: 2px 0 #2e222f, -2px 0 #2e222f, 0 2px #2e222f, 0 -2px #2e222f, 2px 2px #2e222f, -2px 2px #2e222f, 2px -2px #2e222f, -2px -2px #2e222f; }
+.live-wrap.stone.stone.stone.cards-hand .lb-move.resting .lh-signed .lb-cd { color: var(--st-ink); text-shadow: 2px 0 var(--papyrus-ink), -2px 0 var(--papyrus-ink), 0 2px var(--papyrus-ink), 0 -2px var(--papyrus-ink), 2px 2px var(--papyrus-ink), -2px 2px var(--papyrus-ink), 2px -2px var(--papyrus-ink), -2px -2px var(--papyrus-ink); }
 .live-wrap.stone.stone.stone > .lb > .adv-foot { position: absolute; display: block; left: var(--status-x); top: var(--status-y); width: var(--status-w); height: var(--status-h); box-sizing: border-box; padding: 0 calc(3 * var(--st)); }
 .live-wrap.stone.stone.stone.rp-on > .lb > .adv-foot { display: none; }
 .live-wrap.stone.stone.stone .adv-foot > :is(.adv-hud, .lb-line) { position: relative; left: 0; box-sizing: border-box; width: 100%; max-width: none; height: 100%; min-height: 0; padding: 0; border: 0; background: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--s-8);
