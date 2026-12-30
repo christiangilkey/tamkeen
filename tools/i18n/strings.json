@@ -21635,6 +21635,11 @@
   "f": "web/js/game/advbag-ui.js"
  },
  {
+  "id": "44f9ad4c",
+  "k": "The ground here: {0}",
+  "f": "web/js/game/advbag-ui.js"
+ },
+ {
   "id": "dfe979dd",
   "k": "No items yet: open satchels and chests to find some.",
   "f": "web/js/game/advbag-ui.js"

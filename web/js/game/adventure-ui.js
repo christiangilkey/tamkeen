@@ -754,12 +754,13 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     line.tabIndex = 0;
     line.setAttribute("aria-expanded", "false");
     line.setAttribute("aria-label", t("Show your items"));
+    const groundWords = () => { const g = wrap.querySelector(".lb-ground"); return g && !g.classList.contains("none") ? g.dataset.full || "" : ""; };
     const openIt = () => {
       if (stopped || dock || a.over) return;
       if (bag) { bag.close(); return; }
       line.setAttribute("aria-expanded", "true");
       sack.classList.remove("new");
-      const m = openBag({ items: carried.items, relic: carried.relic, hold: wrap.lbHold,
+      const m = openBag({ items: carried.items, relic: carried.relic, ground: groundWords(), hold: wrap.lbHold,
         onClose: () => { bag = null; line.setAttribute("aria-expanded", "false"); } });
       bag = m;
     };
@@ -1175,6 +1176,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (line.closest(".stone") && way) { // (too long for the bar: the short words, before any smaller ones)
       line.style.fontSize = "";
       if (line.scrollWidth > line.clientWidth + 1) wayEl.textContent = hunt ? t("Find it") : way.awake ? t("It's open") : `${way.got}/${way.need}`;
+      if (line.scrollWidth > line.clientWidth + 1) line.querySelector(".adv-fog").textContent = `${t(adv.label)} · ${adv.level}`;
     }
     if (line.closest(".stone")) shrinkLine(line, 8); // (the longest languages on the narrowest phones: whole, never cut at the frame)
     const rl = adv.relic ? relicById(adv.relic) : null;

@@ -1930,6 +1930,7 @@ export function habitat() {
       ctx.globalAlpha = 0; // (anything nightLights draws itself, the lighthouse's beam, stays unseen this time)
       try { nightLights(dark); } finally { lightHook.collect = null; ctx.globalAlpha = ga; }
     }
+    if (dark && rugOpen) for (const g of rug.things) lights.push([g.x, g.y - 8, 52, 0.55 * rugOpen * Math.min(1, dark * 2), rug.rect.y + rug.rect.h, [255, 232, 196]]); // (the rug is easy to see at night, the village round it dark)
     if (lv !== "off") {
       lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv, leafMode: snowing ? "none" : "strip" }); // (no leaves in winter to cast shadows)
     } else if (ilv !== "off") indoorLight(ctx, { place: inRoom() ? "room" : "hall", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv: ilv, champion: inHall() && championOn(),
@@ -1953,6 +1954,7 @@ export function habitat() {
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (inCave() && awakeOn()) awakenLight(ctx, now); // (the glyph awake: its ring's light, the cave brighter)
     if (lv !== "off") lightFinish(ctx, { hour, share: nightShare(hour), cam: cam(), now, calm: calm(), rain: rainy() || !!snowing, lv }); // (rays, glow, the lens, dust, fireflies)
+    if (dark && onRug.length) for (const it of onRug) it.draw(); // (its things once more over the night: as bright as by day)
     if (fogOn()) { const fp = fogPlace(view); const fs = fp ? fogHere(fp) : 0; if (fs > 0) fogScene(ctx, { img: yimg, place: fp, strength: fs, now }); } // (last: over the night and the lights)
     if (lanternNight()) { // (Lantern soup: the glow around it; no Muffle comes over by itself, the owner, 2026-11-29: "remove it")
       const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);

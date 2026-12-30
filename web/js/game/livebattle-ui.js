@@ -367,7 +367,7 @@ export function runLiveBattle(setup, vocab) {
   const stone = STONE ? stoneLook(el, { loadImage, calm: () => calm() }) : null; // (before anything is measured: the picture's place is its own)
   const says = STONE ? newSay(el, { free: () => saysRoom() }) : null; // (the notices: stonesay.js)
   if (stone) el.stLay = stone.again; // (papyruscard.js: laid out before a new card is measured)
-  if (says) { el.stSay = says.show; el.stTell = says.tell; } // (adventure-ui.js and battlecard.js say theirs there too)
+  if (says) el.stSay = says.show; // (adventure-ui.js and battlecard.js say theirs there too)
   if (STONE) { $(".lb-arena").append($(".lb-ground")); el.dataset.pause = HOLDS ? "yes" : "no"; } // (the ground's tablet lies on the picture)
   // (battle_same) a question's four answers stand where Adventure's card does, beside or under the picture, in its frame
   const DOCKED = SAME && !WALK;
@@ -2748,7 +2748,6 @@ export function runLiveBattle(setup, vocab) {
         line.append(what);
         box.append(line);
         const more = short !== full || STONE;
-        if (STONE) groundTablet(box, tr);
         box.classList.toggle("more", more);
         box.classList.remove("open");
         if (more) {
@@ -2758,8 +2757,9 @@ export function runLiveBattle(setup, vocab) {
           if (!STONE) box.append(tip);
           box.dataset.full = tip.textContent;
         }
-        box.setAttribute("role", more ? "button" : "status");
-        box.tabIndex = more ? 0 : -1;
+        if (STONE) groundTablet(box, tr);
+        box.setAttribute("role", more && !STONE ? "button" : "status");
+        box.tabIndex = more && !STONE ? 0 : -1; // (on the stone screen it is a picture: a tap there walks, as anywhere in the window; the owner, 2026-12-29)
       }
     }
     // (written only when it changes: set every frame, even to the same, it made the browser lay the page out anew
@@ -2781,10 +2781,17 @@ export function runLiveBattle(setup, vocab) {
 
   /** (battle_stone) The ground's tablet: only where the ground does something. Its name for two seconds, then its colour alone. */
   let groundTimer = 0;
+  const GROUNDS_KEY = "tamkeen-grounds-told", groundsTold = () => { try { return (localStorage.getItem(GROUNDS_KEY) || "").split(",").filter(Boolean); } catch { return []; } };
   const groundsSeen = new Set(); // (its name the first time only, and never beside another line)
   function groundTablet(box, tr) {
     clearTimeout(groundTimer);
     box.classList.toggle("none", !tr.text || tr.text === "No effect.");
+    const known = groundsTold(), quiet = !(v.adv ? v.adv.foes : [v.foe]).some((f) => f && !f.leave && !f.fainted && Math.hypot(f.x - v.me.x, f.y - v.me.y) < 180);
+    if (says && box.dataset.full && !box.classList.contains("none") && !known.includes(tr.id) && quiet && !says.up() && !el.dataset.slot && (el.dataset.stone || "fight") === "fight") { // (a kind of ground met for the first time ever: what it does, once; after that on the satchel's page)
+      try { localStorage.setItem(GROUNDS_KEY, [...known, tr.id].join()); } catch { /* said again another time */ }
+      groundsSeen.add(tr.id);
+      says.show(box.dataset.full, 5000);
+    }
     const first = !groundsSeen.has(tr.id) && !(says && says.up());
     groundsSeen.add(tr.id);
     box.classList.toggle("small", !first);
@@ -3028,13 +3035,13 @@ export function runLiveBattle(setup, vocab) {
   const fitted = new WeakMap(); let fonts = 0;
   const once = (s, fit) => { const as = () => `${s.textContent}|${s.clientWidth}|${s.clientHeight}|${fonts}`; if (fitted.get(s) === as()) return; fit(); fitted.set(s, as()); };
   const fitOne = (who) => { if (!who.isConnected || !who.clientWidth) return; once(who, () => fitName1(who)); };
-  const fitName1 = (who) => { who.style.fontSize = ""; for (const k of ["0.85em", "0.72em", ...(SAME ? ["0.6em"] : [])]) { if (who.scrollWidth <= who.clientWidth) break; who.style.fontSize = k; } };
+  const fitName1 = (who) => { who.style.fontSize = who.style.fontFamily = ""; for (const k of ["0.85em", "0.72em", ...(SAME ? ["0.6em"] : [])]) { if (who.scrollWidth <= who.clientWidth) return; who.style.fontSize = k; } if (STONE && who.scrollWidth > who.clientWidth) { who.style.fontFamily = "var(--ui-font)"; for (let px = parseFloat(getComputedStyle(who).fontSize); px > 7 && who.scrollWidth > who.clientWidth;) who.style.fontSize = `${px -= 0.5}px`; } };
   /** A move's name: a size or two smaller, and if it still doesn't fit, on two lines; never cut (the owner, 2026-12-12). */
   const fitMove = (s) => { if (s.isConnected && s.clientWidth) once(s, () => fitMoveName(s)); };
   const fitMoveName = (s) => {
     // (the text's own width, not scrollWidth: that rounds, and a name a pixel too wide was cut with … unnoticed)
     const fits = () => { const r = document.createRange(); r.selectNodeContents(s); return r.getBoundingClientRect().width <= s.getBoundingClientRect().width; };
-    s.style.fontSize = ""; s.classList.remove("wrap");
+    s.style.fontSize = s.style.hyphens = s.style.overflowWrap = ""; s.classList.remove("wrap");
     if (HAND) { // (one line down to 12 px, then two lines split at a space, then a narrower letter for one long word)
       s.classList.remove("slim");
       const whole = () => { const r = document.createRange(); r.selectNodeContents(s); const n = r.getClientRects(); return s.scrollWidth <= s.clientWidth && s.scrollHeight <= s.clientHeight + 1 && n.length > 0; };
@@ -3043,7 +3050,8 @@ export function runLiveBattle(setup, vocab) {
       if (whole()) return;
       if (marks) for (const k of ["11px", "10px", "9px"]) { s.style.fontSize = k; if (whole()) return; } // (card_marks: every name in the pixel letters, a long one smaller)
       s.classList.add("slim");
-      for (const k of ["12px", "11px", "10px"]) { s.style.fontSize = k; if (whole()) return; }
+      for (const k of ["12px", "11px", "10px", "9px"]) { s.style.fontSize = k; if (whole()) return; }
+      s.style.fontSize = "10px"; s.style.hyphens = "auto"; s.style.overflowWrap = "anywhere"; // (one word longer than the card, "Сфокусированный": on two lines)
       return;
     }
     for (const k of ["0.85em", "0.75em"]) { if (fits()) return; s.style.fontSize = k; }
@@ -3711,10 +3719,9 @@ export function runLiveBattle(setup, vocab) {
   // the ground line: a tap shows its whole text over the arena's foot for a few seconds (another tap hides it)
   {
     const gl = $(".lb-ground");
-    let shut = 0, toldAt = -1e9;
+    let shut = 0;
     const flip = () => {
       if (!gl.classList.contains("more")) return;
-      if (says) { if (performance.now() - toldAt > 5000 || !el.dataset.told) { says.tell(gl.dataset.full, 5000); toldAt = performance.now(); } return; } // (on the stone, not over the game)
       clearTimeout(shut);
       const open = gl.classList.toggle("open");
       if (open) shut = setTimeout(() => gl.classList.remove("open"), 5000);
@@ -4022,6 +4029,8 @@ export function runLiveBattle(setup, vocab) {
         p.textContent = brief;
         p.after(all);
       }
+      const ground = STONE && !ADV ? $(".lb-ground") : null; // (what the ground under the creature does: in the window it is a picture only; Adventure's satchel says it there)
+      if (ground && ground.dataset.full && !ground.classList.contains("none")) { const g = h(`<p class="muted confirm-text"></p>`); g.textContent = t("The ground here: {0}", ground.dataset.full); p.after(g); }
       if (brief && NET && NET.pauseMore) NET.pauseMore(m.body); // (prototype boss_hints: Hint, and how many of them)
       stoneBox(m.el);
       row.lastElementChild.focus();
@@ -4340,7 +4349,7 @@ export function runLiveBattle(setup, vocab) {
     paintHud();
     if (DRAG && !DRAG.on() && el.dataset.stone === "fight" && !b.quiz && v.time > 15) teachOnce(el);
     if (stone) stone.tick(now, v);
-    if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (w.style.fontSize !== "0.6em" && w.scrollWidth > w.clientWidth) { fitted.delete(w); fitOne(w); } } // (the pixel font can come in after the last measure: a name is never left cut with …)
+    if (SAME && now - namesAt > 500) { namesAt = now; for (const w of el.querySelectorAll(".lb-who")) if (!w.style.fontFamily && w.scrollWidth > w.clientWidth) { fitted.delete(w); fitOne(w); } } // (the pixel font can come in after the last measure: a name is never left cut with …)
     paintExtra();
     if (cards) cards.place();
   }
