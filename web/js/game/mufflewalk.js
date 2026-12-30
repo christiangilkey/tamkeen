@@ -17,7 +17,9 @@ export const GAIT = { on: 10, off: 4, turn: 6, hold: 0.35, foot: 5, run: 0.045, 
  * muffle/new/<id>.png, a strip like the old one, and muffle/new/<id>_walk.png, 40 x 40 frames in four rows: side (looking right),
  * towards you, away, each one whole step (left foot, right foot) as many pictures long as the file is wide; then the breath of one
  * who stands, 4 pictures. The others have two walking pictures in their strip (muffles.js POSE), shown with the standing one between. */
-export const WALKS = new Set(["lampkeeper", "villager1"]);
+// (The first two, lampkeeper and villager1, wait in game/muffles-new/, just as PixelLab drew them: their colours are off the
+// game's 68, so they don't ship. Put them back into web/game-art/muffle/new/, on the palette, and their ids in here.)
+export const WALKS = new Set([]);
 const isNew = (id, fresh) => !!fresh && WALKS.has(id);
 export const stripFile = (id, fresh = false) => `muffle/${isNew(id, fresh) ? "new/" : ""}${id}.png`;
 export const walkFile = (id, fresh = false) => (isNew(id, fresh) ? `muffle/new/${id}_walk.png` : null);
