@@ -327,6 +327,7 @@ Object.assign(PLACES, {
     enter: "follow", hail: 2.5,
     arena: { room: "witness_court", rows: 30, name: "The court behind the temple", still: { rig: "witness", pose: "statue", limb: null, still: [], stuck: null, heard: null, disc: true, now: 0 } },
     out: { look: "court_door", say: "It stands still again, and the court's old door is open. Go through.", button: "Go through the door", dark: "#2e222f", into: [0, -26] },
+    hall: { arena: { rows: 36, look: "court_hall" }, out: { exit: "court", stair: "It stands still again, and the court's old door is open. Go through.", climb: "Go through the door" } }, // (prototype testigo_hall: the same court, six rows more over it for the wall with the great door)
     road: { room: "canyon_road", rows: 24, from: "court_door", name: "The canyon road", hour: 15, say: "Fresh air. Two ways on.", sayOne: "Fresh air. The road goes on." },
   },
 });
@@ -669,13 +670,13 @@ export const ROOMS = {
   },
   /** El Testigo's court: paving as wide as the court before the temple, cut into the canyon's rock, bare but for its corners. In the
    * back wall the old door, shut till it is beaten (`gate`). */
-  witness_court(cols, rows) {
-    const p = paper(cols, rows, "dungeon_wall"), cx = Math.floor(cols / 2), cy = Math.floor(rows / 2) + 2, top = cy - 8, gate = [];
+  witness_court(cols, rows, rand, from) {
+    const up = from && from.hall ? 6 : 0, p = paper(cols, rows, "dungeon_wall"), cx = Math.floor(cols / 2), cy = Math.floor((rows - up) / 2) + 2 + up, top = cy - 8, gate = [];
     for (let y = top; y <= cy + 8; y++) for (let x = cx - 16; x <= cx + 15; x++) p.set(x, y, "court_flags");
     for (const [dx, dy] of [[-15, -7], [14, -7], [-15, 0], [14, 0], [-15, 7], [14, 7]]) p.put("carved_post", cx + dx, cy + dy, { solid: true });
     close(p, cx, cy + 4);
-    for (let y = top - 3; y < top; y++) for (let x = cx - 1; x <= cx + 1; x++) { p.set(x, y, "court_flags"); gate.push([x, y]); }
-    return { p, gate, door: null, courtDoor: { x: cx * T + 8, y: top * T }, land: px(cx + 4, cy + 4), boss: px(cx, cy), out: px(cx, top - 1), mid: px(cx, cy), half: { x: 16 * T, y: 8.5 * T } };
+    if (!up) for (let y = top - 3; y < top; y++) for (let x = cx - 1; x <= cx + 1; x++) { p.set(x, y, "court_flags"); gate.push([x, y]); }
+    return { p, gate, door: null, ...(up ? { hall: { x: cx * T, y: top * T } } : { courtDoor: { x: cx * T + 8, y: top * T } }), land: px(cx + 4, cy + 4), boss: px(cx, cy), out: px(cx, up ? top + 1 : top - 1), mid: px(cx, cy), half: { x: 16 * T, y: 8.5 * T } };
   },
   /** The lake under High pass: a shore of snow in a cave, the dark water along its back, four pillars of ice to stand behind. */
   ice_lake(cols, rows, rand) {

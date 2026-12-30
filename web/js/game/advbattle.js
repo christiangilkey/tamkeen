@@ -171,7 +171,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, secretButtons = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, lavaStairs = false, geodeHall = false, lampHall = false, tideWalk = false, lost = false, walkIn = false, wagon = false, fork = null, near = foesNew } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, lavaStairs = false, geodeHall = false, lampHall = false, testigoHall = false, tideWalk = false, lost = false, walkIn = false, wagon = false, fork = null, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -224,6 +224,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.isle = !!(isle && bossIdeas && places); // (prototype adv_leviathan_island: the Tide leviathan goes round a small island, advboss-isle.js)
   a.walkIn = !!walkIn; // (prototype walk_in_ways: an open way in has no button and no sign; one walks in)
   a.tideWalk = !!tideWalk; // (prototype tide_walk: the sea opens a real path to the Tide leviathan's island, bossplace-tide.js)
+  a.testigoHall = !!testigoHall; // (prototype testigo_hall)
   a.lampHall = !!lampHall; // (prototype lamp_hall)
   a.geodeHall = !!geodeHall; // (prototype geode_hall: his back wall is the way out)
   a.lavaStairs = !!lavaStairs; // (prototype lava_stairs: the same out of the Ifrit's crater, bossplace-exits.js)

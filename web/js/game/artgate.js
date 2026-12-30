@@ -127,6 +127,8 @@ wait({ "adventure/things": "crater_gap crater_foot crater_step_1 crater_step_2 c
 wait({ "adventure/things": "geode_wall_shut geode_wall_1 geode_wall_2 geode_wall_3 geode_wall_open geode_apron geode_join_left geode_join_right", "battle/surface": "geode_floor" }, ["geode_hall"]);
 /** The Marid's lamp from inside (PixelLab, 2026-12-30; Chris's pick A): the wall in five stages, the sky behind its mouth, the floor. */
 wait({ "adventure/things": "lamp_wall_shut lamp_wall_1 lamp_wall_2 lamp_wall_3 lamp_wall_open lamp_sky lamp_rib", "battle/surface": "lamp_plate" }, ["lamp_hall"]);
+/** El Testigo's court (PixelLab, 2026-12-31): the wall with the great door in five stages, its pillars, the ground before it, the floor. */
+wait({ "adventure/things": "court_wall_shut court_wall_1 court_wall_2 court_wall_3 court_wall_open court_pillar court_apron", "battle/surface": "court_calm" }, ["testigo_hall"]);
 /** The Lost Steps' portal (PixelLab, 2026-12-30). */
 wait({ "adventure/things": "portal_arch portal_mist portal_shut portal_steps portal_wall_left portal_wall_right" }, ["adv_boss_places"]);
 /** The small kiln's fire (PixelLab, 2026-12-30). */

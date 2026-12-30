@@ -48,6 +48,14 @@ EXITS.lamp = {
   look: { spray: ["#f9c22b", "#e6904e", "#cd683d"], drift: ["#fbff86", "#fbb954"], rises: false, beam: "255, 244, 210", warm: "251, 185, 84", blows: null, glow: [255, 225, 170], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.3, clean: true },
   sounds: { thud: "lava_thud", last: "lava_thud", roof: "lucky" },
 };
+/** El Testigo's court: two carved leaves of stone in the back wall, shut; they draw apart on the canyon behind. (Its size follows the
+ * gap, not the steps: the largest creature has to fit between the leaves.) */
+EXITS.court = {
+  on: "testigoHall", mark: "court_stairs", lays: "court_flags", shape: { wide: 4, half: 32, edges: [0, 12, 22, 30, 40], n: 4, door: 170, flank: 1, narrow: 49, across: 88, there: true },
+  art: { chunk: "crater_chunk_", hall: { w: 544, h: 240, at: [265, 215], stages: ["court_wall_shut", "court_wall_1", "court_wall_2", "court_wall_3", "court_wall_open"], joins: [{ name: "court_pillar", at: [120, 0] }, { name: "court_pillar", at: [376, 0] }], apron: { name: "court_apron", at: [161, 240] } } },
+  look: { spray: ["#fbb954", "#cd683d", "#9e4539"], drift: ["#fdcbb0", "#fbb954"], rises: false, beam: "253, 203, 176", warm: "251, 185, 84", blows: null, glow: [255, 215, 160], fills: ["#fdcbb0", "253, 203, 176", "251, 185, 84"], glint: false, bright: 0.25, clean: true },
+  sounds: { thud: "lava_thud", last: "lava_thud", roof: "break_stone" },
+};
 /** The way out of a boss's place (a row of bossplaces.js PLACES) that rises, or null: it has none, or its switch is off. */
 export const exitOn = (a, row) => { const e = row && row.out && EXITS[row.out.exit]; return e && a[e.on] ? e : null; };
 /** Every switch, for newArea. */
