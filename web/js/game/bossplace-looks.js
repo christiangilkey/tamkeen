@@ -392,7 +392,7 @@ export const OUTS = {
   /** The line goes on, and a cart waits on it. */
   cart_out(g, t, now, want, more) {
     const u = still() || !(more && more.adv) ? 1 : clamp((more.adv.time - t.at) / 1.6);
-    rideCart(g, R(t.x + 26 * (1 - u) ** 2), R(t.y) - 6, now, want, true); // (it rolls up to the platform and stops)
+    rideCart(g, R(t.x + 26 * (1 - u) ** 2), R(t.y) + 7, now, want, true); // (it rolls up to the platform and stops; its wheels on the near rail, so whoever gets in stands behind its side)
   },
   /** Over the hard lava, out of the crater: evening air, a last bit of steam. */
   cooled_way(g, t, now, want, more) {

@@ -631,7 +631,8 @@ export const ROOMS = {
     close(p, cx - 4, cy + 2);
     // the way out: the line runs on into a loading bay, boards beside it, and all that belongs to a cart about to leave
     for (let x = cx + 14; x <= cx + 25; x++) for (let y = cy + (x < cx + 17 ? 1 : -1); y <= cy + (x < cx + 17 ? 3 : 4); y++) if (p.at(x, y) === p.fill) dry.push([x, y, y === cy + 2 ? "rails" : y <= cy + 1 && x > cx + 18 ? "timber_floor" : "cave_floor"]);
-    const bay = paper(cols, rows, p.fill);
+    const bay = paper(cols, rows, p.fill); bay.shut = [];
+    for (let x = cx + 26; x < Math.min(cols - 1, cx + 36); x++) { dry.push([x, cy + 2, "rails"]); bay.shut.push([x, cy + 2]); } // (the line goes on into the rock: the cart's, nobody walks there)
     for (const [id, dx, dy] of [["hook_lantern", 20, -1], ["winch", 21, -1], ["crate", 24, -1], ["hook_lantern", 25, -1], ["ore_heap", 19, 4], ["barrel", 22, 4], ["ore_heap", 24, 4]]) bay.put(id, cx + dx, cy + dy, { solid: true, flip: dx > 22 });
     return { p, dry, bay, rubs, ringOf, land: px(cx - 4, cy + 2), boss: px(cx + 2, cy), out: px(cx + 23, cy + 2), mid: px(cx, cy), half: { x: rx * T, y: ry * T } };
   },
@@ -817,6 +818,7 @@ export function openGate(a) {
     const free = p.arena.bay.props.filter((q) => !near.some((o) => Math.abs(o.x - (q.x + q.w / 2) * T) < q.w * 8 + 20 && Math.abs(o.y - (q.y + p.ya) * T - 8) < 26));
     const { propTiles, props } = propsOf({ p: { ...p.arena.bay, props: free } }, cols, p.ya, a.ground);
     propTiles.forEach((id, i) => { if (id) a.map.propTiles[p.ya * cols + i] = id; });
+    for (const [x, y] of p.arena.bay.shut) a.map.propTiles[(y + p.ya) * cols + x] = "pillar"; // (nothing is drawn for it)
     stand(a.map, props);
   }
   return true;
