@@ -112,7 +112,7 @@ async function answer(rating, { practising = null, state = newState(7), seed = 5
   const watch = () => ({ stop() {}, ms: () => 4000 });
   const rand = rng(seed), now = new Date(2026, 11, 28, 12);
   const deps = {
-    check: { word: word("book") }, uidOf, GOOD, practising, here() {}, cardWatch: watch(), tableWatch: watch(), openFor: () => 4000, sideWatch: watch(), session: { xp: 0, streak: 7, answered: 3 },
+    check: { word: word("book") }, uidOf, GOOD, practising, here() {}, cardWatch: watch(), tableWatch: watch(), inGame: false, sideWatch: watch(), session: { xp: 0, streak: 7, answered: 3 },
     reading: { keep: (c, right) => did.kept.push([c.word.uid, right]) },
     reward: (e) => { did.reward = e; return earn(state, e, { rand, now }); },
     rollCard: (ctx) => { did.roll = ctx; return rollAnswer(state, { source: "cards", ...ctx }, rand, now); },

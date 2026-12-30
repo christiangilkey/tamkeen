@@ -44,8 +44,8 @@ import { cleanCrew } from "./advcrew.js";
 // ---------- real flashcards ----------
 /**
  * A seal of real cards (a Waystone's 5, a satchel's 1): it fills on answers, right or wrong (never only on
- * "Remembered": the cards are self-graded, and paying for "Remembered" would teach players to lie), and an answer
- * given under FAST_MS after the last one (or after the cards opened) doesn't count. A practice answer (nothing due:
+ * "Remembered": the cards are self-graded, and paying for "Remembered" would teach players to lie). Every
+ * answer counts, however quick (Chris, 2026-12-29). A practice answer (nothing due:
  * `again`) counts too: it is still study, and it never moves a schedule.
  */
 export function newSeal(need, now = Date.now()) {
@@ -55,10 +55,8 @@ export function newSeal(need, now = Date.now()) {
  * counted once, as the first time. */
 export function sealAnswer(seal, answer, now = Date.now()) {
   if (!seal || seal.got >= seal.need) return !!seal;
-  const quick = now - seal.last < FAST_MS;
   seal.last = now;
   if (answer && answer.redo) return seal.got >= seal.need;
-  if (quick) { seal.fast++; return false; }
   seal.got++;
   return seal.got >= seal.need;
 }
