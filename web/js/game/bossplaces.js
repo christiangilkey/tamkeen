@@ -772,7 +772,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   const deck = fill === "deep_water" ? "bridge" : fill === "black_water" ? "boardwalk" : null; // (over water the road is planks)
   const hx = x0 + (bank ? 6 : 2 + inland); // (`bank`: one comes out of a bank of earth, well on land, not at the strip's very end; `inland`: so many tiles from it)
   if (inland) ways[0][0] = hx + 1;
-  if (bank) { ways[0][0] = hx + 2; for (let y = my - 5; y <= my - 2; y++) for (let x = hx - 3; x <= hx + 3; x++) if (y > my - 5 || Math.abs(x - hx) < 3) p.set(x, y, WALL, under); for (let x = x0 - 1; x <= hx; x++) p.set(x, my - 1, bank.brook, under); }
+  if (bank) { ways[0][0] = hx + 2; [[-1, 2], [-3, 3], [-4, 4], [-4, 5], [-3, 5]].forEach(([l, r], k) => { for (let x = hx + l; x <= hx + r; x++) p.set(x, my - 6 + k, WALL, under); }); for (let x = x0 - 1; x <= hx; x++) p.set(x, my - 1, bank.brook, under); }
   const fire = bank ? [cx - 7, my - 4] : [cx - 9, my - 4], shop = [cx - 1, my - 4], chests = [[cx - 14, my + 4], [cx - 11, my + 5], [cx - 8, my + 4], [cx - 5, my + 5], bank || inland ? [cx - 2, my + 4] : [cx - 14, my - 4]];
   p.ways = ways;
   p.road = (forks) => { // (laid once it is known how many roads there are)
@@ -786,7 +786,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   const clear = (x, y, w) => { for (let k = -1; k <= w; k++) { if (near(x + k, y, ways) < 3.2 || p.at(x + k, y) !== ground || p.at(x + k, y + 1) !== ground) return false; if (keep.some(([kx, ky]) => Math.abs(kx - x - k) < 4 && Math.abs(ky - y) < 3) || signs.some(([kx, ky]) => Math.abs(kx - x - k) < 5 && y > ky - 8 && y < ky + 3)) return false; } return true; };
   const stood = inland ? [[hx, my - 1], [hx, my - 4]] : [];
   if (inland) for (const [id, x, y] of [["blue_caps", hx - 3, my + 1], ["crag", hx - 3, my - 2], ["cairn", hx + 3, my - 3]]) if (p.at(x, y) === ground && p.put(id, x, y, { solid: true })) stood.push([x, y]); // (it lies among things)
-  if (bank) for (const [id, x, y, flip] of [["bush", hx - 2, my - 6], ["bush", hx + 2, my - 6, true], ["boulder_mossy", hx + 3, my - 2], ["boulder", hx + 4, my - 2], ["boulder_mossy", hx - 3, my - 2, true], ["reeds", x0, my + 1], ["reeds", x0 + 1, my - 3, true], ["reeds", x0 + 2, my + 3]]) if (p.at(x, y) !== fill && p.put(id, x, y, { solid: true, flip: !!flip })) stood.push([x, y]); // (what grows and lies about it hides where it begins)
+  if (bank) for (const [id, x, y, flip] of [["bush", hx - 3, my - 6], ["bush", hx + 4, my - 6, true], ["boulder_mossy", hx + 6, my - 2], ["boulder_mossy", hx - 4, my - 2, true], ["reeds", x0, my + 1], ["reeds", x0 + 1, my - 3, true], ["reeds", x0 + 2, my + 3]]) if (p.at(x, y) !== fill && p.put(id, x, y, { solid: true, flip: !!flip })) stood.push([x, y]); // (what grows and lies about it hides where it begins)
   for (let k = 0, tries = 0; k < most && tries < 260; tries++) {
     const id = stands[k % stands.length], x = x0 + 1 + Math.floor(rand() * (x1 - x0 - 2)), y = 3 + Math.floor(rand() * (rows - 6)), w = footOf(id);
     if (!clear(x, y, w) || stood.some(([sx, sy]) => Math.abs(sx - x) < 3 && Math.abs(sy - y) < 3)) continue; // (never two so close that a pocket forms between them)
