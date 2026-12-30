@@ -9,7 +9,7 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
-// (1.0.0 is a stand-in until the owner names the version of the New Year update; its lines are in the owner's words)
+// (1.0.0: the New Year update, the owner's number and the owner's words, 2026-12-29)
 notes("1.0.0",
   "Updated creature designs based on the folklore they come from (info on each one inside of a creature's card).",
   "Much more aesthetically pleasing Content tab.",
