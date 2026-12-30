@@ -1,6 +1,6 @@
 // Every hidden part of Adventure switched on together (the join of 2026-12-28): each boss with a place of his own is
-// reached by his way in, beaten the way the app asks for with the finishing moves on (worn down four times, four real
-// cards each), and left by his road into the next area.
+// reached by his way in, beaten the way the app asks for with the finishing moves on (worn down four times, seven real
+// cards in all), and left by his road into the next area.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,7 +8,7 @@ import * as AB from "../../web/js/game/advbattle.js";
 import * as A from "../../web/js/game/adventure.js";
 import { walkIn } from "./helpers-places.mjs";
 import * as PL from "../../web/js/game/bossplaces.js";
-import { FIN } from "../../web/js/game/advcombat.js";
+import { bossBlows } from "../../web/js/game/advcombat.js";
 import { moveById } from "../../web/js/game/data.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
@@ -24,7 +24,7 @@ const thing = (a, kind) => a.things.find((t) => t.kind === kind), me = (a) => a.
 
 test("the switches are all there", () => { for (const k of ["places", "finish", "bossIdeas", "floors", "jump", "minibosses", "big", "looks"]) assert.equal(ALL[k], true, k); assert.ok(Object.keys(ALL).length >= 25); });
 for (const [id, area] of Object.entries(HOME)) for (const seed of [5, 6]) {
-  test(`${id}, everything on (map ${seed}): his way in, sixteen cards, his road, the next area`, () => {
+  test(`${id}, everything on (map ${seed}): his way in, seven cards, his road, the next area`, () => {
     const rand = rng(seed), a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask: null, rand, seed, v2: true, ...ALL, roads: () => ROADS.map((d) => ({ ...d })) });
     assert.equal(a.place && a.place.boss, id); a.place.art = true; a.points = -1e9; a.foes.length = 0;
     const w = thing(a, "waystone"); Object.assign(me(a), { x: w.x, y: w.y + 18 }); assert.ok(AB.openSeal(a, w.id).ok);
@@ -41,7 +41,7 @@ for (const [id, area] of Object.entries(HOME)) for (const seed of [5, 6]) {
       }
       run(a, 1);
     }
-    assert.equal(a.place.state, "won", `${cards} cards`); assert.equal(cards, FIN.breaks.length * FIN.breakCards);
+    assert.equal(a.place.state, "won", `${cards} cards`); assert.equal(cards, bossBlows());
     run(a, 1); if (a.place.stair) { run(a, 6); const s = a.place.stair; assert.equal(s.st, "up"); Object.assign(me(a), { x: s.x, y: s.y + 12 }); AB.input(a, { goTo: { x: s.x, y: s.top } }); for (let k = 0; k < 400 && a.place.state !== "road"; k++) AB.step(a, DT); run(a, 0.5); } // (prototype ice_stairs: walked up)
     else { const out = thing(a, "way_out"); Object.assign(me(a), { x: out.x, y: out.y + 8 }); AB.usePlaceThing(a, out.id); run(a, PL.CLIMB.end + 0.2); }
     assert.equal(a.place.state, "road");

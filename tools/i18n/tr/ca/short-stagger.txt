@@ -1,0 +1,2 @@
+8f147190 Atordit! 1 cop final: 1 targeta d'estudi.
+d41ef445 Un enemic esgotat fins a la marca de la barra de vida necessita un cop final: 1 targeta d'estudi. Un cap en necessita un a cada marca i {0} a l'última, 1 targeta cadascun.

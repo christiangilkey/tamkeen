@@ -52,7 +52,7 @@ test("the leviathan is washed up at its island's edge, never on you; it heaves i
     if (!wasDry) { assert.ok(!wetAt(a, s, f.x + f.face * 34, f.y), `${seed}: its head on the sand`); assert.ok(wetAt(a, s, f.x - f.face * 24, f.y), `${seed}: its tail in the water`); }
     assert.ok(Math.abs(me(a).x - f.x) > 20 || Math.abs(me(a).y - f.y) > 12);
     const v = AB.view(a).adv.foes.find((q) => q.id === f.id); assert.ok(v.fin.worn > 0.8 && v.fin.down > 0.5 && !v.moving);
-    const at = [f.x, f.y], ev = run(a, 9); assert.ok(!ev.some((e) => e.kind === "foe-move")); assert.deepEqual([f.x, f.y], at, "it stays there");
+    const at = [f.x, f.y], ev = run(a, 4); assert.ok(!ev.some((e) => e.kind === "foe-move")); assert.deepEqual([f.x, f.y], at, "it stays there");
     f.worn.until = a.inst.time; const up = run(a, STUN.up); assert.ok(up.some((e) => e.kind === "foe-up") && !up.some((e) => e.kind === "foe-move"), "nobody is hit as it gets up");
     run(a, 3); assert.ok(!f.worn && s.mode !== "fell" && s.mode !== "back", `${seed}: ${s.mode}`);
   }

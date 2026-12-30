@@ -79,7 +79,7 @@ import { newMorph } from "./cardmorph-ui.js";
 import { newSay } from "./stonesay.js";
 import { cardMarks, sayOnce } from "./cardmarks.js";
 import { WAYSTONE_CARDS } from "./adventure.js";
-import { FIN } from "./advcombat.js";
+import { FIN, breakBlows } from "./advcombat.js";
 import { STUN } from "./advstun.js";
 import { borderOf, headOf, helpLines, newLines } from "./cardwords.js";
 import { cardsFor } from "./cardrules.js";
@@ -4051,7 +4051,7 @@ export function runLiveBattle(setup, vocab) {
       : AIMING
       ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
-    const says = WORDS && MAGIC && (CARDS || (ADV && feature("adv_cards"))) ? [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena."), ...helpLines(!!v.adv && "finish" in v.adv, { wake: WAYSTONE_CARDS, blows: FIN.breakCards }), t("The ground matters: look under your creature to see what it does.")].join(" ") : text;
+    const says = WORDS && MAGIC && (CARDS || (ADV && feature("adv_cards"))) ? [t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena."), ...helpLines(!!v.adv && "finish" in v.adv, { wake: WAYSTONE_CARDS, blows: breakBlows(FIN.breaks.length - 1) }), t("The ground matters: look under your creature to see what it does.")].join(" ") : text;
     const KEPT = ADV && NET.leaving; // (prototype adv_resume: an Adventure run is saved as it is left)
     const go = await pauseBox(help ? t("How to play") : t("Paused"), says, KEPT ? { leave: t("Leave and save"), stay: t("Keep playing") } : undefined, STONE && !help ? t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.") : ""); // (not named leave: that is the X's function, called above)
     pausedBy--;

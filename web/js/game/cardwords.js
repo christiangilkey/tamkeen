@@ -52,8 +52,8 @@ export const KEY = "tamkeenCardWords";
 /** How often each is said: the free attacks at the first foes, worn down, and each coat. */
 export const TIMES = { free: 5, each: 3, coat: 2 };
 const LONG = 5500, STAYS = 600000; // (ms; the second: till it is taken away)
-/** What a stunned foe still needs: `n` blows of `need`. */
-export const stunLine = (n, need = n) => (n > 1 ? t("Stunned! {0} finishing blows left, 1 flashcard each.", n) : need > 1 ? t("Stunned! 1 finishing blow left, 1 flashcard.") : t("Stunned! 1 flashcard finishes it."));
+/** What a stunned foe still needs: `n` blows of `need`; `more`: a boss that fights on after this one. */
+export const stunLine = (n, need = n, more = false) => (more && need < 2 ? t("Stunned! 1 finishing blow, 1 flashcard.") : n > 1 ? t("Stunned! {0} finishing blows left, 1 flashcard each.", n) : need > 1 ? t("Stunned! 1 finishing blow left, 1 flashcard.") : t("Stunned! 1 flashcard finishes it."));
 
 /**
  * The calm line. tick(v, facts) as often as the hand is painted.
@@ -76,7 +76,7 @@ export function newLines({ say, hush = () => {}, holds = () => true, store = nul
       if (fin) { // as long as it is stunned (Chris, 2026-12-29: "not really clear that the boss is stunned and not glitched")
         const key = `${foe.id}/${fin.got}`; // (and anew after each blow)
         if (key === wornAt && (holds(down) || !v.adv.finish)) return;
-        const text = stunLine(fin.need - fin.got, fin.need); if (down && down !== text) hush(down);
+        const text = stunLine(fin.need - fin.got, fin.need, !!fin.more); if (down && down !== text) hush(down);
         wornAt = key; down = text; until = 0; say(text, STAYS);
         return;
       }
@@ -111,5 +111,5 @@ export function findHead(kind, who = "") {
 
 /** The sentences on the help page, their numbers from the rules. `free` as above; `wake` what opens a boss fight asks, `blows` a boss worn down needs. */
 export const helpLines = (free, { wake = 0, blows = 0 } = {}) => (free
-  ? [t("Tapping an attack is free. Holding it asks 1 flashcard and hits twice as hard."), t("Guard, healing, power-ups, chests and finds ask 1 flashcard each. Waking the boss asks {0}.", wake), t("A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs {0} of them each time, 1 flashcard each.", blows)]
+  ? [t("Tapping an attack is free. Holding it asks 1 flashcard and hits twice as hard."), t("Guard, healing, power-ups, chests and finds ask 1 flashcard each. Waking the boss asks {0}.", wake), t("A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs one at each mark, and {0} at the last, 1 flashcard each.", blows)]
   : [t("Each move asks 1 flashcard."), t("Remembered or not, the move goes off just the same.")]);

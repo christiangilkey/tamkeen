@@ -32340,6 +32340,11 @@
   "f": "web/js/game/cardwords.js"
  },
  {
+  "id": "8f147190",
+  "k": "Stunned! 1 finishing blow, 1 flashcard.",
+  "f": "web/js/game/cardwords.js"
+ },
+ {
   "id": "8bb862b8",
   "k": "Stunned! {0} finishing blows left, 1 flashcard each.",
   "f": "web/js/game/cardwords.js"
@@ -32415,8 +32420,8 @@
   "f": "web/js/game/cardwords.js"
  },
  {
-  "id": "0d10e908",
-  "k": "A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs {0} of them each time, 1 flashcard each.",
+  "id": "d41ef445",
+  "k": "A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs one at each mark, and {0} at the last, 1 flashcard each.",
   "f": "web/js/game/cardwords.js"
  },
  {

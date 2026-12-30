@@ -58,6 +58,7 @@ test("the stunned line stays till the foe is up again, and comes back when somet
   tick(null, { got: 0, need: 2 }); assert.equal(slot, line, "also while the blow is on its way");
   tick({ got: 1, need: 2 }); assert.equal(slot, "Stunned! 1 finishing blow left, 1 flashcard.");
   tick(null); assert.equal(slot.startsWith("Stunned"), false);
+  tick({ got: 0, need: 1, more: true }); assert.equal(slot, "Stunned! 1 finishing blow, 1 flashcard.", "a boss that fights on");
 });
 
 test("where every move asks one, that is said, and between people nothing is", () => {
@@ -93,7 +94,7 @@ test("finds of one flashcard say so, the others keep their own words and their c
 test("the help page has its numbers from the rules", () => {
   const all = helpLines(true, { wake: 5, blows: 4 }).join(" ");
   assert.match(all, /Waking the boss asks 5\./);
-  assert.match(all, /A boss needs 4 of them/);
+  assert.match(all, /A boss needs one at each mark, and 4 at the last/);
   assert.equal(helpLines(false).length, 2);
 });
 
