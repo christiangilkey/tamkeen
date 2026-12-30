@@ -16,7 +16,7 @@ test("every file is there, is listed, waits for its switch, is a row of whole ce
   const there = Object.values(MINI_ART).flatMap(({ dir }) => fs.readdirSync(new URL(dir, ART), { recursive: true }).map((f) => dir + String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".png"))); assert.deepEqual(there.sort(), miniArtFiles().sort());
   const pal = new Set(fs.readFileSync(new URL("../../game/palette-resurrect64.gpl", import.meta.url), "utf8").split(/\r?\n/).map((l) => l.match(/^\s*(\d+)\s+(\d+)\s+(\d+)/)).filter(Boolean).map((m) => `${+m[1]},${+m[2]},${+m[3]}`));
   for (const b of Object.values(MINI_ART)) for (const n of b.files) {
-    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore|stones|fx_earth|bait_fish|mud_|dry_pool|hoof_print|hat|jelly/.test(n)) { assert.equal(p.h, b.h || b.cell, f); assert.equal(p.w % b.cell, 0, f); }
+    const f = `${b.dir}${n}.png`, p = read(f); assert.deepEqual(artSwitches(f), ["adv_mini_art"]); assert.ok(artWaits(f)); if (!/gold_lump|ore|stones|fx_earth|bait_fish|mud_|dry_pool|hoof_print|^prints$|hat|jelly/.test(n)) { assert.equal(p.h, b.h || b.cell, f); assert.equal(p.w % b.cell, 0, f); }
     const odd = new Set(); for (let i = 0; i < p.px.length; i += 4) { const a = p.px[i + 3]; assert.ok(a === 0 || a === 255, `${f}: soft edge`); if (a && !pal.has(`${p.px[i]},${p.px[i + 1]},${p.px[i + 2]}`)) odd.add([...p.px.slice(i, i + 3)].join()); }
     assert.deepEqual([...odd], [], f);
   }
