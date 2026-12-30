@@ -31,7 +31,7 @@ const me = (a) => a.inst.mine[a.inst.me];
 function finish(a, f) {
   for (let i = 0; i < 600 && !f.leave; i++) {
     for (const c of a.inst.mine) c.hp = c.max;
-    if (!f.worn) AB.hurtFoe(a, f, 99999, []);
+    if (!f.worn) { a.paid = { foe: f.id, till: 1e9 }; AB.hurtFoe(a, f, 99999, []); } // (a paid blow: advtrick.js)
     else { Object.assign(me(a), { x: f.x + 26, y: f.y }); const id = me(a).moves.find((m) => moveById(m).kind === "attack" && !LB.whyNot(a.inst, "me", m)); if (id && !a.inst.quiz && !a.inst.aiming) AB.input(a, { attack: id }); }
     answerCard(AB, a, { rand: () => 0.5 }); if (a.inst.aiming) AB.fire(a); AB.step(a, DT);
   }
@@ -228,6 +228,6 @@ test("the Amphisbaena: slower to turn than you are to run round it; when it has 
   assert.ok((57 / 72) > AMPHISBAENA_TUNE.quick, "the slowest creature on snow still gets round it");
   const { a, f } = meet(AMPHISBAENA); wake(a, f); f.hp = f.keepAt = Math.round(f.max * 0.4); f.adv.rollAt = 0; let spot = null;
   assert.ok(until(a, f, () => f.adv.mode === "roll", 20, () => { if (f.adv.c && !a.zones.length) Object.assign(me(a), { x: f.adv.c.x + 80, y: f.adv.c.y }); spot = { x: me(a).x, y: me(a).y }; }), "it rolled");
-  assert.ok(until(a, f, () => f.adv.mode === "up", 4, () => Object.assign(me(a), spot))); const s = f.adv; assert.equal(s.on, -1);
+  assert.ok(until(a, f, () => f.adv.mode === "up" && f.show.sleeper, 4, () => Object.assign(me(a), spot))); const s = f.adv; assert.equal(s.on, -1);
   assert.ok(Math.hypot(f.show.sleeper ? f.show.sleeper.x - me(a).x : f.x - me(a).x, (f.show.sleeper || f).y - me(a).y) < Math.hypot(2 * s.c.x - f.x - me(a).x, 2 * s.c.y - f.y - me(a).y), `the sleeper is nearer you ${JSON.stringify([s.c, s.ang, f.x, f.y, me(a).x, me(a).y, spot])}`);
 });

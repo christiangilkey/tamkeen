@@ -316,7 +316,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (home) { a.jumpOn = false; HM.beginHome(a, home); return a; } // (prototype last_ending: the way home, nothing on it to fight)
   if (a.place && !fork) { // (nobody starts beside the way in: bossplace-far.js)
     const stays = (f) => !nearApi(a).may(f) || !!f.guardian, w = a.things.find((t) => t.kind === "waystone"), old = a.inst.starts.me;
-    const to = w && startFor(a, w, Math.floor(a.place.h0 / battlemap.TILE), walker("grove"), (x, y) => !!flightsOf(a) && SW.inKeep(a.floors.flights, x, y), stays);
+    const to = w && startFor(a, w, Math.floor(a.place.h0 / battlemap.TILE), walker("grove"), (x, y) => !!flightsOf(a) && SW.inKeep(a.floors.flights, x, y), stays, (f) => !!(statsOf(f) || {}).mini);
     if (to) {
       a.inst.starts = { ...a.inst.starts, me: { x: to.x, y: to.y } }; placeApi(a).moveMe(to);
       startOver(a, to, w, { stays, spot: (k) => (a.near ? NR.startSpot(a, k, to, nearApi(a)) : null), back: (k) => a.ground.safeSpotNear(a.map, old.x + 26 * (k % 3) - 26, old.y, walker("grove"), { from: old }) });

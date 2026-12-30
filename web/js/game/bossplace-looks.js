@@ -196,7 +196,7 @@ function opening(g, x, y) {
 function lastSteps(g, x, y, now, want, shut = 0, glow = 0) {
   pic(g, "portalwall", x, y, now, want); pic(g, "portalwall2", x, y, now, want);
   const a0 = g.globalAlpha;
-  if (shut < 1) { const q = still() ? 0 : now / ARCH.breath, i = Math.floor(q) % 4, u = q % 1; pic(g, "portalmist", x, y, now, want, i); if (u > 0) { g.globalAlpha = a0 * u; pic(g, "portalmist", x, y, now, want, (i + 1) % 4); } }
+  if (shut < 1) { const q = still() ? 0 : now / ARCH.breath, i = Math.floor(q) % 4, u = q % 1; pic(g, "portalmist", x, y, now, want, i); if (u > 0) { g.globalAlpha = a0 * u; pic(g, "portalmist", x, y, now, want, (i + 1) % 4); } g.globalAlpha = a0; g.save(); opening(g, x, y); g.fillStyle = "rgba(168, 132, 243, 0.24)"; g.fill(); g.restore(); } // (a soft violet over it: by its own few colours alone it looks a little pale green)
   if (shut > 0) { g.globalAlpha = a0 * shut; pic(g, "portalshut", x, y, now, want); }
   g.globalAlpha = a0;
   if (glow > 0) { g.save(); opening(g, x, y); g.fillStyle = `rgba(255, 255, 255, ${Math.min(1, glow)})`; g.fill(); g.restore(); }
