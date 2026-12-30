@@ -1,0 +1,5 @@
+12e1dcaf	Besiege zuerst die Wachen
+01ccd648	Deine Gegenstände
+65080933	Finde ihn
+5ef10c6b	Offen
+4ba646a9	Noch {0} Buchstaben nötig: Besiege Gegner, um mehr zu finden

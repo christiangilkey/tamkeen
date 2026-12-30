@@ -983,7 +983,7 @@ export function habitat() {
     const home = homePic(), old = (l) => !home || l[0] > (COTTAGE.x0 + COTTAGE.w) * TILE; // (the new cottage's windows and door lantern shine every night)
     if (home) { for (const [x, y] of HOME.panes) glow(x, y, 15, 0.5); lights.push([...HOME.lantern, 18, 0.55, HOME.foot + 3]); }
     if (inYard() && snowy()) lights.push(...paneLights().filter(old)); // (winter: the cottage's and the tavern's windows)
-    if (inYard() && treeUp(themeNow())) lights.push(...treeLights()); // (the Christmas tree's bulbs and star)
+    if (inYard() && treeUp(themeNow())) lights.push(...treeLights(performance.now(), calm())); // (the Christmas tree's bulbs and star)
     if (inYard() && storiesOn() && evening(hourOf())) glow(...fireLight()); // (the Story Circle's fire)
     if (inCove() && gateOn()) glow(GATE.post.x, GATE.post.foot - 24, 24, 0.55, GATE.post.foot - 1); // (the village gate's lantern post, and its pool of light)
     glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)

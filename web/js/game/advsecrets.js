@@ -40,7 +40,7 @@ export const SECRET_KINDS = {
       ctx.api.guards(t, ctx.s.guard, ctx.s.guards);
       return t;
     },
-    near: () => true,
+    guarded: true, near: () => true,
   },
   /** A moss ring kept by a Puffcap: once it is beaten the ring heals the player's creature standing in it. */
   fairy: {
@@ -51,7 +51,7 @@ export const SECRET_KINDS = {
       ctx.api.guards(t, ctx.s.guard, ctx.s.guards);
       return t;
     },
-    near: () => true,
+    guarded: true, near: () => true,
     tick(ctx, h) {
       const m = ctx.api.me;
       if (ctx.t.open && m && Math.hypot(m.x - ctx.t.x, m.y - ctx.api.hitUp - ctx.t.y) < ctx.t.r) ctx.api.heal(ctx.t.heal * h);
@@ -280,7 +280,7 @@ function guarded(kind, { n = 2, mark = "cave" } = {}) {
       t.guards = t.left = got.length;
       return t;
     },
-    near: () => true,
+    guarded: true, near: () => true,
     tick(ctx) { // (how many guards still stand: the lava tube cools as they fall, advsecrets-draw.js)
       const t = ctx.t;
       if (t && !t.open && t.guards && ctx.a) t.left = ctx.a.foes.filter((f) => f.guard === t.id && !f.leave && f.hp > 0).length;

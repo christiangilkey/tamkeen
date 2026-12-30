@@ -364,7 +364,7 @@ export function runLiveBattle(setup, vocab) {
   const stone = STONE ? stoneLook(el, { loadImage, calm: () => calm() }) : null; // (before anything is measured: the picture's place is its own)
   const says = STONE ? newSay(el, { free: () => saysRoom() }) : null; // (the notices: stonesay.js)
   if (stone) el.stLay = stone.again; // (papyruscard.js: laid out before a new card is measured)
-  if (says) el.stSay = says.show; // (adventure-ui.js and battlecard.js say theirs there too)
+  if (says) { el.stSay = says.show; el.stTell = says.tell; } // (adventure-ui.js and battlecard.js say theirs there too)
   if (STONE) { $(".lb-arena").append($(".lb-ground")); el.dataset.pause = HOLDS ? "yes" : "no"; } // (the ground's tablet lies on the picture)
   // (battle_same) a question's four answers stand where Adventure's card does, beside or under the picture, in its frame
   const DOCKED = SAME && !WALK;
@@ -1468,7 +1468,7 @@ export function runLiveBattle(setup, vocab) {
 
   /** The rival out of the window: an arrow at the window's edge pointing to it, with its element. */
   function drawRivalPointer(now) {
-    const f = v.foe;
+    const f = (v.adv && v.adv.guarded && v.adv.guarded.foe) || v.foe; // (beside a watched cage: its nearest guard)
     if (!f || (f.fainted && !f.act) || f.waiting || onIsle()) return; // (on the leviathan's island isleMark says where it is)
     const px = f.x - drawn.x, py = f.y - 20 - drawn.y;
     if (px > -6 && px < viewport.w + 6 && py > -30 && py < viewport.h + 20) return; // it can be seen
@@ -2750,7 +2750,8 @@ export function runLiveBattle(setup, vocab) {
           line.append(h(`<span class="lb-more">${lineIcon("more", 16)}</span>`));
           const tip = h(`<span class="lb-ground-full" role="status"></span>`);
           tip.textContent = `${trName}: ${full}`;
-          box.append(tip);
+          if (!STONE) box.append(tip);
+          box.dataset.full = tip.textContent;
         }
         box.setAttribute("role", more ? "button" : "status");
         box.tabIndex = more ? 0 : -1;
@@ -2775,11 +2776,14 @@ export function runLiveBattle(setup, vocab) {
 
   /** (battle_stone) The ground's tablet: only where the ground does something. Its name for two seconds, then its colour alone. */
   let groundTimer = 0;
+  const groundsSeen = new Set(); // (its name the first time only, and never beside another line)
   function groundTablet(box, tr) {
     clearTimeout(groundTimer);
     box.classList.toggle("none", !tr.text || tr.text === "No effect.");
-    box.classList.remove("small");
-    groundTimer = setTimeout(() => box.classList.add("small"), 2000);
+    const first = !groundsSeen.has(tr.id) && !(says && says.up());
+    groundsSeen.add(tr.id);
+    box.classList.toggle("small", !first);
+    if (first) groundTimer = setTimeout(() => box.classList.add("small"), 2000);
   }
 
   // The four moves, in their places. Built once a creature steps in; their wait and reach are kept up to date.
@@ -3699,9 +3703,10 @@ export function runLiveBattle(setup, vocab) {
   // the ground line: a tap shows its whole text over the arena's foot for a few seconds (another tap hides it)
   {
     const gl = $(".lb-ground");
-    let shut = 0;
+    let shut = 0, toldAt = -1e9;
     const flip = () => {
       if (!gl.classList.contains("more")) return;
+      if (says) { if (performance.now() - toldAt > 5000 || !el.dataset.told) { says.tell(gl.dataset.full, 5000); toldAt = performance.now(); } return; } // (on the stone, not over the game)
       clearTimeout(shut);
       const open = gl.classList.toggle("open");
       if (open) shut = setTimeout(() => gl.classList.remove("open"), 5000);

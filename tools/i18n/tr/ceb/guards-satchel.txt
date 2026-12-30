@@ -1,0 +1,5 @@
+12e1dcaf	Pildiha una ang mga guwardiya
+01ccd648	Ang imong mga butang
+65080933	Pangitaa
+5ef10c6b	Bukas na
+4ba646a9	Kinahanglan pa og {0} ka letra: pildiha ang mga kaaway aron makakita og dugang

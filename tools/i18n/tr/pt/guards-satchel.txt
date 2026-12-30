@@ -1,0 +1,5 @@
+12e1dcaf	Vença os guardas primeiro
+01ccd648	Seus itens
+65080933	Ache-a
+5ef10c6b	Está aberto
+4ba646a9	Faltam {0} letras: vença inimigos para achar mais

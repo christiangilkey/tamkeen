@@ -1040,6 +1040,7 @@ function secretsTick(a, h, events) {
     if (m && !m.fainted && !t.open) {
       if (!t.told && dist(t, m) < SECRET_NEAR && (!K.near || K.near(ctx))) { t.told = true; events.push({ kind: "secret-near", what: t.kind, thing: t.id }); }
       if (K.touch && K.touch(ctx)) openSecret(a, t, events);
+      if (K.guarded && (K.guarded === true || K.guarded(ctx)) && !t.walk && !t.open && dist(t, m) < SECRET_NEAR && !a.foes.some((o) => o.guard === t.id && !o.leave)) openSecret(a, t, events); // (its guards gone some other way: sent off as the area's boss fell, or missing from a saved run)
     }
     if (K.tick) K.tick(ctx, h);
   }
@@ -2911,6 +2912,7 @@ export function view(a) {
       tiles: a.map.advTiles, drawn: (g) => !!(a.ground.TERRAIN && a.ground.TERRAIN[g]) }; // (its own grounds, and which of them have their picture: the stand-ins get a wash of colour)
   }
   if (a.redGround && v.adv) v.adv.redGround = { rims: a.map.light !== "night" }; // (`rims`: by day and at dusk; at night each has its own small light)
+  if (a.crewOn) v.adv.guarded = near || a.seal || a.over || PL.holding(a) ? null : CW.watched(a, me(a), TOUCH_R * KEEP_REACH);
   if (a.crewOn) v.adv.crew = CW.view(a); // (prototype adv_crew)
   v.over = a.over;
   v.won = a.won;

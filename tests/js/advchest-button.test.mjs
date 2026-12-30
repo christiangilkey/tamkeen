@@ -25,12 +25,15 @@ test("the grey chest button names how many more letters are needed, for every le
 });
 
 test("tapping a chest you can't afford yet: the line by the button says how many more, and the button shakes", () => {
-  const use = UI.slice(UI.indexOf("async function use("), UI.indexOf("async function use(") + 1400);
+  const use = UI.slice(UI.indexOf("async function use("), UI.indexOf("async function use(") + 2400);
   const short = use.slice(use.indexOf("if (!near.can)"), use.indexOf("return;", use.indexOf("if (!near.can)")));
   assert.ok(short, "use() handles a chest that can't be opened yet");
   assert.match(short, /t\("\{0\} more loose letters needed: beat foes to find more\.", Math\.max\(1, near\.letters - a\.run\.letters\)\), 3000, lettersIcon\(\)\)/);
   assert.match(short, /say\.classList\.add\("near"\); place\(\);/);
-  assert.match(short, /btn\.classList\.remove\("short"\); void btn\.offsetWidth; btn\.classList\.add\("short"\);/);
+  assert.match(use, /const shake = \(\) => \{ btn\.classList\.remove\("short"\); void btn\.offsetWidth; btn\.classList\.add\("short"\); sfx\("surprise"\); \};/);
+  assert.match(short, /shake\(\);/);
+  // (on the stone the button says it itself, and there is no second box: the owner, 2026-12-29)
+  assert.match(use, /if \(near\.kind === "guarded" \|\| \(SLOT && !near\.can\)\) \{ shake\(\); return; \}/);
   // place() puts a "near" line just above the button (it follows the button when the strip wraps or the relic shows)
   assert.match(UI, /say\.style\.top = say\.classList\.contains\("near"\) && !say\.hidden && !btn\.hidden \? `\$\{Math\.max\(0, btn\.offsetTop - say\.offsetHeight - 8\)\}px` : "";/);
   // any other line or item card goes back to its usual place

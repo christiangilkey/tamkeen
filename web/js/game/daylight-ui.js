@@ -115,8 +115,9 @@ export function glows(ctx, lights, dark, rgb = WARM) {
   if (!(k > 0) || !lights.length) return;
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  for (const [x, y, r, a] of lights) {
-    const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+  const own = rgb;
+  for (const [x, y, r, a, , tint] of lights) {
+    const rgb = tint || own, g = ctx.createRadialGradient(x, y, 1, x, y, r);
     g.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a * k})`);
     g.addColorStop(0.45, `rgba(${rgb[0]}, ${Math.max(0, rgb[1] - 30)}, ${Math.max(0, rgb[2] - 40)}, ${a * k * 0.4})`);
     g.addColorStop(1, `rgba(${rgb[0]}, ${Math.max(0, rgb[1] - 40)}, ${Math.max(0, rgb[2] - 50)}, 0)`);

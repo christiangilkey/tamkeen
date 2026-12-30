@@ -22890,6 +22890,11 @@
   "f": "web/js/game/advcombo.js"
  },
  {
+  "id": "12e1dcaf",
+  "k": "Beat its guards first",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
   "id": "35780b1b",
   "k": "Help {0} remember · 1 card",
   "f": "web/js/game/advcrew-ui.js"
@@ -23225,6 +23230,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "01ccd648",
+  "k": "Your items",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "2abcb6db",
   "k": "Show your items",
   "f": "web/js/game/adventure-ui.js"
@@ -23435,6 +23445,16 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "65080933",
+  "k": "Find it",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "5ef10c6b",
+  "k": "It's open",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "8ccff128",
   "k": "{0}: ready in {1} s",
   "f": "web/js/game/adventure-ui.js"
@@ -23452,6 +23472,11 @@
  {
   "id": "ff05cb8f",
   "k": "Wake the Waystone · {0} cards",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "4ba646a9",
+  "k": "{0} more letters needed: beat foes to find more",
   "f": "web/js/game/adventure-ui.js"
  },
  {

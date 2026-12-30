@@ -1,0 +1,5 @@
+12e1dcaf	Bats d'abord ses gardes
+01ccd648	Tes objets
+65080933	Trouve-la
+5ef10c6b	C'est ouvert
+4ba646a9	Encore {0} lettres : bats des ennemis pour en trouver

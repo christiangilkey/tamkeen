@@ -1,0 +1,5 @@
+12e1dcaf	Primero vence a sus guardias
+01ccd648	Tus objetos
+65080933	Búscala
+5ef10c6b	Está abierto
+4ba646a9	Faltan {0} letras más: vence enemigos para encontrarlas

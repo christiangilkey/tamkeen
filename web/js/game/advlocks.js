@@ -124,7 +124,7 @@ export const LOCK_KINDS = {
       for (let k = 0; k < INSIDE.ring; k++) n += api.guards(ring, kinds[k % Math.max(1, kinds.length)] || pool.locals[0], 1).length;
       if (!n) ring.empty = true; // (no room for any of them: the ring is won at once)
     } }),
-  drum_ring: { place: () => null, near: () => false, touch: ({ t }) => !!t.empty },
+  drum_ring: { place: () => null, near: () => false, guarded: ({ a, t }) => a.things.some((o) => o.ring === t.id && o.open), touch: ({ t }) => !!t.empty },
   /** A pool that keeps filling. Stopped, it sinks: heaps of letters on its floor, each a letter capsule (one card). */
   filling_pool: lock("filling_pool", { feet: [[-26, 0], [26, 0], [0, 18], [-18, 14], [18, 14], [0, -14]],
     open({ t, api }) { for (let k = 0; k < INSIDE.heaps; k++) { const g = (k / INSIDE.heaps) * Math.PI * 2 - 1.2; api.addThing({ kind: "capsule", heap: true, x: Math.round(t.x + Math.cos(g) * 24), y: Math.round(t.y + 6 + Math.sin(g) * 13), secret: false }); } } }),

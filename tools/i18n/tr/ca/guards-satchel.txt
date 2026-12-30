@@ -1,0 +1,5 @@
+12e1dcaf	Primer venç els guardes
+01ccd648	Els teus objectes
+65080933	Troba'l
+5ef10c6b	És obert
+4ba646a9	Calen {0} lletres més: venç enemics per trobar-ne

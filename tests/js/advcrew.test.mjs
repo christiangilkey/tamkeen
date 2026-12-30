@@ -261,3 +261,43 @@ test("every kind has its words and draws, still too with reduce motion", () => {
   assert.ok(calls.length > 100);
   for (const c of calls) for (const x of c) if (typeof x === "number") assert.ok(Number.isFinite(x), JSON.stringify(c));
 });
+
+test("a cage whose guards are gone some other way opens too: wiped from a save, or sent off as the boss fell (the owner, 2026-12-29: \"How do I open this dude\")", () => {
+  for (const how of ["wiped", "sent off"]) {
+    const { a, t } = withThing("crew_cage");
+    if (how === "wiped") clearFoes(a); else { a.points = -1e9; for (const f of a.foes) f.leave = 1e-6; } // (as roadsRise does)
+    t.ready = false; // (as an old save has it)
+    put(a, t.x, t.y + 14);
+    const ev = steps(a, 3);
+    assert.ok(t.ready, how); assert.ok(ev.some((e) => e.kind === "crew-ready"), how);
+    put(a, t.x, t.y + 14);
+    const near = AB.nearThing(a);
+    assert.equal(near && near.who, t.who, how);
+    assert.ok(AB.openSeal(a, t.id).ok); answerAll(a, true);
+    assert.ok(t.done && a.run.crew.includes(t.who), `${how}: five cards free it`);
+  }
+});
+
+test("beside a cage still watched, it says what to do for as long as the player stands there, and where the guard is", () => {
+  const { a, t } = withThing("crew_cage"), g = a.foes.find((f) => f.guard === t.id);
+  put(a, t.x, t.y + 14);
+  const w = AB.view(a).adv.guarded;
+  assert.equal(w.thing, t.id); assert.ok(Number.isFinite(w.foe.x) && w.foe.type);
+  put(a, t.x + 400, t.y); assert.equal(AB.view(a).adv.guarded, null, "not from afar");
+  put(a, t.x, t.y + 14); for (const f of a.foes.filter((x) => x.guard === t.id)) AB.hurtFoe(a, f, 1e6, []);
+  put(a, t.x, t.y + 14); assert.equal(AB.view(a).adv.guarded, null); assert.ok(AB.view(a).adv.near.who, "then the button");
+  assert.equal(UI.guardedText(), "Beat its guards first"); assert.ok(g);
+});
+
+test("a guarded secret whose guards are gone some other way opens as the player comes near", () => {
+  let n = 0;
+  for (const id of ["willow", "pass", "ember", "storm", "mines", "fort"]) for (let s = 1; s < 8; s++) {
+    let a; try { a = area(s, { id }); } catch { continue; }
+    for (const t of a.things.filter((x) => x.secret && a.foes.some((f) => f.guard === x.id))) {
+      steps(a, 2); assert.ok(!t.open, "watched");
+      clearFoes(a); put(a, t.x, t.y + 10); steps(a, 3);
+      assert.ok(t.open, `${id} ${t.kind}`); n++; break;
+    }
+  }
+  assert.ok(n >= 6, `${n}`);
+});

@@ -112,6 +112,14 @@ export function guardsGone(a, t, f, events) {
   if (!t.ready && !a.foes.some((o) => o.guard === t.id && o !== f && !o.leave)) { t.ready = true; events.push({ kind: "crew-ready", how: "cage", who: t.who, thing: t.id, x: t.x, y: t.y }); }
   return true;
 }
+const watchers = (a, t) => a.foes.filter((o) => o.guard === t.id && !o.leave);
+/** The cage the player stands beside while guards of it still stand, and the nearest of them, where the button will be (the
+ * owner, 2026-12-29, beside a cage: "How do I open this dude"): {thing, who, foe: {x, y, type}} or null. */
+export function watched(a, m, near) {
+  if (!m || m.fainted) return null;
+  const t = a.things.find((x) => x.kind === "crew_cage" && !x.ready && !x.done && dist(x, m) < near), f = t && watchers(a, t).sort((p, q) => dist(p, m) - dist(q, m))[0];
+  return f ? { thing: t.id, who: t.who, foe: { x: f.x, y: f.y, type: f.type } } : null;
+}
 /** What the button by it asks (advbattle.js nearThing). Cards answered before the player walked off still count. */
 export const offer = (t) => ({ thing: t.id, kind: "crew", who: t.who, letters: 0, cards: t.need - t.got, can: true, why: null, ...(t.got ? { kept: t.got, of: t.need } : {}) });
 /** A card answered for it (`got`: the seal's count); `full`: the last one. It joins, or goes home when there is no room. */
@@ -144,11 +152,15 @@ export function tick(a, h, events, api) {
   const foe = api.shielded() ? null : target(a, api);
   for (const c of a.crew) member(a, c, m, foe, h, events, api);
 }
-/** The buried and the caged: told of when near; a buried one dug up by standing still on it. */
+/** The buried and the caged: told of when near; a cage with nobody left to watch it can be opened; a buried one dug up by standing still on it. */
 function findTick(a, m, h, events) {
   for (const t of a.things) {
     if (!isCrew(t) || t.done || m.fainted) continue;
     const d = dist(t, m);
+    if (t.kind === "crew_cage" && !t.ready && !watchers(a, t).length) { // (its guards gone some other way: sent off as the area's boss fell, or missing from a saved run; it never stays shut for good)
+      t.ready = true;
+      if (d < CREW.tell) { t.told = true; events.push({ kind: "crew-ready", how: "cage", who: t.who, thing: t.id, x: t.x, y: t.y }); }
+    }
     if (!t.told && d < CREW.tell) { t.told = true; events.push({ kind: "crew-near", how: t.kind === "crew_cage" ? "cage" : "buried", who: t.who, thing: t.id, ready: t.ready }); }
     if (t.kind !== "crew_buried" || t.ready) continue;
     if (d < 26 && a.stillFor > 0.15 && !a.jump) t.dig += h;

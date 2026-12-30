@@ -129,10 +129,20 @@ export const treeFrame = (now, still) => (still ? 1 : 1 + (Math.floor(now / TWIN
 /** The tree (`out`: as snowScene's). */
 export function treeScene(out, { ctx, img, now }) {
   const pic = img(TREE), T = XMAS_TREE;
-  if (pic) out.push({ y: T.y, draw: () => ctx.drawImage(pic, treeFrame(now, calm()) * T.w, 0, T.w, T.h, T.x - T.w / 2, T.y - T.h + 1, T.w, T.h) });
+  if (pic) out.push({ y: T.y, draw: () => {
+    ctx.save(); ctx.fillStyle = "rgba(46, 34, 47, .28)"; // (its shadow on the snow, under its presents)
+    ctx.fillRect(T.x - 16, T.y - 2, 32, 3); ctx.fillRect(T.x - 13, T.y - 3, 26, 5); ctx.restore();
+    ctx.drawImage(pic, treeFrame(now, calm()) * T.w, 0, T.w, T.h, T.x - T.w / 2, T.y - T.h - 1, T.w, T.h);
+  } });
 }
-/** Its lights for the night (habitat.js nightLights): the star, and the bulbs' glow over the snow round it. */
-export const treeLights = () => [[XMAS_TREE.x, XMAS_TREE.y - 75, 12, 0.45], [XMAS_TREE.x, XMAS_TREE.y - 36, 32, 0.36, XMAS_TREE.y]];
+/** The bulbs lit in each frame: where they are in the picture, and their colour. */
+const RED = [255, 120, 120], GOLD = [255, 214, 130], BLUE = [130, 205, 255];
+export const BULBS = { 1: [[17, 21, RED], [12, 34, GOLD], [17, 48, GOLD], [17, 63, RED]], 2: [[30, 21, BLUE], [35, 36, RED], [6, 61, BLUE], [39, 65, BLUE]] };
+/** Its lights for the night (habitat.js nightLights): the star, the glow over the snow round it, and each bulb lit now. */
+export const treeLights = (now = 0, still = false) => {
+  const T = XMAS_TREE, x0 = T.x - T.w / 2, y0 = T.y - T.h - 1;
+  return [[T.x, y0 + 4, 13, 0.6], [T.x, T.y - 36, 32, 0.3, T.y], ...BULBS[treeFrame(now, still)].map(([x, y, c]) => [x0 + x, y0 + y, 7, 0.8, undefined, c])];
+};
 
 /** The villagers in a Santa hat on the Christmas days (festival/muffle_santa_hat.png: a hat for each of the 17 frames of a
  * villager's strip, muffles.js POSE, laid over that frame). Some, not all: the bare-hooded, full-size ones. Never over a
