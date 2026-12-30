@@ -128,7 +128,7 @@ export function openBagPage({ wrap, items = {}, relic = null, ground = "", hold 
   }
   function draw() {
     field.replaceChildren();
-    field.style.setProperty("--n", pack.cols);
+    field.style.setProperty("--n", Math.min(pack.cols, Math.max(1, rows.length))); // (a few on a wide screen lie in its middle)
     field.style.setProperty("--px", `${pack.px}px`);
     for (const r of rows.slice(page * pack.each, (page + 1) * pack.each)) {
       const b = h(`<button type="button" class="st-pack-item"></button>`);

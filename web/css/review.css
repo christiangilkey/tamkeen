@@ -1425,7 +1425,7 @@ body.rv-open { overflow: hidden; }
 .rv-finish[data-view="words"] .rvf-body > .rvf-note:empty { display: none; }
 .rv-finish[data-view="words"] .rvf-go { min-height: 52px; margin: 0; font-size: var(--fs-16); }
 /* (the goal: its line, its bar, the long-term one's line) */
-.rv-finish .rvf-goal { flex: none; display: grid; gap: var(--s-4); }
+.rv-finish .rvf-goal { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
 .rv-finish .rvf-goal > p { display: flex; align-items: baseline; justify-content: space-between; column-gap: var(--s-12); font-size: var(--fs-16); font-weight: 600; line-height: 1.2; text-align: start; }
 .rv-finish .rvf-goal > .rvf-long { font-size: var(--fs-12); font-weight: 400; }
 .rv-finish .rvf-goal b { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
