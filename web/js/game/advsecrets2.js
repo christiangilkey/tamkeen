@@ -22,6 +22,7 @@ import { inKeep } from "./advhillstairs.js";
 import { seeded } from "./advareas.js";
 import { AREA_FOES, FOES } from "./advfoes.js";
 import { walkField, behindCrown } from "./advworld.js";
+import { PROPS } from "./battlemap.js";
 import { WORLD_WORDS } from "./advworldwords.js";
 
 /** Areas with the new secrets. `keep`: how many of the area's own stay beside them, taken in the area's own order from
@@ -73,6 +74,25 @@ const prize = (api, t, at = t, dy = 10) => api.addThing({ kind: "satchel", x: Ma
 function round(api, at, ang, r) {
   const p = api.spotAt({ near: { x: at.x + Math.cos(ang) * r, y: at.y + Math.sin(ang) * r }, quiet: true });
   return p && Math.abs(dist(p, at) - r) < 40 ? { x: Math.round(p.x), y: Math.round(p.y) } : null;
+}
+/** What on the map looks like one of the three things a patch lies by, and how far off (px) it must stand so that the word stays a fair clue. */
+const ALIKE = [[/palm|tree|pine|willow|birch/, 60], [/rock_big|wreck_rock|standing|menhir/, 60], [/boulder|stump/, 40], [/flower/, 48]];
+const WET = /water|shallows|pool|mud|current|lava/;
+/** Whether a patch and its thing at `p` can be seen and told apart: nothing drawn over them, on dry ground, and with `far` (0 to 1)
+ * nothing beside it that is a tree, a stone or flowers too. `others`: the sign and the patches there are, which a tree here must not hide. */
+export function fairPatch(map, p, others = [], far = 1) {
+  const T = 16, at = (x, y) => (map.advTiles || map.tiles)[Math.floor(y / T) * map.cols + Math.floor(x / T)];
+  if (behindCrown(map, p.x, p.y, 44, 34) || WET.test(at(p.x, p.y))) return false;
+  if (others.some((q) => Math.abs(q.x - p.x) < 46 && Math.abs(q.y - p.y) < 76)) return false;
+  for (const q of map.props || []) {
+    const [w, h] = (PROPS[q.id] || {}).size || [16, 16], x = (q.x + (q.w || 1) / 2) * T, y = (q.y + 1) * T, id = `${q.adv || ""} ${q.id}`;
+    if (Math.abs(x - p.x) < w / 2 + 20 && y > p.y - 36 && y - h < p.y + 7) return false;
+    if (far && ALIKE.some(([is, r]) => is.test(id) && Math.hypot(x - p.x, y - p.y) < r * far)) return false;
+  }
+  if (!far) return true;
+  if ((map.decals || []).some((d) => d.id === "flowers" && Math.hypot(d.x + 8 - p.x, d.y + 12 - p.y) < 48 * far)) return false;
+  for (const [dx, dy] of [[0, 0], [-32, 0], [32, 0], [0, -32], [0, 32]]) if (at(p.x + dx * far, p.y + dy * far) === "flowers") return false;
+  return true;
 }
 /** Whether the ground all round `at` can be walked, `r` px out (the ring needs it: three times round). */
 const openRound = (api, at, r) => { for (let k = 0; k < 16; k++) if (!api.canStand(at.x + Math.cos((k * Math.PI) / 8) * r, at.y + Math.sin((k * Math.PI) / 8) * r)) return false; return true; };
@@ -128,13 +148,13 @@ export const SECRET2_KINDS = {
   dig_sign: {
     place(ctx) {
       const { api } = ctx;
-      for (let k = 0; k < 14; k++) {
+      for (let k = 0; k < 60; k++) {
         const at = quiet(ctx);
         if (!at) return null;
         const turn = api.rand() * Math.PI * 2, spots = [];
-        for (let i = 0; i < 3; i++) for (let n = 0; n < 6 && spots.length === i; n++) {
+        for (let i = 0; i < 3; i++) for (let n = 0; n < 10 && spots.length === i; n++) {
           const p = round(api, at, turn + (i * Math.PI * 2) / 3 + (api.rand() - 0.5) * 0.9, NEED.patch[0] + api.rand() * (NEED.patch[1] - NEED.patch[0]));
-          if (p && spots.every((q) => dist(p, q) > 70)) spots.push(p);
+          if (p && spots.every((q) => dist(p, q) > 70) && dist(p, at) > 48 && fairPatch(ctx.a.map, p, [at, ...spots], k < 24 ? 1 : k < 48 ? 0.6 : 0)) spots.push(p); // (a full map: a little nearer to what looks alike, never out of sight)
         }
         if (spots.length < 3) continue;
         const by = DIG_BY.slice();
