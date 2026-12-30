@@ -102,3 +102,8 @@ test("it rises behind the island before the fight: until that picture is gone no
   let air = 0; const o = boss(a).adv.isle; stay(a, () => ({ x: o.x, y: o.y }), (f) => { if (f.adv.mode === "leaps") { air++; const hp = f.hp; AB.hurtFoe(a, f, f.max, []); assert.equal(f.hp, hp); } return f.adv.mode === "dry"; }, 25);
   assert.ok(air > 3); AB.step(a, DT); const f = boss(a); assert.ok(!f.under); const hp = f.hp; AB.hurtFoe(a, f, 20, []); assert.ok(f.hp < hp, "and on the sand it can be hit");
 });
+
+test("half its health gone while it lies there: it goes back into the sea and the tide comes, never skipped", () => {
+  const a = fight(77), o = boss(a).adv.isle, mid = () => ({ x: o.x, y: o.y }); assert.ok(stay(a, mid, (f) => f.adv.mode === "dry", 25) != null);
+  const g = boss(a); g.hp = g.max * 0.5; const t = stay(a, mid, (f) => f.adv.mode === "back", 5); assert.ok(t != null && t < 0.2); assert.ok(stay(a, mid, (f) => !!f.adv.act2 && !!f.adv.set, 12) != null);
+});
