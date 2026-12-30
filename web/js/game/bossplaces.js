@@ -375,7 +375,7 @@ export const CALM = {
   steps: {
     area: "steps", ends: 2.6, enter: "upsteps", climbs: 34, walks: 1.5, arena: {}, road: {}, out: { dark: "#ffffff" },
     way: {
-      look: "last_steps", room: [3, 4], solid: WAYS.ARCH.solid, sort: WAYS.ARCH.sort, clear: "fog_view",
+      look: "last_steps", room: [6, 4], solid: WAYS.ARCH.solid, sort: WAYS.ARCH.sort, clear: "fog_view",
       title: "Lifting the fog", wake: "Lift the fog · {0} cards", wake1: "Lift the fog · 1 card", shield: "The shield is up: answer {0} flashcards to lift the fog.", shield1: "The shield is up: answer a flashcard to lift the fog.", count: "The fog: {0} of {1} flashcards",
       line: "The fog {0}/{1}", open: "The fog has lifted off the last steps.", find: "Find the last steps",
       tell: "The last steps lie deep in fog. Your words lift it.", tellChests: "The last steps lie deep in fog. Your words lift it.",

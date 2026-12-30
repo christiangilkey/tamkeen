@@ -7,7 +7,7 @@ const T = 16;
 /** Each opening by its entrance: px from the way in's own spot (its picture's foot): half its width, how far up, how far down; `dx`: its
  * middle. A little generous: a finger is wide. (The hole in the floor and the cleft in Cibola's wall: from their own ground, faceOf.) */
 const FACE = {
-  upsteps: { dx: -8, hw: 30, up: 78, down: 10 }, ride: { dx: 0, hw: 34, up: 60, down: 10 }, crater: { dx: 0, hw: 34, up: 92, down: 8 },
+  upsteps: { dx: -8, hw: 32, up: 90, down: 10 }, ride: { dx: 0, hw: 34, up: 60, down: 10 }, crater: { dx: 0, hw: 34, up: 92, down: 8 },
   gate: { dx: 0, hw: 36, up: 68, down: 10 }, icefall: { dx: 0, hw: 26, up: 100, down: 10 }, shelf: { dx: 0, hw: 28, up: 76, down: 12 },
   cart: { dx: 0, hw: 30, up: 82, down: 8 }, stair: { dx: 0, hw: 42, up: 68, down: 10 }, voice: { dx: 0, hw: 28, up: 60, down: 10 },
 };
@@ -20,21 +20,22 @@ export function faceOf(enter, way, z, breach = null) {
 }
 export const inFace = (f, q) => q.x >= f.x0 && q.x <= f.x1 && q.y >= f.y0 && q.y <= f.y1;
 
-/** The Lost Steps' arch: every measure of it in one place, so that a new picture only changes numbers.
- *   w, h, foot   its picture and the pixel that stands on the spot; dx: that spot from the way in's own
- *   solid        the tiles of its foot ([dx, dy] from the way in's own tile): two rows deep, so it is as thick as it looks
- *   open         the opening in the picture: x0..x1, its foot, and its round top (`top`, the arc `round` px high)
- *   steps        n steps, each `rise` px, the lowest `first` px over the ground
- *   sort         px over the spot where its front stands: who is lower is before it, who is higher is behind it
- *   go           s: the walk to the foot (px a second, at most `walk` s), each step, the mist, the light
- *   parts        { back, mist, steps, front }: pictures of its own for each layer, once they are drawn (null: cut from the one) */
+/** The Lost Steps' portal (PixelLab, 2026-12-30; Chris: "I like Portal B more"): every measure of it in one place, so that a new picture
+ * only changes numbers. All px are from its foot, the middle of the lowest step's front edge; the pictures: bossplace-looks.js LOOK_ART.
+ *   dx      the foot from the way in's own spot
+ *   solid   the tiles nobody walks or jumps through ([dx, dy] from the way in's own): pillars, wall stumps and the snow beside the
+ *           steps, two rows deep, so it is as thick as it looks
+ *   open    the opening: x0..x1, y0..y1, its round top `round` high
+ *   steps   n steps, each `rise` px, the lowest `first` px over the ground; before: where one stands before them
+ *   sort    px over the foot where its front stands: who is lower is before it, who is higher is behind it
+ *   go      pace: px a second to the foot, `walk` s at most; s: each step, into the mist, the light
+ *   breath  ms each picture of the mist takes to fade over into the next */
 export const ARCH = {
-  w: 96, h: 96, foot: [48, 92], dx: -8,
-  solid: [-1, 0].flatMap((dy) => [-3, -2, -1, 0, 1, 2].map((dx) => [dx, dy])),
-  open: { x0: 21, x1: 75, foot: 75, top: 17, round: 27 },
-  steps: { n: 5, rise: 5, first: 3, before: 6 },
-  sort: 14,
-  go: { pace: 105, walk: 0.55, step: 0.17, mist: 0.5, light: 0.32 },
+  dx: -8, solid: [-1, 0].flatMap((dy) => Array.from({ length: 13 }, (_, k) => [k - 6, dy])),
+  open: { x0: -22, x1: 22, y0: -80, y1: -23, round: 24 },
+  steps: { n: 4, rise: 5.6, first: 5, before: 6 },
+  sort: 14, breath: 1100,
+  go: { pace: 105, walk: 0.55, step: 0.2, mist: 0.5, light: 0.32 },
 };
 /** The way into the arch from `from`: {foot, walk, up, ends} (s). `way`: its own spot. */
 export function planArch(way, from) {
