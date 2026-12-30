@@ -106,3 +106,15 @@ test("the snowball fight's children: a shuffle of a few px turns nobody round", 
     a.forEach((f, i) => { if (f.pose === "walk" && f.dir !== { child1: 1, child2: 1, basket: -1 }[f.id]) assert.ok(b[i].pose !== "walk" || b[i].dir === f.dir); });
   }
 });
+
+test("the snowball children keep still in the window while it glides: no pixel to and fro", async () => {
+  const src = readFileSync(new URL("../../web/js/game/theme-ui.js", import.meta.url), "utf8");
+  assert.match(src, /steadyAt\(fightPlaces\.get\(f\.id\), f\.at\.x, f\.at\.y, \{ x: camX, y: 0 \}, f\.pose === "walk"\)/);
+  let shakes = 0; const p = {}; let last = null, was = null;
+  for (let i = 0; i < 1800; i++) {
+    const ms = i * 16.7, cam = 400 + 60 * Math.sin(ms / 900), f = fightAt(ms).folk[0], q = steadyAt(p, f.at.x, f.at.y, { x: cam, y: 0 }, f.pose === "walk"), x = (f.pose === "walk" ? q.x : f.x) - Math.round(cam);
+    if (was !== null && f.pose === "walk" && x !== was) { const d = Math.sign(x - was); if (last && last.d === -d && i - last.i <= 6) shakes++; last = { d, i }; }
+    was = x;
+  }
+  assert.ok(shakes <= 3, `${shakes} in 30 s`);
+});
