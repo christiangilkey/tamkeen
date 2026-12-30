@@ -56,6 +56,7 @@ const LINES = { ...SECRET_LINES, ...SECRET2_LINES, ...LOCK_LINES };
 import * as CHUI from "./advchests-ui.js";
 import * as CWUI from "./advcrew-ui.js";
 import { crewLines, crewShow } from "./advcrewshow-ui.js";
+import { nightLight } from "./advcrewways.js";
 import { asksWords, findHead, findWords } from "./cardwords.js";
 import { wayWords } from "./advsigns.js";
 import { ringCue } from "./ringcue.js";
@@ -501,6 +502,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     lights: (v, share) => {
       const adv = v && v.adv, me = v && v.me, out = [];
       if (!adv || !me) return out;
+      if (a.ways) out.push(...nightLight(a, share)); // (prototype muffle_ways: Siraj's lantern)
       const close = (p) => Math.abs(p.x - me.x) < 440 && Math.abs(p.y - me.y) < 440;
       // (a dark guardian on dark ground, the Nasnas's halves and the Marid: a pale light on its body too, not only at its feet)
       for (const f of adv.foes || []) if (!f.hidden && !f.leaving && close(f) && f.show && (f.show.halves || f.show.storm)) out.push([Math.round(f.x), Math.round(f.y) - 46, 50, 0.6 * share, undefined, [225, 232, 255]]);

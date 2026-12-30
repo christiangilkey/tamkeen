@@ -1,0 +1,6 @@
+900c9feb	{0} bate em quem estás a combater e tem pão para ti depois da luta.
+aea30443	{0} atira pedras a quem estás a combater e empurra para ti o que está no chão.
+a3ace856	{0} faz os inimigos falhar, ilumina o escuro e mostra coisas escondidas.
+c4dc94d3	Num chefe: empurra para ti algo útil.
+bc2c9ee4	Num chefe: marca o que usar quando ficas sem saber o que fazer.
+03d1b2c4	Num chefe: um ataque pequeno falha em cada metade.

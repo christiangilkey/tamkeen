@@ -23045,6 +23045,21 @@
   "f": "web/js/game/advcrew-ui.js"
  },
  {
+  "id": "900c9feb",
+  "k": "{0} hits what you fight, and has bread for you after a fight.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "aea30443",
+  "k": "{0} slings stones at what you fight, and knocks finds over to you.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "a3ace856",
+  "k": "{0} makes foes miss, lights the dark and shows hidden things.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
   "id": "42568227",
   "k": "{0} fights beside you and hits whatever you are fighting.",
   "f": "web/js/game/advcrew-ui.js"
@@ -23057,6 +23072,21 @@
  {
   "id": "bc9847f3",
   "k": "{0} makes foes miss with a bright lantern, and shows hidden things.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "c4dc94d3",
+  "k": "At a boss: knocks something useful your way.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "bc2c9ee4",
+  "k": "At a boss: marks what to use when you are stuck.",
+  "f": "web/js/game/advcrew-ui.js"
+ },
+ {
+  "id": "03d1b2c4",
+  "k": "At a boss: one small attack in each half misses.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {

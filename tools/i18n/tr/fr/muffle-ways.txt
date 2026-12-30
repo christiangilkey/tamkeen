@@ -1,0 +1,6 @@
+900c9feb	{0} frappe celui que tu combats et a du pain pour toi après un combat.
+aea30443	{0} lance des pierres sur celui que tu combats et t'envoie ce qui traîne par terre.
+a3ace856	{0} fait rater les ennemis, éclaire le noir et montre les choses cachées.
+c4dc94d3	Face à un boss : t'envoie quelque chose d'utile.
+bc2c9ee4	Face à un boss : marque ce qu'il faut utiliser si tu es coincé.
+03d1b2c4	Face à un boss : une petite attaque rate dans chaque moitié.

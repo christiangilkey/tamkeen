@@ -6,7 +6,7 @@
 import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { KINDS } from "./advcrew.js";
-import { joinLine, nameOf } from "./advcrew-ui.js";
+import { bossLine, joinLine, nameOf } from "./advcrew-ui.js";
 import { stripFile } from "./mufflewalk.js";
 import { feature } from "../prototype.js";
 
@@ -35,7 +35,8 @@ export function crewFx(ev, x, y, { numbers, play, sfx, float, face }) {
     play("impact", ev.who === "till" ? "plain" : "stone", x, y - 22);
     for (const d of [-14, 0, 14]) play("dust", null, x + d, y + 2);
     sfx(ev.who === "till" ? "knock" : "common");
-  } else if (ev.kind === "crew-stops") { float(t("Finish it!"), x, y - 52, "cw-say"); }
+  } else if (ev.kind === "crew-bread") { play("heal", null, x, y); numbers.push({ text: `+${ev.amount}`, x: x + 10, y: y - 46, t: 0, color: "#91db69", face: face(fileOf(ev.who)) }); sfx("common"); }
+  else if (ev.kind === "crew-stops") { float(t("Finish it!"), x, y - 52, "cw-say"); }
   else if (ev.kind === "dazzled" && ev.crew) { play("impact", "spark", x, y - 30); sfx("lucky"); }
   else if (ev.kind === "dazzle-miss") { play("miss", null, x, y - 8); float(t("Miss!"), x, y - 54, "cw-say"); }
   else return false;
@@ -43,7 +44,7 @@ export function crewFx(ev, x, y, { numbers, play, sfx, float, face }) {
 }
 
 /** Their lines for the pause page: [[name, what it does]]. */
-export const crewLines = (list) => (list || []).map((c) => joinLine(c.kind));
+export const crewLines = (list) => (list || []).flatMap((c) => [joinLine(c.kind), bossLine(c.kind)].filter(Boolean));
 
 /** On one run. `say(text, ms)`: the place for lines; `hold()`: holds the fight, or null while it can't be held. */
 export function crewShow({ wrap, say, hold }) {
@@ -60,7 +61,7 @@ export function crewShow({ wrap, say, hold }) {
     const go = hold(); if (!go) return false;
     const box = h(`<button type="button" class="cw-moment" aria-live="polite"><canvas aria-hidden="true"></canvas><b translate="no"></b><span></span></button>`);
     picture(box.querySelector("canvas"), who, { x: 0, y: 0, w: 40, h: 40 });
-    box.querySelector("b").textContent = nameOf(who); box.querySelector("span").textContent = joinLine(who);
+    box.querySelector("b").textContent = nameOf(who); box.querySelector("span").textContent = joinLine(who); if (bossLine(who)) { box.querySelector("span").append(h(`<br>`), bossLine(who)); }
     const shut = () => { if (open !== shut) return; open = null; clearTimeout(timer); box.remove(); go(); };
     const timer = setTimeout(shut, STAY);
     open = shut; box.onclick = shut;
@@ -78,7 +79,7 @@ export function crewShow({ wrap, say, hold }) {
         key = who; row.replaceChildren(); wrap.dataset.crew = String((list || []).length); row.hidden = !who;
         for (const c of list || []) {
           const b = h(`<button type="button" class="cw-face"><canvas aria-hidden="true"></canvas></button>`);
-          b.setAttribute("aria-label", joinLine(c.kind)); b.title = nameOf(c.kind); b.onclick = () => say(joinLine(c.kind), 4200);
+          b.setAttribute("aria-label", joinLine(c.kind)); b.title = nameOf(c.kind); b.onclick = () => say([joinLine(c.kind), bossLine(c.kind)].filter(Boolean).join(" "), 5600);
           picture(b.firstChild, c.kind, HEAD); row.append(b);
         }
         const jump = wrap.querySelector(".adv-jump.bar"); if (jump && !row.isConnected) jump.after(row);

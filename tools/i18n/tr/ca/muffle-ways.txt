@@ -1,0 +1,6 @@
+900c9feb	{0} pega a qui tu combats i té pa per a tu després d'un combat.
+aea30443	{0} tira pedres a qui tu combats i t'acosta el que hi ha per terra.
+a3ace856	{0} fa fallar els enemics, il·lumina la foscor i mostra coses amagades.
+c4dc94d3	Amb un cap: t'acosta alguna cosa útil.
+bc2c9ee4	Amb un cap: marca què has de fer servir si t'encalles.
+03d1b2c4	Amb un cap: un atac petit falla a cada meitat.

@@ -4,6 +4,7 @@
 //
 //   runHints(a, opts)     {hear, view, bind, lost, pause}, or null where the boss has no hints or plays another fight
 //   hintPage(body, game)  the Item book's part: each boss met, and what has been found out
+import { biels } from "./advcrewways.js";
 import { h } from "../app.js";
 import { t, uiLanguage } from "../i18n.js";
 import { studyLanguage } from "../languages.js";
@@ -60,7 +61,8 @@ export function runHints(a, { boss, game, save, from = null }) {
     hear(events) { for (const c of both) c.hear(events); if (core && a.phase === "explore" && !(a.place && a.place.state !== "way")) { onTheWay(); whisper(events); } for (const c of both) c.tick(); },
     view(v) {
       const w = both.map((c) => c.view());
-      v.adv.hint = { see: Math.max(0, ...w.map((q) => q.see)), use: w.flatMap((q) => q.use), point: (w.find((q) => q.point) || {}).point || null, clue: clue && (!a.place || a.place.state === "way" || a.place.state === "armed") ? clue : null };
+      v.adv.hint = { see: Math.max(0, ...w.map((q) => q.see)), use: w.flatMap((q) => q.use), point: (w.find((q) => q.point) || {}).point || null, again: !!(w.find((q) => q.point) || {}).again, clue: clue && (!a.place || a.place.state === "way" || a.place.state === "armed") ? clue : null };
+      biels(a, v.adv.hint);
       for (const q of w) { const f = q.open != null && v.adv.foes.find((o) => o.id === q.open); if (f) f.open = true; }
     },
     /** For the end card: what beat you, and what to try. */

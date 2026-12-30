@@ -1,0 +1,6 @@
+900c9feb	{0} colpisce chi stai affrontando e ha del pane per te dopo lo scontro.
+aea30443	{0} lancia pietre a chi stai affrontando e ti avvicina ciò che è a terra.
+a3ace856	{0} fa sbagliare i nemici, illumina il buio e mostra le cose nascoste.
+c4dc94d3	Con un boss: ti avvicina qualcosa di utile.
+bc2c9ee4	Con un boss: segna che cosa usare quando resti bloccato.
+03d1b2c4	Con un boss: un piccolo attacco va a vuoto in ogni metà.
