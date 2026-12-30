@@ -187,7 +187,7 @@ test("finding her is worth far more than the bush, which goes up in a ring you c
 
 test("she can fall while there are two of her, and with finishing moves on (adv_finishers) the bush goes as she is worn down", () => {
   const { a, f } = silat(6, "two", 0.5); f.hp = 5; strike(a, f, 10); assert.ok(f.leave > 0); run(a, 0.2); assert.ok(!a.foes.some((o) => o.kind === "silat_bush"));
-  const w = silat(6, "two", 0.52, { finish: true }); strike(w.a, w.f, w.f.max); run(w.a, 0.2);
+  const w = silat(6, "two", 0.52, { finish: true }); w.a.paid = { foe: w.f.id, till: 1e9 }; strike(w.a, w.f, w.f.max); run(w.a, 0.2);
   assert.ok(w.f.worn, "worn down"); assert.ok(!w.a.foes.some((o) => o.kind === "silat_bush"));
 });
 
@@ -209,7 +209,7 @@ test("the screen tells what the player can see: its window, less the buttons, th
 });
 
 test("stunned, the Si'lat loses your shape: she turns into you again once she is up", () => {
-  const { a, f } = silat(4, "you", 1, { finish: true }); assert.equal(f.show.silat, "you"); a.points = -1e9;
+  const { a, f } = silat(4, "you", 1, { finish: true }); assert.equal(f.show.silat, "you"); a.points = -1e9; a.paid = { foe: f.id, till: 1e9 }; // (a paid blow: advtrick.js)
   for (let k = 0; k < 60 && !f.worn; k++) AB.hurtFoe(a, f, f.max * 0.1, a.fired); assert.ok(f.worn);
   const step = (s, till) => { for (let t = 0; t < s && !till(); t += 1 / 30) { for (const c of a.inst.mine) c.hp = c.max; AB.step(a, 1 / 30); } };
   f.worn.until = a.inst.time; step(2, () => !f.worn && f.upAt == null); assert.equal(f.show.silat, "turn"); assert.ok(f.show.t < 0.1);

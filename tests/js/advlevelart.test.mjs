@@ -43,7 +43,7 @@ test("every `soon` row's pictures are in, in the size the game cuts them up as",
 test("no picture was forgotten: each ground, prop and decal picture has a row that shows it", () => {
   const shown = (row) => !!row && (row.soon || row.drawn); // (Cíbola's are `drawn`: its own switch, adv_starts, is the gate's)
   const left = waitingArt().filter((f) => f.startsWith("battle/terrain/")).map((f) => f.slice(15, -4)).filter((n) => {
-    if (n.startsWith("prop_")) return !shown(AR.AREA_PROPS[n.slice(5)]) && !["prop_arch_leg", "prop_temple_shrine"].includes(n); // (advcanyon-draw.js draws those two)
+    if (n.startsWith("prop_")) return !shown(AR.AREA_PROPS[n.slice(5)]) && !["prop_arch_leg", "prop_temple_shrine", "prop_kiln_fire"].includes(n); // (advcanyon-draw.js draws the first two, battlemap.js litCell the small kiln's fire)
     if (n.startsWith("decal_")) return !shown(AR.AREA_DECALS[n.slice(6)]);
     const g = n.replace(/(_v)?(_fill)?(_anim)?$/, ""); // (boardwalk_v: the boardwalk running north to south)
     return !shown(AR.GROUND[g]) && !n.startsWith("ornament_") && !battlemap.SHEETS[g];

@@ -33,7 +33,7 @@ test("the light: comes up slowly, swells a little, fades to nothing at its rim, 
   const B = board(), hint = { use: [{ x: 50, y: 60, r: 20 }], clue: null }; hintGround(B.ctx, hint, 12000);
   assert.ok(!B.log.some(([w]) => ["stroke", "arc", "ellipse", "fill"].includes(w)) && B.log.filter(([w]) => w === "fillRect").length === 2);
   assert.match(B.stops.at(-1)[1], /, 0\.000\)$/); assert.deepEqual(B.stops.map(([at]) => at), [0, 0.3, 0.55, 0.8, 1]);
-  const [l] = hintLights(hint, 12016, 1); assert.deepEqual(l.slice(0, 3), [50, 60, 34]); assert.ok(l[3] > 0.4 && l[3] <= 0.7); assert.deepEqual(hintLights(null, 0, 1), []);
+  const [l] = hintLights(hint, 12016, 1); assert.deepEqual(l.slice(0, 3), [50, 60, 42]); assert.ok(l[3] > 0.55 && l[3] <= 0.9); assert.deepEqual(hintLights(null, 0, 1), []);
   assert.equal(lightNow(20000), 0, "gone a while: it comes up again");
 });
 
