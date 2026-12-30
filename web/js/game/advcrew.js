@@ -24,7 +24,7 @@ import { onlyThere } from "./advboss-moves.js";
 /** The numbers (tuned by tools/game_sim/adventure-run-sim.mjs --real --crew; the notes file has the results). */
 export const CREW = {
   most: 2,            // how many walk with you at once
-  cards: 5,           // real cards to help one remember
+  cards: 1,           // real cards to help one remember (Chris, 2026-12-29; was 5: its guards are what it costs)
   chance: { cage: 0.6, buried: 0.6 }, // how often an area holds one, each way (the run's first area always holds one)
   floor: 0.4,         // no Muffle takes a foe below this share of its health...
   guardFloor: 0.7,    // ...nor a guardian below this
@@ -121,7 +121,10 @@ export function watched(a, m, near) {
   return f ? { thing: t.id, who: t.who, foe: { x: f.x, y: f.y, type: f.type } } : null;
 }
 /** What the button by it asks (advbattle.js nearThing). Cards answered before the player walked off still count. */
-export const offer = (t) => ({ thing: t.id, kind: "crew", who: t.who, letters: 0, cards: t.need - t.got, can: true, why: null, ...(t.got ? { kept: t.got, of: t.need } : {}) });
+export const offer = (t) => {
+  const kept = Math.min(t.need - 1, t.got || 0); // (a run saved when it took more cards: the next answer frees them)
+  return { thing: t.id, kind: "crew", who: t.who, letters: 0, cards: t.need - kept, can: true, why: null, ...(kept > 0 ? { kept, of: t.need } : {}) };
+};
 /** A card answered for it (`got`: the seal's count); `full`: the last one. It joins, or goes home when there is no room. */
 export function remembered(a, t, got, full, api) {
   t.got = Math.min(t.need, got);

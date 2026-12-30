@@ -26,10 +26,10 @@ import { SATCHEL_LETTERS, SATCHEL_CARDS } from "./adventure.js";
 export const CHEST_KINDS = {
   satchel: { letters: 1, cards: SATCHEL_CARDS, odds: "satchel" },
   cloaked: { letters: 1, cards: SATCHEL_CARDS, odds: "satchel" },
-  big: { letters: 2, cards: SATCHEL_CARDS, odds: "big" }, // (as every lettered chest: the owner, 2026-12-13; was 2)
-  vault: { letters: 0, cards: 15, odds: "vault", tier: 2 }, // (still the dearest; was 8)
+  big: { letters: 2, cards: SATCHEL_CARDS, odds: "big" }, // (twice the letters is what sets it apart)
+  vault: { letters: 0, cards: SATCHEL_CARDS, odds: "vault", tier: 2 }, // (was 15)
   cart: { letters: 1, cards: SATCHEL_CARDS, choices: 3, offer: (t) => (t.cart === "big" ? "cart_big" : "cart") }, // (letters × 2 for a big cart)
-  shrine: { letters: 0, cards: 3, choices: 3, offer: () => "shrine" },
+  shrine: { letters: 0, cards: 1, choices: 3, offer: () => "shrine" },
   // (`loot: false`: a puzzle's stone or lantern, lit by 1 real card: no letters, no item; its puzzle (advsecrets.js,
   // word_stones and lantern_chain) opens once every one in its `group` is lit)
   stone: { letters: 0, cards: 1, loot: false },
@@ -91,14 +91,14 @@ export function chestsFor(a) {
   return out;
 }
 
-/** What chest `t` costs at fog `fog` with the run's price multiplier `mult` (advitems costMult): {letters, cards}. `more`:
- * the numbers a run with the finishing moves asks instead (prototype adv_finishers, advcombat.js FIN), null without. */
-export function priceOf(t, fog, mult = 1, more = null) {
+/** What chest `t` costs at fog `fog` with the run's price multiplier `mult` (advitems costMult): {letters, cards}.
+ * Everything found asks one card, whichever answer (Chris, 2026-12-29): the letters set the dear ones apart. */
+export function priceOf(t, fog, mult = 1) {
   const k = CHEST_KINDS[t.kind] || CHEST_KINDS.satchel;
   if (t.free) return { letters: 0, cards: 1 };
   const times = k.letters * (t.kind === "cart" && t.cart === "big" ? 2 : 1);
   const base = times ? Math.round(SATCHEL_LETTERS * times * Math.max(1, fog) ** 1.25) : 0;
-  return { letters: Math.round(base * mult), cards: more && k.letters ? more.chestCards : more && t.kind === "vault" ? more.vaultCards : k.cards };
+  return { letters: Math.round(base * mult), cards: k.cards };
 }
 
 /** What chest `t` holds: item ids (a cart: three different ones of one tier, one to take; the items team's rollOffer). */

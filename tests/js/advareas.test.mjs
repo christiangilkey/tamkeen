@@ -236,7 +236,7 @@ test("the doors: two arches to the next tier, a fogged one now and then, the sea
   for (let k = 0; k < 2000; k++) {
     const d = AR.doorsFor({ area: "ember", cleared: 2, seen: ["willow", "ember"] }, rand, all);
     if (d.doors.some((x) => x.fogged)) { fogged++; const f = d.doors.find((x) => x.fogged); assert.ok(f.chests > AR.DOORS.chests && f.guardianX > 1, "richer and harder"); }
-    if (d.sealed) { sealed++; assert.ok(["market", "steps"].includes(d.sealed.area)); assert.equal(d.sealed.cards, 3); }
+    if (d.sealed) { sealed++; assert.ok(["market", "steps"].includes(d.sealed.area)); assert.equal(d.sealed.cards, AR.DOORS.sealedCards); }
   }
   assert.ok(fogged > 250 && fogged < 550, `fogged now and then: ${fogged}/2000`);
   assert.ok(sealed > 500 && sealed < 900, `sealed sometimes: ${sealed}/2000`);

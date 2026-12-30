@@ -4,3 +4,10 @@
 5ef10c6b	È aperto
 4ba646a9	Servono altre {0} lettere: sconfiggi nemici per trovarne
 44f9ad4c	Il terreno qui: {0}
+b6f5b71b	Rispondi a una carta, ed è tuo.
+a5636dcf	Forziere grande: rispondi a una carta
+4de1a279	Cripta: rispondi a una carta
+1b5b2a9c	Santuario delle parole: rispondi a una carta
+b6add0b9	Rispondi a una carta per spezzare i sigilli.
+582a7adb	La bancarella: rispondi a una carta
+8fdbe743	Rispondi a una carta per ridare le parole.
