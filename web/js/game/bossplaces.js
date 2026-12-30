@@ -461,7 +461,7 @@ export const ROOMS = {
     const grown = []; let edgeAt = 1; while (edgeAt < rows && p.at(cx, edgeAt) === WALL) edgeAt++; // (the floor's first row, in the middle: there the wall stands)
     for (let x = 2; x < cols - 2; x++) for (let y = 1 + up; y < rows - 2; y++) { // what grows on the wall over the floor: on the wall's own tiles, so it takes no ground
       if (p.at(x, y) !== WALL || p.at(x, y + 1) === WALL || Math.abs(x - cx) < 3) continue;
-      const r = rand(); if (up && (y < edgeAt || Math.abs(x - cx) < 10)) continue; // (not before the wall, nor on its steps and what grows beside them)
+      const r = rand(); if (up && (y < edgeAt + 2 || Math.abs(x - cx) < 10)) continue; // (not before the wall, whose crystals are drawn, nor on its steps)
       if (r >= 0.62) continue;
       if (grown.some(([gx, gy]) => Math.abs(gx - x) < 3 && Math.abs(gy - y) < 3)) continue; grown.push([x, y]); // (the new ones are wider than their tile: never one in another)
       p.put(r < 0.24 ? "stalactite" : r < 0.46 ? "glow_thread" : "singing_crystal", x, y, { solid: true });
