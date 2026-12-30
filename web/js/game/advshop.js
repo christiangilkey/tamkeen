@@ -24,7 +24,7 @@ export const STALL_NAME = "The Dokkaebi stall";
 /** What the counter holds. `letters`: in satchels' prices (they grow with the fog as a chest's do); `cards`: real cards. */
 export const SHOP_WARES = [
   { id: "soup", letters: 2, cards: FIND_CARDS, heal: 0.4 },                       // the whole team, now
-  { id: "cup", letters: 2, cards: FIND_CARDS, item: "jamshids_cup" },            // sold nowhere else
+  { id: "cup", letters: 3, cards: FIND_CARDS, item: "jamshids_cup" },   // sold nowhere else, so dearer than the soup (2026-12-29; was 2)
   { id: "shown", letters: 4, cards: FIND_CARDS, tier: "uncommon" }, // one uncommon item, seen before it is paid for
 ];
 /** How often an ordinary area has the stall; a big area always has it (the walk back is the point). */

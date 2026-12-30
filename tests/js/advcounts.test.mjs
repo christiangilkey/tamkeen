@@ -87,7 +87,7 @@ test("a chest walked away from of several cards keeps them and asks for the rest
 });
 
 test("the stall's shown item asks one card, as its soup and its cup do", () => {
-  assert.deepEqual(SHOP.SHOP_WARES.map((w) => [w.id, SHOP.priceOf(w, 1).letters, SHOP.priceOf(w, 1).cards]), [["soup", 10, 1], ["cup", 10, 1], ["shown", 20, 1]]);
+  assert.deepEqual(SHOP.SHOP_WARES.map((w) => [w.id, SHOP.priceOf(w, 1).letters, SHOP.priceOf(w, 1).cards]), [["soup", 10, 1], ["cup", 15, 1], ["shown", 20, 1]]);
   for (const finish of [true, false]) {
     const a = area(finish), m = me(a);
     thingAt(a, "stall", { up: true, wares: SHOP.SHOP_WARES.map((w) => ({ ...w, sold: false })) });
