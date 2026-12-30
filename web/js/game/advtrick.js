@@ -7,23 +7,25 @@
 // Two things, apart from each other: every boss in ASKS shows what to use (the light, the arrow, a line, early in the first
 // fight); the hard rule holds only for those with `need`. Without it a blow counts as its fight says, and nothing stops at the mark.
 import { MINI_HINTS } from "./bosshints-minis.js";
+import { sideOf } from "./advboss-static.js";
 import { GUARDIAN_HINTS } from "./bosshints-rows.js";
 
 const ROWS = { ...GUARDIAN_HINTS, ...MINI_HINTS };
 /** float: the words over it as a blow bounces off. bounce: said under the picture the first time. now: said as it is open.
  * soft: a blow without the trick counts for little from the first one on, and it says so at once; the others only at the mark.
- * need: the hard rule. By itself it asks what the hint row's `weak` says; `with(f, m)`: a blow has the trick now, where `weak` says
- * something else; `deeds(f)`: how often it has worked, where the trick is a deed: then it must work once between two marks. */
+ * mark: said in place of the plain line once blows bounce off at the mark.
+ * need: the hard rule. By itself it asks what the hint row's `weak` says; `with(f, m, a, move)`: a blow has the trick now, where `weak` says
+ * something else; `mercy`: after so many seconds at the mark it lets one through all the same; `deeds(f)`: how often it has worked, where the trick is a deed: then it must work once between two marks. */
 const PLAIN = "Blows alone won't do it", NOW = "Now strike!";
 export const ASKS = {
   ...Object.fromEntries(Object.keys(ROWS).map((id) => [id, {}])), // (all of them show what to use; the plain line is the third step of their hint row)
   tide_leviathan: { need: true, soft: true, float: "The water softens the blow", bounce: "In the water it is too strong. Lure it onto dry sand.", now: "Stranded! Now strike!" },
-  silat: { need: true, soft: true, float: "She knows this attack", now: "Her own face shows. Strike!", with: (f) => f.show.silat === "slip" },
-  geode_warden: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.cracked },
+  silat: { need: true, soft: true, float: "She knows this attack", now: "Her own face shows. Strike!", mark: "Not the attack she copied. Use another one!", with: (f, m, a, move) => f.show.silat === "slip" && (!f.adv.fav || (move || (a.myLast && a.myLast.id)) !== f.adv.fav) },
+  geode_warden: { need: true, float: PLAIN, now: NOW, mark: "Stand in a light when the dark comes!", deeds: (f) => f.adv.darks },
   blank_page: { need: true, float: PLAIN, now: NOW, with: (f, m) => ROWS.blank_page.open(f, m) },
   marid: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.back },
   nasnas: { need: true, float: PLAIN, now: NOW },
-  static: { need: true, float: PLAIN, now: NOW, with: (f, m) => ROWS.static.open(f, m) || (f.adv.mode === "spark" && !f.adv.lying.length) },
+  static: { need: true, float: PLAIN, now: NOW, mark: "Go round it and strike the side that is lit!", with: (f, m) => (f.adv.mode === "whole" ? sideOf(f, m.x, m.y) === f.adv.lit : ROWS.static.open(f, m) || !f.adv.lying.length) },
   mumbler: { need: true, float: PLAIN, now: NOW, with: (f) => !!f.show.free },
   word_collector: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.won },
   stone_witness: { need: true, float: PLAIN, now: NOW, deeds: (f) => f.adv.reads },
@@ -34,12 +36,13 @@ export const PACE = { weak: 1 / 4, slow: 1 / 25, first: 7, gap: 14, times: 3 }; 
 export const asksOf = (id) => ASKS[id] || null;
 const idOf = (f, row) => (row && row.boss) || f.kind;
 /** ...and does that stop it at the mark, and ask no flashcard for a held attack? */
-export function stops(a, f, row, m) {
+export function stops(a, f, row, m, move = null) {
   const A = ASKS[idOf(f, row)]; if (!A || !A.need || !live(a, f, m)) return false;
-  return A.deeds ? (A.deeds(f) || 0) <= (f.adv.deeds0 || 0) : A.with ? !A.with(f, m) : weakNow(a, f, row, m);
+  if (A.mercy && f.adv.atMark != null && a.inst.time - f.adv.atMark > A.mercy) return false;
+  return A.deeds ? (A.deeds(f) || 0) <= (f.adv.deeds0 || 0) : A.with ? !A.with(f, m, a, move) : weakNow(a, f, row, m);
 }
 /** It has been stunned: the next mark asks for the trick again (advbattle.js hurtFoe). */
-export function newMark(f, row) { const A = ASKS[idOf(f, row)]; if (!A || !f.adv) return; f.adv.atMark = false; if (A.deeds) f.adv.deeds0 = A.deeds(f) || 0; }
+export function newMark(f, row) { const A = ASKS[idOf(f, row)]; if (!A || !f.adv) return; f.adv.atMark = null; if (A.deeds) f.adv.deeds0 = A.deeds(f) || 0; }
 const live = (a, f, m) => !!(f.show && f.adv && !f.worn && !f.leave && m) && !(a.paid && a.paid.foe === f.id && a.inst.time < a.paid.till); // (`paid`: a held attack a flashcard was answered for, begun while it was open: it never bounces)
 /** Would a blow that lands on it now be one without the trick? `row`: its stats, `m` the player's creature. */
 export function weakNow(a, f, row, m) {

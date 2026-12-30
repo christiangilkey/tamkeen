@@ -6,6 +6,7 @@ import { lineOf } from "../../web/js/game/advcombat.js";
 import { ASKS, shutNow, stops } from "../../web/js/game/advtrick.js";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { GUARDIAN_HINTS } from "../../web/js/game/bosshints-rows.js";
+import { PIECES } from "../../web/js/game/advboss-static.js";
 import { readyVents } from "../../web/js/game/advboss-ifrit.js";
 import { AB, DT, assert, blow, far, go, open, play } from "./bosshints-kit.mjs";
 
@@ -59,4 +60,28 @@ test("the Ifrit: a vent is ready within 8 s, all through the fight, however ofte
     const of = () => a.hazard.parts.vents.list.filter((v) => v.boss).length; assert.ok(of() >= 3);
     f.brk = 3; f.adv.mode = "out"; f.show.fire = "out"; f.adv.at = a.inst.time; AB.hurtFoe(a, f, f.max * 2, []); assert.ok(of() >= 3, "stunned for the last time he may still get his breath back");
   }
+});
+
+test("the Static: past the mark only from the side of the loosest piece, which is lit, and is the one away from you", () => {
+  const G = open("static", 2, { finish: true }), { a, f } = G, row = rowOf(f), D = [];
+  play(G, 6, () => f.adv && f.adv.mode === "whole" && f.adv.lit);
+  const m = G.me(), at = (id) => { const p = PIECES.find((q) => q.id === id); return { x: f.x + Math.cos(p.at) * 40, y: f.y + Math.sin(p.at) * 40 }; };
+  f.hp = lineOf(f, row) + 1; for (const p of f.adv.on) D.push([p.id, stops(a, f, row, { ...m, ...at(p.id) })]);
+  assert.deepEqual(D.filter(([, shut]) => !shut).map(([id]) => id), [f.adv.lit]);
+});
+
+test("the Si'lat: the attack she has copied bounces off at the mark, any other counts while her face shows", () => {
+  const G = open("silat", 2, { finish: true }), { a, f } = G, row = rowOf(f), m = G.me();
+  play(G, 4, () => !!(f.adv && f.show)); f.hp = lineOf(f, row) + 1; f.show.silat = "slip"; f.adv.fav = "tackle";
+  assert.ok(stops(a, f, row, m, "tackle")); assert.ok(!stops(a, f, row, m, "ember")); f.show.silat = "you"; assert.ok(stops(a, f, row, m, "ember"));
+});
+
+test("the Geode warden: worn down to the mark, its dark comes again within 8 s and there is a light to stand in; standing there opens it", () => {
+  const G = open("geode_warden", 2, { finish: true }), { a, f } = G; let gap = 0, worst = 0, opened = 0;
+  play(G, 60, (t) => {
+    if (t < 4 || !f.adv) return; f.hp = lineOf(f, rowOf(f)) + 1; f.adv.atMark ??= a.inst.time; f.worn = false;
+    const z = a.zones.find((q) => q.foe === f.id && q.move === "geode_dark" && !q.landed); gap = z ? 0 : gap + DT; if (t > 12) worst = Math.max(worst, gap);
+    if (z && z.spots.length) Object.assign(G.me(), { x: z.spots[0].x, y: z.spots[0].y + 14 }); if ((f.adv.darks || 0) > opened) opened = f.adv.darks;
+  });
+  assert.ok(worst < 8, `${worst.toFixed(1)} s without the dark`); assert.ok(opened >= 3, `${opened}`);
 });

@@ -14,3 +14,6 @@ d8525b05	L'aigua frena el cop
 a8cd90a8	Encallat! Colpeja ara!
 3a8806b3	Ella coneix aquest atac
 b170981c	Es veu la seva cara. Colpeja!
+2cd60d47	No l'atac que ha copiat. Fes-ne servir un altre!
+190fc9ba	Posa't en una llum quan arribi la foscor!
+b771b694	Fes la volta i colpeja el costat il·luminat!

@@ -20,7 +20,7 @@ import { PIECES, sideOf } from "../../web/js/game/advboss-static.js";
 import { TALE, TRICKS } from "../../web/js/game/advboss-collector.js";
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { DT, guardian, wayOut } from "./walkout.mjs";
-import { CLUMSY, DODGE, KNOWS, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
+import { CLUMSY, DODGE, DONE, TEAM, KNOWS, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
 
 const args = process.argv.slice(2), AREA = args[0], N = args[1] && !args[1].startsWith("--") ? +args[1] : 16, REAL = args.includes("--real"), LEVELS = args.includes("--levels"), RIGHT = args.includes("--right") ? +args[args.indexOf("--right") + 1] : 0.8;
 const rules = (o) => startRules(REAL, { jump: LEVELS, high: LEVELS, floors: LEVELS, levelArt: LEVELS, ...o });
@@ -90,7 +90,7 @@ export const PLAN = {
   fort(a, f, m) { // on the side of the nearest piece still on; then after the spark, wherever it hides
     const s = f.adv || {}, ok = (x, y) => a.ground.canStand(a.map, x, y, { type: m.type, species: m.species });
     if (s.mode !== "whole") return null;
-    const l = PIECES.filter((p) => s.on.some((q) => q.id === p.id)).map((p) => ({ x: f.x + Math.cos(p.at) * 46, y: f.y + Math.sin(p.at) * 44 })).filter((p) => ok(p.x, p.y)).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
+    const l = PIECES.filter((p) => (s.lit ? p.id === s.lit : s.on.some((q) => q.id === p.id))).map((p) => ({ x: f.x + Math.cos(p.at) * 46, y: f.y + Math.sin(p.at) * 44 })).filter((p) => ok(p.x, p.y)).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
     if (!l) return null;
     const g = Math.atan2(m.y - f.y, m.x - f.x), to = Math.atan2(l.y - f.y, l.x - f.x), t = Math.atan2(Math.sin(to - g), Math.cos(to - g)); // (round it, not through it)
     return Math.abs(t) > 1 ? { x: f.x + Math.cos(g + Math.sign(t) * 0.8) * 50, y: f.y + Math.sin(g + Math.sign(t) * 0.8) * 48 } : l;
@@ -117,12 +117,12 @@ export const PLAN = {
 };
 PLAN.pass = PLAN.shore; // (High pass borrows the leviathan)
 /** Do they hold their hit till the idea is met? Whether it is, where they stand now. */
-const READY = { dungeon: (a, f, m) => !f.adv || unheard(f.adv, m), fort: (a, f, m) => !f.adv || f.adv.mode !== "whole" || f.adv.on.some((q) => q.id === sideOf(f, m.x, m.y)) || !PLAN.fort(a, f, m), archive: (a, f, m) => { const t = f.adv && f.adv.trick; return !t || t.id !== "mumbler" || Math.hypot(t.ear.x - m.x, t.ear.y - m.y) > TALE.off; } };
+const READY = { dungeon: (a, f, m) => !f.adv || unheard(f.adv, m), fort: (a, f, m) => !f.adv || f.adv.mode !== "whole" || (f.adv.lit ? sideOf(f, m.x, m.y) === f.adv.lit : f.adv.on.some((q) => q.id === sideOf(f, m.x, m.y))) || !PLAN.fort(a, f, m), shore: (a, f) => !f.adv || f.adv.atMark == null || f.adv.mode !== "swim", archive: (a, f, m) => { const t = f.adv && f.adv.trick; return !t || t.id !== "mumbler" || Math.hypot(t.ear.x - m.x, t.ear.y - m.y) > TALE.off; } };
 const BEATEN = args.includes("--beaten") ? args[args.indexOf("--beaten") + 1].split(",") : null, NINE = Object.keys(TRICKS).filter((k) => !k.startsWith("own_"));
 /** What the run has beaten before the Archive: as asked, else three of the nine, others with each seed. */
 const beatenBy = (seed) => Object.fromEntries((BEATEN || [0, 1, 2].map((k) => NINE[(seed * 4 + k * (1 + (seed % 2))) % NINE.length])).map((k) => [k, 1]));
 function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
-  const on = { bossIdeas: ideas, ...(ideas && args.includes("--showings") ? { showings: true } : {}), ...(ideas && args.includes("--drawn") ? { drawn: true } : {}) }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(on), ...(AREA === "archive" ? { run: { beaten: beatenBy(seed) } } : {}) });
+  const on = { bossIdeas: ideas, ...(ideas && args.includes("--showings") ? { showings: true } : {}), ...(ideas && args.includes("--drawn") ? { drawn: true } : {}) }, rand = rng(seed * 31 + 7), a = AB.newArea({ area: AREA, team: fighters(null, wildTeam(rng(seed), TEAM)), cards: 400, ask, rand, seed, auto: false, ...rules(on), run: { cleared: DONE, ...(AREA === "archive" ? { beaten: beatenBy(seed) } : {}) } });
   if (args.includes("--roomart")) a.roomArt = true; // (the Collector's ink in its drawn size: collectorart.js)
   const f = guardian(a), me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set(), modes = {};
   if (args.includes("--slow")) for (const c of a.inst.mine) Object.defineProperty(c, "spd", { get: () => 0, set() {}, configurable: true }); // (the slowest walker one can own, and slower)
@@ -133,7 +133,7 @@ function fight(seed, { ideas, one, uses, dodge = 0.7 }) {
     a.foes = a.foes.filter((o) => o === f || o.of === f.id || o.jarOf === f.id);
     for (const c of a.inst.mine) { const h = hp0.get(c); if (c.hp < h) lost += h - c.hp; hp0.set(c, c.hp); }
     { const hp = f.hp; if (lastHp != null && hp < lastHp) (dealt[mode] = (dealt[mode] || 0) + (lastHp - hp) / f.max); lastHp = hp; }
-    { const at = f.adv && f.adv.atMark && !f.worn; if (!at && shut) WAITS.push(shut); shut = at ? shut + DT : 0; } // (how long it took from the first blow that bounced at the mark to the stun)
+    { const at = f.adv && f.adv.atMark != null && !f.worn; if (!at && shut) WAITS.push(shut); shut = at ? shut + DT : 0; } // (how long it took from the first blow that bounced at the mark to the stun)
     modes[mode] = (modes[mode] || 0) + DT; if (mode !== was) { was = mode; if (OPEN.has(mode)) opens++; }
     W.step(f, DT, !!(q && q.card));
     if (q && q.card) { cards++; AB.cardAnswer(a, { remembered: rand() < RIGHT, ms: 4000, word: "word" + cards }); AB.step(a, DT); continue; }

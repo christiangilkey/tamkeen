@@ -14,3 +14,6 @@ d8525b05	L'eau amortit le coup
 a8cd90a8	Échoué ! Frappe maintenant !
 3a8806b3	Elle connaît cette attaque
 b170981c	Son vrai visage apparaît. Frappe !
+2cd60d47	Pas l'attaque qu'elle a copiée. Prends-en une autre !
+190fc9ba	Place-toi dans une lumière quand le noir arrive !
+b771b694	Fais le tour et frappe le côté éclairé !

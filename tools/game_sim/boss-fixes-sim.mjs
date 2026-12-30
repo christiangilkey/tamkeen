@@ -13,7 +13,7 @@ const { fighters, wildTeam } = await import("../../web/js/game/battle.js"), { mo
 import { oldRulesNote, startRules } from "./real-rules.mjs";
 import { AREAS as REAL_AREAS } from "../../web/js/game/advareas.js";
 import { joined } from "../../web/js/game/advreach.js";
-import { CLUMSY, DODGE, KNOWS, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
+import { CLUMSY, DODGE, DONE, TEAM, KNOWS, SEES, STAGGER, WRONG, line, watch, wrongTap } from "./stagger.mjs";
 const REAL = process.argv.includes("--real"), LEVELS = process.argv.includes("--levels"), IN = process.argv.includes("--in") ? process.argv[process.argv.indexOf("--in") + 1] : null, { DT, guardian, wayOut } = await import("./walkout.mjs");
 const AREAS = { witness: "wells", alicanto: "wells", dokkaebi: "willow", dahu: "pass", karkadann: "ember", kui: "storm", bluecap: "grotto", berberoka: "mistmere", amphisbaena: "fort" };
 for (const id of [...Object.values(AREAS), ...(IN ? [IN] : [])]) if (!REAL_AREAS[id]) throw new Error(`no such area: ${id}`); // (an unknown id would quietly be Willow falls)
@@ -32,7 +32,7 @@ const PLAN = { // {spot, hold}
 };
 const rules = (id) => startRules(REAL, { jump: LEVELS, high: LEVELS, floors: LEVELS, levelArt: LEVELS, bossesNew: id === "witness", minibosses: id !== "witness" });
 export function fight(id, seed, { one, uses, dodge = 0.7 }) {
-  const rand = rng(seed * 31 + 7), a = AB.newArea({ area: IN || AREAS[id], team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask, rand, seed, auto: false, ...rules(id) }); if (process.argv.includes("--miniart")) a.miniArt = true;
+  const rand = rng(seed * 31 + 7), a = AB.newArea({ area: IN || AREAS[id], team: fighters(null, wildTeam(rng(seed), TEAM)), cards: 400, ask, rand, seed, auto: false, run: { cleared: DONE }, ...rules(id) }); if (process.argv.includes("--miniart")) a.miniArt = true;
   const f = id === "witness" ? guardian(a) : a.foes.find((q) => q.kind === id); if (!f) return null;
   if (a.floors) a.floors.links = []; // (the script would back down a staircase and stand there for good; a person comes up again)
   const me = () => a.inst.mine[a.inst.me], full = a.inst.mine.reduce((s, c) => s + c.max, 0), hp0 = new Map(a.inst.mine.map((c) => [c, c.hp])), seen = new Set();

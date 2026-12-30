@@ -14,3 +14,6 @@ d8525b05	Das Wasser dämpft den Schlag
 a8cd90a8	Gestrandet! Jetzt zuschlagen!
 3a8806b3	Sie kennt diesen Angriff
 b170981c	Ihr eigenes Gesicht ist zu sehen. Schlag zu!
+2cd60d47	Nicht den Angriff, den sie nachmacht. Nimm einen anderen!
+190fc9ba	Stell dich in ein Licht, wenn das Dunkel kommt!
+b771b694	Geh herum und triff die leuchtende Seite!

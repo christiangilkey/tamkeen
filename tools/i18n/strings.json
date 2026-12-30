@@ -27895,6 +27895,21 @@
   "f": "web/js/game/advtrick.js"
  },
  {
+  "id": "2cd60d47",
+  "k": "Not the attack she copied. Use another one!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "190fc9ba",
+  "k": "Stand in a light when the dark comes!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "b771b694",
+  "k": "Go round it and strike the side that is lit!",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
   "id": "233e0864",
   "k": "His fire takes the blow",
   "f": "web/js/game/advtrick.js"

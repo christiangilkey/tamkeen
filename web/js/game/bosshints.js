@@ -39,7 +39,7 @@ export const hintFlag = (boss, key) => `hint-${boss}-${key}`;
 /** The text kept under `key`. */
 export function textOf(boss, key) {
   if (key === "offer") return OFFER;
-  if (key === "bounce" || key === "now") return (asksOf(boss) || {})[key] || "";
+  if (key === "bounce" || key === "now" || key === "mark") return (asksOf(boss) || {})[key] || "";
   const H = HINTS[boss]; if (!H) return "";
   return (key >= "1" && key <= "3" ? H.steps[key - 1] : key >= "4" && key <= "6" ? H.steps2 && H.steps2[key - 4] : typeof H[key] === "string" ? H[key] : "") || "";
 }
@@ -94,14 +94,16 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
   }
   /** The plain line, early in each half (sooner once a blow has bounced off), and again while the trick isn't done. */
   const bounceDue = (T = a.inst.time) => {
-    if (!asks || known() || T - s.at < 1 || level === "off" || (level !== "all" && !asks.need) || s.at == null) return false;
+    const stuck = s.shutAt != null && T - s.shutAt > 5; // (somebody who knows it, and doesn't get on all the same)
+    if (!asks || (known() && !stuck) || T - s.at < 1 || level === "off" || (level !== "all" && !asks.need) || s.at == null) return false;
     const n = s.plain[s.part], shut = s.shutAt != null;
+    if (shut && asks.mark && !(T - (s.markAt ?? -99) < PACE.gap)) return true;
     if (n >= PACE.times && !shut) return false;
     if (n) return T - s.last >= PACE.gap && (s.stuck >= 1 || shut);
     return quiet ? s.stuck >= 1 && T - s.partAt >= 25 : (!!s.bounced && !s.part) || T - s.partAt >= PACE.first;
   };
   /** Said once with the boss's own first words, where it has any; then as its third step. */
-  function bounce(f) { const n = s.plain[s.part]++; s.stuck = 0; return line(!n && !s.part && asks.bounce ? "bounce" : second() ? "6" : "3", f); }
+  function bounce(f) { if (s.shutAt != null && asks.mark) { s.markAt = a.inst.time; s.plain[s.part]++; s.stuck = 0; return line("mark", f); } const n = s.plain[s.part]++; s.stuck = 0; return line(!n && !s.part && asks.bounce ? "bounce" : second() ? "6" : "3", f); }
   /** Is there any line to say, as soon as there is a calm moment? */
   const due = (T, part) => bounceDue() || (!beaten && ((!s.told.has("start") && T - s.at > 0.3 && !part) || (s.turned && H.turn && !s.told.has("turn"))));
   /** One step on: its key, or the last one again. */

@@ -14,3 +14,6 @@ d8525b05	El agua frena el golpe
 a8cd90a8	¡Varado! ¡Golpea ahora!
 3a8806b3	Ella conoce este ataque
 b170981c	Se ve su propia cara. ¡Golpea!
+2cd60d47	No el ataque que ha copiado. ¡Usa otro!
+190fc9ba	¡Ponte en una luz cuando llegue la oscuridad!
+b771b694	¡Rodéalo y golpea el lado iluminado!

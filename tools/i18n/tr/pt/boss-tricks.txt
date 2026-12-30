@@ -14,3 +14,6 @@ d8525b05	A água amortece o golpe
 a8cd90a8	Encalhado! Ataque agora!
 3a8806b3	Ela conhece este ataque
 b170981c	O rosto dela apareceu. Ataque!
+2cd60d47	Não o ataque que ela copiou. Usa outro!
+190fc9ba	Fica numa luz quando a escuridão chegar!
+b771b694	Dá a volta e acerta no lado iluminado!

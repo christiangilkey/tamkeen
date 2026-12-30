@@ -237,7 +237,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.combos = combos ? CO.newCombos((f, dmg, ev) => hurtFoe(a, f, dmg, ev)) : null; // (prototype adv_combos: one move leaves something on a foe or the ground, another sets it off; advcombo.js)
   a.finishing = null;
   a.chosen = cardMoments && a.finish ? CM.newMoments() : null; // (prototype adv_card_moments: a held attack asks a card and hits harder, only with the finishing moves; advcardmoments.js)
-  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen && !shutTarget(a)); // (one that would bounce off a boss asks no flashcard)
+  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen && !shutTarget(a, id)); // (one that would bounce off a boss asks no flashcard)
   if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events, statsOf);
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
   a.jump = null; a.jumpAt = 0; a.downAt = null; a.jumpSpots = jumpSpots || [];
@@ -1695,7 +1695,7 @@ function hurtMe(a, dmg, { element = "plain", foe = null, move = "foe" } = {}) {
 
 // ---------- the foes being hit ----------
 /** Is the foe aimed at a boss that a blow would bounce off now? */
-function shutTarget(a) { const f = a.foes.find((o) => o.id === a.engaged && !o.leave); return !!f && TK.stops(a, f, statsOf(f), me(a)); }
+function shutTarget(a, move = null) { const f = a.foes.find((o) => o.id === a.engaged && !o.leave); return !!f && TK.stops(a, f, statsOf(f), me(a), move); }
 /** A foe takes `dmg` (beaten at 0 health: letters, what it leaves, a secret it guards opened). Exported for the tests. */
 export function hurtFoe(a, f, dmg, events, extra = {}) {
   if (f.leave || dmg <= 0 || ((f.hidden || f.under) && !extra.self) || f.worn) return; // (worn: prototype adv_finishers, nothing more hurts it)
@@ -1709,7 +1709,7 @@ export function hurtFoe(a, f, dmg, events, extra = {}) {
     if (dmg <= 0) { if (!extra.burn) events.push({ kind: "foe-block", foe: f.id, x: f.x, y: f.y }); return; }
   }
   if (stops && !extra.burn && (shut || TK.softNow(a, f, row, me(a)))) events.push({ kind: "foe-weak", foe: f.id, boss: row.boss || f.kind, mark: shut, x: f.x, y: f.y });
-  if (shut && f.adv) f.adv.atMark = true; // (some bosses then offer their trick more readily)
+  if (shut && f.adv) f.adv.atMark ??= a.inst.time; // (some bosses then offer their trick more readily)
   if (a.finish && CB.take(a, f, statsOf(f), dmg, events, { quiet: !!extra.burn, hurtS: HURT_S, weak: stops && !extra.self })) { if (f.worn) TK.newMark(f, row); return; } // (prototype adv_finishers: no foe falls to this, it is worn down)
   f.hp = Math.max(0, f.hp - dmg);
   f.hurt = HURT_S;

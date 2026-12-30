@@ -300,7 +300,7 @@ export const TIDE_TICK = {
     v.dive = f.act && f.act.move === "lev_leap" ? Math.min(1, f.act.t / 0.5) : 0;
     const z = a.zones.find((q) => q.foe === f.id && !q.landed && q.move === "lev_leap"), left = z ? z.warn - z.t : null, flyS = a.drawn ? LEAP.fly : TIDE.flyS;
     if (s.isle) { if (z || s.fly) v.isle = null; else if (round(ctx, s, v)) return true; }
-    if (z && s.atMark && !z.eased) { z.eased = true; toDry(ctx, s, z); }
+    if (z && s.atMark != null && !z.eased) { z.eased = true; toDry(ctx, s, z); }
     if (z && a.drawn) { // seen whole: under the water to where it will come up, its body where its shape is
       if (!v.leap || v.leap.z !== z.id) {
         z.warn += LONGER; if (f.act) { f.act.warn += LONGER; f.act.dur += LONGER; } f.nextAt += LONGER;

@@ -90,7 +90,7 @@ export const GUARDIAN_HINTS = {
       if (f.show.geode === "curls" && s.after) return [{ x: s.after.x, y: s.after.y, r: 30 }];
       const dark = a.zones.some((z) => z.foe === f.id && z.move === "geode_dark" && !z.landed);
       const l = all.filter((q) => !q.going).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
-      return l ? [{ x: l.x, y: l.y, r: 28, still: !dark }] : []; // (lit as soon as one lies there; the arrow only as the dark comes)
+      return l ? [{ x: l.x, y: l.y, r: 28, still: !dark && s.atMark == null }] : []; // (lit as soon as one lies there; the arrow only as the dark comes)
     },
   },
   mumbler: {
@@ -172,10 +172,10 @@ export const GUARDIAN_HINTS = {
       if (v.smash && v.smash.at !== was.smash) { was.smash = v.smash.at; q = 1; }
       was.n = n; return q;
     },
-    /** The ground beside the nearest piece that still hangs; later on the piece it hides in. */
+    /** The ground beside the piece that hangs loosest; later on the piece it hides in. */
     use(a, f, m) {
       const s = f.adv;
-      if (s.mode === "whole") { if (s.on.some((p) => p.id === sideOf(f, m.x, m.y))) return []; const p = nearest(PIECES.filter((q) => s.on.some((o) => o.id === q.id)).map((q) => ({ x: Math.round(f.x + Math.cos(q.at) * 44), y: Math.round(f.y + Math.sin(q.at) * 44) })), m); return p ? [{ ...p, r: 16 }] : []; }
+      if (s.mode === "whole") { if (sideOf(f, m.x, m.y) === s.lit) return []; const p = nearest(PIECES.filter((q) => q.id === s.lit).map((q) => ({ x: Math.round(f.x + Math.cos(q.at) * 44), y: Math.round(f.y + Math.sin(q.at) * 44) })), m); return p ? [{ ...p, r: 16 }] : []; }
       const q = s.hid && s.lying.find((o) => o.id === s.hid.id); return q ? [{ x: q.x, y: q.y, r: 22 }] : [];
     },
     text(key, a, f) { return key >= "4" && key <= "6" && f.adv.mode === "spark" && !f.adv.lying.length ? "It has nowhere left to hide. Strike it as it stops for breath!" : null; },
@@ -252,7 +252,8 @@ export const GUARDIAN_HINTS = {
       if (!e.kind || two) { was.mode = s.mode; was.shown = f.show.silat; }
       return q;
     },
-    use: () => [],
+    /** Herself, while her own face shows; of the two of her neither (that is what one has to find out). */
+    use: (a, f) => (f.show.silat === "slip" ? [{ x: Math.round(f.x), y: Math.round(f.y), r: 30, up: 84 }] : []),
   },
   ifrit: {
     name: "The Ifrit", word: "fire",
