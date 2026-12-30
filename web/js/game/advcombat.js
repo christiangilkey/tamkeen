@@ -17,6 +17,7 @@
 // So a foe can never be beaten without a card, however hard it is hit and whatever hits it (a trap, fire, a Muffle).
 //
 // No screen code, and no import of advbattle.js (which calls these with `kit`, its own functions: beaten, use).
+import { STUN } from "./advstun.js";
 
 /** The numbers, tuned by tools/game_sim/adventure-run-sim.mjs --real --finishers --study (--fin group=0,... to try one). */
 export const FIN = {
@@ -75,7 +76,14 @@ export function take(a, f, row, dmg, events, { quiet = false, hurtS = 0.3 } = {}
   else if (!quiet) events.push({ kind: "foe-hit", foe: f.id, dmg: Math.round(dmg), x: f.x, y: f.y });
   return true;
 }
+/** Up again (its breath back, or a guardian's part of the fight over): for STUN.up seconds it only shakes itself, so that nobody
+ * is struck out of the blue. Its next attack waited longer than that already. */
+function gettingUp(a, f, events) {
+  f.upAt = a.inst.time + STUN.up;
+  events.push({ kind: "foe-up", foe: f.id, x: f.x, y: f.y, guardian: !!f.guardian });
+}
 function wear(a, f, events) {
+  f.upAt = null;
   Object.assign(f, { worn: { at: a.inst.time, until: a.inst.time + FIN.wornS, got: 0 }, act: null, repeat: null, burn: null, confused: null, dizzy: 0, path: null });
   a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); // (its attack on the way is dropped)
   events.push({ kind: "foe-worn", foe: f.id, x: f.x, y: f.y, guardian: !!f.guardian });
@@ -91,6 +99,7 @@ export function wornTick(a, f, row, events) {
   if (f.guardian) { const b = breaksOf(row), k = f.brk || 0; f.hp = Math.min(Math.round(f.max * (k ? b[k - 1] : 1)), f.hp + Math.round(f.max * FIN.bossBreath)); }
   else f.hp = Math.max(f.hp, Math.round(f.max * FIN.breath));
   f.kept = got; // (the blows landed are kept)
+  gettingUp(a, f, events);
   f.nextAt = Math.max(f.nextAt, a.inst.time + 1);
   events.push({ kind: "foe-breath", foe: f.id, x: f.x, y: f.y });
   return false;
@@ -159,6 +168,7 @@ export function finishTick(a, rowOf, kit, events) {
     f.brk = (f.brk || 0) + 1;
     f.nextAt = Math.max(f.nextAt, a.inst.time + 1.2);
     f.hurt = 0.3;
+    gettingUp(a, f, events);
     return;
   }
   if (f.guardian && row && row.flee) events.push({ kind: "say", text: row.flee, x: f.x, y: f.y, flee: true }); // (the Word Collector's last word)
@@ -171,6 +181,6 @@ export const leaveS = (f, usual) => (f.fell && !f.guardian ? FIN.leaveS : usual)
 /** What the screen needs of a foe: its worn line on the health bar, and while worn how much of its time is left. */
 export function wornView(a, f, row) {
   if (!a.finish || isThing(row)) return null;
-  const s = f.worn;
-  return { line: lineOf(f, row) / Math.max(1, f.max), ...(s ? { worn: Math.max(0, Math.min(1, (s.until - a.inst.time) / FIN.wornS)), got: s.got, need: cardsOf(f, row) } : {}) };
+  const s = f.worn, up = !s && f.upAt != null && f.upAt > a.inst.time ? 1 - (f.upAt - a.inst.time) / STUN.up : null;
+  return { line: lineOf(f, row) / Math.max(1, f.max), ...(s ? { worn: Math.max(0, Math.min(1, (s.until - a.inst.time) / FIN.wornS)), got: s.got, need: cardsOf(f, row), down: a.inst.time - s.at } : up != null ? { up } : {}) };
 }

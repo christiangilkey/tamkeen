@@ -43,10 +43,21 @@ test("the line under Jump: a new player's first foes, worn down, then only the v
   L.tick(at({ id: 90, hp: 9 }), { own: true, free: true });
   assert.equal(said.length, 0, "remembered in the next fight");
   L.tick(at({ id: 90, hp: 2 }, { got: 0, need: 1 }), { own: true, free: true });
-  assert.deepEqual(said, ["Worn down! 1 flashcard finishes it."]);
+  assert.deepEqual(said, ["Stunned! 1 flashcard finishes it."]);
   said.length = 0;
   for (const got of [0, 0, 1, 3]) L.tick(at({ id: 91, hp: 50, boss: "x" }, { got, need: 4 }), { own: true, free: true });
-  assert.deepEqual(said, ["Worn down! 4 finishing blows, 1 flashcard each.", "Worn down! 3 finishing blows, 1 flashcard each.", "Last finishing blow: 1 flashcard."]);
+  assert.deepEqual(said, ["Stunned! 4 finishing blows left, 1 flashcard each.", "Stunned! 3 finishing blows left, 1 flashcard each.", "Stunned! 1 finishing blow left, 1 flashcard."]);
+});
+
+test("the stunned line stays till the foe is up again, and comes back when something else was said meanwhile", () => {
+  let slot = ""; const L = newLines({ say: (x) => { slot = x; }, hush: (x) => { if (slot === x) slot = ""; }, holds: (x) => slot === x, store: shelf(), clock: () => 0 });
+  const tick = (fin, blows = fin) => { const v = at({ id: 5, hp: 50 }, fin); v.adv.blows = blows; L.tick(v, { own: true, free: true }); };
+  const line = "Stunned! 2 finishing blows left, 1 flashcard each.";
+  tick({ got: 0, need: 2 }); assert.equal(slot, line);
+  slot = "Jump over the ring!"; tick({ got: 0, need: 2 }); assert.equal(slot, line);
+  tick(null, { got: 0, need: 2 }); assert.equal(slot, line, "also while the blow is on its way");
+  tick({ got: 1, need: 2 }); assert.equal(slot, "Stunned! 1 finishing blow left, 1 flashcard.");
+  tick(null); assert.equal(slot.startsWith("Stunned"), false);
 });
 
 test("where every move asks one, that is said, and between people nothing is", () => {

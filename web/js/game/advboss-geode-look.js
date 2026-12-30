@@ -5,6 +5,7 @@
 // each movement is one sheet with ten rows: a row for each number of crystals already off (none in the first, all nine in the
 // last), its frames side by side, 128 px each. The pictures: web/game-art/boss/geode_beast/ (not his own name: a folder of that name is read as one-row strips, livebattle-ui.js bossFrame; the approved PixelLab strips
 // in the 64 colours, notes pixellab-clean/geode). Until a sheet is in, he is drawn as before (advboss-dress2.js dome).
+import { lowPose } from "./advstun.js";
 export const DIR = "boss/geode_beast/", CELL = 128, FOOT = 110, OFF = 9;
 /** Each sheet's frames. */
 export const STRIPS = { idle: 8, move: 8, slam: 14, claws: 10, shell: 12, crouch: 8, hurt: 6, leave: 8 };
@@ -18,6 +19,7 @@ export function frameOf(f, now, calm = false) {
   const s = f.show || {}, row = Math.max(0, Math.min(OFF, OFF - (s.left == null ? OFF : s.left))), T = s.now || 0, turn = (ms, n) => (calm ? 0 : Math.floor(now / ms) % n);
   if (f.leaving) return { strip: "leave", i: at(f.leaveT, 8), row };
   if (f.rise != null && f.rise < 1) return { strip: "leave", i: 7 - at(f.rise, 8), row };
+  const low = lowPose("geode_warden", f.fin, now, calm); if (low) return { ...low, row };
   if (s.geode === "curls") return { strip: "crouch", i: s.t < 0.12 ? at(s.t / 0.12, 5) : 5 + turn(260, 3), row };
   if (f.act && ATTACKS[f.act.move]) {
     const [strip, w] = ATTACKS[f.act.move], n = STRIPS[strip], e = f.act.warnEnd;

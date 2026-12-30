@@ -1,0 +1,17 @@
+76a0429f Er hat dich verloren, und ein Ring aus Worten tastet nach dir. Spring darüber oder bleib weit weg.
+e0093dcd Er bäumt sich auf, dann rollt ein Blitzring nach außen. Spring darüber oder bleib weit weg.
+979f0d3a Er holt aus, dann schwingt er seine Kette herum. Eine Seite bleibt offen: Stell dich dorthin oder spring darüber.
+abe5eb0a Der Sand wird zu Meer und ein Wasserring rollt nach außen. Spring darüber.
+325899f5 Ein Ring aus gemurmelten Wörtern rollt nach außen. Spring darüber oder bleib weit weg.
+b52ee330 Sein Schritt ist Donner. Stell dich hin, wo jeder Ring offen ist!
+c57abdd5 Spring über den Ring! Dann rollt er zurück und trifft es!
+4461a4e6 Jeder Ring ist an einer Seite offen. Steh dort, wenn er vorbeirollt. Dann rollt er zurück und trifft es!
+8bb862b8 Betäubt! Noch {0} Finalschläge, je 1 Karteikarte.
+b674382e Betäubt! Noch 1 Finalschlag: 1 Karteikarte.
+666f3fe7 Betäubt! 1 Karteikarte besiegt ihn.
+56a73a51 Betäubt!
+8db4d7eb Ein Ring aus wirren Wörtern rollt vom Vergessen aus. Eine Seite bleibt offen: Stell dich dorthin oder bleib weit weg.
+dc304f74 Die gestohlene Laternenflamme bricht als Feuerring hervor. Eine Seite bleibt offen: Stell dich dorthin.
+712321cd Das Dickicht schließt sich als Ring um den Boss. Eine Seite bleibt offen: Stell dich dorthin.
+10fcabce Der Sturm zieht sich in einem enger werdenden Ring in die Flasche zurück. Eine Seite bleibt offen: Stell dich dorthin.
+e2734b00 Spring über den Ring!

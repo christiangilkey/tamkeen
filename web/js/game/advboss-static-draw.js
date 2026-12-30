@@ -8,6 +8,7 @@
 //               eyes in the wheel look at the empty hook. Off for good: it lies there
 //   the change  with the last one off the frame falls in and the wheel rolls away; the spark runs out and hides in what lies there
 //   beaten      the spark sits down and goes out, and all of it stays lying as it fell
+import { isDown } from "./advstun.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { HIT_UP } from "./crowdbattle.js";
 import { JUNK, junkLeft, PIECES } from "./advboss-static.js";
@@ -227,7 +228,7 @@ export function staticDress({ ctx, want, base }) {
       if (s.junk === "spark") {
         const a = f.act, u = a ? a.t / Math.max(0.01, a.warnEnd) : null; if (a && u < 1) m.act = { move: a.move, landed: null }; else if (m.act && m.act.landed == null) m.act.landed = now;
         if (s.smash && s.smash.at !== m.smashed) { m.smashed = s.smash.at; m.out = now; }
-        return out("spark", { hid: !!s.hid, i: sparkPose({ u: a && u < 1 ? u : null, move: m.act && m.act.move, since: m.act && m.act.landed != null ? (now - m.act.landed) / 1000 : null, moving: f.moving, out: m.out == null ? 9 : (now - m.out) / 1000, left: (s.lying || []).length }, now, calm) });
+        return out("spark", { hid: !!s.hid, i: sparkPose({ u: a && u < 1 && !isDown(f) ? u : null, move: m.act && m.act.move, since: m.act && m.act.landed != null ? (now - m.act.landed) / 1000 : null, moving: f.moving, out: m.out == null ? 9 : (now - m.out) / 1000, left: isDown(f) ? 0 : (s.lying || []).length }, now, calm) });
       }
       const n = (s.on || []).length;
       if (s.came == null) { // not awake yet: the heap; or a place builds him before the fight (bossplaces.js): as far as it has got

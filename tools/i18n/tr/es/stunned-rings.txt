@@ -1,0 +1,17 @@
+76a0429f Te ha perdido, y un anillo de palabras sale a buscarte. Sáltalo o mantente lejos.
+e0093dcd Se encabrita y luego un anillo de rayos se expande. Sáltalo o mantente lejos.
+979f0d3a Toma impulso y luego barre a su alrededor con la cadena. Un lado queda abierto: ponte ahí o salta.
+abe5eb0a La arena se vuelve mar y un anillo de agua se expande. Sáltalo.
+325899f5 Se expande un anillo de palabras murmuradas. Sáltalo o mantente lejos.
+b52ee330 Sus pasos son truenos. ¡Ponte donde se abre cada anillo!
+c57abdd5 ¡Salta el anillo! ¡Luego vuelve y le hace daño!
+4461a4e6 Cada anillo tiene un lado abierto. Ponte ahí cuando pase. ¡Luego vuelve y le hace daño!
+8bb862b8 ¡Aturdido! Quedan {0} remates, 1 tarjeta cada uno.
+b674382e ¡Aturdido! Queda 1 remate: 1 tarjeta.
+666f3fe7 ¡Aturdido! 1 tarjeta lo remata.
+56a73a51 ¡Aturdido!
+8db4d7eb Un anillo de palabras revueltas sale de El Olvido. Un lado queda abierto: ponte ahí o mantente lejos.
+dc304f74 La llama robada del farol estalla en un anillo de fuego. Un lado queda abierto: ponte ahí.
+712321cd La maleza se cierra en un anillo alrededor del jefe. Un lado queda abierto: ponte ahí.
+10fcabce La tormenta vuelve a la botella en un anillo que se cierra. Un lado queda abierto: ponte ahí.
+e2734b00 ¡Salta el anillo!

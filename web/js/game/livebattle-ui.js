@@ -80,6 +80,7 @@ import { newSay } from "./stonesay.js";
 import { cardMarks, sayOnce } from "./cardmarks.js";
 import { WAYSTONE_CARDS } from "./adventure.js";
 import { FIN } from "./advcombat.js";
+import { STUN } from "./advstun.js";
 import { borderOf, headOf, helpLines, newLines } from "./cardwords.js";
 import { cardsFor } from "./cardrules.js";
 import { dragged, fightBegan, newDrag, teachOnce } from "./carddrag.js";
@@ -1084,6 +1085,7 @@ export function runLiveBattle(setup, vocab) {
     askTimer = setTimeout(() => { noteEl.dataset.move = m.id || ""; sealNote(upsOf(m.id)); }, 250);
   }
   /** Whom the creature is up against now (Adventure: the foe in the bar), as the screen has it. */
+  const foeById = (id) => (v && v.adv && v.adv.foes && v.adv.foes.find((f) => f.id === id)) || null;
   const foeNow = () => (v.adv && v.adv.foes && v.adv.foes.find((f) => f.engaged)) || v.foe || null;
   const cardSize = (fine) => (fine ? BODY() : artPx(viewport.s || 1, window.devicePixelRatio || 1) / (viewport.s || 1)); // (world pixels to one of a small card's: the creature's own where that art is there, overcard.js)
   /** What the small card keeps clear of: its own creature, the foes' heads with their bars and marks, the others' names and
@@ -2978,7 +2980,7 @@ export function runLiveBattle(setup, vocab) {
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
   const marks = HAND && STONE && feature("card_marks") ? cardMarks(el, { words: WORDS, magic: WORDS && MAGIC }) : null; // (prototype card_marks: too far, asks a card, how far until then)
-  const LINES = WORDS ? newLines({ say: (text, ms) => el.stSay(text, ms), store: (() => { try { return localStorage; } catch { return null; } })() }) : null;
+  const LINES = WORDS ? newLines({ say: (text, ms) => el.stSay(text, ms), hush: (text) => says.hush(text), holds: (text) => says.holds(text), store: (() => { try { return localStorage; } catch { return null; } })() }) : null;
   function paintMoves() {
     if (SHOWS && SHOWS.morphs && b.quiz && b.quiz.card) return; // (the hand stays as it was pressed: its card becomes the word card)
     for (const m of moveEls) {
@@ -3457,7 +3459,14 @@ export function runLiveBattle(setup, vocab) {
         case "up-pull": addWaves("plain", x, y, ev.r, { dur: 0.3 }); break; // (the Fish hook, prototype adv_move_ups)
         case "chain-arc": play("strike", "spark", x, y, { range: [2, 5] }); play("impact", "spark", x, y - BODY_UP); break;
         // (Adventure's finishing moves, prototype adv_finishers; advcombat.js)
-        case "foe-worn": float(ev.guardian ? t("Worn down: finish it!") : t("Worn down"), x, y - 74, "strong", true); play("dust", null, x, y); sfx("lucky"); break;
+        case "foe-worn": { // (stunned: a hold, a crash, white, down it goes: advstun.js)
+          const big = ev.guardian || (foeById(ev.foe) || {}).size > 60;
+          float(t("Stunned!"), x, y - 74, "strong", true); sfx("break_stone"); sfx("lucky");
+          for (let j = 0; j < (big ? 6 : 1); j++) play("dust", null, x + (big ? Math.cos(j * 1.05) * 34 : 0), y + (big ? Math.sin(j * 1.05) * 12 : 0));
+          if (!calm()) { holdS = Math.max(holdS, big ? STUN.hold : 0.05); shake = Math.max(shake, big ? 0.35 : 0.12); ring("plain", x, y, big ? 70 : 30, 0.35); }
+          break;
+        }
+        case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) { shake = Math.max(shake, 0.25); setTimeout(() => ring("plain", x, y, 60, 0.4), 380); } break; } // (it shakes itself and roars)
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
         case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the roof comes in, a staircase pushes up)
         case "place-thud": shake = Math.max(shake, ev.last ? 0.3 : 0.12); break;
