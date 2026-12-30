@@ -136,6 +136,7 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   quiz()        the engine's open question, or null
  *   element(q)    the element of its attack ("" none); glow(q) the one its border shines in (its creature's, for a plain attack)
  *   name(q)       its name, for the card's band
+ *   pic(q)        its move's picture (cardart.js pictureFor), for the small card's face as it comes up
  *   button(q)     the attack's button, or null
  *   sizeNow(over) how many world pixels one of a small card's is (artPx), or of one in the creature's own pixels
  *   screenOf(at)  a place in the world on the screen {x, y, px} (client px; `px` a game pixel there); worldOf the other way
@@ -148,10 +149,11 @@ export const cardsBusy = () => !!showing && (showing.marking() || showing.leavin
  *   over(element) the artist's small card of that element in the creature's own pixels is there (overcard.js): it is the one drawn
  *   pads(fn)      gamepad.js onPadInput: any button of a controller; returns its own ending
  */
-export function newCardShow({ quiz, element, glow = element, name = () => "", back: worn = () => "", button, sizeNow = () => 1, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, morph = null, over = hasOver, paint = frame, sheet = undefined, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
+export function newCardShow({ quiz, element, glow = element, pic = () => "", name = () => "", back: worn = () => "", button, sizeNow = () => 1, screenOf, worldOf, calm, seals = () => [], sealRow = () => null, sound = () => {}, pads = () => () => {}, morph = null, over = hasOver, paint, sheet = undefined, clock = () => performance.now(), later = (fn, ms) => setTimeout(fn, ms) }) {
   let cards = [];        // the small ones: {at, turned, joined, dealt}
   let origin = null;     // where the attack's button was, and how it leaned (placeOf)
   let from = null;       // the same in the world
+  let face = "", sort = ""; // its move's picture and own element (`own`: the one it shines in)
   let own = "", kind = "", tint = TINT.plain, back = -1, turnedAt = -1e9;
   let marked = null;     // the card just marked
   let wax = [], struck = null, stamps = []; // the seals on these cards; those broken, waiting for the blow; those showing on whom it hit
@@ -283,10 +285,12 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
 
   const one = (ctx, x, y, k, alpha, paint) => { ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(k, k); paint(); ctx.restore(); };
   /** The cards over the head in the creature's own pixels: shooting up, hovering, burning as they are marked, sinking back. */
-  function drawOvers(ctx, at, now) {
+  function drawOvers(ctx, at, now, edge) {
     const n = blaze ? blaze.n : cards.length, k = size, calmly = calm(), me = { x: at.x, y: at.foot ?? at.mid };
+    if (!from && origin && worldOf) from = worldOf(origin);
+    const home = from && { x: from.x, y: Math.min(from.y + (OVER.h * k) / 2, edge + OVER.h * k) }; // (the hand lies under the picture: it comes in over its lower edge at once)
     const place = (i) => ({ x: spot.x + (i - (n - 1) / 2) * OVER.apart * k, y: spot.y });
-    const one = (c, i, element) => drawOver(ctx, c, now, { at: place(i), k, element, me, calm: calmly, paint, ...(sheet && { sheet }) });
+    const one = (c, i, element) => drawOver(ctx, c, now, { at: place(i), k, element, me, calm: calmly, from: home, card: { pic: face, kind: sort, own: blaze ? blaze.kind : kind }, paint, ...(sheet && { sheet }) });
     if (built && (blaze || back >= 0 || now >= built.until)) built = null;
     if (built && cards.length) { // (only what has arrived of it; it hovers from the first)
       const [across, down] = built.grid, w = (OVER.w * k) / across, h = (OVER.h * k) / down, out = 10 * k, x0 = place(0).x - (OVER.w * k) / 2, y0 = spot.y - OVER.h * k;
@@ -325,6 +329,8 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       const q = quiz();
       own = glow(q);
       kind = worn();
+      face = pic(q) || "";
+      sort = element(q) || "";
       tint = tintOf(own);
       wax = seals(q) || [];
       beside = { dx: 0, dy: 0 };
@@ -457,7 +463,7 @@ export function newCardShow({ quiz, element, glow = element, name = () => "", ba
       if (!blaze) beside = clearSpot(x, foot, wide + 2 * k, high + 2 * k, view, view.off, beside); // (lit, it stays where it is)
       spot = { x: Math.max(view.x + wide / 2 + k, Math.min(view.x + view.w - wide / 2 - k, x + beside.dx)), y: foot + beside.dy }; // (the card's foot)
       spot.box = { x: spot.x - wide / 2 - 3 * k, y: spot.y - high - 3 * k, w: wide + 6 * k, h: high + 6 * k };
-      if (fine()) { drawOvers(ctx, at, now); if (flight) steer(); return; }
+      if (fine()) { drawOvers(ctx, at, now, view.y + view.h); if (flight) steer(); return; }
       if (blaze) drawBlaze(ctx, now);
       if (flight) steer();
       if (!from && origin && worldOf) from = worldOf(origin);
