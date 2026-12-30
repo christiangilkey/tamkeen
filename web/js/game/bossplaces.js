@@ -45,6 +45,7 @@ import { BAND, WALL } from "./advfloors.js";
 import { reachable } from "./advsealed.js";
 import { WATERY } from "./battlemap.js";
 import * as ICE from "./bossplace-stair.js"; // (prototype ice_stairs)
+import * as SEA from "./bossplace-tide.js"; // (prototype tide_walk)
 import * as CW from "./advcrew.js";
 import { KIND } from "./advcanyon.js";
 
@@ -799,7 +800,7 @@ export function ebb(a) {
   p.ebbed = true;
   const list = [];
   if (p.joined) floor.adv.forEach((g, i) => { if (g !== floor.fill) list.push([at + i, g]); });
-  for (const i of p.path) list.push([i, "wet_sand"]);
+  for (const i of p.path) list.push([i, p.walks && SEA.onLine(p.line, p.sea, { x: (i % cols) * T + 8, y: Math.floor(i / cols) * T + 8 }).off < 24 ? "sand" : "wet_sand"]); // (one walks it oneself: its middle is bright, dry sand)
   change(a, list);
   if (!p.joined) return true; // (its room lay ready)
   const { propTiles, props } = propsOf(p.arena, cols, p.ya, a.ground);
@@ -853,7 +854,7 @@ function pathDown(a, spot) {
   const side = { x: spot.x + (cx * T > spot.x ? 50 : -50), y: spot.y + spot.dir * 14 }; // (past the bell, not through it)
   if (p.joined) {
     const edge = { x: spot.x, y: (p.ya - 1) * T };
-    p.line = [side, edge, gate, land]; lay2(side, edge); lay2(edge, gate);
+    p.line = [side, edge, gate, land]; lay2(side, edge); lay2(edge, gate); if (p.walks) lay2(gate, land); // (prototype tide_walk: all the way to the island's own sand)
   } else {
     const far = { x: spot.x, y: Math.max(20, Math.min(p.h0 - 20, spot.y + spot.dir * RUN * T)) }, rim = { x: gate.x, y: (fromTop ? p.ya + 1 : p.ya + p.arena.p.rows - 2) * T + 8 };
     p.line = [side, far]; p.line2 = [rim, gate, land]; lay2(side, far); lay2(rim, gate);
@@ -960,6 +961,7 @@ export function begin(a, boss, api) {
   way.way = row.way.look;
   if (row.way.wide) way.wide = row.way.wide;
   a.place = { row, boss: placeIdFor(boss, a.area), state: "way", t: 0, h0, floor0, arena, road, ya, yr, told: false, seen: false, later: [], healed: null, rested: false, crossed: false, joined };
+  if (a.tideWalk && row.enter === "ebb" && joined && arena.isle) { a.place.walks = true; openView(a, way); }
   if (spot) pathDown(a, spot);
   if (statue) { // (it waits in its own court, its four stones round it; what stands at the temple's door is only its picture till it walks off)
     const C = map.canyon, at = down(arena.boss, ya), side = (C.flip ? C.temple.x0 + C.temple.w + 1 : C.temple.x0 - 1) * T;
@@ -984,6 +986,13 @@ export function begin(a, boss, api) {
     for (const l of arena.p.lights) a.hazard.lights.push({ ...down(l, ya), r: l.r, until: Infinity });
   }
   return a.place;
+}
+/** (prototype tide_walk) Nothing tall stands before the bell, over whoever rings it: such props a few rows below it are gone (never a landmark). */
+function openView(a, way) {
+  const map = a.map, x = Math.floor(way.x / T), y = Math.floor((way.y - 6) / T), gone = (map.props || []).filter((q) => !q.landmark && q.y >= y && q.y <= y + 8 && q.x + (q.w || 1) > x - 5 && q.x <= x + 5 && /palm|tree|pine|rock|boulder|bush/.test(q.adv || q.id));
+  if (!gone.length) return;
+  map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * map.cols + q.x + k] = null;
+  map.props = map.props.filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
 }
 /** A place without a boss: only its way on, no rooms under the map. */
 function calmBegin(a, way, row) {
@@ -1059,7 +1068,7 @@ export function arm(a) { a.place.state = "armed"; a.place.t = 0; return [{ kind:
 /** Whether the world stands still for the way in or the climb. */
 export const holding = (a) => !!a.place && ((a.place.stair && a.place.stair.st === "rises") || a.place.state === "enter" || a.place.state === "climb" || (a.place.state === "open" && !a.place.ready));
 /** Whether the way in stands open and waits for the player. */
-export const openNow = (a) => !!a.place && a.place.state === "open" && !!a.place.ready && !(a.place.row.enter === "fall" && !a.place.broke);
+export const openNow = (a) => !!a.place && a.place.state === "open" && !!a.place.ready && !a.place.walks && !(a.place.row.enter === "fall" && !a.place.broke);
 /** Whether the boss is called but not met: the area above is still the player's to walk. */
 export const waiting = (a) => !!a.place && !a.place.crossed && (a.place.state === "armed" || a.place.state === "open");
 /** Whether the fog's clock stands still: on the road. */
@@ -1072,6 +1081,7 @@ export const GRAB = { rises: 0.25, reaches: 1.39, lifts: 1.72, closes: 1.96, hel
 /** Any press during an entrance that was seen before: straight to the fight. */
 export function skip(a) {
   const p = a.place;
+  if (p && p.walks && p.state === "open" && !p.ready && p.o > 0.3) { p.o = Math.max(p.o, p.sea.ends); return true; } // (prototype tide_walk: also the first time)
   if (!p || !p.seen) return false;
   if (p.state === "open" && !p.ready) { p.o = Math.max(p.o, STEPS[p.row.enter].s); return true; } // (the opening alone: one still steps in oneself)
   if (p.state !== "enter") return false;
@@ -1111,7 +1121,7 @@ function fallIn(a, api, events) {
   if (a.shop) Object.assign(a.shop, down(p.road.shop, p.yr));
   a.foes = [];
   a.engaged = null; a.picked = null;
-  cross(a, down(p.arena.land, p.ya), api);
+  cross(a, p.walks && p.shuts != null ? { x: me(a).x, y: me(a).y } : down(p.arena.land, p.ya), api); // (walked there: it stands where it stands)
   if (p.row.arena.calm && a.hazard) { a.hazard.calmUntil = a.hazard.t + 1e6; a.hazard.cues = []; } // (no weather in there but his)
   if (a.hazard && p.row.arena.see && api.brighten) api.brighten(a.hazard, { see: p.row.arena.see, veil: p.row.arena.veil });
   const boss = down(p.arena.boss, p.ya);
@@ -1153,12 +1163,50 @@ function opens(a, events) {
   a.zones = a.zones.filter((z) => z.landed);
   if (free) { const map = a.map, x = Math.floor(way.x / T), y = Math.floor((way.y - 6) / T); map.propTiles = map.propTiles.slice(); for (const [dx, dy] of free) map.propTiles[(y + dy) * map.cols + x + dx] = null; }
   p.mouth = mouthOf(a);
+  if (p.walks) { p.sea = SEA.plan(p.line, isleAt(p)); p.shuts = null; }
   if (p.guide) { Object.assign(way, { x: p.mouth.x, y: p.mouth.y + 14 }); p.line = [{ x: p.mouth.x, y: p.mouth.y }, { x: p.mouth.x, y: p.mouth.y - 44 }]; } // (the way in is where it went)
   if (p.row.enter === "fall") way.wide = 60; // (its hole lies before it: the button is there all round the hole)
   events.push({ kind: "place-open", boss: p.boss });
 }
+/** The island on the sheet. */
+const isleAt = (p) => ({ ...down(p.arena.isle, p.ya), rx: p.arena.isle.rx, ry: p.arena.isle.ry });
+/** (prototype tide_walk, bossplace-tide.js) The bell tolls and the sea parts; then the path is ground, and the player's to walk;
+ * in its last steps the sea closes behind. True: the world stands still this step. */
+function walksOut(a, h, events, api) {
+  const p = a.place, m = me(a), s = p.sea, was = p.o;
+  if (!p.ready) {
+    p.o += h;
+    if (ebb(a)) events.push(repaint(m));
+    SEA.BELL.tolls.forEach((t, k) => { if (was < t && p.o >= t) events.push({ kind: "place-toll", n: k, x: p.line[0].x, y: p.line[0].y }); });
+    if (p.o < (a.stillPicture ? SEA.BELL.still : s.ends)) return true;
+    p.o = s.ends; p.ready = true;
+    api.halt();
+    events.push({ kind: "place-ready", boss: p.boss, x: p.line[0].x, y: p.line[0].y });
+    return false;
+  }
+  if (!m || m.fainted || a.over) return false;
+  const isle = isleAt(p), at = SEA.onLine(p.line, s, m), out = SEA.outOf(isle, m), near = at.off < 90 || dist(p.mouth, m) < CALM_R;
+  if (near) quietDown(a, m);
+  if (near !== !!p.nearIt) { p.nearIt = near; if (near && p.leftIt) events.push({ kind: "place-ready", boss: p.boss, again: true, x: p.line[0].x, y: p.line[0].y }); if (!near) p.leftIt = true; }
+  if (p.shuts == null) {
+    if (a.seal || a.picking || !(out < 1.2 || (at.off < 48 && at.s > s.shore - SEA.SHUT.near))) return false;
+    p.shuts = Math.max(0, Math.min(at.s, s.shore) - SEA.SHUT.behind);
+    events.push({ kind: "place-shuts", boss: p.boss, x: m.x, y: m.y });
+  }
+  p.shuts = Math.min(s.shore, p.shuts + SEA.SHUT.pace * h);
+  if (!a.jump && out > 1 && at.s < p.shuts + 6) { const q = SEA.pointAt(p.line, s, Math.min(s.len, p.shuts + 6)); m.x += (q.x - m.x) * Math.min(1, h * 14); m.y += (q.y - m.y) * Math.min(1, h * 14); } // (the water carries it along)
+  if (p.shuts < s.shore || a.jump || a.seal || a.picking || a.inst.aiming || (a.inst.quiz && !a.over)) return false;
+  if (SEA.outOf(isle, m) > 0.95) { // (its last step onto the sand)
+    const q = SEA.pointAt(p.line, s, s.len), d = dist(q, m), k = Math.min(1, (130 * h) / (d || 1)); if (Math.abs(q.x - m.x) > 2) m.face = q.x < m.x ? -1 : 1;
+    m.x += (q.x - m.x) * k; m.y += (q.y - m.y) * k; return true;
+  }
+  if (closeBehind(a)) events.push(repaint(m));
+  stepIn(a, events, api);
+  return true;
+}
 /** It opens, then it waits. True: the world stands still this step (while it opens). */
 function standsOpen(a, h, events, api) {
+  if (a.place.walks) return walksOut(a, h, events, api);
   const p = a.place, m = me(a), z = p.mouth, fall = p.row.enter === "fall";
   p.o += h;
   if (p.row.enter === "ebb" && ebb(a)) events.push(repaint(m));
@@ -1193,7 +1241,7 @@ export function stepIn(a, events, api = null) {
   p.broke = true;
   p.hop = p.row.enter === "fall" ? { x: m.x, y: m.y } : null;
   if (api) api.halt();
-  enter(a, p.hop && dist(p.hop, p.mouth) < 8 ? ENTER.fall - 0.05 : STEPS[p.row.enter].go, events);
+  enter(a, p.walks ? ENTER.drop + SLIDE.more : p.hop && dist(p.hop, p.mouth) < 8 ? ENTER.fall - 0.05 : STEPS[p.row.enter].go, events); // (walked there: he rises at once)
   return true;
 }
 const ways = new WeakMap(), holed = new WeakMap(); // (the walk last looked at, and the ground with the hole shut, an area)
@@ -1264,7 +1312,7 @@ export function tick(a, h, events, api) {
     p.t = p.skip ? ENTER.end : p.t + h;
     if (tide) { p.o = (p.o || 0) + h; if (ebb(a)) events.push(repaint(m)); }
     if (p.hop && !p.down) { const k = clamp01((p.t - STEPS.fall.go) / (ENTER.fall - STEPS.fall.go)); m.x = p.hop.x + (p.mouth.x - p.hop.x) * k; m.y = p.hop.y + (p.mouth.y - p.hop.y) * k; if (Math.abs(p.mouth.x - p.hop.x) > 2) m.face = p.mouth.x < p.hop.x ? -1 : 1; } // (over the hole, and only then down)
-    if (p.line && !p.down) { // in plain sight: over the bridge, down the stair, under the gate; down the bare way, and the sea shuts it once one is well past
+    if (p.line && !p.down && !p.walks) { // in plain sight: over the bridge, down the stair, under the gate; down the bare way, and the sea shuts it once one is well past
       if (!p.from) p.from = { x: m.x, y: m.y };
       const whole = [p.from, ...p.line], q = tide && !p.joined ? (p.t < SLIDE.cut ? along(whole, (p.t - SLIDE.from) / (SLIDE.cut - SLIDE.from)) : along(p.line2, (p.t - SLIDE.cut) / (ENTER.drop + late - SLIDE.cut))) : along(whole, (p.t - SLIDE.from) / (ENTER.drop + late - SLIDE.from));
       if (Math.abs(q.x - m.x) > 0.5) m.face = q.x < m.x ? -1 : 1;
@@ -1422,8 +1470,8 @@ function stairTick(a, h, events, api) {
   events.push({ kind: "place-climb", boss: p.boss });
   return true;
 }
-/** A saved run is put back: a staircase that was rising stands. */
-export function settled(a) { const s = a.place && a.place.stair; if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; } }
+/** A saved run is put back: a staircase that was rising stands; the sea has parted. */
+export function settled(a) { const p = a.place; if (p && p.walks && p.state === "open" && !p.ready) { ebb(a); p.o = p.sea.ends; p.ready = true; } const s = a.place && a.place.stair; if (s && s.st === "rises") { s.st = "up"; s.t = ICE.RISES.ends; s.at = -9; } }
 /** A tap on the staircase walks up it. */
 export const tapStair = (a, to) => { const s = a.place && a.place.state === "won" && a.place.stair; return s && s.st === "up" ? ICE.tapped(s, to) : null; };
 /** Whether the creature is on its steps (a little slower there), and how high it is shown. */
@@ -1470,7 +1518,7 @@ export function view(a) {
   const room = p.crossed && p.state !== "road" && !(p.state === "climb" && p.down);
   const off = room && r.out.look === "raft" ? a.things.find((t) => t.kind === "way_out") : null;
   return { boss: p.boss, state: p.state, t: p.t, o: p.o || 0, open: p.state === "open", ready: openNow(a), broke: !!p.broke, mouth: p.mouth && !p.crossed ? p.mouth : null, hop: p.hop || null, enter: r.enter, grab: p.grabs && p.state === "enter" ? p.g || 0 : null, afloat: off ? { x: off.x, y: off.y, at: off.at, time: a.inst.time } : null, room: room ? { id: r.arena.room, plinth: r.arena.plinth ? down(p.arena.boss, p.ya) : null, litter: p.arena.litter ? p.arena.litter.map((q) => ({ ...q, ...down(q, p.ya) })).filter((q) => !p.arena.isle || !drowned(a, q)) : null, ...down(p.arena.mid || p.arena.boss, p.ya), half: p.arena.half || null, door: p.arena.door ? down(p.arena.door, p.ya) : null, bars: p.arena.bars ? { ...down(p.arena.bars, p.ya), open: !!p.gateOpen } : null, gate: p.arena.gate && !p.gateOpen && !p.arena.bars ? p.arena.gate.map(([x, y]) => px(x, y + p.ya)) : null } : null,
-    stair: room && p.stair && p.stair.st !== "waits" ? { ...p.stair, now: a.inst.time, high: ICE.climbed(p.stair, me(a)) } : null, stairSoon: !!room && !!a.iceStairs && !!r.out.stair, mid: p.stair && p.stair.go ? ICE.climbS(p.stair) : null, dark: p.stair ? "#ffffff" : r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
+    stair: room && p.stair && p.stair.st !== "waits" ? { ...p.stair, now: a.inst.time, high: ICE.climbed(p.stair, me(a)) } : null, stairSoon: !!room && !!a.iceStairs && !!r.out.stair, mid: p.stair && p.stair.go ? ICE.climbS(p.stair) : null, dark: p.stair ? "#ffffff" : r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), walk: p.walks && p.sea && p.ebbed ? { line: p.line, sea: p.sea, t: p.ready ? p.sea.ends : p.o, shuts: p.state === "open" ? p.shuts : p.sea.shore, isle: isleAt(p), tiles: a.map.advTiles || a.map.tiles, still: !!a.stillPicture } : null, run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
     guide: p.guide && !p.crossed ? p.guide : null, climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,
     bare: p.ebbed && (p.state === "enter" || p.state === "open" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },

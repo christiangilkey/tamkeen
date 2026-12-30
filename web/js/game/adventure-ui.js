@@ -285,7 +285,7 @@ async function playArea(vocab, run) {
     const labels = D.doorLabels({ doors, sealed: null }, () => null, lab);
     return doors.map((d, i) => ({ ...d, label: labels[i] }));
   };
-  await AB.warmArea({ area: run.area, seed: A.areaSeed(run), big: feature("adv_big_areas"), floors: feature("adv_floors") }); // (its maps, each in a turn of its own)
+  await AB.warmArea({ area: run.area, seed: A.areaSeed(run), big: feature("adv_big_areas"), floors: feature("adv_floors"), tideWalk: run.mid && Array.isArray(run.mid.how) ? run.mid.how.includes("tideWalk") : feature("tide_walk") }); // (a saved area keeps the shore it was made with; its maps, each in a turn of its own)
   const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run, sealed, roads, seeds: order.map((i) => game.roster[i].seed) });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
@@ -408,7 +408,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       if (fork) a = AB.newArea({ area: "willow", team, cards, v2, ask, seed, level, run: JSON.parse(JSON.stringify(fork.run)), map: forkMap(), cardMode: feature("adv_cards"), fork: { roads: fork.roads, labels: fork.labels, still: lessMotion() } });
       else a = newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), wagon: feature("road_fork"), isle: feature("adv_leviathan_island"),
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), wagon: feature("road_fork"), tideWalk: feature("tide_walk"), isle: feature("adv_leviathan_island"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),

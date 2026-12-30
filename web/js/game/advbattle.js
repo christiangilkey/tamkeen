@@ -159,11 +159,13 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   run    what the run carries into this area: {items: {id: copies}, letters, minutes, cleared, beaten: {kind: n}}
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
+/** (prototype tide_walk) The shore's sea lies to the south, where the map can go on into it: his island is then part of the area's own sea. */
+const seaOf = (info, on) => (on && info.theme === "shore" ? { sea: "south" } : {});
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, wagon = false, fork = null, near = foesNew } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, tideWalk = false, wagon = false, fork = null, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -172,7 +174,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (!arena && info.layout === "canyon") arena = CN.makeCanyon(seed >>> 0, ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, { keys: !!keys });
   const laid = !!(arena && arena.canyon);
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
-    arena = ground.generateMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big) }); // (prototype adv_big_areas: some areas about twice the ground, advworld.js)
+    arena = ground.generateMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big), ...seaOf(info, tideWalk) }); // (prototype adv_big_areas: some areas about twice the ground, advworld.js)
     if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0, looks) : null, newArt) || arena; // (prototype adv_level_art: the levels' new ground, props and decals)
   }
   let floorPlan = null;
@@ -214,6 +216,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.formOf = (id) => { const mv = moveById(id); return mv ? liveMove(mv, { v2: !!v2 }).form || null : null; }; // (how the player's attack goes out: the Si'lat sends it back the same way)
   if (drawn) a.drawn = true; // (prototype adv_boss_art: the leviathan's leap and the Si'lat's turn last as long as their pictures)
   a.isle = !!(isle && bossIdeas && places); // (prototype adv_leviathan_island: the Tide leviathan goes round a small island, advboss-isle.js)
+  a.tideWalk = !!tideWalk; // (prototype tide_walk: the sea opens a real path to the Tide leviathan's island, bossplace-tide.js)
   a.iceStairs = !!iceStairs; // (prototype ice_stairs: a staircase rises out of the lake under High pass, bossplace-stair.js)
   a.showings = !!showings && !!bossIdeas; // (prototype boss_hints: the boss shows its trick once as the fight begins, bossshows.js)
   a.bossIdeas = !!bossIdeas; // (prototype adv_boss_ideas: guardians with one idea each, advboss-*.js)
@@ -2209,9 +2212,9 @@ export function readyRoutes(a, again = null) {
   RT.linksOf(r);
 }
 /** Makes the maps newArea is about to ask for, each in a turn of its own (`turn()`: waits for one), before it is called with the same words. */
-export async function warmArea({ area = "willow", seed = 0, big = false, floors = false } = {}, turn = () => new Promise((r) => setTimeout(r, 0))) {
+export async function warmArea({ area = "willow", seed = 0, big = false, floors = false, tideWalk = false } = {}, turn = () => new Promise((r) => setTimeout(r, 0))) {
   const info = AREAS[area] || AREAS.willow, plan = floors ? FL.FLOOR_AREAS[area] : null; if (info.layout === "canyon") return;
-  await turn(); battlemap.warmMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big) }); await turn();
+  await turn(); battlemap.warmMap(seed >>> 0, { theme: info.theme, ...WD.sizeOf(area, info, big), ...seaOf(info, tideWalk) }); await turn();
   if (plan && !plan.layout) { battlemap.warmMap((seed ^ 0xf100d5) >>> 0, { theme: info.theme, cols: info.cols, rows: plan.rows }); await turn(); }
 }
 /** Where the jump it is on comes down. */
