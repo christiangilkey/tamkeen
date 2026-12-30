@@ -161,7 +161,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, tideWalk = false } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, walkIn = false, tideWalk = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -212,6 +212,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.formOf = (id) => { const mv = moveById(id); return mv ? liveMove(mv, { v2: !!v2 }).form || null : null; }; // (how the player's attack goes out: the Si'lat sends it back the same way)
   if (drawn) a.drawn = true; // (prototype adv_boss_art: the leviathan's leap and the Si'lat's turn last as long as their pictures)
   a.isle = !!(isle && bossIdeas && places); // (prototype adv_leviathan_island: the Tide leviathan goes round a small island, advboss-isle.js)
+  a.walkIn = !!walkIn; // (prototype walk_in_ways: an open way in has no button and no sign; one walks in)
   a.tideWalk = !!tideWalk; // (prototype tide_walk: the sea opens a real path to the Tide leviathan's island, bossplace-tide.js)
   a.iceStairs = !!iceStairs; // (prototype ice_stairs: a staircase rises out of the lake under High pass, bossplace-stair.js)
   a.showings = !!showings && !!bossIdeas; // (prototype boss_hints: the boss shows its trick once as the fight begins, bossshows.js)
@@ -2414,7 +2415,7 @@ export function nearThing(a) {
   const usable = (t) => !(t.secret || t.hidden) // (a secret is opened by beating its guards or finding it; what it hides waits)
     && !(CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) // (a cloaked chest once found; a cart or shrine until chosen from)
     && !(CH.isPlace(t) && !CH.placeReady(t)) // (a brazier, a Fog altar: inert until their effects are built)
-    && !(t.kind === "waystone" && t.awake && !PL.openNow(a)) // (prototype adv_boss_places: open, one goes in there)
+    && !(t.kind === "waystone" && t.awake && (a.walkIn || !PL.openNow(a))) // (prototype adv_boss_places: open, one goes in there)
     && !(t.kind === "stall" && !SHOP.open(t)) // (prototype adv_shops: shut, or nothing left on the counter)
     && !(CW.isCrew(t) && !CW.usable(t)) // (prototype adv_crew: still guarded, still buried, or already helped)
     && !((t.kind === "sealed_door" || t.kind === "road") && t.open)

@@ -30,6 +30,7 @@ export function lineOf(a, e) {
     case "place-toll": return { text: "", sound: "tide_bell" }; // (prototype tide_walk)
     case "place-shuts": return { text: t("The sea is closing behind you!"), ms: 2000, sound: "cove_wave" };
     case "place-ready": if (a.place.walks) return { text: t("The sea has opened a way."), ms: 3600, sound: "" };
+      if (a.walkIn) return { text: "", sound: e.again ? "" : r.enter === "fall" ? "break_stone" : "tick" }; // (prototype walk_in_ways: its light says it)
       return { text: t(r.way.ready), ms: 3600, sound: e.again ? "" : r.enter === "fall" ? "break_stone" : "tick" }; // (it waits: bossplaces.js STEPS)
     case "place-enter": return { text: a.place.seen ? t("Press anything to skip.") : STEPS[r.enter] && (r.enter === "fall" || r.enter === "ebb" || r.enter === "crater") || !r.way.woke ? "" : t(r.way.woke), ms: 1300, sound: r.enter === "fall" || r.enter === "ebb" || r.enter === "crater" ? "tick" : { lamp: "lucky", fog: "tick", ebb: "break_stone", stair: "tick", gate: "break_wood", voice: "babble", cart: "break_wood", shelf: "tick", follow: "tick", icefall: "tick", ride: "break_wood", upsteps: "tick" }[r.enter] || "break_stone" };
     case "place-land": return { text: "", sound: { fall: "break_crystal", gate: "break_stone", ebb: "cove_wave", cart: "break_wood" }[r.enter] || "tick" };
@@ -44,6 +45,16 @@ export function lineOf(a, e) {
     case "place-rest": return { text: t("Rested. Everyone feels better."), ms: 2000, sound: "lucky" };
     default: return null;
   }
+}
+
+/** What may be said while his entrance plays and as the fight begins; every other line waits (Chris's clip, 2026-12-29: a satchel's
+ * line lay over the sea opening, a Muffle's over the leviathan rising). `hush(a)`: asked at each line; true: hold it. */
+const OWN = /^(place-(?!brought|left|tell)|guardian$|say$)/;
+export function hush(a, kind) {
+  const p = a.place; if (!p) return false;
+  const plays = p.state === "enter" || p.state === "open" && !p.ready || p.state === "climb";
+  if (plays) p.quietTo = a.inst.time + (p.state === "open" ? 3.4 : 5);
+  return a.inst.time < (p.quietTo || 0) && !OWN.test(kind || "");
 }
 
 /** Any press (a finger, a key, a controller's button) skips an entrance seen before. `tick(v)`: called at every picture. */

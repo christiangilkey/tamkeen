@@ -571,10 +571,10 @@ function tide(g, p, now, want, me) {
     if (me && (Math.abs(x * T - me.x) > 420 || Math.abs(y * T - me.y) > 320)) return;
     if (walk) { // (prototype tide_walk: along the way, not round the bell)
       if (walk.idle) return;
-      const d = walk.at(x, y, x * T + 8, y * T + 8, isPath); if (d < -20) return;
-      if (d > 28) { if (fresh) sea(x, y, 1); else bit(x, y, 0, 0, T, 1); return; }
+      const d = walk.at(x, y, x * T + 8, y * T + 8, isPath); if (d < -20) return; const left = walk.left(x * T + 8, y * T + 8); if (left < 0.04) return;
+      if (d > 28) { if (fresh) sea(x, y, left); else bit(x, y, 0, 0, T, left); return; }
       const dry = /sand|shingle/.test(p.walk.tiles[y * cols + x] || ""); // (foam only where the water runs over sand)
-      for (let u = 0; u < T; u += 2) for (let w = 0; w < T; w += 2) { const e = walk.at(x, y, x * T + u + 1, y * T + w + 1, isPath); if (e <= 0) continue; bit(x, y, u, w, 2, clamp(0.55 + e / 40)); if (dry && e < 3) box(g, x * T + u, y * T + w, 2, 2, FOAM); }
+      for (let u = 0; u < T; u += 2) for (let w = 0; w < T; w += 2) { const e = walk.at(x, y, x * T + u + 1, y * T + w + 1, isPath); if (e <= 0) continue; bit(x, y, u, w, 2, left * clamp(0.55 + e / 40)); if (dry && e < 3 && left > 0.8) box(g, x * T + u, y * T + w, 2, 2, FOAM); }
       return;
     }
     if (inn > 0 && isPath) { if (fresh) sea(x, y, inn); else bit(x, y, 0, 0, T, inn); return; }

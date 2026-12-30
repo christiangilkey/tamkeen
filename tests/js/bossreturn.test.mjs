@@ -14,6 +14,7 @@ import { MINIBOSSES } from "../../web/js/game/advminiboss.js";
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 const KEEP = await import("../../web/js/game/advkeep.js");
+const waits = (a) => !!a.place && a.place.state === "open" && !!a.place.ready && (a.place.walks || PL.openNow(a)); // (open, and waiting for the player)
 const json = (v) => JSON.parse(JSON.stringify(v)), DT = 1 / 30, W = { type: "grove", species: null };
 const BOSSES = AREAS.filter((id) => !["market", "steps"].includes(id)), STEP_IN = ["grotto", "shore", "ember", "dungeon", "fort", "willow", "mines", "archive", "wells", "pass"], CAUGHT = ["storm", "mistmere"];
 const me = (a) => a.inst.mine[a.inst.me], way = (a) => a.things.find((t) => t.kind === "waystone"), boss = (a) => a.foes.find((f) => f.id === a.guardian && !f.leave);
@@ -87,12 +88,12 @@ test("an app update, a made-up start, another team: made afresh, and still at th
 });
 test("called but not met: back beside the open way in, on the same map and on one made afresh", () => {
   for (const area of STEP_IN) for (const afresh of [false, true]) {
-    const d = begin(area, 91); wake(d.a, { x: 0, y: 22 }); for (let k = 0; k < 300 && !PL.openNow(d.a); k++) { if (PL.openNow(d.a)) break; Object.assign(me(d.a), { x: way(d.a).x - 0, y: way(d.a).y + 66 }); tick(d, DT); }
+    const d = begin(area, 91); wake(d.a, { x: 0, y: 22 }); for (let k = 0; k < 300 && !waits(d.a); k++) { Object.assign(me(d.a), { x: way(d.a).x - 0, y: way(d.a).y + 66 }); tick(d, DT); }
     follow(d.a); tick(d, 0.5); d.keep.stop(); store.clear();
     const g = json(d.game); assert.equal(g.advRun.mid.door, d.a.place.boss, area); assert.ok(!g.advRun.mid.fight);
     if (afresh) g.advRun.mid.print = "1.1";
     const e = device(g).goOn(), p = e.a.place;
-    assert.deepEqual(e.said, afresh ? ["boss"] : [], area); assert.equal(p.state, "open", area); assert.ok(PL.openNow(e.a), area);
+    assert.deepEqual(e.said, afresh ? ["boss"] : [], area); assert.equal(p.state, "open", area); assert.ok(waits(e.a), area);
     if (p.lake) assert.ok(p.lake.rows.flat().every((i) => (e.a.map.advTiles || e.a.map.tiles)[i] === "cooled_crust"), "the bridge lies over the lava");
     assert.ok(Math.hypot(me(e.a).x - p.mouth.x, me(e.a).y - p.mouth.y) < 140, `${area}: beside it`);
     run(e.a, 4); assert.equal(p.state, "open", `${area}: it waits`);
@@ -126,7 +127,8 @@ test("what the Battle screen says of it", () => {
 
 // ---------- stepping in ----------
 const dist0 = (a) => Math.round(Math.hypot(me(a).x - way(a).x, me(a).y - way(a).y));
-const open = (area, seed, from) => { const a = make(newStart(area, seed), ON).a; if (!a.place) return null; wake(a, from); for (let k = 0; k < 200 && !a.place.ready; k++) AB.step(a, DT); follow(a); return a; };
+const OLD = { ...ON, walkIn: false, tideWalk: false }; // (with the button at the opening, and the shore's old way down: walked into without it, walkinways.test.mjs and tidewalk.test.mjs)
+const open = (area, seed, from, how = OLD) => { const a = make(newStart(area, seed), how).a; if (!a.place) return null; wake(a, from); for (let k = 0; k < 200 && !a.place.ready; k++) AB.step(a, DT); follow(a); return a; };
 test("nobody is taken in without stepping in: the way in opens and waits, for as long as it takes", () => {
   for (const area of STEP_IN) for (const seed of [3, 8]) {
     const a = open(area, seed, { x: 0, y: 40 }); assert.equal(a.place.state, "open", area);
@@ -149,13 +151,14 @@ test("the hole takes who stands over it: whoever stays on the cracks falls, whoe
 });
 test("in by the stick, by a tap on the opening and by the button; a tap elsewhere goes round it", () => {
   for (const area of STEP_IN) for (const seed of [2, 5, 9]) {
-    for (const by of ["stick", "tap", "button"]) {
-      const a = open(area, seed, { x: 0, y: 22 }), z = a.place.mouth; assert.ok(z, area); a.things = a.things.filter((t) => t.kind === "waystone");
+    for (const by of ["stick", "tap", "button", "stick, no button", "tap, no button"]) {
+      if (area === "shore" && by.endsWith("no button")) continue; // (there one walks over the bare sea bed: tidewalk.test.mjs)
+      const a = open(area, seed, { x: 0, y: 22 }, by.endsWith("no button") ? ON : OLD), z = a.place.mouth; assert.ok(z, area); a.things = a.things.filter((t) => t.kind === "waystone");
       const s = a.ground.safeSpotNear(a.map, z.x, (z.y2 || z.y) + (area === "shore" && a.place.line[1].y > a.place.line[0].y ? -40 : 44), W, { from: { x: way(a).x, y: way(a).y + 22 } }); Object.assign(me(a), area === "shore" ? { x: z.x, y: z.to.y > 0 ? z.y1 - 6 : z.y2 + 6 } : { x: s.x, y: s.y }, { vx: 0, vy: 0 });
       run(a, 0.2); if (a.place.state === "open" && !a.place.broke && area === "grotto") run(a, 0.2);
       for (let k = 0; k < 400 && a.place.state === "open"; k++) {
         const d = Math.hypot(z.x - me(a).x, z.y - me(a).y) || 1;
-        if (by === "stick") AB.input(a, { move: { x: (z.x - me(a).x) / d, y: (z.y - me(a).y) / d } }); else if (by === "tap") { if (k === 0) AB.input(a, { goTo: { x: z.x, y: z.y } }); } else if (PL.openNow(a)) { const near = AB.nearThing(a); assert.ok(near && near.kind === "enter", `${area} ${seed}: a button beside it, ${JSON.stringify([near, me(a).x - z.x, me(a).y - z.y, a.place.broke, a.place.ready, dist0(a)])}`); AB.usePlaceThing(a, near.thing); }
+        if (by.startsWith("stick")) AB.input(a, { move: { x: (z.x - me(a).x) / d, y: (z.y - me(a).y) / d } }); else if (by.startsWith("tap")) { if (k === 0) AB.input(a, { goTo: { x: z.x, y: z.y } }); } else if (PL.openNow(a)) { const near = AB.nearThing(a); assert.ok(near && near.kind === "enter", `${area} ${seed}: a button beside it, ${JSON.stringify([near, me(a).x - z.x, me(a).y - z.y, a.place.broke, a.place.ready, dist0(a)])}`); AB.usePlaceThing(a, near.thing); }
         AB.step(a, DT);
       }
       assert.equal(a.place.state, "enter", `${area} ${seed}: in by ${by}`); AB.input(a, { move: null }); run(a, 3.2); assert.equal(a.place.state, "arena", `${area} ${by}`);
