@@ -114,15 +114,18 @@ export function dokkaebiFx(ctx, z, k, left) {
 }
 /** With its hat on: only its prints, one deep, one light, coming at you; dust round the newest of each row, the one to
  * tread on. (A pale edge two px wide round a dark hollow: it has to show on grass, mud and water, and at night.) */
-export function hatPrints(ctx, show, time, calm = false) {
-  const R = Math.round;
+export function hatPrints(ctx, show, time, calm = false, art = null) { // (`art(newest)`: the drawn prints, 28 x 20 each, toes to the right: the bare foot, the bandaged one)
+  const R = Math.round, before = {};
   for (const p of show.prints || []) {
+    const from = before[p.row], way = !from ? null : Math.abs(p.x - from.x) >= Math.abs(p.y - from.y) ? (p.x < from.x ? 2 : 0) : p.y < from.y ? 3 : 1; before[p.row] = { x: p.x, y: p.y, way: way ?? (from && from.way) ?? 0 };
     const age = time - p.at; if (age > 1.8 && !p.last) continue;
     const x = R(p.x), y = R(p.y), w = p.limp ? 8 : 14, h = p.limp ? 5 : 8, l = x - (w >> 1), t = y - (h >> 1);
     ctx.globalAlpha = p.last ? 1 : Math.max(0.25, Math.min(1, 1.9 - age));
+    const img = art && art(p.last);
+    if (img) { ctx.save(); ctx.translate(x, y); ctx.rotate((before[p.row].way * Math.PI) / 2); ctx.translate(0, p.left ? -5 : 5); ctx.drawImage(img, p.limp ? 28 : 0, 0, 28, 20, -14, -10, 28, 20); ctx.restore(); } else {
     ctx.fillStyle = LINE; ctx.fillRect(l - 3, t - 1, w + 6, h + 2); ctx.fillRect(l - 1, t - 3, w + 2, h + 6);
     ctx.fillStyle = p.last ? "#ffffff" : "#fbff86"; ctx.fillRect(l - 2, t, w + 4, h); ctx.fillRect(l, t - 2, w, h + 4);
-    ctx.fillStyle = "#2e222f"; ctx.fillRect(l, t, w, h);
+    ctx.fillStyle = "#2e222f"; ctx.fillRect(l, t, w, h); }
     if (!p.last) continue;
     for (let i = 0; i < 6; i++) { const k = calm ? 0.5 : (time * 1.5 + i / 6) % 1, g = i * 1.047 + 0.4, d = w * 0.7 + 5 + k * 7, s = k < 0.35 ? 4 : k < 0.7 ? 3 : 2; ctx.globalAlpha = 1 - k * 0.8; ctx.fillStyle = "#c7dcd0"; ctx.fillRect(R(x + Math.cos(g) * d - s / 2), R(y + Math.sin(g) * d * 0.55 - k * 8 - s / 2), s, s); } // (a puff)
   }

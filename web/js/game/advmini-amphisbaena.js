@@ -76,7 +76,7 @@ function fx(ctx, z, k, left, calm) {
 }
 /** Over everything (STAND-INS): three Zs going up from the head that sleeps, and a star where one has bitten the other. */
 function marks(ctx, S, now, calm) {
-  const R = Math.round, p = S.sleeper, b = S.bit, k = b ? (S.now - b.at) / 0.6 : 9;
+  const R = Math.round, p = S.stir ? null : S.sleeper, b = S.bit, k = b ? (S.now - b.at) / 0.6 : 9;
   if (p) for (let i = 0; i < 3; i++) { const u = calm ? i / 3 + 0.15 : (now / 1800 + i / 3) % 1, w = 6 + R(u * 5), x = R(p.x + 6 + u * 12), y = R(p.y - 26 - u * 26); ctx.globalAlpha = Math.min(1, 2.2 - u * 2); for (const [c, o] of [[LINE, 1], ["#ffffff", 0]]) { ctx.fillStyle = c; ctx.fillRect(x - o, y - o, w + o * 2, 2 + o * 2); ctx.fillRect(x - o, y + w - o, w + o * 2, 2 + o * 2); for (let j = 0; j < w; j++) ctx.fillRect(x + w - 2 - R(j * (w - 2) / w) - o, y + j - o, 2 + o * 2, 1 + o * 2); } }
   if (k < 1) { ctx.globalAlpha = 1 - k * k; for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.39, d = calm ? 13 : 7 + k * 15, x = R(b.x + Math.cos(a) * d), y = R(b.y - 14 + Math.sin(a) * d), q = i % 2 ? 3 : 5; ctx.fillStyle = LINE; ctx.fillRect(x - q - 1, y - 2, q * 2 + 2, 4); ctx.fillRect(x - 2, y - q - 1, 4, q * 2 + 2); ctx.fillStyle = i % 2 ? "#ffffff" : "#fbff86"; ctx.fillRect(x - q, y - 1, q * 2, 2); ctx.fillRect(x - 1, y - q, 2, q * 2); } }
   ctx.globalAlpha = 1;
