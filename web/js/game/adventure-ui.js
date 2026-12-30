@@ -62,6 +62,8 @@ import { SAME_CARD, cardsInFights, openFightCard } from "./battlecard.js";
 import { cardsBusy } from "./papyruscard.js";
 import { dressCard } from "./cardpaper.js";
 import { backsOn, newBack } from "./cardbacks.js";
+import { winHalo } from "./halo.js";
+import { clearScreen } from "./clearscreen.js";
 import { VARIANTS, TYPES, MOVE_STYLES, moveById } from "./data.js";
 import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
@@ -390,6 +392,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     for (const e of events || []) {
       if (e.kind === "waystone") flag("waystone", area);
       if (e.kind === "say" && e.taught) flag("met", e.taught); // (prototype adv_boss_ideas: this guardian's hint has been said; next time it is shorter)
+      if (e.kind === "foe-down" && e.guardian && run && (GUARDIANS[e.what] || {}).boss === "word_collector") { winHalo(teamHere(seeds)); saveGame(); } // (at his last blow, before anything else plays: closing the app loses nothing; halo.js)
       if (e.kind === "foe-down" && e.guardian) backWon((GUARDIANS[e.what] || {}).boss); // (before the win is written down)
       if (e.kind === "foe-down" && e.guardian) flag("guardian", (GUARDIANS[e.what] || {}).boss);
       if (e.kind === "place-fight") flag("place", e.boss); // (prototype adv_boss_places: his entrance has been seen)
@@ -485,7 +488,8 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     finish: async (won, lines) => {
       record();
       if (hud) hud.stop();
-      if (lines) summary(a, lines, !won && hints ? hints.lost() : "");
+      if (lines && won && run && run.won && run.area === "archive" && feature("run_end")) cleared(a, lines, run, seeds);
+      else if (lines) summary(a, lines, !won && hints ? hints.lost() : "");
     },
     /** (prototype boss_hints) What the pause box says more here. */
     pauseMore: (body) => { if (hints) hints.pause(body); },
@@ -562,6 +566,19 @@ export function endFacts(cards, foes, letters) {
   const n = [cards, foes, letters], many = t("{0} flashcards answered · {1} foes beaten · {2} loose letters left", ...n).split("·").map((x) => x.trim());
   const one = [t("1 flashcard answered"), t("1 foe beaten"), t("1 loose letter left")];
   return many.length === 3 ? many.map((x, i) => (n[i] === 1 ? one[i] : x)) : many;
+}
+
+/** The creatures of a team by their seeds, in its order. */
+const teamHere = (seeds) => (seeds || []).map((s) => getGame().roster.find((c) => c.seed === s)).filter(Boolean);
+/** The Word Collector beaten: the clear screen in place of the end card's lines (clearscreen.js). The one that was out at the end stands
+ * in the middle. The pay is filled in by the battle's screen (livebattle-ui.js), which knows it. */
+function cleared(a, lines, run, seeds) {
+  const r = AB.result(a), team = teamHere(seeds), me = a.inst.me || 0, card = lines.closest(".lb-end-card");
+  if (!card || !team.length) return summary(a, lines);
+  winHalo(team);
+  const finds = Object.entries(r.items).map(([id, n]) => { const it = A.itemById(id), s = h(`<span role="img"></span>`); s.append(itemIcon(id, true)); s.title = t(it.name); s.setAttribute("aria-label", `${t(it.name)}${n > 1 ? ` ×${n}` : ""}`); if (n > 1) { const b = document.createElement("b"); b.textContent = n; s.append(b); } return s; });
+  clearScreen(card, { game: getGame(), team: [team[me], ...team.filter((_, i) => i !== me)].filter(Boolean), finds, news: [skinLine()], pay: card.pay || {}, changed: saveGame,
+    facts: { stages: A.RUN_STAGES, minutes: r.minutes, foes: Object.values(r.beaten).reduce((s, n) => s + n, 0), cards: r.cards + (run.fights || 0) } });
 }
 
 /** The end card's Adventure lines: letters, items found, foes met, real cards answered. */

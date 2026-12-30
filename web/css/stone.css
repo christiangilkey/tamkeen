@@ -3,7 +3,7 @@
    buttons and words are laid on it, in the places game/stonelayout.js gives as --<part>-x, -y, -w and -h. --st is a step of the layout, --art a pixel
    of the pieces (3 and 2 px), --cut-, --sw- and --sh- a piece's corners and size: stonelook.js sets them all.
    Every rule waits for .stone, which only the switch adds. The words are white on the stone's darkest tones, 10 to 1. */
-:root { --st-ink: #fff; --st-dark: #2e222f; --st-face: #3e3546; --st-quiet: #c7dcd0; --st-won: #fbff86; --st-letters: #eaaded; --st-tenth: #165a4c; --st-pressink: #03262b; }
+:root { --st-ink: #fff; --st-dark: #2e222f; --st-face: #3e3546; --st-quiet: #c7dcd0; --st-won: #fbff86; --st-freed: #8ff8e2; --st-letters: #eaaded; --st-tenth: #165a4c; --st-pressink: #03262b; }
 .live-wrap.stone.stone.stone { --st: 3px; --art: 3px; background: var(--st-dark); color: var(--st-ink); display: block; font-family: var(--fun-font); font-variant-ligatures: none; }
 .live-wrap.stone.stone.stone > .st-wall { position: absolute; z-index: -1; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
 .live-wrap.stone.stone.stone > .st-inset { position: absolute; visibility: hidden; width: 0; height: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
@@ -231,6 +231,30 @@
 .live-wrap.stone.stone.stone .lb-end-buttons > button:is(button, :hover:not(:disabled)) { flex: 1 1 calc(38 * var(--st)); min-width: 0; min-height: calc(17 * var(--st)); padding: 0 var(--s-12); border-radius: 0; clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-button) fill / calc(var(--cut-button) * var(--art)) stretch; background: none; image-rendering: pixelated; color: var(--st-ink); font-size: var(--fs-16); font-weight: 600; }
 .live-wrap.stone.stone.stone .lb-end-buttons > #lb-again:is(button, :hover:not(:disabled)) { flex-grow: 2; border-image: var(--sp-button-main) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; font-size: var(--fs-20); }
 .live-wrap.stone.stone.stone .lb-end-buttons > button[hidden] { display: none; }
+/* ----- the Word Collector beaten (clearscreen.js): the pause page's even face, no cracks behind the words; one column, nothing in boxes ----- */
+.live-wrap.stone.stone.stone .lb-end-card.st-clear { isolation: isolate; gap: var(--s-4); font-family: var(--ui-font); font-variant-ligatures: normal; }
+.live-wrap.stone.stone.stone .lb-end-card.st-clear::before { content: ""; position: absolute; z-index: -1; inset: calc(2 * var(--st)); background: var(--st-face); }
+.live-wrap.stone.stone.stone .lb-end-card.st-clear h2 { color: var(--st-freed); text-wrap: balance; overflow-wrap: anywhere; font-size: var(--fs-26); }
+.live-wrap.stone.stone.stone .st-clear .cl { display: flex; flex-direction: column; align-items: center; gap: var(--s-8); text-align: center; }
+.live-wrap.stone.stone.stone .cl p, .live-wrap.stone.stone.stone .cl dl, .live-wrap.stone.stone.stone .cl dd { margin: 0; }
+.live-wrap.stone.stone.stone .cl-team { width: min(100%, var(--cl-w)); image-rendering: pixelated; }
+@media (max-height: 660px) { .live-wrap.stone.stone.stone .cl-team { width: min(100%, 216px); } }
+.live-wrap.stone.stone.stone .cl-prize { width: 100%; display: grid; gap: var(--s-8); margin-top: calc(0px - var(--s-8)); }
+.live-wrap.stone.stone.stone .cl-prize > b { color: var(--st-freed); font-size: var(--fs-20); font-weight: 600; line-height: var(--lh-head); overflow-wrap: anywhere; }
+.live-wrap.stone.stone.stone .cl-wear:is(button, :hover:not(:disabled)) { min-height: 48px; margin: 0; padding: var(--s-4) var(--s-12); border: solid transparent; border-radius: 0; clip-path: none; border-image: var(--act-teal-up) var(--cut-button) fill / calc(var(--cut-button) * var(--art)) stretch; background: none; box-shadow: none; image-rendering: pixelated; color: var(--st-pressink); font-family: var(--fun-font); font-size: var(--fs-20); font-weight: 600; }
+.live-wrap.stone.stone.stone .cl-wear:active { border-image-source: var(--act-teal-down) !important; }
+.live-wrap.stone.stone.stone .cl-wear.on:is(button, :hover:not(:disabled)) { border-image-source: var(--sp-button-plain); color: var(--st-ink); font-size: var(--fs-16); }
+.live-wrap.stone.stone.stone .cl-facts { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: var(--s-4) 0; border: solid var(--st-dark); border-width: var(--art) 0; }
+.live-wrap.stone.stone.stone .cl-facts > div { display: flex; flex-direction: column-reverse; min-width: 0; }
+.live-wrap.stone.stone.stone .cl-facts dt { color: var(--st-quiet); font-size: var(--fs-12); font-weight: 400; line-height: var(--lh-head); overflow-wrap: anywhere; }
+.live-wrap.stone.stone.stone .cl-facts dd { font-size: var(--fs-16); font-weight: 700; line-height: var(--lh-text); }
+.live-wrap.stone.stone.stone .cl-finds { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-4); }
+.live-wrap.stone.stone.stone .cl-finds[hidden] { display: none; }
+.live-wrap.stone.stone.stone .cl-finds > span { position: relative; display: grid; place-items: center; min-width: 32px; height: 32px; }
+.live-wrap.stone.stone.stone .cl-finds .adv-ico { width: 32px; height: 32px; margin: 0; }
+.live-wrap.stone.stone.stone .cl-finds b { position: absolute; inset-inline-end: 0; bottom: 0; font-size: var(--fs-12); font-weight: 700; line-height: 1; text-shadow: 1px 0 var(--st-dark), -1px 0 var(--st-dark), 0 1px var(--st-dark), 0 -1px var(--st-dark); }
+.live-wrap.stone.stone.stone .cl-news, .live-wrap.stone.stone.stone .cl-won { font-size: var(--fs-14); font-weight: 600; line-height: var(--lh-head); }
+.live-wrap.stone.stone.stone .cl-pay { color: var(--st-quiet); font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-head); }
 @media (prefers-reduced-motion: reduce) { .live-wrap.stone.stone.stone .lb-card .hud-bar i { transition: none; } }
 .live-wrap.stone.stone.stone .st-facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-16); }
 .live-wrap.stone.stone.stone .st-facts .adv-lettersp { display: inline-flex; align-items: center; gap: var(--s-4); font-family: var(--ui-font); font-size: var(--fs-16); color: var(--st-ink); }

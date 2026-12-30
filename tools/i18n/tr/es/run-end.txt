@@ -1,0 +1,19 @@
+37897c06	1 moneda
+32fef5d9	¡Venciste al Coleccionista de Palabras!
+d9280b69	Letras liberadas para {0}
+67a66ea4	Letras liberadas para tu criatura
+1eef3f79	Letras liberadas para tu equipo
+bde307f4	Quitárselas
+122018ec	Ponérselas
+c1d33ad5	Etapas
+6c82e6dd	Tiempo
+5264bb59	Enemigos
+2c6822cc	Tarjetas
+9e84ad97	1 de {0} tipos de criatura lo ha vencido
+802d0413	{0} de {1} tipos de criatura lo han vencido
+d557d7e6	Tu criatura, con letras liberadas girando a su alrededor
+73f2bff4	Vence al Coleccionista de Palabras con esta criatura.
+1a051102	Letras liberadas
+f80a4f9b	Toca para quitárselas
+b85e30a9	Toca para ponérselas
+3db96558	{0} Una batalla y tus tarjetas, las dos hechas hoy: +{1} XP · {2} {3}

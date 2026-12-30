@@ -1,0 +1,19 @@
+37897c06	1 moneta
+32fef5d9	Hai sconfitto il Collezionista di Parole!
+d9280b69	Lettere liberate per {0}
+67a66ea4	Lettere liberate per la tua creatura
+1eef3f79	Lettere liberate per la tua squadra
+bde307f4	Toglile
+122018ec	Mettile
+c1d33ad5	Tappe
+6c82e6dd	Tempo
+5264bb59	Nemici
+2c6822cc	Schede
+9e84ad97	1 specie di creatura su {0} l'ha sconfitto
+802d0413	{0} specie di creature su {1} l'hanno sconfitto
+d557d7e6	La tua creatura, con le lettere liberate che le girano intorno
+73f2bff4	Sconfiggi il Collezionista di Parole con questa creatura.
+1a051102	Lettere liberate
+f80a4f9b	Tocca per toglierle
+b85e30a9	Tocca per metterle
+3db96558	{0} Una battaglia e le tue carte, entrambe fatte oggi: +{1} XP · {2} {3}

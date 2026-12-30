@@ -25,6 +25,7 @@ import { creatureBadges, eggTalentLine, livingStage, talentCard, talentRows } fr
 import { livelyList, livingPlace } from "./creatures-lively.js";
 import { kindName, kindOrName, nameStory, namesNew } from "./beastnames.js";
 import { legendOf } from "./beastlegends.js";
+import { lettersPlace } from "./halo-ui.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const STAGE_NAME = { egg: "Egg", hatchling: "Hatchling", juvenile: "Juvenile" };
@@ -111,6 +112,8 @@ function entry(body, game, changed, g, back) {
   body.append(...movesBlocks(game, g, () => { repaint(); publishSoon(); }, toShop));
   const looks = lookBlock(game, g, i, repaint);
   if (looks) body.append(looks);
+  const letters = lettersPlace(g, repaint); // (the freed letters: halo.js)
+  if (letters) { const place = h(`<section class="gs-block"></section>`); place.append(letters); body.append(place); }
   body.append(raisedBlock(g));
 }
 
