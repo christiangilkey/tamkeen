@@ -2780,7 +2780,7 @@ export function step(a, dt) {
       if (a.skid) { const d = Math.min(a.skid.left, 110 * h); pushMe(a, a.skid.dir, d); a.skid.left -= d; if (a.skid.left <= 0.01) a.skid = null; } // (the Unmoored shoes: it slides on a tile)
     }
     if (flightsOf(a) && !a.jump && SW.flightAt(a.floors.flights, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE - 60) / 2.5; // (prototype walk_stairs: a little slower on steps; livebattle.js speedOf turned round, as above)
-    if (a.place && a.place.stair && !a.jump && PL.onStair(a, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE - 60) / 2.5; // (prototype ice_stairs: the same)
+    if (a.place && a.place.stair && !a.jump && PL.onStair(a, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE * PL.stairSize(a, m) - 60) / 2.5; // (prototype ice_stairs: the same)
     if (a.hazard && HZ.hazardAt && !hazardFree(a, m)) { const g = HZ.hazardAt(a.hazard, m.x, m.y); if (g && g.speed && g.speed < 1) m.slow = Math.max(m.slow || 0, 0.3); }
     const leaf = IT.cdMult(a.run.items);
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
@@ -3033,7 +3033,7 @@ export function view(a) {
     ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };
   if (flightsOf(a) && !PL.away(a)) stairsView(a, v);
   if (a.hillStairs && !PL.away(a)) hillStairsView(a, v);
-  if (a.place && a.place.stair && v.me && !a.jump) { const up = PL.stairLift(a, v.me); if (up) { v.me.sortY = v.me.y; v.me.y -= up; } for (const o of (v.adv.crew && v.adv.crew.list) || []) { const q = PL.stairLift(a, o); if (q) { o.sortY = o.y; o.y -= q; } } } // (prototype ice_stairs: the Muffles that follow too)
+  if (a.place && a.place.stair && v.me && !a.jump) { for (const o of [v.me, ...((v.adv.crew && v.adv.crew.list) || [])]) { const k = PL.stairSize(a, o); if (k < 1) o.shrink = { k: k * (o.shrink ? o.shrink.k : 1), a: o.shrink ? o.shrink.a : 1 }; } const up = PL.stairLift(a, v.me); if (up) { v.me.sortY = v.me.y; v.me.y -= up; } for (const o of (v.adv.crew && v.adv.crew.list) || []) { const q = PL.stairLift(a, o); if (q) { o.sortY = o.y; o.y -= q; } } } // (prototype ice_stairs: the Muffles that follow too)
   if (a.map.canyon) { // (a laid-out area: its levels and ways in are part of the place, whatever the jump's switch says)
     const m = me(a);
     if (a.high && !v.adv.high) v.adv.high = { grid: a.high, lv: m ? lvOf(a, m) : 0 };

@@ -18,6 +18,7 @@
 // creature; what lies under it is put before its foot; it is kept only if the creature can still walk to its foot. Where no
 // such place is found the old way out stands there with its button.
 import { EXITS } from "./bossplace-exits.js";
+import { drawnIn, sizeAt } from "./way-depth.js";
 
 const T = 16;
 /** Seconds: the quiet before; then from the scene's start: the first step, the last one, the wall cracks and breaks (`roof`), the glint, its end. */
@@ -28,8 +29,9 @@ export const RISES = { quiet: 1.4, first: 0.4, last: 1.75, each: 0.26, cracks: 1
  * middle at most; `flank`: tiles of rock or ice beside it that nobody walks on; `keep`: how far off its middle one may walk, px;
  * `edges`: where each step begins, px over the foot, and last where the top one ends, for a drawing whose steps are not all alike
  * (`n` of them and no other number: then `top` follows from the foot); `pace`: how fast one walks
- * on it, as a share of walking. A place's own numbers: bossplace-exits.js, `shape`. */
-export const ICE = { step: 16, half: 32, top: 48, door: 64, rows: [10, 11], more: 3, wide: 4, side: 6, flank: 1, keep: 99, n: 0, pace: 0.78, lift: 4 };
+ * on it, as a share of walking; `narrow`: the lane's width at the top, px, for a drawing that narrows: whoever walks up gets smaller
+ * with it (way-depth.js; 0: as wide as at the foot). A place's own numbers: bossplace-exits.js, `shape`. */
+export const ICE = { step: 16, half: 32, top: 48, door: 64, rows: [10, 11], more: 3, wide: 4, side: 6, flank: 1, keep: 99, n: 0, pace: 0.78, lift: 4, narrow: 0 };
 /** The measures of a staircase that stands: by its place's row. */
 const shapes = {};
 export const shapeOf = (s) => shapes[s.look || "ice"] || (shapes[s.look || "ice"] = { ...ICE, ...(EXITS[s.look || "ice"] || EXITS.ice).shape });
@@ -108,8 +110,13 @@ export function liftAt(s, p) {
   const { low, deep } = stepAt(s, k), u = (s.y - p.y - low) / deep;
   return ((ICE.lift * deep) / 16) * Math.max(0, u < 0.3 ? u / 0.3 : (1 - u) / 0.7);
 }
+/** A staircase whose drawing narrows, as a way with depth; null: it is as wide at the top as at its foot. */
+const depthOf = (s) => { const S = shapeOf(s); return S.narrow ? { x: s.x, foot: s.y, top: s.top, wide: 2 * S.half, narrow: S.narrow, n: s.n } : null; };
+/** How large whoever stands there is shown, and how fast it goes. */
+export const sizeOn = (s, p) => { const w = p.y < s.y && Math.abs(p.x - s.x) < shapeOf(s).half && depthOf(s); return w ? sizeAt(w, p.y) : 1; }; // (through the opening too: it stays as small as at the top)
 /** On a narrow one: how far to its middle it is led within `h` seconds, so that no foot stands on what is beside the steps. */
 export function led(s, m, h) {
+  const deep = stepOf(s, m) >= 0 && depthOf(s); if (deep) return drawnIn(deep, m, h);
   const keep = shapeOf(s).keep, over = Math.abs(m.x - s.x) - keep;
   return over > 0 && stepOf(s, m) >= 0 ? -Math.sign(m.x - s.x) * Math.min(over, 70 * h) : 0;
 }

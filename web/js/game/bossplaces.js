@@ -1634,7 +1634,9 @@ export const stairWay = (a, id) => { const s = a.place && a.place.stair, t = a.t
 export const tapStair = (a, to) => { const s = a.place && a.place.state === "won" && a.place.stair; return s && s.st === "up" ? ICE.tapped(s, to) : null; };
 /** Whether the creature is on its steps (a little slower there), and how high it is shown. */
 export const onStair = (a, m) => { const s = a.place && a.place.stair; return !!s && s.st === "up" && !a.place.down && ICE.stepOf(s, m) >= 0; };
-export const stairLift = (a, q) => (onStair(a, q) ? ICE.liftAt(a.place.stair, q) : 0);
+export const stairLift = (a, q) => (onStair(a, q) ? ICE.liftAt(a.place.stair, q) * ICE.sizeOn(a.place.stair, q) : 0);
+/** How large it is shown on a staircase that narrows into the picture (way-depth.js); 1 anywhere else. */
+export const stairSize = (a, q) => { const s = a.place && a.place.stair; return s && s.st === "up" && !a.place.down ? ICE.sizeOn(s, q) : 1; };
 
 function comeOut(a, api, events) {
   const p = a.place, doors = p.doors, sealed = p.sealed, n = a.wagonOn ? 1 : doors.length + (sealed ? 1 : 0), at = p.road.forks[n - 1].map((q) => down(q, p.yr));
