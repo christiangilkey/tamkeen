@@ -285,7 +285,6 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       if (KEEP) {
         lookForWords();
         if (a.redo) return;
-        if (kind !== "adventure" && a.ms < 1000) return; // (never a player's own answer: the buttons aren't live before, review/cardbuttons.js)
         const step = kind === "adventure" ? () => again(a) : practiceAct ? () => practiceAct({ right: true, late: false, word: a.word }) : () => act({ ...a, practice: true }, 1);
         moments = moments.then(() => (closed ? null : step())).then((r) => { if (r && r.text) doing(r.text); }).catch((e) => stepFailed(kind, e));
         return;
