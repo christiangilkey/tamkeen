@@ -591,7 +591,7 @@ bf1f8471	Abriendo la gran geoda
 6cc301cf	La gran geoda está en el piso de arriba.
 a51025e6	Abrir la gran geoda · {0} tarjetas
 a5b42f86	Hay escudo: responde {0} tarjetas para abrir la geoda.
-10093e64	La geoda: {0} de {1} tarjetas
+ddc9e8d9	La geoda: {0} de {1} tarjetas
 010c5dcd	La geoda {0}/{1}
 19043818	La geoda está abierta.
 c2153db2	Busca la gran geoda
@@ -608,7 +608,7 @@ abb3165a	Aire fresco. Dos caminos.
 0414c170	El gran farol está en el piso de arriba.
 e24be1b7	Encender el gran farol · {0} tarjetas
 19f620d8	Hay escudo: responde {0} tarjetas para encender el farol.
-1593fd44	El farol: {0} de {1} tarjetas
+88ed8417	El farol: {0} de {1} tarjetas
 cb7f93fa	El farol {0}/{1}
 8eaf6eb6	El farol está encendido.
 3f1a81b6	Busca el gran farol
@@ -625,7 +625,7 @@ af39d1fb	El camino del lago
 d4598125	El medio arco está en el piso de arriba.
 269fcce1	Llamar a la niebla · {0} tarjetas
 3b3d2e74	Hay escudo: responde {0} tarjetas para llamar a la niebla.
-e771cdf1	El medio arco: {0} de {1} tarjetas
+9cb8fbc0	El medio arco: {0} de {1} tarjetas
 4e7c5789	El medio arco {0}/{1}
 d829bc7b	Algo ha respondido.
 64f43fcd	Busca el medio arco
@@ -642,7 +642,7 @@ ae58d3a9	Tocando la campana de marea
 e816950b	La campana de marea está en el piso de arriba.
 4374564a	Tocar la campana de marea · {0} tarjetas
 6fbdbba7	Hay escudo: responde {0} tarjetas para tocar la campana.
-52922e24	La campana de marea: {0} de {1} tarjetas
+c5b8ca0a	La campana de marea: {0} de {1} tarjetas
 a066c127	La campana de marea {0}/{1}
 38f124b8	El mar oyó la campana.
 ced7cd48	Busca la campana de marea
@@ -659,7 +659,7 @@ b3e547d3	Tierra otra vez. El camino sigue.
 9f5834d3	El cráter está en el piso de arriba.
 d9b32212	Enfriar la lava · {0} tarjetas
 84df0588	Hay escudo: responde {0} tarjetas para enfriar la lava.
-73c97ec9	El puente: {0} de {1} tarjetas
+ccfa5542	El puente: {0} de {1} tarjetas
 48c816e3	El puente {0}/{1}
 3afc0abd	El puente aguantará.
 df85538f	Busca el cráter
@@ -676,7 +676,7 @@ d3983489	Su fuego se apagó y la lava se endureció. Sal caminando sobre ella.
 70b5e3d6	La escalera que susurra está en el piso de arriba.
 be138818	Escuchar en la escalera · {0} tarjetas
 415d3a5e	Hay escudo: responde {0} tarjetas para oír lo que hay abajo.
-9b0176cf	La escalera: {0} de {1} tarjetas
+0b114666	La escalera: {0} de {1} tarjetas
 f6043cce	La escalera {0}/{1}
 38cb871f	Los susurros ya te conocen.
 d93df484	Busca la escalera que susurra
@@ -693,7 +693,7 @@ bc6082b7	Subiendo la verja
 01faef34	La verja del patio está en el piso de arriba.
 3ce053a6	Subir la verja · {0} tarjetas
 714f245c	Hay escudo: responde {0} tarjetas para subir la verja.
-0292c13b	La verja: {0} de {1} tarjetas
+0a0f8d5c	La verja: {0} de {1} tarjetas
 f66ac939	La verja {0}/{1}
 c0a981a2	La verja está arriba.
 6457cc43	Busca la verja del patio
@@ -710,7 +710,7 @@ ae5aae0f	Por fin silencio. El camino sigue.
 f75d2eb1	La voz está en el piso de arriba.
 29268f4a	Seguir la voz · {0} tarjetas
 071eae51	Hay escudo: responde {0} tarjetas para seguir la voz.
-53464b96	La voz: {0} de {1} tarjetas
+7b7640a3	La voz: {0} de {1} tarjetas
 9ee303b6	La voz {0}/{1}
 b1e56da0	La voz ya está cerca.
 9d57161b	Encuentra de dónde viene la voz
@@ -727,7 +727,7 @@ fa76478b	Soltando el freno
 3278e584	La vieja vagoneta está en el piso de arriba.
 d90b23ac	Soltar el freno · {0} tarjetas
 d3f36f0a	Hay escudo: responde {0} tarjetas para soltar el freno.
-6d2fd62b	El freno: {0} de {1} tarjetas
+e5da67ed	El freno: {0} de {1} tarjetas
 c72578ed	El freno {0}/{1}
 aa9f9e53	El freno está suelto.
 cb974bd2	Busca la vieja vagoneta

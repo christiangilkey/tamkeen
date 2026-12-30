@@ -25,7 +25,7 @@ b880e1e6 Accendendo i barattoli
 6434af38 Il grande scaffale dei barattoli è al piano di sopra.
 c5524d27 Accendi i barattoli · {0} carte
 9b4f0dbb Lo scudo è attivo: rispondi a {0} carte per accendere i barattoli.
-030bc5eb I barattoli: {0} carte su {1}
+3c70337a I barattoli: {0} carte su {1}
 799d1462 I barattoli {0}/{1}
 f9422334 Tutti i barattoli brillano e lo scaffale si muove.
 211246cc Trova il grande scaffale dei barattoli
@@ -47,7 +47,7 @@ d4807fbf Da dove eri rimasto
 0f49b295 Aprendo gli occhi di pietra
 50ee5462 Apri gli occhi · {0} carte
 d66e5314 Lo scudo è attivo: rispondi a {0} carte per aprire gli occhi di pietra.
-664c9828 Gli occhi: {0} carte su {1}
+fb46b426 Gli occhi: {0} carte su {1}
 0800451a Gli occhi {0}/{1}
 b19588de La figura di pietra è al piano di sopra.
 8920b374 Tutti gli occhi sono aperti. La figura si alza e se ne va.
@@ -65,7 +65,7 @@ b27763c6 Nel suo cortile!
 5cbce2c5 La cascata ghiacciata è al piano di sopra.
 56250592 Rompi il ghiaccio · {0} carte
 97c0472b Lo scudo è attivo: rispondi a {0} carte per rompere il ghiaccio.
-ac33f947 Il ghiaccio: {0} carte su {1}
+86f96370 Il ghiaccio: {0} carte su {1}
 fb180deb Il ghiaccio {0}/{1}
 19257654 Il ghiaccio si è rotto. Dietro c'è un passaggio.
 f7650be5 Trova la cascata ghiacciata
@@ -80,7 +80,7 @@ aee5bfde Pilastro di ghiaccio
 93ebd022 Accendendo le lanterne di Hollin
 1caca5ff Accendi le lanterne · {0} carte
 309f468f Lo scudo è attivo: rispondi a {0} carte per accendere le lanterne.
-4da0475f Le lanterne: {0} carte su {1}
+a270a3f8 Le lanterne: {0} carte su {1}
 62c83855 Le lanterne {0}/{1}
 147dceed Le lanterne sono accese. Hollin è pronto a partire.
 dc2bdcd3 Trova il carro di Hollin
@@ -90,7 +90,7 @@ d283d067 Sali sul carro
 eb97af83 Sollevando la nebbia
 f15b3d50 Solleva la nebbia · {0} carte
 a65738ef Lo scudo è attivo: rispondi a {0} carte per sollevare la nebbia.
-f7c1c2ae La nebbia: {0} carte su {1}
+744bc7b6 La nebbia: {0} carte su {1}
 d230bd9a La nebbia {0}/{1}
 56090129 La nebbia si è alzata dagli ultimi gradini.
 b4681aeb Trova gli ultimi gradini

@@ -591,7 +591,7 @@ bf1f8471	Quebrando o grande geodo
 6cc301cf	O grande geodo está no andar de cima.
 a51025e6	Quebrar o grande geodo · {0} cartões
 a5b42f86	O escudo está ativo: responda {0} cartões para quebrar o geodo.
-10093e64	O geodo: {0} de {1} cartões
+ddc9e8d9	O geodo: {0} de {1} cartões
 010c5dcd	Geodo {0}/{1}
 19043818	O geodo se abriu.
 c2153db2	Ache o grande geodo
@@ -608,7 +608,7 @@ abb3165a	Ar puro. Dois caminhos.
 0414c170	A grande lâmpada está no andar de cima.
 e24be1b7	Acender a grande lâmpada · {0} cartões
 19f620d8	O escudo está ativo: responda {0} cartões para acender a lâmpada.
-1593fd44	A lâmpada: {0} de {1} cartões
+88ed8417	A lâmpada: {0} de {1} cartões
 cb7f93fa	Lâmpada {0}/{1}
 8eaf6eb6	A lâmpada acendeu.
 3f1a81b6	Ache a grande lâmpada
@@ -625,7 +625,7 @@ af39d1fb	A estrada do lago
 d4598125	O meio arco está no andar de cima.
 269fcce1	Chamar na névoa · {0} cartões
 3b3d2e74	O escudo está ativo: responda {0} cartões para chamar na névoa.
-e771cdf1	O meio arco: {0} de {1} cartões
+9cb8fbc0	O meio arco: {0} de {1} cartões
 4e7c5789	Meio arco {0}/{1}
 d829bc7b	Algo respondeu.
 64f43fcd	Ache o meio arco
@@ -642,7 +642,7 @@ ae58d3a9	Tocando o sino da maré
 e816950b	O sino da maré está no andar de cima.
 4374564a	Tocar o sino da maré · {0} cartões
 6fbdbba7	O escudo está ativo: responda {0} cartões para tocar o sino.
-52922e24	O sino da maré: {0} de {1} cartões
+c5b8ca0a	O sino da maré: {0} de {1} cartões
 a066c127	Sino da maré {0}/{1}
 38f124b8	O mar ouviu o sino.
 ced7cd48	Ache o sino da maré
@@ -659,7 +659,7 @@ b3e547d3	Terra de novo. A estrada segue.
 9f5834d3	A cratera está no andar de cima.
 d9b32212	Esfriar a lava · {0} cartões
 84df0588	O escudo está ativo: responda {0} cartões para esfriar a lava.
-73c97ec9	A ponte: {0} de {1} cartões
+ccfa5542	A ponte: {0} de {1} cartões
 48c816e3	Ponte {0}/{1}
 3afc0abd	A ponte vai aguentar.
 df85538f	Ache a cratera
@@ -676,7 +676,7 @@ d3983489	O fogo dele apagou e a lava endureceu. Atravesse.
 70b5e3d6	A escada sussurrante está no andar de cima.
 be138818	Escutar na escada · {0} cartões
 415d3a5e	O escudo está ativo: responda {0} cartões para ouvir o que há lá embaixo.
-9b0176cf	A escada: {0} de {1} cartões
+0b114666	A escada: {0} de {1} cartões
 f6043cce	Escada {0}/{1}
 38cb871f	Os sussurros já conhecem você.
 d93df484	Ache a escada sussurrante
@@ -693,7 +693,7 @@ bc6082b7	Erguendo o portão
 01faef34	O portão do pátio está no andar de cima.
 3ce053a6	Erguer o portão · {0} cartões
 714f245c	O escudo está ativo: responda {0} cartões para erguer o portão.
-0292c13b	O portão: {0} de {1} cartões
+0a0f8d5c	O portão: {0} de {1} cartões
 f66ac939	Portão {0}/{1}
 c0a981a2	O portão está erguido.
 6457cc43	Ache o portão do pátio
@@ -710,7 +710,7 @@ ae5aae0f	Silêncio, enfim. A estrada segue.
 f75d2eb1	A voz está no andar de cima.
 29268f4a	Seguir a voz · {0} cartões
 071eae51	O escudo está ativo: responda {0} cartões para seguir a voz.
-53464b96	A voz: {0} de {1} cartões
+7b7640a3	A voz: {0} de {1} cartões
 9ee303b6	Voz {0}/{1}
 b1e56da0	A voz está perto.
 9d57161b	Ache de onde vem a voz
@@ -727,7 +727,7 @@ fa76478b	Soltando o freio
 3278e584	O velho vagonete está no andar de cima.
 d90b23ac	Soltar o freio · {0} cartões
 d3f36f0a	O escudo está ativo: responda {0} cartões para soltar o freio.
-6d2fd62b	O freio: {0} de {1} cartões
+e5da67ed	O freio: {0} de {1} cartões
 c72578ed	Freio {0}/{1}
 aa9f9e53	O freio está solto.
 cb974bd2	Ache o velho vagonete

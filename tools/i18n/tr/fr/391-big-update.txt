@@ -591,7 +591,7 @@ bf1f8471	Ouvrir la grande géode
 6cc301cf	La grande géode est à l'étage du dessus.
 a51025e6	Fendre la grande géode · {0} cartes
 a5b42f86	Bouclier levé : réponds à {0} cartes pour fendre la géode.
-10093e64	La géode : {0} cartes sur {1}
+ddc9e8d9	La géode : {0} cartes sur {1}
 010c5dcd	La géode {0}/{1}
 19043818	La géode est fendue.
 c2153db2	Trouve la grande géode
@@ -608,7 +608,7 @@ abb3165a	De l'air frais. Deux chemins.
 0414c170	La grande lampe est à l'étage du dessus.
 e24be1b7	Allumer la grande lampe · {0} cartes
 19f620d8	Bouclier levé : réponds à {0} cartes pour allumer la lampe.
-1593fd44	La lampe : {0} cartes sur {1}
+88ed8417	La lampe : {0} cartes sur {1}
 cb7f93fa	La lampe {0}/{1}
 8eaf6eb6	La lampe est allumée.
 3f1a81b6	Trouve la grande lampe
@@ -625,7 +625,7 @@ af39d1fb	La route du lac
 d4598125	La demi-arche est à l'étage du dessus.
 269fcce1	Appeler le brouillard · {0} cartes
 3b3d2e74	Bouclier levé : réponds à {0} cartes pour appeler dans le brouillard.
-e771cdf1	La demi-arche : {0} cartes sur {1}
+9cb8fbc0	La demi-arche : {0} cartes sur {1}
 4e7c5789	La demi-arche {0}/{1}
 d829bc7b	Quelque chose a répondu.
 64f43fcd	Trouve la demi-arche
@@ -642,7 +642,7 @@ ae58d3a9	Sonner la cloche des marées
 e816950b	La cloche des marées est à l'étage du dessus.
 4374564a	Sonner la cloche des marées · {0} cartes
 6fbdbba7	Bouclier levé : réponds à {0} cartes pour sonner la cloche.
-52922e24	La cloche des marées : {0} cartes sur {1}
+c5b8ca0a	La cloche des marées : {0} cartes sur {1}
 a066c127	La cloche des marées {0}/{1}
 38f124b8	La mer a entendu la cloche.
 ced7cd48	Trouve la cloche des marées
@@ -659,7 +659,7 @@ b3e547d3	La terre ferme. La route continue.
 9f5834d3	Le cratère est à l'étage du dessus.
 d9b32212	Refroidir la lave · {0} cartes
 84df0588	Bouclier levé : réponds à {0} cartes pour refroidir la lave.
-73c97ec9	Le pont : {0} cartes sur {1}
+ccfa5542	Le pont : {0} cartes sur {1}
 48c816e3	Le pont {0}/{1}
 3afc0abd	Le pont tiendra.
 df85538f	Trouve le cratère
@@ -676,7 +676,7 @@ d3983489	Son feu est mort et la lave a durci. Sors en marchant dessus.
 70b5e3d6	L'escalier qui chuchote est à l'étage du dessus.
 be138818	Écouter à l'escalier · {0} cartes
 415d3a5e	Bouclier levé : réponds à {0} cartes pour entendre ce qu'il y a en bas.
-9b0176cf	L'escalier : {0} cartes sur {1}
+0b114666	L'escalier : {0} cartes sur {1}
 f6043cce	L'escalier {0}/{1}
 38cb871f	Les murmures te connaissent.
 d93df484	Trouve l'escalier qui chuchote
@@ -693,7 +693,7 @@ bc6082b7	Relever la grille
 01faef34	La grille de la cour est à l'étage du dessus.
 3ce053a6	Relever la grille · {0} cartes
 714f245c	Bouclier levé : réponds à {0} cartes pour relever la grille.
-0292c13b	La grille : {0} cartes sur {1}
+0a0f8d5c	La grille : {0} cartes sur {1}
 f66ac939	La grille {0}/{1}
 c0a981a2	La grille est levée.
 6457cc43	Trouve la grille de la cour
@@ -710,7 +710,7 @@ ae5aae0f	Enfin le calme. La route continue.
 f75d2eb1	La voix est à l'étage du dessus.
 29268f4a	Suivre la voix · {0} cartes
 071eae51	Bouclier levé : réponds à {0} cartes pour suivre la voix.
-53464b96	La voix : {0} cartes sur {1}
+7b7640a3	La voix : {0} cartes sur {1}
 9ee303b6	La voix {0}/{1}
 b1e56da0	La voix est toute proche.
 9d57161b	Trouve d'où vient la voix
@@ -727,7 +727,7 @@ fa76478b	Desserrer le frein
 3278e584	Le vieux wagonnet est à l'étage du dessus.
 d90b23ac	Desserrer le frein · {0} cartes
 d3f36f0a	Bouclier levé : réponds à {0} cartes pour desserrer le frein.
-6d2fd62b	Le frein : {0} cartes sur {1}
+e5da67ed	Le frein : {0} cartes sur {1}
 c72578ed	Le frein {0}/{1}
 aa9f9e53	Le frein est desserré.
 cb974bd2	Trouve le vieux wagonnet

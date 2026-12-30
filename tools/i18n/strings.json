@@ -23365,8 +23365,8 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "af70edea",
-  "k": "Waystone: {0} of {1} cards",
+  "id": "2c38fe13",
+  "k": "Waystone: {0} of {1} flashcards",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -30975,8 +30975,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "10093e64",
-  "k": "The geode: {0} of {1} cards",
+  "id": "ddc9e8d9",
+  "k": "The geode: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31080,8 +31080,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "1593fd44",
-  "k": "The lamp: {0} of {1} cards",
+  "id": "88ed8417",
+  "k": "The lamp: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31175,8 +31175,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "e771cdf1",
-  "k": "The half arch: {0} of {1} cards",
+  "id": "9cb8fbc0",
+  "k": "The half arch: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31270,8 +31270,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "52922e24",
-  "k": "The tide bell: {0} of {1} cards",
+  "id": "c5b8ca0a",
+  "k": "The tide bell: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31380,8 +31380,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "73c97ec9",
-  "k": "The bridge: {0} of {1} cards",
+  "id": "ccfa5542",
+  "k": "The bridge: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31485,8 +31485,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "9b0176cf",
-  "k": "The stair: {0} of {1} cards",
+  "id": "0b114666",
+  "k": "The stair: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31590,8 +31590,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "0292c13b",
-  "k": "The gate: {0} of {1} cards",
+  "id": "0a0f8d5c",
+  "k": "The gate: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31695,8 +31695,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "53464b96",
-  "k": "The voice: {0} of {1} cards",
+  "id": "7b7640a3",
+  "k": "The voice: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31800,8 +31800,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "6d2fd62b",
-  "k": "The brake: {0} of {1} cards",
+  "id": "e5da67ed",
+  "k": "The brake: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31905,8 +31905,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "030bc5eb",
-  "k": "The jars: {0} of {1} cards",
+  "id": "3c70337a",
+  "k": "The jars: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -31995,8 +31995,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "664c9828",
-  "k": "The eyes: {0} of {1} cards",
+  "id": "fb46b426",
+  "k": "The eyes: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32090,8 +32090,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "ac33f947",
-  "k": "The ice: {0} of {1} cards",
+  "id": "86f96370",
+  "k": "The ice: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32175,8 +32175,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "4da0475f",
-  "k": "The lanterns: {0} of {1} cards",
+  "id": "a270a3f8",
+  "k": "The lanterns: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {
@@ -32235,8 +32235,8 @@
   "f": "web/js/game/bossplaces.js"
  },
  {
-  "id": "f7c1c2ae",
-  "k": "The fog: {0} of {1} cards",
+  "id": "744bc7b6",
+  "k": "The fog: {0} of {1} flashcards",
   "f": "web/js/game/bossplaces.js"
  },
  {

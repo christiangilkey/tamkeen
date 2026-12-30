@@ -991,7 +991,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       events(ev);
       const s = a.seal;
       if (!s) return { text: "" };
-      const text = s.got >= s.need ? "" : kind === "waystone" ? t("Waystone: {0} of {1} cards", s.got, s.need) : CHUI.progress(kind, s.got, s.need);
+      const text = s.got >= s.need ? "" : kind === "waystone" ? PUI.word(a, "count", s.got, s.need) || t("Waystone: {0} of {1} flashcards", s.got, s.need) : CHUI.progress(kind, s.got, s.need);
       if (s.got >= s.need) setTimeout(() => { // (done: the cards close)
         const d = dock;
         if (d) d.close();
@@ -1018,7 +1018,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const calls = wrap.querySelector(".rp-calls");
     if (calls) calls.hidden = true; // (the spot checks' luck is the pond's and the farm's: nothing in a run)
     const doing = wrap.querySelector(".rp-doing");
-    if (doing) doing.textContent = kind === "waystone" ? PUI.word(a, "count", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) || t("Waystone: {0} of {1} cards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : CHUI.progress(kind, null, a.seal ? a.seal.need : 1);
+    if (doing) doing.textContent = kind === "waystone" ? PUI.word(a, "count", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) || t("Waystone: {0} of {1} flashcards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : CHUI.progress(kind, null, a.seal ? a.seal.need : 1);
   }
 
   /** Prototype adv_cards: a move was pressed and the world stands still (advbattle.js cardAnswer): one of the player's

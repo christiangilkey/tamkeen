@@ -591,7 +591,7 @@ bf1f8471	Gibuak ang dakong geode
 6cc301cf	Naa sa salog sa taas ang dakong geode.
 a51025e6	Buaka ang dakong geode · {0} ka card
 a5b42f86	Nakaalsa ang taming: tubaga ang {0} ka card aron mabuak ang geode.
-10093e64	Ang geode: {0} sa {1} ka card
+ddc9e8d9	Ang geode: {0} sa {1} ka card
 010c5dcd	Geode {0}/{1}
 19043818	Nabuak na ang geode.
 c2153db2	Pangitaa ang dakong geode
@@ -608,7 +608,7 @@ abb3165a	Presko nga hangin. Duha ka dalan.
 0414c170	Naa sa salog sa taas ang dakong suga.
 e24be1b7	Dagkoti ang dakong suga · {0} ka card
 19f620d8	Nakaalsa ang taming: tubaga ang {0} ka card aron pasigaon ang suga.
-1593fd44	Suga: {0} sa {1} ka card
+88ed8417	Suga: {0} sa {1} ka card
 cb7f93fa	Suga {0}/{1}
 8eaf6eb6	Siga na ang suga.
 3f1a81b6	Pangitaa ang dakong suga
@@ -625,7 +625,7 @@ af39d1fb	Ang dalan sa linaw sa bukid
 d4598125	Naa sa salog sa taas ang tunga nga arko.
 269fcce1	Tawag sa gabon · {0} ka card
 3b3d2e74	Nakaalsa ang taming: tubaga ang {0} ka card aron makatawag sa gabon.
-e771cdf1	Tunga nga arko: {0} sa {1} ka card
+9cb8fbc0	Tunga nga arko: {0} sa {1} ka card
 4e7c5789	Tunga nga arko {0}/{1}
 d829bc7b	May mitubag.
 64f43fcd	Pangitaa ang tunga nga arko
@@ -642,7 +642,7 @@ ae58d3a9	Gipabagting ang kampana sa hunas
 e816950b	Naa sa salog sa taas ang kampana sa hunas.
 4374564a	Pabagtinga ang kampana sa hunas · {0} ka card
 6fbdbba7	Nakaalsa ang taming: tubaga ang {0} ka card aron pabagtingon ang kampana.
-52922e24	Kampana sa hunas: {0} sa {1} ka card
+c5b8ca0a	Kampana sa hunas: {0} sa {1} ka card
 a066c127	Kampana sa hunas {0}/{1}
 38f124b8	Nadungog sa dagat ang kampana.
 ced7cd48	Pangitaa ang kampana sa hunas
@@ -659,7 +659,7 @@ b3e547d3	Yuta na pud. Padayon ang dalan.
 9f5834d3	Naa sa salog sa taas ang buho sa bulkan.
 d9b32212	Pabugnawa ang lava · {0} ka card
 84df0588	Nakaalsa ang taming: tubaga ang {0} ka card aron mabugnaw ang lava.
-73c97ec9	Tulay: {0} sa {1} ka card
+ccfa5542	Tulay: {0} sa {1} ka card
 48c816e3	Tulay {0}/{1}
 3afc0abd	Lig-on na ang tulay.
 df85538f	Pangitaa ang buho sa bulkan
@@ -676,7 +676,7 @@ d3983489	Palong na ang iyang kalayo, ug migahi ang lava. Lakaw pagawas.
 70b5e3d6	Naa sa salog sa taas ang naghunghong nga hagdanan.
 be138818	Paminaw sa hagdanan · {0} ka card
 415d3a5e	Nakaalsa ang taming: tubaga ang {0} ka card aron madungog unsay naa sa ubos.
-9b0176cf	Hagdanan: {0} sa {1} ka card
+0b114666	Hagdanan: {0} sa {1} ka card
 f6043cce	Hagdanan {0}/{1}
 38cb871f	Kaila na nimo ang mga hunghong.
 d93df484	Pangitaa ang naghunghong nga hagdanan
@@ -693,7 +693,7 @@ bc6082b7	Gialsa ang ganghaan
 01faef34	Naa sa salog sa taas ang ganghaan sa tugkaran.
 3ce053a6	Alsaha ang ganghaan · {0} ka card
 714f245c	Nakaalsa ang taming: tubaga ang {0} ka card aron maalsa ang ganghaan.
-0292c13b	Ganghaan: {0} sa {1} ka card
+0a0f8d5c	Ganghaan: {0} sa {1} ka card
 f66ac939	Ganghaan {0}/{1}
 c0a981a2	Naalsa na ang ganghaan.
 6457cc43	Pangitaa ang ganghaan sa tugkaran
@@ -710,7 +710,7 @@ ae5aae0f	Hilom na gyud. Padayon ang dalan.
 f75d2eb1	Naa sa salog sa taas ang tingog.
 29268f4a	Sunda ang tingog · {0} ka card
 071eae51	Nakaalsa ang taming: tubaga ang {0} ka card aron masunod ang tingog.
-53464b96	Tingog: {0} sa {1} ka card
+7b7640a3	Tingog: {0} sa {1} ka card
 9ee303b6	Tingog {0}/{1}
 b1e56da0	Duol na ang tingog.
 9d57161b	Pangitaa diin gikan ang tingog
@@ -727,7 +727,7 @@ fa76478b	Gipaluag ang preno
 3278e584	Naa sa salog sa taas ang karaang kariton sa mina.
 d90b23ac	Paluagi ang preno · {0} ka card
 d3f36f0a	Nakaalsa ang taming: tubaga ang {0} ka card aron mapaluag ang preno.
-6d2fd62b	Preno: {0} sa {1} ka card
+e5da67ed	Preno: {0} sa {1} ka card
 c72578ed	Preno {0}/{1}
 aa9f9e53	Buhi na ang preno.
 cb974bd2	Pangitaa ang karaang kariton sa mina

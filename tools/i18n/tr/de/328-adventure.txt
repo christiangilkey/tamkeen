@@ -6,7 +6,7 @@
 becbbc02	{0} lose Buchstaben nötig: Besiege Gegner, um mehr zu finden.
 d189abc2	Der Schild ist aktiv: Beantworte {0} Karten, um den Wegstein zu wecken.
 8eeb2be3	Der Schild ist aktiv: Beantworte eine Karte, um die Tasche zu öffnen.
-af70edea	Wegstein: {0} von {1} Karten
+2c38fe13	Wegstein: {0} von {1} Karten
 3236feec	Tasche: {0} von {1}
 a644ec5d	Deine Wörter konnten nicht geladen werden. Versuch es gleich noch einmal.
 ea6abcce	Tasche: Beantworte eine Karte

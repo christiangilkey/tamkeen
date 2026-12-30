@@ -591,7 +591,7 @@ bf1f8471	Trencant la gran geoda
 6cc301cf	La gran geoda és al pis de dalt.
 a51025e6	Trenca la gran geoda · {0} targetes
 a5b42f86	L'escut és actiu: respon {0} targetes per trencar la geoda.
-10093e64	La geoda: {0} de {1} targetes
+ddc9e8d9	La geoda: {0} de {1} targetes
 010c5dcd	La geoda {0}/{1}
 19043818	La geoda s'ha trencat.
 c2153db2	Troba la gran geoda
@@ -608,7 +608,7 @@ abb3165a	Aire fresc. Dos camins.
 0414c170	El gran fanal és al pis de dalt.
 e24be1b7	Encén el gran fanal · {0} targetes
 19f620d8	L'escut és actiu: respon {0} targetes per encendre el fanal.
-1593fd44	El fanal: {0} de {1} targetes
+88ed8417	El fanal: {0} de {1} targetes
 cb7f93fa	El fanal {0}/{1}
 8eaf6eb6	El fanal està encès.
 3f1a81b6	Troba el gran fanal
@@ -625,7 +625,7 @@ af39d1fb	El camí de l'estanyol
 d4598125	El mig arc és al pis de dalt.
 269fcce1	Crida dins la boira · {0} targetes
 3b3d2e74	L'escut és actiu: respon {0} targetes per cridar dins la boira.
-e771cdf1	El mig arc: {0} de {1} targetes
+9cb8fbc0	El mig arc: {0} de {1} targetes
 4e7c5789	El mig arc {0}/{1}
 d829bc7b	Alguna cosa ha respost.
 64f43fcd	Troba el mig arc
@@ -642,7 +642,7 @@ ae58d3a9	Tocant la campana de la marea
 e816950b	La campana de la marea és al pis de dalt.
 4374564a	Toca la campana de la marea · {0} targetes
 6fbdbba7	L'escut és actiu: respon {0} targetes per tocar la campana.
-52922e24	La campana de la marea: {0} de {1} targetes
+c5b8ca0a	La campana de la marea: {0} de {1} targetes
 a066c127	La campana de la marea {0}/{1}
 38f124b8	El mar ha sentit la campana.
 ced7cd48	Troba la campana de la marea
@@ -659,7 +659,7 @@ b3e547d3	Terra ferma. El camí continua.
 9f5834d3	El cràter és al pis de dalt.
 d9b32212	Refreda la lava · {0} targetes
 84df0588	L'escut és actiu: respon {0} targetes per refredar la lava.
-73c97ec9	El pont: {0} de {1} targetes
+ccfa5542	El pont: {0} de {1} targetes
 48c816e3	El pont {0}/{1}
 3afc0abd	El pont aguantarà.
 df85538f	Troba el cràter
@@ -676,7 +676,7 @@ d3983489	El foc s'ha apagat i la lava s'ha endurit. Camina-hi per sobre.
 70b5e3d6	L'escala que xiuxiueja és al pis de dalt.
 be138818	Escolta a l'escala · {0} targetes
 415d3a5e	L'escut és actiu: respon {0} targetes per sentir què hi ha a baix.
-9b0176cf	L'escala: {0} de {1} targetes
+0b114666	L'escala: {0} de {1} targetes
 f6043cce	L'escala {0}/{1}
 38cb871f	Ara els xiuxiueigs et coneixen.
 d93df484	Troba l'escala que xiuxiueja
@@ -693,7 +693,7 @@ bc6082b7	Pujant la porta amb el torn
 01faef34	La porta del pati és al pis de dalt.
 3ce053a6	Puja la porta · {0} targetes
 714f245c	L'escut és actiu: respon {0} targetes per pujar la porta.
-0292c13b	La porta: {0} de {1} targetes
+0a0f8d5c	La porta: {0} de {1} targetes
 f66ac939	La porta {0}/{1}
 c0a981a2	La porta és amunt.
 6457cc43	Troba la porta del pati
@@ -710,7 +710,7 @@ ae5aae0f	Per fi silenci. El camí continua.
 f75d2eb1	La veu és al pis de dalt.
 29268f4a	Segueix la veu · {0} targetes
 071eae51	L'escut és actiu: respon {0} targetes per seguir la veu.
-53464b96	La veu: {0} de {1} targetes
+7b7640a3	La veu: {0} de {1} targetes
 9ee303b6	La veu {0}/{1}
 b1e56da0	La veu ja és a prop.
 9d57161b	Troba d'on ve la veu
@@ -727,7 +727,7 @@ fa76478b	Afluixant el fre
 3278e584	La vagoneta vella és al pis de dalt.
 d90b23ac	Afluixa el fre · {0} targetes
 d3f36f0a	L'escut és actiu: respon {0} targetes per afluixar el fre.
-6d2fd62b	El fre: {0} de {1} targetes
+e5da67ed	El fre: {0} de {1} targetes
 c72578ed	El fre {0}/{1}
 aa9f9e53	El fre està tret.
 cb974bd2	Troba la vagoneta vella

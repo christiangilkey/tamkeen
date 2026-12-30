@@ -6,7 +6,7 @@
 becbbc02	Kailangan ng {0} nakalas na titik: talunin ang mga kalaban para makahanap pa.
 d189abc2	Nakataas ang kalasag: sagutin ang {0} card para gisingin ang Batong Daan.
 8eeb2be3	Nakataas ang kalasag: sumagot ng isang card para buksan ang bayong.
-af70edea	Batong Daan: {0} sa {1} card
+2c38fe13	Batong Daan: {0} sa {1} card
 3236feec	Bayong: {0} sa {1}
 a644ec5d	Hindi ma-load ang mga salita mo. Subukan ulit maya-maya.
 ea6abcce	Bayong: sumagot ng isang card

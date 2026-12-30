@@ -25,7 +25,7 @@ b880e1e6 Encenent els pots
 6434af38 El gran prestatge de pots és al pis de dalt.
 c5524d27 Encén els pots · {0} targetes
 9b4f0dbb L'escut és actiu: respon {0} targetes per encendre els pots.
-030bc5eb Els pots: {0} de {1} targetes
+3c70337a Els pots: {0} de {1} targetes
 799d1462 Els pots {0}/{1}
 f9422334 Tots els pots brillen i el prestatge es mou.
 211246cc Troba el gran prestatge de pots
@@ -47,7 +47,7 @@ d4807fbf Des d'on ho vas deixar
 0f49b295 Obrint els ulls de pedra
 50ee5462 Obre els ulls · {0} targetes
 d66e5314 L'escut és actiu: respon {0} targetes per obrir els ulls de pedra.
-664c9828 Els ulls: {0} de {1} targetes
+fb46b426 Els ulls: {0} de {1} targetes
 0800451a Els ulls {0}/{1}
 b19588de La figura de pedra és al pis de dalt.
 8920b374 Tots els ulls són oberts. La figura s'aixeca i se'n va caminant.
@@ -65,7 +65,7 @@ b27763c6 Cap al seu pati!
 5cbce2c5 La cascada glaçada és al pis de dalt.
 56250592 Trenca el gel · {0} targetes
 97c0472b L'escut és actiu: respon {0} targetes per trencar el gel.
-ac33f947 El gel: {0} de {1} targetes
+86f96370 El gel: {0} de {1} targetes
 fb180deb El gel {0}/{1}
 19257654 El gel s'ha trencat. Al darrere hi ha una entrada.
 f7650be5 Troba la cascada glaçada
@@ -80,7 +80,7 @@ aee5bfde Pilar de gel
 93ebd022 Encenent els fanals de Hollin
 1caca5ff Encén els fanals · {0} targetes
 309f468f L'escut és actiu: respon {0} targetes per encendre els fanals.
-4da0475f Els fanals: {0} de {1} targetes
+a270a3f8 Els fanals: {0} de {1} targetes
 62c83855 Els fanals {0}/{1}
 147dceed Els fanals brillen. Hollin ja és a punt de marxar.
 dc2bdcd3 Troba el carro de Hollin
@@ -90,7 +90,7 @@ d283d067 Puja al carro
 eb97af83 Aixecant la boira
 f15b3d50 Aixeca la boira · {0} targetes
 a65738ef L'escut és actiu: respon {0} targetes per aixecar la boira.
-f7c1c2ae La boira: {0} de {1} targetes
+744bc7b6 La boira: {0} de {1} targetes
 d230bd9a La boira {0}/{1}
 56090129 La boira s'ha aixecat dels últims esglaons.
 b4681aeb Troba els últims esglaons

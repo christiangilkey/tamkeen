@@ -25,7 +25,7 @@ b880e1e6 Gipasiga ang mga garapon
 6434af38 Naa sa salog sa taas ang dakong estante sa mga garapon.
 c5524d27 Pasigaa ang mga garapon · {0} ka card
 9b4f0dbb Nakaalsa ang taming: tubaga ang {0} ka card aron pasigaon ang mga garapon.
-030bc5eb Mga garapon: {0} sa {1} ka card
+3c70337a Mga garapon: {0} sa {1} ka card
 799d1462 Mga garapon {0}/{1}
 f9422334 Nagsiga na ang tanang garapon, ug naglihok ang estante.
 211246cc Pangitaa ang dakong estante sa mga garapon
@@ -47,7 +47,7 @@ d4807fbf Gikan kon asa ka mihunong
 0f49b295 Giablihan ang mga matang bato
 50ee5462 Ablihi ang mga mata · {0} ka card
 d66e5314 Nakaalsa ang taming: tubaga ang {0} ka card aron maablihan ang mga matang bato.
-664c9828 Mga mata: {0} sa {1} ka card
+fb46b426 Mga mata: {0} sa {1} ka card
 0800451a Mga mata {0}/{1}
 b19588de Naa sa salog sa taas ang estatwang bato.
 8920b374 Abli na ang tanang mata. Mibarog ang estatwa ug milakaw palayo.
@@ -65,7 +65,7 @@ b27763c6 Sa iyang sawang!
 5cbce2c5 Naa sa salog sa taas ang nagyelo nga busay.
 56250592 Buaka ang yelo · {0} ka card
 97c0472b Nakaalsa ang taming: tubaga ang {0} ka card aron mabuak ang yelo.
-ac33f947 Yelo: {0} sa {1} ka card
+86f96370 Yelo: {0} sa {1} ka card
 fb180deb Yelo {0}/{1}
 19257654 Nabuak na ang yelo. Naay agianan pasulod sa luyo.
 f7650be5 Pangitaa ang nagyelo nga busay
@@ -80,7 +80,7 @@ aee5bfde Haliging yelo
 93ebd022 Gidagkotan ang mga parol ni Hollin
 1caca5ff Dagkoti ang mga parol · {0} ka card
 309f468f Nakaalsa ang taming: tubaga ang {0} ka card aron dagkotan ang mga parol.
-4da0475f Mga parol: {0} sa {1} ka card
+a270a3f8 Mga parol: {0} sa {1} ka card
 62c83855 Mga parol {0}/{1}
 147dceed Nagsiga na ang mga parol. Andam na si Hollin molakaw.
 dc2bdcd3 Pangitaa ang karomata ni Hollin
@@ -90,7 +90,7 @@ d283d067 Sakay
 eb97af83 Gipapas ang gabon
 f15b3d50 Papasa ang gabon · {0} ka card
 a65738ef Nakaalsa ang taming: tubaga ang {0} ka card aron mapapas ang gabon.
-f7c1c2ae Gabon: {0} sa {1} ka card
+744bc7b6 Gabon: {0} sa {1} ka card
 d230bd9a Gabon {0}/{1}
 56090129 Nawala na ang gabon sa kataposang mga ang-ang.
 b4681aeb Pangitaa ang kataposang mga ang-ang
