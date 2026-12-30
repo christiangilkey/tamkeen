@@ -160,6 +160,18 @@ test("the new secrets take the place of the area's own: as many prizes as before
   assert.deepEqual(S2.secretsFor("archive", [], 5), []);
   for (const k of Object.keys(S2.SECRET2_KINDS)) { assert.ok(!SX.SECRET_KINDS[k], `${k}: a name of its own`); const L = S2.SECRET2_LINES[k]; assert.ok(L && L.open && (L.near || k === "rock_door"), k); }
 });
+test("the sign's three spots over many shore maps: none hidden, none in water, and nothing beside one that looks like another", () => {
+  let n = 0, nearer = 0;
+  for (let seed = 1; seed <= 90; seed++) {
+    const a = area("shore", seed, { secrets2: true, big: true, levelArt: true }), t = a.things.find((x) => x.kind === "dig_sign"); assert.ok(t, `${seed}: a sign`);
+    t.patches.forEach((p, i) => {
+      const others = [t, ...t.patches.filter((_, k) => k !== i)]; n++;
+      assert.ok(S2.fairPatch(a.map, p, others, 0), `${seed}: patch ${i} can be seen`);
+      if (!S2.fairPatch(a.map, p, others, 1)) { nearer++; assert.ok(S2.fairPatch(a.map, p, others, 0.6), `${seed}: patch ${i}, by the ${p.by}, is a fair clue`); }
+    });
+  }
+  assert.equal(n, 270); assert.ok(nearer <= 5, `${nearer} a little nearer`);
+});
 const secret = (kind, seed = 21) => { const a = calm(area("shore", seed, { secrets2: true })); a.things = a.things.filter((t) => t.kind === kind || a.things.some((s) => s.kind === kind && t.in === s.id)); return { a, t: a.things.find((x) => x.kind === kind), prize: a.things.find((x) => x.in) }; };
 
 test("the sign: its word names what the right patch lies by; a wrong patch costs nothing and tells the word", () => {

@@ -8,6 +8,7 @@
 // thing has one still look.
 import { calm } from "./daylight-ui.js";
 import { nowFor, pieceOf, rockOf } from "./newprops.js";
+import { feature } from "../prototype.js";
 import { drawTell, drawTells, wobbleOf, FAR } from "./advworldtells.js";
 import { NEED } from "./advsecrets2.js";
 import { onlyThere } from "./advboss-moves.js";
@@ -69,6 +70,8 @@ export function ground(g, adv, me, now, want = null) {
   }
 }
 /** A patch of loose earth: a low oval with crumbs; dug, a hole with its earth thrown out. */
+const POPPIES = ["battle/things/small_poppy_13.png", "battle/things/small_poppy_48.png"]; // (the dig sign's flowers)
+const HEAP = [6, 9, 11, 13, 13, 14, 14, 13, 12, 10, 7]; // (half its width, row by row)
 function patch(g, p, open, want) {
   const x = Math.round(p.x), y = Math.round(p.y), jig = p.t > 0 && !p.dug ? (Math.floor(p.t * 12) % 2 ? 1 : 0) : 0;
   if (p.dug) {
@@ -79,9 +82,11 @@ function patch(g, p, open, want) {
     return;
   }
   if (open) return;
-  g.fillStyle = C.soilDark; g.beginPath(); g.ellipse(x, y + 1, 11, 5, 0, 0, Math.PI * 2); g.fill();
-  g.fillStyle = C.soil; g.beginPath(); g.ellipse(x + jig, y - 1, 10, 4, 0, 0, Math.PI * 2); g.fill();
-  g.fillStyle = C.tan; g.fillRect(x - 5 + jig, y - 3, 3, 1); g.fillRect(x + 2, y - 2, 4, 1); g.fillRect(x - 1, y, 2, 1);
+  // (turned earth with a dark rim all round, so it doesn't get lost on sand; Chris, 2026-12-30)
+  HEAP.forEach((r, i) => { g.fillStyle = C.ink; g.fillRect(x - r, y - 6 + i, r * 2, 1); });
+  HEAP.forEach((r, i) => { if (i && i < HEAP.length - 1) { g.fillStyle = i < 7 ? C.soil : C.soilDark; g.fillRect(x - r + 1 + (i < 7 ? jig : 0), y - 6 + i, r * 2 - 2 - (i < 7 ? jig : 0), 1); } });
+  g.fillStyle = C.soilDark; for (const [dx, dy, w] of [[-9, -1, 4], [3, -3, 5], [-2, 1, 6], [6, 0, 3]]) g.fillRect(x + dx, y + dy, w, 1);
+  g.fillStyle = C.tan; for (const [dx, dy, w] of [[-6, -4, 5], [2, -4, 3], [-8, -2, 3], [4, -1, 3]]) g.fillRect(x + dx + jig, y + dy, w, 1);
 }
 /** The ring of prints round the stone: they light one after another as the player walks it. */
 function footprints(g, t, now, calm) {
@@ -160,6 +165,7 @@ export const DRAW2 = {
     else if (t.by === "tree") { const i = want("battle/terrain/prop_tree_round.png"); shadow(g, x, y - 2, 14, 4); if (i) g.drawImage(i, 0, 0, 48, 64, x - 24, y - 62, 48, 64); else { g.fillStyle = C.leafLo; g.fillRect(x - 14, y - 44, 28, 26); g.fillStyle = C.woodDark; g.fillRect(x - 3, y - 18, 6, 18); } }
     else if (t.by === "stone" && rockOf("rock_big")) { const i = want(rockOf("rock_big").file); shadow(g, x, y - 1, 13); if (i) g.drawImage(i, x - (i.width >> 1), y + 1 - i.height); }
     else if (t.by === "stone") { const i = want("battle/terrain/prop_boulder.png"); shadow(g, x, y - 1, 8); if (i) g.drawImage(i, 0, 0, 16, 16, x - 12, y - 22, 24, 24); else { g.fillStyle = C.stone; g.fillRect(x - 9, y - 14, 18, 14); } }
+    else if (feature("new_ground") && POPPIES.every((f) => want(f))) { shadow(g, x, y - 1, 15); g.drawImage(want(POPPIES[1]), x - 7, y - 26); g.drawImage(want(POPPIES[0]), x - 19, y - 25); } // (a clump as big as the stone: the specks that lie about everywhere told nobody anything)
     else { const i = want("battle/terrain/decal_flowers.png"); for (let k = 0; k < 3; k++) { if (i) g.drawImage(i, k * 16, 0, 16, 16, x - 22 + k * 14, y - 12 - (k % 2) * 5, 16, 16); else { g.fillStyle = C.pink; g.fillRect(x - 14 + k * 12, y - 8, 4, 4); } } }
   } },
   dig_sign: { layer: "things", draw(g, t, now, want) { // a post, a board with a spade scratched on it, and the word (in the language being learned)
@@ -360,4 +366,4 @@ export function dots(adv, me) {
 /** The pictures these ask for, so the arena waits for them with the rest (adventure-draw.js). */
 export const FILES = ["muffle/shorefisher.png", "muffle/tailor.png", "cove/gull.png", "battle/terrain/prop_tree_round.png", "battle/terrain/prop_boulder.png", "battle/terrain/prop_boulder_mossy.png", "battle/terrain/decal_flowers.png", "battle/terrain/prop_stall_cloth.png", "adventure/things/echo_statue.png", "adventure/things/door_sealed.png", "adventure/things/chain_lantern.png"];
 /** Those asked for now: with prototype new_ground the new tree and stall in place of today's. */
-export const filesNow = () => zoneFiles().concat(FILES.flatMap(nowFor), rockOf("rock_big") ? rockOf("rock_big").file : []);
+export const filesNow = () => zoneFiles().concat(feature("new_ground") ? POPPIES : []).concat(FILES.flatMap(nowFor), rockOf("rock_big") ? rockOf("rock_big").file : []);
