@@ -22,6 +22,7 @@ const STYLE = `
 .live-wrap .rf button.rf-b.rf-b.rf-b, .live-wrap .rf button.rf-s.rf-s.rf-s { box-sizing: border-box; border: 12px solid transparent; border-image: var(--sp-tablet-raised-near) var(--cut-tablet) fill / calc(var(--cut-tablet) * var(--art)) stretch; background: none; border-radius: 0; clip-path: none; box-shadow: none; image-rendering: pixelated; font-family: var(--fun-font); padding: 0; margin: 0; cursor: pointer; }
 .live-wrap .rf button.rf-b.rf-b.rf-b { border-image-source: var(--act-teal-up, var(--sp-tablet-raised-near)); color: #2e222f; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; white-space: normal; text-align: center; line-height: 1.2; overflow: hidden; }
 .live-wrap .rf button.rf-b.rf-b.rf-b:active, .live-wrap .rf button.rf-b.rf-b.rf-b.on { border-image-source: var(--act-teal-down, var(--sp-tablet-raised-near)); }
+.live-wrap .rf button:disabled { opacity: 1; } .live-wrap .rf button.rf-b.rf-b.rf-b:disabled:not(.on) { filter: brightness(.55); }
 .live-wrap .rf button.rf-s.rf-s.rf-s { position: relative; border-width: 6px; min-height: 44px; padding: 0 18px; color: #c7dcd0; font-size: 14px; }
 .rf-b:focus-visible, .rf-s:focus-visible { outline: 2px solid #fbff86; outline-offset: -4px; }
 .rf-w { font-size: 26px; overflow-wrap: anywhere; } .rf-w.ar { font-family: var(--ar-font); font-size: 38px; line-height: 1.2; } .rf-n { font-size: 18px; } .rf-m, .rf-z { font-size: 15px; }

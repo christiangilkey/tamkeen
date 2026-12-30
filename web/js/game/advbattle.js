@@ -2989,7 +2989,7 @@ export function view(a) {
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
   if (a.place) v.adv.place = PL.view(a); // (prototype adv_boss_places)
-  if (a.fork) v.adv.fork = { ...a.fork, now: a.inst.time }; // (prototype road_fork)
+  if (a.fork) { v.adv.fork = { ...a.fork, now: a.inst.time }; if (v.foe) v.foe = { ...v.foe, none: true, fainted: true }; } // (prototype road_fork)
   if (a.floors && !PL.away(a)) v.adv.floors = { at: a.floors.at, n: a.place ? a.place.floor0 : a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian" && !PL.waiting(a), links: a.floors.links, // (prototype adv_floors; with or without the jump: the stairs are there either way)
     ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };
   if (flightsOf(a) && !PL.away(a)) stairsView(a, v);

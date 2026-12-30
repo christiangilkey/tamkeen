@@ -355,6 +355,7 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
     const lab = { lang: studyLanguage(), appLang: uiLanguage() }, plain = doors.filter((d) => !d.portal), mid = [...doors.filter((d) => d.portal), ...(sealed ? [{ ...sealed, sealed: true }] : [])], list = plain.length > 1 ? [plain[0], ...mid, ...plain.slice(1)] : [...plain, ...mid];
     const parts = list.map((d) => (d.sealed ? { doors: [], sealed } : { doors: [d], sealed: null })), cards = parts.map((p) => D.doorCards(p, () => null, lab)[0]), labels = parts.map((p) => D.doorLabels(p, () => null, lab)[0]);
     let taken = null; const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, seed: A.areaSeed(run), fork: { make: (o) => forkArea({ ...o, run, labels, roads: list.map((d) => ({ area: d.area, fogged: !!d.fogged, portal: !!d.portal, sealed: !!d.sealed, cards: d.cards })) }) } });
+    net.quiet = true; net.sky = () => ({ hour: 17.2, rain: false, indoor: false }); // (the choice has its own weather, one for each road)
     net.leaving = { ask: RU.leaveBox, save: rest, end: () => { run.stage = "over"; run.won = false; endRun(run); } }; // (the X here: leave and save, keep playing, or end the run)
     const [{ runLiveBattle }] = await Promise.all([import("./livebattle-ui.js"), RU.ready ? RU.ready() : null]);
     runLiveBattle({ mode: "adventure", rival: { id: null, name: t("The road") }, net, again: () => { taken = net.battle.forkTaken; go(taken ? list[net.battle.fork.pick] : null); } }, vocab);

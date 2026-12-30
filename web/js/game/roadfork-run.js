@@ -6,7 +6,7 @@
 // tapping the road itself. The wagon turns in (`takes`), the place's own light or fog closes over it, and that area begins.
 // A sealed road stands behind its door: the wagon rolls up to it (`door`), its cards open as at any sealed door, and once they
 // are answered it goes through; closed before that, the wagon rolls back (`back`) and the choice stands as it was.
-import { layFork } from "./roadfork.js";
+import { FORK, layFork } from "./roadfork.js";
 
 export const FORK_S = { rolls: 2.1, takes: 1.9, dark: 0.75, door: 1.3, back: 0.7 };
 const clamp01 = (v) => Math.max(0, Math.min(1, v)), ease = (k) => k * k * (3 - 2 * k);
@@ -25,7 +25,7 @@ export function beginFork(a, { roads, labels = [], still = false }) {
   a.things = []; a.foes = []; a.drops = []; a.zones = []; a.hazard = null; a.world = null; a.calm = true; a.points = -1e9; a.phase = "fork";
   Object.assign(f, { roads, labels, still, st: "rolls", t: still ? FORK_S.rolls : 0, pick: null, stop: { ...f.wagon } });
   const s = roads.findIndex((r) => r.sealed);
-  if (s >= 0) { f.sealAt = along(f.ways[s], 0.42); a.things.push({ id: ++a.seq, kind: "sealed_door", x: f.sealAt.x, y: f.sealAt.y - 26, need: Math.max(1, roads[s].cards || 3), got: 0, open: false, road: roads[s].area, label: labels[s] || null }); }
+  if (s >= 0) { f.sealAt = along(f.ways[s], 0.42); a.things.push({ id: ++a.seq, kind: "sealed_door", x: f.sealAt.x, y: f.sealAt.y - 26, need: Math.max(1, roads[s].cards || 3), got: 0, open: false, road: roads[s].area }); }
   a.fork = f; carry(a);
   return f;
 }
@@ -38,7 +38,8 @@ function carry(a) {
   else if (f.st === "door" || f.st === "seal") p = along([f.stop, f.ways[f.pick][0], f.sealAt], f.st === "seal" ? 1 : ease(clamp01(f.t / FORK_S.door)));
   else if (f.st === "back") p = along([f.sealAt, f.ways[f.pick][0], f.stop], ease(clamp01(f.t / FORK_S.back)));
   f.turn = Math.abs(p.x - f.wagon.x) > 0.15 ? Math.sign(p.x - f.wagon.x) : f.st === "asks" ? 0 : f.turn || 0;
-  f.eye = { x: f.part.x, y: f.part.y + Math.max(0, p.y - f.stop.y) * 0.9 }; // (the picture rides along, so the ground goes by)
+  const base = (f.y0 + FORK.eye) * 16, near = f.st === "seal" ? 1 : f.st === "door" ? ease(clamp01(f.t / FORK_S.door)) : f.st === "back" ? 1 - ease(clamp01(f.t / FORK_S.back)) : 0; // (at the sealed door the cards take half the picture: it keeps to the wagon)
+  f.eye = { x: f.part.x, y: base + (p.y - 22 - base) * near + Math.max(0, p.y - f.stop.y) * 0.9 }; // (the picture rides along, so the ground goes by)
   f.went = (f.went || 0) + Math.hypot(p.x - f.wagon.x, p.y - f.wagon.y);
   f.moves = Math.hypot(p.x - f.wagon.x, p.y - f.wagon.y) > 0.05;
   f.wagon = { x: p.x, y: p.y }; if (m) Object.assign(m, { x: p.x, y: p.y - 13, vx: 0, vy: 0, face: f.turn < 0 ? -1 : 1 });

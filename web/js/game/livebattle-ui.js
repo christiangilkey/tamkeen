@@ -4455,7 +4455,7 @@ export function runLiveBattle(setup, vocab) {
   fit();
   v = viewNow();
   moveCamera(0);
-  banner(t("Go!"), 900);
+  if (!(NET && NET.quiet)) banner(t("Go!"), 900); // (`quiet`: nothing to fight here, prototype road_fork)
   uncover = coverPage(); // (the page under it sleeps while it runs: coverpage.js)
   requestAnimationFrame(frame);
   return { close, battle: b };
