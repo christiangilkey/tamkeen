@@ -391,7 +391,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     start({ ask = null } = {}) {
       a = newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), tideWalk: feature("tide_walk"), isle: feature("adv_leviathan_island"),
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), tideWalk: feature("tide_walk"), lost: feature("hidden_foes"), isle: feature("adv_leviathan_island"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
@@ -953,7 +953,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   let blowEnds = 0; // (prototype adv_finishers: what a finished foe drops shows its card once the blow has been seen, not over it)
   /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
   const showCard = (id) => {
-    if (SLOT && wrap.stSay) { const c = relicById(id) || A.itemById(id); if (c) { wrap.stSay(`${t(c.name)}: ${t(c.text)}`, 3200, itemIcon(id, true), t(c.name)); return; } } // (a line on the stone; the whole card is in the satchel)
+    if (SLOT && wrap.stSay) { const c = relicById(id) || A.itemById(id); if (c) { wrap.stSay(`${t(c.name)}: ${t(c.text)}`, 3200, itemIcon(id), t(c.name)); return; } } // (a line on the stone; the whole card is in the satchel)
     const c = itemCard(id, { fresh: true });
     c.classList.add("adv-card");
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
@@ -1078,6 +1078,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "item": { found(); const it = A.itemById(e.item); if (it && !e.place) setTimeout(() => { if (!stopped) showCard(e.item); }, Math.max(0, blowEnds - performance.now())); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
         case "relic": found(); showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
         case "satchel": sfx("surprise"); break;
+        case "quiet-place": speak(t("A quiet place. Nobody attacks you here."), 3000); break; // (prototype hidden_foes)
+        case "place-quiet": speak(t("The Lost Steps are quiet again."), 2600); sfx("lucky"); break;
         case "chest-found": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break;
         case "lit": { const l = CHUI.eventLine(e); if (l) speak(l, 2200); sfx("surprise"); break; } // (a puzzle's stone or lantern, advsecrets.js)
         case "sealed-door": speak(CHUI.eventLine(e), 3200); sfx("surprise"); break; // (advsealed.js)
@@ -1107,7 +1109,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "crew-near": case "crew-ready": case "crew-joined": case "crew-home": speak(...CWUI.eventLine(e)); sfx(e.kind === "crew-joined" ? "lucky" : "surprise"); break; // (prototype adv_crew)
         case "dodged": speak(t("Dodged!"), 800); break;
         case "shrugged": speak(t("Shrugged off!"), 800); break;
-        case "relic-used": { const rl = relicById(e.item); if (rl) speak(t(rl.text), 1600, itemIcon(rl.id, true)); sfx("lucky"); break; }
+        case "relic-used": { const rl = relicById(e.item); if (rl) speak(t(rl.text), 1600, itemIcon(rl.id)); sfx("lucky"); break; }
         case "item-proc": { // (an item worked: a word for the big ones, a tick for the rest)
           const say2 = { revive: t("Back on its feet!"), slow_time: t("Time slows…"), unseen: t("Unseen!"), reveal: t("The fog clears: the map shows."), flee: t("They scatter!") }[e.do];
           if (say2) speak(say2, 1400);
@@ -1154,7 +1156,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const way = CARDS ? (adv.things || []).find((x) => x.kind === "waystone") : null;
     const hunt = !!(adv.world && !adv.world.shown);
     const by = adv.near || (adv.guarded ? { thing: adv.guarded.thing, kind: "guarded", letters: 0, cards: 0, can: false } : null); // (a cage still watched says so where its button will be)
-    const key = `${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${by ? by.kind + by.thing + ":" + by.can + ":" + by.cards + ":" + by.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
+    const lost = adv.lost && !adv.lost.quiet && adv.lost.left ? adv.lost.left : 0; // (prototype hidden_foes: how many still wait here)
+    const key = `${lost}|${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${by ? by.kind + by.thing + ":" + by.can + ":" + by.cards + ":" + by.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
     if (key === shown) return;
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
@@ -1164,6 +1167,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     show(wayEl, way);
     if (a.world) wayEl.classList.toggle("find", hunt);
     if (way) wayEl.textContent = hunt ? PUI.word(a, "find") || t("Find the Waystone") : way.awake ? PUI.word(a, "open") || t("The Waystone is awake.") : PUI.word(a, "line", way.got, way.need) || t("Waystone {0}/{1}", way.got, way.need);
+    if (way && adv.lost) { if (lost) wayEl.textContent = t("{0} left", lost); else if (way.awake) wayEl.textContent = t("Way on is open"); }
     const bagEl = line.querySelector(".adv-items"); // the run's items as their icons (a count by each one held twice or more)
     bagEl.replaceChildren();
     if (items) {
@@ -1174,7 +1178,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     }
     if (line.closest(".stone") && way) { // (too long for the bar: the short words, before any smaller ones)
       line.style.fontSize = "";
-      if (line.scrollWidth > line.clientWidth + 1) wayEl.textContent = hunt ? t("Find it") : way.awake ? t("It's open") : `${way.got}/${way.need}`;
+      if (!lost && !(adv.lost && way.awake) && line.scrollWidth > line.clientWidth + 1) wayEl.textContent = hunt ? t("Find it") : way.awake ? t("It's open") : `${way.got}/${way.need}`;
       if (line.scrollWidth > line.clientWidth + 1) line.querySelector(".adv-fog").textContent = `${t(adv.label)} · ${adv.level}`;
     }
     if (line.closest(".stone")) shrinkLine(line, 8); // (the longest languages on the narrowest phones: whole, never cut at the frame)
