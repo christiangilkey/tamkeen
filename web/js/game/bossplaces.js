@@ -179,7 +179,7 @@ export const PLACES = {
     enter: "fog", hail: 2, wakes: true,
     arena: { room: "marsh_twice", rows: 30, name: "The marsh, twice over", air: false, still: { halves: "splits", t: 0 } },
     out: { look: "whole_arch", solid: [[-3, 0], [3, 0]], say: "The arch has found its other half. Walk through.", button: "Walk through the arch", dark: "#45293f" },
-    hall: { arena: { rows: 42, look: "marsh_shore" }, out: { exit: "marsh", solid: null, stair: "The arch has found its other half. Walk through.", climb: "Walk through the arch", dark: "#fdcbb0" } }, // (prototype nasnas_hall: the same island, twelve rows more over it for the far shore)
+    hall: { arena: { rows: 42, look: "marsh_shore" }, out: { exit: "marsh", solid: null, stair: "The arch has found its other half. Walk through.", climb: "Walk through the arch", dark: "#fdcbb0" }, road: { room: "marsh_gate_road", from: "gate_arch", hole: null, solid: [[-3, 0], [-2, 0], [2, 0], [3, 0]] } }, // (prototype nasnas_hall: the same island, twelve rows more over it for the far shore)
     road: { room: "marsh_road", rows: 24, from: "arch", hole: [2, -1], solid: [[-3, 0], [3, 0]], name: "The causeway", hour: 9, say: "The fog lifts. Two ways on.", sayOne: "The fog lifts. The causeway goes on." },
   },
   // The map itself changes: the tide draws back past the map's old edge and one runs down onto the bare seabed. It comes
@@ -771,12 +771,14 @@ export const ROOMS = {
   tarn_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "deep_water", rim: "tarn_shallows", ground: "heather", path: "dirt", under: ["heather"], inland: 3, stands: ["cairn", "bent_pine", "watchtower_ruin", "bent_pine", "cairn", "crag"], most: 14 }),
   /** The causeway out of the marsh: boards over wet ground, black water on every side. */
   marsh_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "black_water", rim: "black_shallows", ground: "marsh", path: "boardwalk", under: null, stands: ["blue_caps", "standing_stone", "blue_caps", "broken_arch", "blue_caps", "standing_stone"], most: 14 }),
+  /** The same behind the island as it is drawn: the arch stands in the shallows of a bay, its planks run on into the causeway. */
+  marsh_gate_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "black_water", rim: "black_shallows", ground: "marsh", path: "boardwalk", under: null, inland: 5, bay: true, stands: ["blue_caps", "standing_stone", "blue_caps", "broken_arch", "blue_caps", "standing_stone"], most: 14 }),
   /** The long spit: sand between two seas, what the tide left lying on it. */
   spit_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "deep_water", rim: "shallows", ground: "sand", path: "shingle", under: ["sand"], stands: ["driftwood_arch", "wreck_rock", "mooring_post", "rowboat", "net_pole", "gull_nest", "lobster_pot"], most: 14 }),
 };
 /** A road out: a shelf of `ground` in the middle of `fill`, a way of `path` from where one arrives, past a fire and a flat place
  * kept for a shop, to a fork. `rim`: the ground's outermost tiles; `stands`: what stands about on it, `most` of them. */
-function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands, most = 20, even = 1, on = false, bank = null, inland = 0 }) { // (`even`: its edges run straight for so many tiles)
+function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands, most = 20, even = 1, on = false, bank = null, inland = 0, bay = false }) { // (`even`: its edges run straight for so many tiles)
   const p = paper(cols, rows, fill), cx = Math.floor(cols / 2), my = 12, x0 = cx - 20, x1 = cx + (on ? 19 : 22), bx = cx + WR.LANE.col; // (`on`: one wagon waits, and the road goes on past it: wagonride.js)
   const w1 = rand() * 6.28, w2 = rand() * 6.28;
   for (let x1st = x0; x1st <= x1; x1st++) {
@@ -790,11 +792,12 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   const deck = fill === "deep_water" ? "bridge" : fill === "black_water" ? "boardwalk" : null; // (over water the road is planks)
   const hx = x0 + (bank ? 6 : 2 + inland); // (`bank`: one comes out of a bank of earth, well on land, not at the strip's very end; `inland`: so many tiles from it)
   if (inland) ways[0][0] = hx + 1;
+  if (bay) for (let y = 1; y <= my - 3; y++) for (let x = x0 - 1; x <= hx + 8 - (y > my - 5 ? 1 : 0); x++) p.set(x, y, fill); // (`bay`: open water behind what one comes out of)
   if (bank) { ways[0][0] = hx + 2; [[-1, 2], [-3, 3], [-4, 4], [-4, 5], [-3, 5]].forEach(([l, r], k) => { for (let x = hx + l; x <= hx + r; x++) p.set(x, my - 6 + k, WALL, under); }); for (let x = x0 - 1; x <= hx; x++) p.set(x, my - 1, bank.brook, under); }
   const fire = bank ? [cx - 7, my - 4] : [cx - 9, my - 4], shop = [cx - 1, my - 4], chests = [[cx - 14, my + 4], [cx - 11, my + 5], [cx - 8, my + 4], [cx - 5, my + 5], bank || inland ? [cx - 2, my + 4] : [cx - 14, my - 4]];
   p.ways = ways;
   p.road = (forks) => { // (laid once it is known how many roads there are)
-    const lines = on ? [ways[0]] : [ways[0], ...forks.map(([fx, fy]) => [cx + 5, my, fx, fy])];
+    const lines = on ? [ways[0]] : [ways[0], ...forks.map(([fx, fy]) => [cx + 5, my, fx, fy])]; if (bay) lines.push([hx, my - 2, hx, my]); // (its planks run on into the road)
     for (let y = 1; y < rows - 1; y++) for (let x = x0; x <= x1; x++) if (p.at(x, y) !== fill && near(x, y, lines) < 1.35) p.set(x, y, path, under);
     if (on) for (const x of WR.laneCols(bx)) for (let y = 0; y <= my; y++) p.set(x, y, deck && y <= WR.LANE.mouth ? deck : path, deck && y <= WR.LANE.mouth ? null : under);
   };
@@ -803,7 +806,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   const signs = [...spots.four, ...spots.two, ...spots.one]; // (nothing stands where a road's word is written, over its signpost)
   const clear = (x, y, w) => { for (let k = -1; k <= w; k++) { if (near(x + k, y, ways) < 3.2 || p.at(x + k, y) !== ground || p.at(x + k, y + 1) !== ground) return false; if (keep.some(([kx, ky]) => Math.abs(kx - x - k) < 4 && Math.abs(ky - y) < 3) || signs.some(([kx, ky]) => Math.abs(kx - x - k) < 5 && y > ky - 8 && y < ky + 3)) return false; } return true; };
   const stood = inland ? [[hx, my - 1], [hx, my - 4]] : [];
-  if (inland) for (const [id, x, y] of [["blue_caps", hx - 3, my + 1], ["crag", hx - 3, my - 2]]) if (p.at(x, y) === ground && p.put(id, x, y, { solid: true })) stood.push([x, y]); // (it lies among things)
+  if (inland) for (const [id, x, y] of bay ? [["reeds", hx - 5, my - 2], ["reeds", hx + 5, my - 2], ["reeds", hx - 4, my], ["blue_caps", hx - 3, my + 2]] : [["blue_caps", hx - 3, my + 1], ["crag", hx - 3, my - 2]]) if (p.at(x, y) === ground && p.put(id, x, y, { solid: true })) stood.push([x, y]); // (it lies among things)
   if (bank) for (const [id, x, y, flip] of [["bush", hx - 3, my - 6], ["bush", hx + 4, my - 6, true], ["boulder_mossy", hx + 6, my - 2], ["boulder_mossy", hx - 4, my - 2, true], ["reeds", x0, my + 1], ["reeds", x0 + 1, my - 3, true], ["reeds", x0 + 2, my + 3]]) if (p.at(x, y) !== fill && p.put(id, x, y, { solid: true, flip: !!flip })) stood.push([x, y]); // (what grows and lies about it hides where it begins)
   for (let k = 0, tries = 0; k < most && tries < 260; tries++) {
     const id = stands[k % stands.length], x = x0 + 1 + Math.floor(rand() * (x1 - x0 - 2)), y = 3 + Math.floor(rand() * (rows - 6)), w = footOf(id);
@@ -813,7 +816,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   close(p, hx + 3, my);
   if (rim) for (const i of p.adv.map((g, k) => (g === ground && [1, -1, cols, -cols].some((d) => p.adv[k + d] === fill) ? k : -1)).filter((k) => k >= 0)) if (!p.taken.has(i)) p.adv[i] = rim;
   const P = ([x, y]) => px(x, y);
-  return { p, ...(on ? { beyond: WR.beyond({ bx, cols, ground, path, under, deck, rim }), shut: WR.tilesOf(bx) } : {}), land: bank ? px(hx, my) : px(hx + 3, my), fire: P(fire), shop: P(shop), chests: chests.map(P), hole: bank ? { x: hx * T + 8, y: (my - 1) * T - 5 } : px(hx, my),
+  return { p, ...(on ? { beyond: WR.beyond({ bx, cols, ground, path, under, deck, rim }), shut: WR.tilesOf(bx) } : {}), land: bank ? px(hx, my) : px(hx + 3, my), fire: P(fire), shop: P(shop), chests: chests.map(P), hole: bank ? { x: hx * T + 8, y: (my - 1) * T - 5 } : px(hx, bay ? my - 2 : my),
     forks: [spots.one, spots.two, spots.three, spots.four].map((l) => l.map(P)), lay: (n) => p.road(n === 4 ? spots.four : n === 3 ? spots.three : n === 2 ? spots.two : spots.one) };
 }
 
@@ -1129,7 +1132,7 @@ const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const walker = { type: "grove", species: null };
 
 /** His row with the hall whose back wall is the way out, once its switch is on (`hall`: what differs; `into`, the old way out's own movement, is never kept). */
-const hallOf = (base, a) => (base && base.hall && a[EXITS[base.hall.out.exit].on] ? { ...base, arena: { ...base.arena, ...base.hall.arena }, out: { ...base.out, into: null, ...base.hall.out } } : base);
+const hallOf = (base, a) => (base && base.hall && a[EXITS[base.hall.out.exit].on] ? { ...base, arena: { ...base.arena, ...base.hall.arena }, out: { ...base.out, into: null, ...base.hall.out }, road: { ...base.road, ...base.hall.road } } : base);
 /** The area is made: does its guardian have a place of his own? Then his room and the road are laid under the map, and the
  * Waystone becomes his way in (its cards, its shield and what it pays stay as they are). */
 export function begin(a, boss, api) { return beginAs(a, boss, api, null); }
