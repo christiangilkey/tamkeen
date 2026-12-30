@@ -37,7 +37,8 @@ function part(name, about = "") {
 }
 
 /** Reading checks: how many of the cards, from none to the most there can be, both ends said. */
-function checksPart() {
+export function checksPart() {
+  if (!readingShareOn() || !feature("reading_in_games")) return null;
   const p = part(t("Reading checks"), t("Extra cards: read a word in a sentence."));
   const slider = h(`<input type="range" min="0" max="${SHARE_MAX}" step="${SHARE_STEP}" aria-labelledby="${p.id}" aria-describedby="${p.id}-about">`);
   const ends = h(`<div class="pp-ends" aria-hidden="true"><span></span><span></span></div>`);
@@ -103,7 +104,8 @@ export function pausePage({ leave, stay, help, helpFirst = false, checks = false
       rows.append(said);
     }
     if (ground) { const p = part(t("The ground here"), ground); main.append(p.el); }
-    if (checks && readingShareOn() && feature("reading_in_games")) main.append(checksPart());
+    const share = checks ? checksPart() : null;
+    if (share) main.append(share);
     if (hints) main.append(hintsPart(hints));
     const foot = h(`<div class="confirm-buttons"><button type="button" class="ghost"></button><button type="button" class="primary"></button></div>`);
     foot.firstElementChild.textContent = leave; foot.lastElementChild.textContent = stay;

@@ -305,6 +305,8 @@
 .modal-back.st-box.st-box.st-box.pp .pp-row > svg { flex: none; color: var(--st-quiet); }
 .modal-back.st-box.st-box.st-box.pp .pp-row.pp-back:is(button, :hover:not(:disabled)) { justify-content: flex-start; }
 .modal-back.st-box.st-box.st-box.pp .pp-row.pp-back > svg { rotate: 180deg; }
+.modal-back.st-box.st-box.st-box.pp:dir(rtl) .pp-row > svg { rotate: 180deg; }
+.modal-back.st-box.st-box.st-box.pp:dir(rtl) .pp-row.pp-back > svg { rotate: none; }
 .modal-back.st-box.st-box.st-box.pp .pp-row:is(:hover, :active) { background: color-mix(in srgb, var(--st-dark) 45%, transparent) !important; }
 .modal-back.st-box.st-box.st-box.pp .pp-said { margin: 0; padding: 0 var(--pp-edge) var(--s-12); color: var(--st-won); font-size: var(--fs-14); line-height: var(--lh-text); }
 .modal-back.st-box.st-box.st-box.pp .pp-part { padding: var(--s-12) var(--pp-edge); border-top: var(--pp-line); }
@@ -329,6 +331,7 @@
 .modal-back.st-box.st-box.st-box.pp .confirm-buttons > button:is(button, :hover:not(:disabled)) { flex: 1 1 0; min-height: 56px; padding: var(--s-4); font-family: var(--fun-font); font-size: var(--pp-button); font-weight: 600; line-height: var(--lh-head); text-wrap: balance; }
 /* (a letter of the pixel font at 600 is 6.57 of its pixels wide, a space 2.2: with this each is a whole number, so the gaps are even. Not where letters join or stack) */
 .modal-back.st-box.st-box.st-box.pp:not(:lang(ar), :lang(fa), :lang(hi), :lang(th)) :is(.modal-head h2, .confirm-buttons > button) { letter-spacing: .039em; word-spacing: .034em; }
+.modal-back.st-box.st-box.st-box.pp .confirm-buttons.adv-choices { flex-direction: column; }
 .modal-back.st-box.st-box.st-box.pp .confirm-buttons.adv-choices > button:is(button, :hover:not(:disabled)) { flex: none; }
 .modal-back.st-box.st-box.st-box.pp .confirm-buttons > button.primary:is(button, :hover:not(:disabled)) { border-image: var(--act-teal-up) var(--cut-button) fill / calc(var(--cut-button) * var(--art)) stretch; color: var(--st-pressink); }
 .modal-back.st-box.st-box.st-box.pp .confirm-buttons > button.primary:active { border-image-source: var(--act-teal-down) !important; }
