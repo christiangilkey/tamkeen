@@ -405,7 +405,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     start({ ask = null } = {}) {
       a = fork ? fork.make({ team, cards, v2, ask, seed, level }) : newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), wagon: feature("road_fork"), tideWalk: feature("tide_walk"), isle: feature("adv_leviathan_island"),
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), wagon: feature("road_fork"), tideWalk: feature("tide_walk"), walkIn: feature("walk_in_ways"), isle: feature("adv_leviathan_island"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
@@ -627,6 +627,7 @@ export function pressNow(el, fn) {
 }
 
 function makeHud(a, pictures = () => null, windowNow = () => null) { // (`windowNow`: what the window shows now, in the arena's px)
+  let hearing = null, saidLater = null; // (the event a line belongs to; a line held back while a boss's entrance plays: PUI.hush)
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
   if (!arena) return null;
@@ -971,7 +972,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low", "foot"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { if (hearing && PUI.hush(a, hearing)) { saidLater = [text, ms, icon]; return; } if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low", "foot"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
   pressNow(btn, () => use());
@@ -1069,6 +1070,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   function events(list) {
     if (a.heard) a.heard(list); // (prototype adv_resume: what is worth saving at once)
     for (const e of list || []) {
+      hearing = e.kind;
       switch (e.kind) {
         case "card-open": fightCard(); break;
         case "way-seen": case "way-help": case "way-road": case "way-hum": case "wayfarer": case "secret-sign": case "rock-hoard": case "rock-writing": case "shop-open": case "shop-shut": case "shop-sold": { // (advworld-ui.js)
@@ -1096,7 +1098,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
         case "road-taken": sfx("lucky"); break;
         case "fork-asks": sfx("tick"); break;
-        case "place-tell": case "place-open": case "place-cracks": case "place-ready": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": case "place-roof": case "place-thud": case "place-glint": case "place-stairs": case "place-left": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
+        case "place-tell": case "place-open": case "place-breach": case "place-cracks": case "place-ready": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": case "place-roof": case "place-thud": case "place-glint": case "place-stairs": case "place-left": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(PUI.word(a, "open") || t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
@@ -1128,6 +1130,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         default: break;
       }
     }
+    hearing = null;
   }
 
   const lettersIcon = () => h(`<span class="adv-i adv-lettersi" aria-hidden="true"></span>`);
@@ -1147,6 +1150,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (placeAgain(placeFacts())) place(); // (its sizes laid the page out anew every frame: askless.js)
     if (a.place) skips.tick(); // (prototype adv_boss_places)
     placeLeave();
+    if (saidLater && !PUI.hush(a, "")) { const l = saidLater; saidLater = null; speak(...l); } // (the last one held, once it is quiet)
     if (backAt !== null && a.inst.time > backAt) { backAt = null; speak(t("Ready?"), 2400); }
     const adv = v.adv;
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)

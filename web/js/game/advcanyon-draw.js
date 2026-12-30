@@ -416,6 +416,7 @@ export function canyonDrawer({ ctx, want = null }) {
     ctx.strokeStyle = RED.deep; ctx.beginPath(); ctx.ellipse(x, y, p.r, p.r * 0.86, 0, 0, Math.PI * 2); ctx.stroke();
   }
   /** A cave's mouth in the cliff face: a dark arch two tiles wide and nearly two high, its foot on the ground. */
+  let cut = 0;
   const fogOf = new Map(); // (each mouth's fog, 1 full to 0 gone: it thins away when the guardian falls)
   function mouth(l, shut, now, calm, at) {
     const x = Math.round(l.up.x), foot = at ? at.ty * T : Math.floor(l.up.y / T) * T;
@@ -469,7 +470,7 @@ export function canyonDrawer({ ctx, want = null }) {
     if (!cv || typeof document === "undefined") return;
     const plan = cv.plan;
     const art = !!sheets();
-    if (of !== plan || art !== withArt) { chunks.clear(); of = plan; withArt = art; pieces = cliffPieces(plan.kind, cv.cols, cv.rows); } // (the sheets have come in: drawn again, from them)
+    if (of !== plan || art !== withArt || cut !== (plan.cut || 0)) { chunks.clear(); of = plan; cut = plan.cut || 0; /* (a way broken through the rock: bossplace-breach.js) */ withArt = art; pieces = cliffPieces(plan.kind, cv.cols, cv.rows); } // (the sheets have come in: drawn again, from them)
     const s = sight();
     for (let cy = Math.max(0, Math.floor(s.y / CHUNK)); cy * CHUNK < s.y + s.h && cy * CHUNK < cv.rows * T; cy++)
       for (let cx = Math.max(0, Math.floor(s.x / CHUNK)); cx * CHUNK < s.x + s.w && cx * CHUNK < cv.cols * T; cx++) ctx.drawImage(chunk(adv, cx, cy), cx * CHUNK, cy * CHUNK);

@@ -30870,6 +30870,11 @@
   "f": "web/js/game/bossplace-ui.js"
  },
  {
+  "id": "838a0845",
+  "k": "Follow him through the wall.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
   "id": "13e56848",
   "k": "Press anything to skip.",
   "f": "web/js/game/bossplace-ui.js"
