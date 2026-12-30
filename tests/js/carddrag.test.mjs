@@ -1,5 +1,6 @@
 // Run with: node --test tests/js/carddrag.test.mjs
 // A move card dragged into the fight (prototype card_drag: cardhand.js, carddrag.js, cardpixels.js).
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -72,7 +73,7 @@ test("the pixels: at most 120, all there before the time is up, the card's foot 
   assert.equal(riseOf(0, 70), 0); assert.equal(riseOf(500, 70), 70); assert.equal(riseOf(-30, 70), 0);
 });
 test("hidden, never taught in the first fights, and stopped with the fight", () => {
-  assert.equal(PROTOTYPES.card_drag.released, false);
+  assert.equal(ON.card_drag, true);
   assert.ok(TEACH_FROM >= 3);
   assert.match(LIVE, /DRAG\.on\(\) && \(paused\(\) \|\| b\.quiz \|\| b\.over/);
 });

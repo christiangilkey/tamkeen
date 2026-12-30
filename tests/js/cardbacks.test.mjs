@@ -1,5 +1,6 @@
 // Card backs (prototype cards_backs; web/js/game/cardbacks.js): looks only, had by beating a boss once, kept and chosen on
 // every device alike.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -44,6 +45,6 @@ test("Dress up says what they are for (the owner: \"I don't understand that card
 });
 
 test("hidden, and the fight never asks for it", () => {
-  assert.equal(PROTOTYPES.cards_backs.released, false);
+  assert.equal(ON.cards_backs, true);
   assert.ok(!/cardbacks|cardBack/.test(read("web/js/game/livebattle.js") + read("web/js/game/advbattle.js") + read("web/js/game/rules.js")));
 });

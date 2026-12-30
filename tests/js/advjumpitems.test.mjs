@@ -3,6 +3,7 @@
 // bottle, the Wayfarer's whistle, a relic) and the stomp set (Thunder clog, Lamplighter's wick, Unmoored shoes).
 // Hidden with the jump; off, no pool, no roll and no moment of play changes. They change how a creature gets about and
 // where foes stand: none adds attack, defence or health, none pays letters, none asks whether a card was right.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";

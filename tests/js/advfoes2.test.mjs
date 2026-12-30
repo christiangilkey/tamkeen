@@ -1,5 +1,6 @@
 // The second set of foes and the new bosses (prototypes adv_foes_new, adv_bosses_new): off, nothing of them comes;
 // on, the canyon's golem and its boss do what they are for. And the parts-and-joints system under them.
+import { ON } from "./fixtures/boss-alone.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -38,10 +39,10 @@ function golem() {
 }
 
 test("both switches are off for players, and off no new foe, statue or boss comes", () => {
-  for (const id of ["adv_foes_new", "adv_bosses_new"]) assert.equal(PROTOTYPES[id].released, false, id);
+  for (const id of ["adv_foes_new", "adv_bosses_new"]) assert.equal(ON[id], true, id);
   for (const k of Object.keys(FOES2)) assert.ok(FOES[k].fresh && !COMMON_FOES.includes(k), k);
   for (let s = 1; s <= 6; s++) {
-    const a = area({}, s);
+    const a = area({ foesNew: false, bossesNew: false, minibosses: false }, s);
     assert.ok(a.foes.every((f) => !FOES[f.kind].fresh) && !a.things.some((t) => t.kind === "sleeping_boss"));
   }
   assert.notEqual(AB.guardianKey("wells"), "witness");

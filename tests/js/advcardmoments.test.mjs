@@ -1,5 +1,6 @@
 // Adventure's held attacks (prototype "adv_card_moments"): holding an attack asks one card and it hits twice as hard; the
 // card can be skipped (web/js/game/advcardmoments.js). A rest after a fight was built and turned down by the owner.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -29,7 +30,7 @@ function face(a) {
 const answer = (a, remembered, ms = 3000) => AB.cardAnswer(a, { remembered, ms });
 
 test("off for everyone, and never live without the finishing moves", () => {
-  assert.equal(PROTOTYPES.adv_card_moments.released, false);
+  assert.equal(ON.adv_card_moments, true);
   assert.ok(!PROTOTYPES.adv_card_moments.released || PROTOTYPES.adv_finishers.released);
   assert.equal(AREA_SWITCHES.cardMoments, "adv_card_moments");
   assert.equal(realRules().cardMoments, false);

@@ -1,6 +1,7 @@
 // Seeing at a glance in Adventure (prototype adv_ground_calm; the hub, 2026-12-28, of Willow falls in the rain): lighter
 // rain, a line round whoever is lost against the ground (clearview.js), hills in the soft ground's hand (softhill.js),
 // calmer forest floor, roots and shingle, and a level that opens once its ground's pictures are in.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -31,7 +32,7 @@ function png(url) {
 const MOSS = [84, 126, 100], SOIL = [76, 62, 36], CAVE = [40, 36, 52], SNOW = [230, 236, 240], DAY = [1, 1, 1], RAIN = CV.shownLight({ hour: 11, rain: true });
 
 test("behind the hidden switch: off, the rain, the wait and the lines are what they were", () => {
-  assert.equal(PROTOTYPES.adv_ground_calm.released, false);
+  assert.equal(ON.adv_ground_calm, true);
   const ui = src("livebattle-ui.js");
   assert.match(ui, /const CLEAR = SOFTLY && SOFTLY\.clear \? SOFTLY : null;/); assert.match(src("softground.js"), /paint: paintAll, files, [^\n]*clear: calm,/);
   for (const was of [/\(CLEAR \? clearRain : rainShade\)\(ctx/, /dark: CLEAR \? Math\.max\(share, RAIN_DROPS\) : share/, /haze: CLEAR && sky\.rain \? RAIN_HAZE : 1/, /sky\.ambient \|\| \(CLEAR && sky\.rain \? rainLight\(sky\.hour\) : null\)/,

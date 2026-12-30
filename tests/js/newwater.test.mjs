@@ -2,6 +2,7 @@
 // 2026-12-28). It only draws. Light water is where one can walk and deep blue is where one can't, the line between them on
 // the real rule; every pixel is one of the game's 68 colours; the loop closes; the same map gives the same pixels in any
 // pieces; and the module works from a plain mask, for the fishing spots, the farm and the village later.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -25,7 +26,7 @@ function wettest(w) { let best = [0, 0], bs = -1; for (let y = 0; y + 256 <= w.h
 const DEEP = new Set(["484a77", "4d65b4", "4d9be6"]), name = (k) => NW.COLOURS[(k & 127) - 1].toString(16).padStart(6, "0");
 
 test("a hidden switch that needs the soft ground; the rules never hear of the picture", () => {
-  assert.equal(PROTOTYPES.adv_new_water.released, false);
+  assert.equal(ON.adv_new_water, true);
   assert.match(src("livebattle-ui.js"), /water: WATERG \? \{/); assert.match(src("livebattle-ui.js"), /WATERG = SOFTG && \(NEWGROUND \|\| feature\("adv_new_water"\)\)/);
   assert.match(src("softground.js"), /const AQUA = water \? waterLayer\(/);
   for (const f of ["advbattle.js", "battlemap.js", "advhazards.js", "livebattle.js", "advareas.js"]) assert.doesNotMatch(src(f), /newwater|softwater/, f);

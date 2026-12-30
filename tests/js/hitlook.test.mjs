@@ -1,5 +1,6 @@
 // The creatures drawn afresh in a fight (prototype "creatures_new_art"): with "battle_motion" on as well, nothing turns
 // them over or hides their drawn blow (motiondraw.js), and a hit lights them up in their own colours (hitlook.js).
+import "./fixtures/before-new-year.mjs";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

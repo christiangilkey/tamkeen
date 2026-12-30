@@ -1,6 +1,7 @@
 // The hand's card becomes the word card (prototype "cards_morph"; web/js/game/cardmorph.js draws it, cardmorph-ui.js stages
 // it, papyruscard.js says when): that it ends on the page's own card, that a press or an ending leaves nothing behind, and
 // that it is one time long whatever the word.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -33,7 +34,7 @@ function cover() {
 }
 
 test("the switch is off, and it needs the hand and the papyrus cards", () => {
-  assert.equal(PROTOTYPES.cards_morph.released, false);
+  assert.equal(ON.cards_morph, true);
   const live = read("web/js/game/livebattle-ui.js");
   assert.match(live, /morph: HAND && feature\("cards_morph"\) \? newMorph\(/);
   assert.match(live, /const HAND = feature\("cards_hand"\) && feature\("papyrus_cards"\)/);

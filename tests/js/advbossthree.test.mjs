@@ -1,5 +1,6 @@
 // Three guardians with one idea each (prototype adv_boss_ideas): the Tide leviathan left stranded, Blank Page written on,
 // the Ifrit put out at the steam vents.
+import "./fixtures/boss-alone.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ROUND } from "./roundcanvas.mjs";

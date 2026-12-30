@@ -1,5 +1,6 @@
 // Adventure's new trees, rocks, bushes and mushrooms (prototype adv_new_props, newprops.js; approved 2026-12-28): only the
 // picture changes. And the darker shadow of a pale creature on pale ground (paleshadow.js).
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -18,7 +19,7 @@ const area = (id, seed) => AB.newArea({ area: id, team: fighters(null, wildTeam(
 const size = (n) => { const b = fs.readFileSync(new URL(`../../web/game-art/battle/props/${n}.png`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 
 test("a hidden switch of its own, and the rules never hear of it", () => {
-  assert.equal(PROTOTYPES.adv_new_props.released, false);
+  assert.equal(ON.adv_new_props, true);
   assert.match(src("livebattle-ui.js"), /const NEWPROPS = feature\("adv_new_props"\) && \(ADV \|\| feature\("new_ground"\)\) \? propsDrawer\(/);
   for (const line of src("livebattle-ui.js").split("\n").filter((l) => /NEWPROPS\b/.test(l) && !/const NEWPROPS/.test(l))) assert.match(line, /NEWPROPS && NEWPROPS\./, line.trim());
   for (const f of ["advbattle.js", "battlemap.js", "livebattle.js", "advareas.js"]) assert.doesNotMatch(src(f), /newprops|paleshadow/, f);

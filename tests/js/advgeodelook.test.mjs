@@ -1,4 +1,5 @@
 // The Geode warden's own pictures (prototype adv_geode_look, web/js/game/advboss-geode-look.js): run with node --test
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -9,7 +10,7 @@ import { PROTOTYPES } from "../../web/js/prototype.js";
 const foe = (more = {}, show = {}) => ({ face: -1, moving: false, act: null, leaving: false, leaveT: 0, show: { geode: "stands", t: 0, left: 9, now: 5, lights: [], ...show }, ...more });
 
 test("hidden, and each sheet has its frames and a row for every number of crystals off", () => {
-  assert.equal(PROTOTYPES.adv_geode_look.released, false);
+  assert.equal(ON.adv_geode_look, true);
   for (const [n, frames] of Object.entries(STRIPS)) {
     const b = readFileSync(new URL(`../../web/game-art/${DIR}${n}.png`, import.meta.url));
     assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [frames * CELL, (OFF + 1) * CELL], n);

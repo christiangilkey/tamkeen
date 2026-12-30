@@ -1,5 +1,6 @@
 // Filling in grammar notes (web/js/grammarfill.js, grammarai.js) with a pretend AI and a pretend dictionary: what is asked,
 // what is thrown away, the estimate, pause, stop, going on after a restart, failures tried again, own notes never touched.
+import "./fixtures/before-new-year.mjs";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { checkValue, askItem, dictionarySays, estimateTokens, grammarPrompt, readGrammar, wantedFields } from "../../web/js/grammarai.js";

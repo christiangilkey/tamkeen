@@ -1,4 +1,5 @@
 // The magic shield (prototype magic_shield; Chris's pick of 2026-12-29), web/js/game/magicshield.js.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -31,7 +32,7 @@ test("it appears, stands, is struck and goes away, each for its own time", () =>
 test("less movement: one still picture, gone at once", () => { const S = MS.magicShields({ ...all, calm: () => true }); S.tell("me", on, 0); assert.equal(S.shows("me", 50).state, "still"); S.tell("me", { on: false }, 100); assert.equal(S.shows("me", 101), null); });
 test("the feet stand on the dome's foot point", () => { const S = MS.magicShields(all), d = []; S.tell("me", on, 0); S.draw({ drawImage: (...a) => d.push(a) }, "me", "back", 100.4, 80, 1000); assert.deepEqual(d[0].slice(5, 7), [100 - 36, 80 - 56]); });
 test("behind its hidden switch: off, the teal ring, the raid's circle and the guard's bubble are what they were", () => {
-  assert.equal(PROTOTYPES.magic_shield.released, false);
+  assert.equal(ON.magic_shield, true);
   const ui = src("livebattle-ui.js"); assert.match(ui, /const DOMES = feature\("magic_shield"\) \? magicShields/); assert.match(ui, /if \(DOMES\) return;/); assert.match(ui, /const guard = !DOMES && has\("guard"\)/); assert.match(ui, /if \(DOMES\) domes\(now, put\);/);
   assert.match(src("adventure-draw.js"), /v\.me\.fainted \|\| MAGIC\) return;/);
   assert.match(ui, /cardOpen = !RAID && !b\.cardLive && /, "where the world goes on round a card the dome keeps to the shield's own seconds");

@@ -1,5 +1,6 @@
 // Adventure: the light of the levels with a second floor (prototype adv_floors, web/js/game/advfloorlight.js; the hub,
 // 2026-12-24: at phone size they were too dark to enjoy). Off, every level is lit as before.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

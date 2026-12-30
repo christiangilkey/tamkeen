@@ -1,6 +1,7 @@
 // Gifts from Tamkeen's creator (web/js/game/gifts.js, prototype "owner_gifts"): what a gift may hold, and that one
 // is added to a game exactly once whatever the devices do (merge.js; the desktop's copy of the rules is run on the
 // same cases in tests/test_gamemerge.py through tests/fixtures/game_merge.json).
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

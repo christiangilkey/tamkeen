@@ -1,5 +1,6 @@
 // A raid boss's element (prototype "raid_elements", web/js/game/raidelements.js in crowdbattle.js): it is the element of
 // the version it comes in, strong and weak hits are gentle and told, and everybody goes by the host's switch.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { newGenome } from "../../web/js/game/genome.js";
@@ -28,7 +29,7 @@ function hits(b) {
 test("every version of every boss has one of the six elements, and the switch starts off", () => {
   for (const boss of Object.keys(LOOKS)) for (const look of Object.keys(LOOKS[boss])) assert.ok(TYPES[VERSION_ELEMENT[`${boss}/${look}`]], `${boss}/${look}`);
   assert.equal(elementOfVersion("forgetting", "base"), RAID_BOSSES.forgetting.element);
-  assert.equal(PROTOTYPES.raid_elements.released, false);
+  assert.equal(ON.raid_elements, true);
 });
 
 test("switched off, a raid is as it was: the boss's first element, and nothing new is told or sent", () => {

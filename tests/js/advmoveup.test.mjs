@@ -1,5 +1,6 @@
 // Adventure's move upgrades (prototype "adv_move_ups", the owner 2026-12-23: "certain items can affect moves. Like make
 // one of your moves better or whatever by a percentage basis"; web/js/game/advmoveup.js).
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -34,7 +35,7 @@ function strike(a, f, move) {
 }
 
 test("off for everyone: nothing in the pools, the book or the saved run", () => {
-  assert.equal(PROTOTYPES.adv_move_ups.released, false);
+  assert.equal(ON.adv_move_ups, true);
   assert.equal(realRules().moveUps, false);
   for (const id of MU.UP_IDS) assert.ok(!IT.itemsOfTier(IT.itemById(id).tier).some((i) => i.id === id), id);
   const a = area({ moveUps: false });

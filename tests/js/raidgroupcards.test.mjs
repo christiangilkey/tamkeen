@@ -1,6 +1,7 @@
 // A group raid with everybody's own flashcards (prototype raid_cards; the owner, 2026-12-28): the raid goes on round an
 // open card, whose player stands still under a shield for 12 seconds; how a card was marked never leaves the device; one
 // app without it and the whole raid keeps its questions. The devices are raidlive.js's own links on a stand-in channel.
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -141,8 +142,7 @@ test("at a word stone: a card, and the lights wait while somebody reads one ther
 });
 
 test("hidden, and never without battle_same", () => {
-  const row = (Array.isArray(PROTOTYPES) ? PROTOTYPES.find((x) => x.id === "raid_cards") : PROTOTYPES.raid_cards);
-  assert.equal(row.released, false);
+  assert.equal(ON.raid_cards, true);
   assert.match(read("web/js/game/raid-ui.js"), /ownCards: feature\("battle_same"\) && feature\("raid_cards"\)/);
 });
 

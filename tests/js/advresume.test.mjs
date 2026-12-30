@@ -1,6 +1,7 @@
 // Leaving an Adventure run in the middle of an area and carrying on later (prototype "adv_resume"): advresume.js (the area
 // written down and put back) and advkeep.js (when and where). A player that does a bit of everything plays every area,
 // and is stopped at many moments; the area put back must be the one that was left.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -363,7 +364,7 @@ test("saving is quick enough not to be felt", () => {
 });
 
 test("the switch is a prototype, and everything asks for it", () => {
-  assert.match(src("prototype.js"), /adv_resume: \{[^\n]*released: false \}/);
+  assert.match(src("prototype.js"), /adv_resume: \{[^\n]*released: true \}/);
   const ui = src("game/adventure-ui.js");
   assert.match(ui, /const keep = feature\("adv_resume"\) && run \? RU\.keeper/);
   assert.match(ui, /leaving: keep \? \{/);

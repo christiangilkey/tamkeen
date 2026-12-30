@@ -1,5 +1,6 @@
 // Adventure mode's items and Item book (prototype "adventure"; game/ADVENTURE-PLAN.md section 5, WORLD-BIBLE.md
 // section 5): advitems.js (the items, stacking, chests, relics, the hooks) and advbook.js (what a run leaves behind).
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

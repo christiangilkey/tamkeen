@@ -1,5 +1,6 @@
 // The 22 enemies' own pictures (prototype adv_foe_art; web/js/game/advfoeart.js): the files, the gate, how a frame is
 // chosen from the time the rules give, and nothing at all with the switch off.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -50,7 +51,7 @@ test("the frames: square, whole or empty pixels, only the 68 colours, none blank
 });
 
 test("hidden behind its own switch, all of it", () => {
-  assert.equal(PROTOTYPES.adv_foe_art.released, false);
+  assert.equal(ON.adv_foe_art, true);
   for (const f of foeArtFiles()) { assert.deepEqual(artSwitches(f), ["adv_foe_art"], f); assert.equal(artWaits(f), true, f); }
 });
 

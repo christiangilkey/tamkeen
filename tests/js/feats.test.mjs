@@ -1,6 +1,7 @@
 // Run with: node --test tests/js/
 // The colourings earned by feats done while a creature is the main one (game/data.js FEATS, rules.featUp): the counts
 // per creature, the no-skipping book rule, "watched / heard to near the end" (playcover.js), and how they are drawn.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

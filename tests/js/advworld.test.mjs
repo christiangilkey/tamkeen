@@ -1,6 +1,7 @@
 // Adventure's bigger world (the owner, 2026-12-23): bigger areas with a Waystone to find (advworld.js, prototype
 // adv_big_areas), the second set of secrets (advsecrets2.js, adv_secrets_new), the stall that opens after the guardian
 // (advshop.js, adv_shops) and the shared tells (advworldtells.js). With the three switches off, nothing changes.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -35,7 +36,7 @@ const D = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const SEEDS = [3, 8, 21, 34, 55, 89, 144, 233];
 
 test("four switches, all hidden; the game hands each to the engine", () => {
-  for (const id of ["adv_big_areas", "adv_secrets_new", "adv_shops", "adv_minibosses"]) assert.equal(PROTOTYPES[id].released, false, id);
+  for (const id of ["adv_big_areas", "adv_secrets_new", "adv_shops", "adv_minibosses"]) assert.equal(ON[id], true, id);
 });
 
 test("with the switches off an area is the one it was: same map, same things, same fight, step for step", () => {

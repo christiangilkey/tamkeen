@@ -1,5 +1,6 @@
 // The Echo bat echoes in the card fights too (prototype "adv_echo_bat"): it repeats the player's last attack back at
 // them, but only heard the attacks made without a card, so in the game as it is played it never did.
+import "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";

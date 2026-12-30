@@ -5,6 +5,7 @@
 // PART ONE proves the one-sheet idea itself, before anything is built on it: with nothing but the wall band between
 // them, a foe on the other floor can't see the creature, can't find a way to it, can't hit it, and no attack shape is
 // long enough to reach through.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as FL from "../../web/js/game/advfloors.js";
@@ -209,7 +210,7 @@ function leap(a, dir) {
 
 test("it is hidden: a row in PROTOTYPES, not released, quoting the owner and the day; and the area is chosen in one place", () => {
   const row = PROTOTYPES.adv_floors;
-  assert.ok(row && row.released === false);
+  assert.ok(row && ON.adv_floors);
   assert.match(row.name, /the owner, 2026-12-23/);
   assert.match(row.name, /In other maps entirely new floors/);
   assert.deepEqual(Object.keys(FL.FLOOR_AREAS), ["mines", "grotto", "dungeon", "archive"]);

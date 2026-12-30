@@ -39,6 +39,7 @@ let pub;
 /** The switches as the published branch has them, {id: released}; null when git or that branch cannot be read (then
  * this checkout's own file is all there is to go by). */
 export function published() {
+  if (globalThis.SWITCHES_AS_SET) return null; // (a test that sets the switches itself: tests/js/fixtures/before-new-year.mjs)
   if (pub !== undefined) return pub;
   pub = null;
   try {

@@ -1,5 +1,6 @@
 // The drawn attacks of the creatures drawn afresh (web/js/game/drawnattack.js): when each frame shows, the strike on the
 // battle's own moment, nobody jumping sideways as one starts, and nothing at all while the new looks are off.
+import "./fixtures/before-new-year.mjs";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { MiniCanvas, install } from "./minicanvas.mjs";

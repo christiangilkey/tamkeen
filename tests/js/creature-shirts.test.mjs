@@ -2,6 +2,7 @@
 // web/js/game/shirtfit.js, cloth.js and <anim>_fit_shirt.png, made by tools/game_art/shirts.py). Off: a shirt is what it
 // was. On: every shirt the game sells lies on every new creature that has a torso, grown and baby, in every action, with
 // the very pixels of the art session's sheets; and nothing a player has or has on is changed.
+import "./fixtures/before-new-year.mjs";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

@@ -1,4 +1,5 @@
 // The way to the first Adventure (prototype "lantern_path", web/js/game/lanternpath.js), and the word stones at the roads.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

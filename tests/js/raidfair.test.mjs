@@ -1,5 +1,6 @@
 // Fair warnings in raids (prototype "raid_fair", web/js/game/raidfair.js), and that apps with and without them can play
 // in one raid: whoever hosts decides, and nobody is ever struck by something their own screen did not show.
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { RAID_FAIR, fairMove } from "../../web/js/game/raidfair.js";
@@ -36,7 +37,7 @@ test("off, a raid is as it was; on, the zones carry the fair times and sizes, an
     assert.ok(on.reduce((a, w) => a + w, 0) > off.reduce((a, w) => a + w, 0), id);
   }
   assert.equal(JSON.stringify(BOSS_MOVES), rows);
-  assert.equal(PROTOTYPES.raid_fair.released, false);
+  assert.equal(ON.raid_fair, true);
 });
 
 test("one that follows stops where its lock says, and stays there", () => {

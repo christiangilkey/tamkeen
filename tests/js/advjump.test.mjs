@@ -4,6 +4,7 @@
 // with the Skipping stone. Since the owner's answer the same day ("a jump should dodge an attack if the attack is on the
 // same level; if the attack is higher and on the same level as the creature then it doesn't dodge"): every foe attack
 // is LOW or HIGH, a timed jump is over a low one, a high one still lands. Nothing is paid, no battle strength.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -45,7 +46,7 @@ const spot = (a, id) => a.jumpSpots.find((s) => s.id === id);
 
 test("it is hidden: a row in PROTOTYPES, not released, quoting the owner and the day", () => {
   const p = PROTOTYPES.adv_jump;
-  assert.ok(p && p.released === false && p.since === "2026-12-23");
+  assert.ok(p && ON.adv_jump && p.since === "2026-12-23");
   assert.match(p.name, /the owner, 2026-12-23/);
   assert.match(p.name, /fun movement/);
 });

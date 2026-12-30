@@ -1,5 +1,6 @@
 // The Forgetting in a raid in his drawn pictures (prototype raid_boss_art; web/js/game/raidforget-draw.js, raidbossart.js):
 // the files wait for their switch, the drained ground is exactly where it hurts, how he comes, holds words and goes.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -11,7 +12,7 @@ const { strikes } = await import("../../web/js/game/groundwarn.js"), { LOOKS: RA
 const ROOT = new URL("../../web/game-art/", import.meta.url), read = (f) => pngPixels(fs.readFileSync(new URL(f, ROOT)));
 
 test("switched off: hidden, and not one of his files is ever asked for", () => {
-  assert.equal(PROTOTYPES.raid_boss_art.released, false); assert.equal(feature("raid_boss_art"), false);
+  assert.equal(ON.raid_boss_art, true); assert.equal(feature("raid_boss_art"), false);
   for (const f of A.raidArtFiles()) { assert.deepEqual(artSwitches(f), ["raid_boss_art"], f); assert.ok(artWaits(f), f); }
   const ui = fs.readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
   assert.match(ui, /const FORG = RAID && !ADV && RAID_ART_ON && /); for (const l of ui.split("\n")) if (/\bFORG\b/.test(l) && !/const FORG/.test(l)) assert.match(l, /if \(FORG|FORG \?|FORG &&|\(FORG/, l.trim().slice(0, 90)); // (each use asks for it first)

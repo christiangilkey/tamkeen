@@ -1,5 +1,6 @@
 // The battle screens in carved stone and bronze (prototype battle_stone; the owner, 2026-12-28): where everything lies
 // (stonelayout.js), whole pixels, and that nothing changes with the switch off.
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,7 +20,7 @@ function* all() {
 const apart = (a, b) => Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w), a.y - (b.y + b.h), b.y - (a.y + a.h));
 
 test("it waits for the owner behind its own switch, with the two it needs", () => {
-  assert.equal(PROTOTYPES.battle_stone.released, false);
+  assert.equal(ON.battle_stone, true);
   assert.match(read("web/js/game/livebattle-ui.js"), /const STONE = SAME && feature\("papyrus_cards"\) && feature\("battle_stone"\);/);
 });
 

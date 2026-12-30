@@ -1,5 +1,6 @@
 // The legend on each creature's page (web/js/game/beastlegends.js; prototype "creature_legends"): every kind has a whole
 // entry of a readable length, an egg gives nothing away, and with either prototype off the page is as it was.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -37,7 +38,7 @@ test("nothing still worshipped is in the texts, and what is real or ours is said
 });
 
 test("hidden, and off unless the new names are on too", () => {
-  assert.equal(PROTOTYPES.creature_legends.released, false);
+  assert.equal(ON.creature_legends, true);
   proto(false);
   assert.equal(legendsOn(), false);
   for (const b of BEASTS) assert.equal(legendOf(b.id), null, b.id);

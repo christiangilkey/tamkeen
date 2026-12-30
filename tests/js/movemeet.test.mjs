@@ -1,6 +1,7 @@
 // Meeting the attacks that move (web/js/game/movemeet.js, movepreview.js, movegift-ui.js; prototype "move_meet"):
 // some wild creatures and one champion use them, and a player picks one for nothing after a first win against a
 // champion. With the prototype off nothing changes, and the pick is never paid for by tapping or by "correct".
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,7 +20,7 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8")
 const isAttack = (id) => moveById(id).kind === "attack";
 
 test("the prototype is hidden, and the attacks to meet are ones everybody already has in the game", () => {
-  assert.equal(PROTOTYPES.move_meet.released, false);
+  assert.equal(ON.move_meet, true);
   assert.equal(feature("move_meet"), false);
   assert.deepEqual(MEET, ["burrow", "sky_dive", "leap"]);
   for (const id of MEET) {

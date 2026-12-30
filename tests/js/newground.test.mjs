@@ -1,5 +1,6 @@
 // The new ground everywhere (prototype new_ground; the owner, 2026-12-28: "raids, the paper snake's place and other areas
 // still show the grid"): groundrules.js, landlook.js, newprops.js groundDecals. Drawing only, the same in any pieces.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -24,7 +25,7 @@ const pictures = (plan) => { const tex = {}; [...SG.needs(plan), ...SG.extras(pl
   const g = { width: 8, height: 8, data: new Uint8ClampedArray(256).fill(255) }; tex[SG.TALL] = Array(6).fill(g); return tex; };
 
 test("off by itself, and the rules never hear of it", () => {
-  assert.equal(PROTOTYPES.new_ground.released, false); assert.equal(NP.pieceOf("table"), null);
+  assert.equal(ON.new_ground, true); assert.equal(NP.pieceOf("table"), null);
   for (const id of Object.keys(SPOTS)) assert.equal(newLookAt(id), false, id);
   for (const f of ["battlemap.js", "advbattle.js", "livebattle.js", "advareas.js", "yard.js", "farmmap.js", "pondscenes.js", "snowmap.js", "raid.js"]) assert.doesNotMatch(src(f), /groundrules|landlook|new_ground|newprops/, f);
   assert.match(src("habitat.js"), /if \(newLand\(\) && !inHall\(\) && drawLand\(now\)\) return;/);

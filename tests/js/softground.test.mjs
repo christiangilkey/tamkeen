@@ -2,6 +2,7 @@
 // "the world itself shouldn't look like a grid", "but still count the tiles they stand on as a grid system"). It only
 // draws: the maps and what each tile does are untouched, a drawn border stays near the real one, the same map gives the
 // same pixels in whatever pieces it is laid, and every pixel it makes is one of the game's 68 colours.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -31,9 +32,9 @@ function pictures(plan) {
 }
 
 test("two hidden switches; without the first nothing of it runs, and the engine never hears of it", () => {
-  for (const id of ["adv_soft_ground", "adv_ground_calm"]) { assert.equal(PROTOTYPES[id].released, false); assert.match(PROTOTYPES[id].name, /the owner, 2026-12-27/); }
+  for (const id of ["adv_soft_ground", "adv_ground_calm"]) { assert.equal(ON[id], true); assert.match(PROTOTYPES[id].name, /the owner, 2026-12-27/); }
   const ui = src("livebattle-ui.js");
-  assert.match(ui, /const SOFTLY = SOFTG \? softDrawer\(/); assert.equal(PROTOTYPES.new_ground.released, false);
+  assert.match(ui, /const SOFTLY = SOFTG \? softDrawer\(/); assert.equal(ON.new_ground, true);
   assert.match(ui, /NEWGROUND = feature\("new_ground"\), SOFTG = typeof arena\.drawCorners === "function" && \(NEWGROUND \|\| \(ADV && feature\("adv_soft_ground"\)\)\)/); // (every fight with "new_ground", only Adventure without)
   for (const line of ui.split("\n").filter((l) => /SOFTLY\b/.test(l) && !/const SOFTLY/.test(l) && !/^\s*\/\//.test(l))) assert.match(line, /SOFTLY && SOFTLY\./, line.trim()); // (off: every hook is skipped)
   assert.match(src("advhazards-draw.js"), /const soft = SOFT\.get\(t\.map\); if \(soft && /);

@@ -1,6 +1,7 @@
 // The boss hints' lines, boss by boss (prototype boss_hints; bosshints-rows.js): each fight played in the real engine by
 // somebody lost, who must be helped, and by somebody who does what step 3 says, who must find it out and be left alone.
 // What a line says of the fight is measured beside it.
+import "./fixtures/boss-alone.mjs";
 import test from "node:test";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { readyVents } from "../../web/js/game/advboss-ifrit.js";

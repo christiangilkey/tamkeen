@@ -1,6 +1,7 @@
 // The creatures' new looks (prototype "creatures_new_art"; web/js/game/creatureart.js, beasts_new.js, made by
 // tools/game_art/beasts.py build-new). Off: every creature and egg is what it was. On: a kind with a new look shows it
 // in every stage, one without doesn't change, and nothing that isn't a picture is different.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -29,7 +30,7 @@ const genomeOf = (id) => {
 beforeEach(() => { kept.clear(); PROTOTYPES.creatures_new_art.released = false; });
 
 test("off (everyone today): every drawing and egg is the old one", () => {
-  assert.equal(PROTOTYPES.creatures_new_art.released, false);
+  assert.equal(ON.creatures_new_art, true);
   for (const b of BEASTS) {
     assert.equal(newLook(b.id), null);
     const grown = drawingOf({ beast: b.id, size: "m" }), baby = drawingOf({ beast: b.id, size: "s" });

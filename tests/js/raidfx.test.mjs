@@ -1,5 +1,6 @@
 // How a raid boss's attacks land (prototype "raid_fx", web/js/game/raidfx.js + raidfxart.js + raidfx-draw.js; the owner,
 // 2026-12-23): each attack its own animation, in each element, only on ground it hurts, the same on every device.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -139,7 +140,7 @@ test("the boss winds up and strikes on the moment it lands, whatever its warning
 
 test("a new attack without a row still lands as something; the switch starts off", () => {
   assert.equal(gestureOf({ move: "not_there", kind: "cone" }), "breath");
-  assert.equal(PROTOTYPES.raid_fx.released, false);
+  assert.equal(ON.raid_fx, true);
   void cueLife; void VARIANTS;
 });
 

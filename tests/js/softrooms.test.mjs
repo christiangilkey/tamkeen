@@ -1,4 +1,5 @@
 // The bosses' own rooms on the soft ground (softrooms.js): only the look; every colour on the palette.
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -22,5 +23,5 @@ test("the marsh changes only its own moss, on the palette; its reeds stand besid
 test("a row belongs to the nearest room, and to none far from all", () => {
   const map = { rooms: [{ id: "lamp_heart", y0: 40, y1: 60 }, { id: "marsh_road", y0: 90, y1: 110 }] };
   assert.equal(roomAt(map, 50).id, "lamp_heart"); assert.equal(roomAt(map, 88).id, "marsh_road"); assert.equal(roomAt(map, 5), null); assert.equal(roomAt({}, 5), null);
-  assert.equal(PROTOTYPES.adv_ground_calm.released, false);
+  assert.equal(ON.adv_ground_calm, true);
 });

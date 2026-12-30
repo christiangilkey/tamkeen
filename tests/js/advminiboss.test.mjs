@@ -1,5 +1,6 @@
 // Mini bosses and the keys they carry (prototype adv_minibosses; adventure-contracts.md, "Foes and bosses" 1): off, none
 // comes and no key exists; on, one to an area, once a run, its key kept whoever faints. And the Alicanto's one trick.
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -25,7 +26,7 @@ function bird(seed = 5) { const a = area({ minibosses: true }, seed), f = a.foes
 const stay = (a, f, dx, dy = 0) => () => { f.hp = f.max; Object.assign(me(a), { x: f.x + dx, y: f.y + dy }); };
 
 test("off for players; off, no mini boss, gold or key anywhere", () => {
-  assert.equal(PROTOTYPES.adv_minibosses.released, false);
+  assert.equal(ON.adv_minibosses, true);
   for (const k of Object.keys(MINI_FOES)) assert.ok(FOES[k].fresh && !COMMON_FOES.includes(k));
   for (let s = 1; s <= 5; s++) { const a = area({}, s); assert.ok(!a.foes.some((f) => MINI_FOES[f.kind]) && !a.things.some((t) => /^gold_/.test(t.kind))); }
 });

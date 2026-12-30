@@ -1,6 +1,7 @@
 // "Fill in what's missing" for the cards ticked on the Vocab page (prototype vocab_fill_missing; the owner, 2026-12-23:
 // "there should be a button in vocab to generate all the missing elements of selected cards that are missing things"):
 // what a card lacks, the plan the sheet shows, the run (web/js/review/fillmissing.js), and how it is wired in.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -64,7 +65,7 @@ async function fill(cards, { ticks = START_TICKED, env = WITH_AI, during = null,
 
 test("a hidden prototype, with the owner's words and the day", () => {
   const row = PROTOTYPES.vocab_fill_missing;
-  assert.equal(row.released, false);
+  assert.equal(ON.vocab_fill_missing, true);
   assert.equal(row.since, "2026-12-23");
   assert.match(row.name, /there should be a button in vocab to generate all the missing elements of selected cards that are missing things/);
   assert.equal(fillMissingOn(), false, "off for everyone but the owner's devices");

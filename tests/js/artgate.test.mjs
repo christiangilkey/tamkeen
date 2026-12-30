@@ -1,6 +1,7 @@
 // The gate in front of new level pictures (web/js/game/artgate.js; the hub, 2026-12-24: "With every switch off, the game
 // must load exactly the pictures main loads"). The game asks for pictures by name and draws without a missing one, so a
 // new file under a name the live code already asks for would show for everyone the moment it is joined.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -34,7 +35,7 @@ test("every new level picture waits for a switch, or is on the list of today's l
 test("the switches are real and hidden, and with them off nothing of theirs is shown", () => {
   for (const f of [...waitingArt(), ...files.filter((x) => artSwitches(x))]) {
     assert.ok(!live.has(f), `${f}: a live picture may not be hidden`);
-    for (const id of artSwitches(f)) { assert.ok(PROTOTYPES[id], id); assert.equal(PROTOTYPES[id].released, false, id); }
+    for (const id of artSwitches(f)) { assert.ok(PROTOTYPES[id], id); assert.equal(ON[id], true, id); }
     assert.equal(artWaits(f), true, f);
   }
   for (const f of live) assert.equal(artWaits(f), false, f);

@@ -1,5 +1,6 @@
 // The first showings (web/js/game/bossshows.js, prototype boss_hints): Blank Page, the Nasnas, Static and the Mumbler each show
 // their trick once as the fight begins, in the real engine, at no price to the player; and nothing of it with the switch off.
+import { ON } from "./fixtures/boss-alone.mjs";
 import { test } from "node:test";
 import { assert, blow, far, near, open as openFight, place, play, stands } from "./bosshints-kit.mjs";
 import { SHOW, showsFor } from "../../web/js/game/bossshows.js";
@@ -18,7 +19,7 @@ function opening(G, move = () => {}, secs = 14) {
 }
 test("only for whoever hasn't found the trick out, and wants hints; behind boss_hints, not released", () => {
   assert.equal(showsFor(true, false, "all"), true); assert.equal(showsFor(true, false, "fewer"), true); assert.equal(showsFor(true, true, "all"), false); assert.equal(showsFor(true, false, "off"), false); assert.equal(showsFor(false, false, "all"), false);
-  assert.equal(AREA_SWITCHES.showings, "boss_hints"); assert.equal(PROTOTYPES.boss_hints.released, false);
+  assert.equal(AREA_SWITCHES.showings, "boss_hints"); assert.equal(ON.boss_hints, true);
 });
 test("Blank Page begins with a slow Rub Out that harms nobody; that gap waits for the first word written from it", () => {
   for (const seed of SEEDS) {

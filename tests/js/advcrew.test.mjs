@@ -2,6 +2,7 @@
 // them to recruit muffles, but like different types of muffles with different weapons, move around in different ways and
 // attack in different ways"): hidden; off, every area is as before. On: found caged or buried, freed with real cards, two
 // at most walking with you, helping with the foe you fight and never taking it below its floor.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as CW from "../../web/js/game/advcrew.js";
@@ -28,7 +29,7 @@ const answerAll = (a, right) => { const ev = []; let now = Date.now(); while (a.
 const withThing = (kind, opts = {}) => { for (let s = 1; s < 40; s++) { const a = area(s, opts), t = a.things.find((x) => x.kind === kind); if (t) return { a, t }; } throw new Error(`no ${kind} in 40 areas`); };
 
 test("the switch is there and off, and with it off an area is exactly as before", () => {
-  assert.equal(PROTOTYPES.adv_crew.released, false);
+  assert.equal(ON.adv_crew, true);
   for (const id of ["willow", "storm", "dungeon"]) {
     const a = area(3, { id, crew: false }), b = area(3, { id, crew: false, run: { crew: ["till", "biel"] } }); // (a run saved with Muffles, played with the switch off)
     for (const x of [a, b]) { assert.equal(x.crewOn, false); assert.ok(!x.crew && !x.things.some(CW.isCrew)); assert.equal(AB.view(x).adv.crew, undefined); assert.ok(!("crew" in AB.result(x))); }

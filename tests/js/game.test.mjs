@@ -1,5 +1,6 @@
 // Run with: node --test tests/js/
 // The creature game's rules and creature generator (no screen code).
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";

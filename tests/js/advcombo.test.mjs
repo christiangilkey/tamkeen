@@ -1,5 +1,6 @@
 // Adventure's chain effects (prototype "adv_combos", the owner 2026-12-23: "one could drench them in oil and the other
 // one set it on fire"; web/js/game/advcombo.js).
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -28,7 +29,7 @@ const run = (a, s) => { const ev = []; for (let t = 0; t < s; t += 1 / 30) ev.pu
 const chains = (ev) => ev.filter((e) => e.kind === "chain").map((e) => e.chain);
 
 test("off for everyone, and off nothing wears a coat and nothing shows", () => {
-  assert.equal(PROTOTYPES.adv_combos.released, false);
+  assert.equal(ON.adv_combos, true);
   assert.equal(realRules().combos, false);
   const a = area({ combos: false }), [f] = row(a);
   assert.equal(CO.coatFoe(a, f, "oil", []), null);

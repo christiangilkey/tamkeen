@@ -1,5 +1,6 @@
 // "Ask about this…" at the bottom of the word popup (popupask.js; prototype popup_ask): what is asked, what comes back,
 // and whole conversations with a pretend AI. The screen itself is looked at with tools/design/popup.py --ask 1.
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -135,7 +136,7 @@ test("offline, too slow, nothing in it, refused: said, the question kept, Try ag
 });
 
 test("it waits behind its switch, in every version of the app, and no letters small enough for an iPhone to zoom in", () => {
-  assert.equal(PROTOTYPES.popup_ask.released, false);
+  assert.equal(ON.popup_ask, true);
   const screen = read("web/js/components/popupask.js");
   assert.match(screen, /if \(!feature\("popup_ask"\) \|\| !aiReady\(\)\) \{ this\.hide\(\); return; \}/);
   for (const f of ["js/popupask.js", "js/components/popupask.js"]) assert.ok(read("mobile/scripts/build-www.mjs").includes(`"${f}"`), f);

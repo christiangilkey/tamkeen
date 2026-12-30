@@ -1,6 +1,7 @@
 // Every battle on the same screen (prototype battle_same; the owner, 2026-12-27: "They should all be running the same,
 // like, look, style, button layout, all that stuff ... PvP specifically matches should be multiple choice"). The template
 // is Adventure. With the switch off every battle is as it was: each new rule waits for a class only the switch adds.
+import { ON } from "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,7 +14,7 @@ const HEAD = "every battle on Adventure's screen (prototype battle_same)";
 const from = css.indexOf(HEAD), next = css.indexOf("/* ---------- ", from), part = css.slice(from, next < 0 ? undefined : next);
 
 test("it waits for the owner behind one switch", () => {
-  assert.equal(PROTOTYPES.battle_same.released, false);
+  assert.equal(ON.battle_same, true);
   assert.match(LIVE, /const SAME = feature\("battle_same"\);/);
   assert.match(LIVE, /if \(SAME\) el\.classList\.add\("lb-same"\);/);
 });

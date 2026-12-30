@@ -1,6 +1,7 @@
 // Static's spark (web/js/game/advboss-static.js) always gets to the next piece of scrap, whatever stands in between. It used
 // to run straight at it and turn on the spot before a wall for the rest of the fight (found 2026-12-29: the fort of seed 1, and
 // one fight in ten where the giant had been led about first), so it never hid and couldn't be found out.
+import "./fixtures/boss-alone.mjs";
 import { test } from "node:test";
 import { assert, blow, far, go, open, place, play, stands } from "./bosshints-kit.mjs";
 

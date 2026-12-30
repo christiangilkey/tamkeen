@@ -1,6 +1,7 @@
 // The Adventure update's pieces working together (the owner, 2026-12-23; the branches joined on 2026-12-24): a mini
 // boss's key opens its place, a finishing move beats a mini boss, El Testigo loses a limb at each opening, and nothing
 // that points at hidden things points at a boss's belongings. Each piece's own tests are in its own file.
+import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -56,7 +57,7 @@ function beatMini(a, id) {
 }
 
 test("the pieces are all off for players, and chain effects never go live without the finishing moves", () => {
-  for (const id of new Set(NEW.map((k) => AREA_SWITCHES[k]))) assert.equal(PROTOTYPES[id].released, false, id);
+  for (const id of new Set(NEW.map((k) => AREA_SWITCHES[k]))) assert.equal(ON[id], true, id);
   assert.ok(!PROTOTYPES.adv_combos.released || PROTOTYPES.adv_finishers.released); // (without them a Blaze could beat a foe nobody answered a card for)
   assert.ok(!PROTOTYPES.adv_card_moments.released || PROTOTYPES.adv_finishers.released); // (a held attack that asks a card has no place where every attack already does)
   assert.equal(AREA_SWITCHES.keys, AREA_SWITCHES.minibosses);

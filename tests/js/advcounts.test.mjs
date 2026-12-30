@@ -1,6 +1,7 @@
 // How many real cards a chest, a vault, the stall and a guardian ask, with the finishing moves (prototype
 // "adv_finishers") and without them. The owner, 2026-12-24: "Chests and bosses, ask a few more, sure": attacks are free
 // then, and the cards they no longer ask move here. Without the switch every count is the live game's.
+import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
