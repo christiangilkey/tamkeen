@@ -70,7 +70,7 @@ test("drawn over everything in the room, in place of the flat night shade, with 
   assert.match(hab, /const indoorLv = \(now\) => \(\(inRoom\(\) \|\| inHall\(\)\) && feature\("indoor_lighting"\) && !underSheet \? lightLevel\(now\) : "off"\);/);
   assert.match(hab, /if \(dark && !outside\(\) && indoorLv\(now\) === "off"\) nightShade\(/, "lit: no flat shade under the furniture");
   assert.match(hab, /if \(dark && indoorLv\(now\) === "off"\) nightShade\(ctx, 0, 0, W, H, dark \* 0\.45\);/);
-  const front = hab.indexOf("for (const it of yardItems) if (it.y > feet) { if (under(it)) beside(it.draw, false); else it.draw(); }"), lit = hab.indexOf("else if (ilv !== \"off\") indoorLight(ctx, {");
+  const front = hab.indexOf("for (const it of yardItems) if (it.y > feet && !(rugOpen && under(it))) it.draw();"), lit = hab.indexOf("else if (ilv !== \"off\") indoorLight(ctx, {");
   assert.ok(front > 0 && lit > front, "after the furniture and the creature: they are lit too");
   assert.match(hab, /champion: inHall\(\) && championOn\(\)/);
   assert.ok(tav.indexOf("indoorLight(ctx, { place: \"tavern\"") < tav.indexOf("if (shown) placeSay();"), "the tavern: lit before the name over a creature");

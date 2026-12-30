@@ -139,7 +139,7 @@ test("the big tiles send the creature to their place in the village (or home)", 
 
 test("the weather falls on everything outside alike: the night's tint and the rain's grey sky come after every building, prop, Muffle and the creature", () => {
   const h = src("habitat.js");
-  const front = h.indexOf("for (const it of yardItems) if (it.y > feet) { if (under(it)) beside(it.draw, false); else it.draw(); }");
+  const front = h.indexOf("for (const it of yardItems) if (it.y > feet && !(rugOpen && under(it))) it.draw();");
   assert.ok(front > 0);
   // (the shade, the grey and the drops are drawn by daylight-ui.js, shared with the farm page and the pond)
   // (not in the Wellspring cave, prototype "glyph_cave": it has its own dark and no weather)
