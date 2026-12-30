@@ -235,7 +235,7 @@ export const TIDE_TICK = {
     if (s.isle && (s.mode === "dry" || s.mode === "back")) f.under = false;
     if (s.mode === "dry") {
       v.tide = "dry"; v.t = Math.min(1, (T - s.at) / TIDE.strandS); f.dizzy = Math.max(f.dizzy || 0, 0.12);
-      if (T < s.at + TIDE.strandS) return true;
+      if (T < s.at + TIDE.strandS && !(s.isle && !s.act2 && f.hp <= f.max / 2)) return true; // (on the island half its health gone gets it back into the sea at once: the tide is never skipped)
       f.dizzy = 0;
       if (s.act2 && !s.isle) { // the sand it lay on goes with it, for a while
         s.washed.push({ until: T + TIDE.washS, tiles: oval(a, f.home, f.x, f.y, TIDE.washR, TIDE.washR) });
