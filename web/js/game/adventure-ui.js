@@ -48,6 +48,7 @@ const LINES = { ...SECRET_LINES, ...SECRET2_LINES, ...LOCK_LINES };
 import * as CHUI from "./advchests-ui.js";
 import * as CWUI from "./advcrew-ui.js";
 import { findHead, findWords } from "./cardwords.js";
+import { ringCue } from "./ringcue.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
 import { railTask } from "./railtask.js";
@@ -1047,6 +1048,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (!dock) { wrap.classList.remove("adv-fight"); events(AB.cardCancel(a, { drop: false })); toast(t("Your words couldn't be loaded. Try again in a moment.")); }
   }
 
+  const cue = JUMPS ? ringCue({ button: jumpBtn, speak }) : null;
   let backAt = a.quietUntil ? a.inst.time : null; // (prototype adv_resume: put back where it was left; "Ready?" once the picture is in and time moves on)
   function events(list) {
     if (a.heard) a.heard(list); // (prototype adv_resume: what is worth saving at once)
@@ -1061,6 +1063,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         }
         case "letters": sfx("tick"); break;
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
+        case "ring-near": if (cue) cue.near(e); break; // (a rolling ring is nearly there)
         case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
         case "floor": speak((e.say ? t(e.say) : e.floor > 0 ? t("Down to the floor below.") : t("Back up.")) + (e.way ? ` ${PUI.word(a, "away") || t(FLOORS.WAY_LINE[e.way])}` : ""), e.way ? 3000 : 1400); if (FLOORS.nearTop(a.map, e.floor, e.y)) { say.classList.add("low"); place(); } break; // (prototype adv_floors: by the stairs, or down a drop; `way`: which floor the sleeping Waystone is on)

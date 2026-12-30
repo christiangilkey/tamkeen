@@ -71,6 +71,6 @@ test("a rolling wave is seen for as long as it hits", () => {
 test("the battle screen draws rings by these, in raids and in Adventure", () => {
   const ui = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
   assert.match(ui, /zonePath\(z, warn, k, view\)/); assert.match(ui, /if \(attackPath\(ctx, z, view\)\) return;/); // (hurtshape.js: this ring, grown by a creature's body)
-  assert.match(ui, /waveAlpha\(since, WAVE_S\)/);
+  assert.match(ui, /waveAlpha\(since, waveOf\(z\)\)/);
   assert.doesNotMatch(ui, /z\.gap \/ Math\.max\(z\.r1/);
 });
