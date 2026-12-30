@@ -1,6 +1,7 @@
 // Leaving an Adventure run in the middle of an area and carrying on later (prototype "adv_resume"): advresume.js (the area
 // written down and put back) and advkeep.js (when and where). A player that does a bit of everything plays every area,
 // and is stopped at many moments; the area put back must be the one that was left.
+import * as ICE from "../../web/js/game/bossplace-stair.js";
 import "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -155,6 +156,10 @@ test("a guardian's own place (adv_boss_places): left on the way in, in the fight
     for (let k = 0; k < 6 && !g.leave; k++) AB.hurtFoe(c, g, g.max * 50, ev, { self: k > 0 });
     run(c, (a) => a.place.state === "won");
     const d = again(c, "won"), out = d.things.find((t) => t.kind === "way_out");
+    if (d.place.stair) { // (prototype ice_stairs: no way out with a button, but steps to walk up)
+      run(d, (a) => a.place.stair.st === "up"); const e = again(d, "won"), s = e.place.stair; assert.equal(s.st, "up"); Object.assign(e.inst.mine[e.inst.me], { x: s.x, y: s.y - ICE.straight(s) * 16 + 5 });
+      run(e, (a) => a.place.state === "road"); again(e, "road"); continue;
+    }
     Object.assign(d.inst.mine[d.inst.me], { x: out.x, y: out.y + 14 }); AB.input(d, { goTo: null }); AB.step(d, 1 / 30); AB.usePlaceThing(d, out.id);
     run(d, (a) => a.place.state === "road");
     again(d, "road");
