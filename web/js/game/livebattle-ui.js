@@ -1618,6 +1618,8 @@ export function runLiveBattle(setup, vocab) {
   const inArena = (want, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want)));
   /** Is this fight on the leviathan's island? */
   function onIsle() { const p = v.adv && v.adv.place; return !!(p && p.room && p.room.id === "isle"); }
+  /** The island, or the ice staircase as it rises (only then: the walk up has the view of the fight again). */
+  function tallScene() { const s = v.adv && v.adv.place && v.adv.place.stair; return onIsle() || !!(s && s.st === "rises"); }
   /** On the leviathan's island (prototype adv_leviathan_island) the view leans to where it is under the water, so that both are seen. */
   function isleEye() {
     const f = ((v.adv && v.adv.foes) || []).find((q) => q.show && q.show.tide && q.boss && !q.leaving && (q.show.isle || q.show.leap)); if (!f || !(v.adv.place && v.adv.place.room && v.adv.place.room.id === "isle")) return null;
@@ -1643,7 +1645,7 @@ export function runLiveBattle(setup, vocab) {
   }
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
-    if (ADV && onIsle() !== isleSeen) { isleSeen = !isleSeen; fit(); }
+    if (ADV && tallScene() !== isleSeen) { isleSeen = !isleSeen; fit(); }
     const me = (v.adv && v.adv.place && v.adv.place.eye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
     if (map.floors) { // (Adventure's floors: the creature on another floor now: the window is put there at once, and the minimap shows that floor)
       const f = map.floors.find((x) => v.me.y >= x.y0 * TILE && v.me.y < (x.y0 + x.rows) * TILE) || floorNow;
@@ -3487,7 +3489,7 @@ export function runLiveBattle(setup, vocab) {
         }
         case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) shake = Math.max(shake, 0.25); break; } // (it shakes itself and roars)
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
-        case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the roof comes in, a staircase pushes up)
+        case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the wall breaks open over the staircase)
         case "place-thud": shake = Math.max(shake, ev.last ? 0.3 : 0.12); break;
         case "finish-blow": play("impact", elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain", x, y - BODY_UP); play("dust", null, x, y); shake = Math.max(shake, 0.12); sfx("common"); break;
         case "finish-wind": { // (it gathers itself: the held attack's own glow, and its element drawn in to it)
@@ -4379,7 +4381,7 @@ export function runLiveBattle(setup, vocab) {
     }
     // (on the leviathan's island a small phone's view steps back, so that its shores are seen; and closer again afterwards)
     if (isleZoom != null) { zoom = isleZoom; isleZoom = null; }
-    if (ADV && v && onIsle() && Math.floor(dh / zoom) < 200) { isleZoom = zoom; while (Math.floor(dh / zoom) < 200 && zoom > Math.max(1, Math.round(dpr))) zoom--; }
+    if (ADV && v && tallScene() && Math.floor(dh / zoom) < 200) { isleZoom = zoom; while (Math.floor(dh / zoom) < 200 && zoom > Math.max(1, Math.round(dpr))) zoom--; }
     const fullW = Math.floor(dw / zoom), fullH = Math.floor(dh / zoom);
     // never more than the arena (and the strip above it): then it all shows, centred
     const w = Math.min(fullW, W), h = Math.min(fullH, H + TOP);
