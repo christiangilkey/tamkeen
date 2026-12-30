@@ -115,7 +115,7 @@ export default {
     if (s.mode === "roll") { v.sleeper = null; put(); if (!f.act && T > s.at + 2.4) s.mode = "up"; return false; }
     if (s.mode === "swap") { // the woken head snaps at the other, and that one sulks and sleeps
       v.pose = "bite"; v.biteK = Math.min(1, (T - s.at) / AMPHISBAENA.biteS); v.sleeper = null; put();
-      if (s.bite && T > s.at + AMPHISBAENA.biteS) { s.bite = false; const p = headAt(s, 1, api); v.bit = { at: T, x: p.x, y: p.y }; api.pass(f, f.max * AMPHISBAENA.bite); if (f.leave || f.worn) return true; }
+      if (s.bite && T > s.at + AMPHISBAENA.biteS) { s.bite = false; const p = headAt(s, 1, api); v.bit = { at: T, x: p.x, y: p.y - (s.flat != null ? 48 : 0) }; /* (drawn, its neck is that much higher) */ api.pass(f, f.max * AMPHISBAENA.bite); if (f.leave || f.worn) return true; }
       if (T < s.at + AMPHISBAENA.swapS) return true;
       s.ang = lay(s) + Math.PI; if (s.flat != null) s.flat = flatOf(s.ang); s.end = -s.end; s.on = 1; s.mode = "up"; s.struck = false; f.nextAt = Math.max(f.nextAt, T + 0.7); put(); return true;
     }
