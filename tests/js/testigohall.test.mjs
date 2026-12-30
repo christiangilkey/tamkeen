@@ -66,3 +66,8 @@ test("below him, between him and the court's edge, every attack can be walked ou
   const out = {}; for (let s = 1; s <= 4; s++) { const a = make(s, { jump: false, fairWarn: true }); toFight(a); tried(a, boss(a), 90, out, { start: s, reach: 100, only: (x, y, c) => y > c.y + 10 && Math.abs(x - c.x) < 70 }); }
   assert.ok(Object.keys(out).length >= 5, Object.keys(out).join()); for (const [id, t] of Object.entries(out)) assert.ok(t.hit + t.shut <= Math.max(2, t.n * 0.06), `${id}: ${JSON.stringify(t)}`);
 });
+test("beaten, he turns to stone where he stands: he doesn't drift away from the figure left there, so there are never two of him", () => {
+  const a = make(6); toFight(a); const f = boss(a); f.x += 20; const at = { x: f.x, y: f.y }; Object.assign(me(a), { x: f.x + 40, y: f.y + 30 }); beat(a);
+  const left = a.things.filter((t) => t.kind === "sleeping_boss").pop(); assert.deepEqual([left.x, left.y], [Math.round(at.x), Math.round(at.y)]);
+  let n = 0; for (let k = 0; k < 60 && a.foes.includes(f); k++, n++) { AB.step(a, DT); assert.ok(Math.hypot(f.x - at.x, f.y - at.y) < 1, `after ${k}`); } assert.ok(n > 20);
+});

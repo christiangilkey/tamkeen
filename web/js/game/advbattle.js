@@ -1304,7 +1304,7 @@ function foeThink(a, f, h, events) {
   if (f.leave > 0) { // beaten: a local runs home, a making comes apart
     f.leave += h;
     const m = me(a);
-    if (!FOES[f.kind] || FOES[f.kind].family !== "making") walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 1.2);
+    if (!f.rests && (!FOES[f.kind] || FOES[f.kind].family !== "making")) walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 1.2);
     return;
   }
   if (f.worn && CB.wornTick(a, f, statsOf(f), events)) { // (prototype adv_finishers: worn down, it does nothing)
@@ -1737,6 +1737,7 @@ function beaten(a, f, events) {
   f.leave = 1e-6;
   f.act = null;
   if (f.show && f.guardian) BM.restSleeper(a, f); // (the Stone witness: a pillar again)
+  f.rests = !!f.guardian && a.things.some((t) => /^(boss_rest|sleeping_boss)$/.test(t.kind) && t.at === a.inst.time && t.from > t.at); // (what is left of it lies where it fell: it doesn't run off, else it is there twice)
   a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed);
   const info = statsOf(f);
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
