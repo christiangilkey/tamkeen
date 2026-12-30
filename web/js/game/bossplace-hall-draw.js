@@ -21,7 +21,7 @@
 //           out of the water at `from` and settles at `to` (its middle, its foot); the wall's next picture has it in its place
 //           and it stays there, over the wall, till the open wall has come
 //   light: [names]   the wall's light on the way from the last picture but one to the open one: each fades into the next, over `lit` s
-//   mist: { file, w, h, at: [[x, y, side, a] ..], px, from, for }   the zone's own fog on the wall's canvas, many small drifts of it
+//   mist: { file, w, h, at: [[x, y, side, a, late] ..], px, from, for }   the zone's own fog on the wall's canvas, many small drifts of it (`late`: so many s after the others)
 //   own: true   its pictures fade out by themselves at their edges: no shadow is laid over them
 //   planks: { name, at, w, h, from, for }   a causeway that comes up out of the water, the near end first
 //   fade: true   the wall's last stage fades in too, over the one before (its sides change their light)
@@ -84,8 +84,8 @@ function ring(g, x, y, r, ink, u) { const n = Math.max(10, Math.ceil(r * 6)); g.
 /** The zone's fog, low over the water and the wall's outer edges: it drifts a little, then draws off to both sides, the lowest last. */
 function drawMist(g, M, x, y, t, now, want, still) {
   const im = M && want(M.file); if (!im) return; const was = g.globalAlpha;
-  M.at.forEach(([X, Y, side, a], i) => {
-    const k = clamp((t - M.from - (i % 5) * 0.06) / (M.for - 0.24)); if (k >= 1) return; const s = still ? i * 2.1 : now / 3400 + i * 2.1;
+  M.at.forEach(([X, Y, side, a, late = 0], i) => {
+    const k = clamp((t - M.from - late - (i % 5) * 0.06) / (M.for - 0.24)); if (k >= 1) return; const s = still ? i * 2.1 : now / 3400 + i * 2.1;
     g.globalAlpha = was * a * (1 - k * k); g.drawImage(im, 0, 0, M.w, M.h, x + X - M.w / 2 + R(9 * Math.sin(s) + side * M.px * soft(k)), y + Y - M.h / 2 + R(2 * Math.cos(s * 0.7)), M.w, M.h);
   });
   g.globalAlpha = was;
@@ -127,5 +127,5 @@ function scene(g, H, hall, s, now, want, { still, view, how }) {
   if (s) comesUp(g, H, x, y, t, want, lit >= 1, still);
   if (!H.own) rimShade(g, H, hall.x, hall.y); // (over the room and the rock round it alike)
   drawVeils(g, H, x, y, t, now, want, still);
-  if (H.mist && !(s && t > H.mist.from + H.mist.for)) drawMist(g, H.mist, x, y, t, now, want, still);
+  if (H.mist && !(s && t > 90)) drawMist(g, H.mist, x, y, t, now, want, still);
 }
