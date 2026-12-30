@@ -143,7 +143,7 @@ export function placeGround(g, p, now, want, me, adv = null) {
   if (p) lookGround(g, p, now, want, me);
   if (p && p.cooling) cooling(g, p.cooling, now, want); // (prototype lava_stairs)
   if (p && p.stair) drawStairs(g, p.stair, now, want, adv); else if (p && p.stairSoon) { stairFiles(p.stairSoon).forEach(want); if (EXITS[p.stairSoon].cools) coolFiles().forEach(want); } // (its pictures are ready before the wall breaks)
-  if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit && !["willow", "archway", "keep", "volcano"].includes(p.enter)) callsIn(g, p.mouth, now); if (!p.lit && p.enter !== "fall" && p.enter !== "upsteps") mouthLight(g, p.mouth, now); }
+  if (p && p.breach) cleft(g, p, now, want); else if (p && p.ready && (p.enter !== "fall" || p.lit) && p.mouth) { if (p.lit && !["willow", "archway", "keep", "volcano", "sunken"].includes(p.enter)) callsIn(g, p.mouth, now); if (!p.lit && p.enter !== "fall" && p.enter !== "upsteps") mouthLight(g, p.mouth, now); }
   if (!p || p.enter !== "fall" || p.crossed || !p.got) return;
   const { x, y } = p.way, open = p.state === "open", on = p.state === "enter" || p.broke ? 1 : 0, n = R((p.got / p.need) * 11), calm = still(), img = want && want("adventure/things/floor_break.png");
   if (img) { // the floor, one stage worse for about every three cards; the last two as it goes

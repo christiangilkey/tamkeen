@@ -11,7 +11,7 @@ const FACE = {
   gate: { dx: 0, hw: 36, up: 68, down: 10 }, icefall: { dx: 0, hw: 26, up: 100, down: 10 }, shelf: { dx: 0, hw: 28, up: 76, down: 12 },
   cart: { dx: 0, hw: 30, up: 82, down: 8 }, stair: { dx: 0, hw: 42, up: 68, down: 10 }, voice: { dx: 0, hw: 28, up: 60, down: 10 },
   keep: { dx: 0, hw: 32, up: 136, down: 10 }, volcano: { dx: 0, hw: 32, up: 250, down: 4 },
-  willow: { dx: 0, hw: 34, up: 156, down: 10 }, archway: { dx: 0, hw: 36, up: 134, down: 10 },
+  willow: { dx: 0, hw: 34, up: 156, down: 10 }, archway: { dx: 0, hw: 36, up: 134, down: 10 }, sunken: { dx: 0, hw: 34, up: 192, down: 8 },
 };
 /** The opening as a box in world px. `z`: its own ground (bossplaces.js mouthOf). */
 export function faceOf(enter, way, z, breach = null) {

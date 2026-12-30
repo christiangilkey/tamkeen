@@ -15,17 +15,18 @@ import { realRules } from "../../tools/game_sim/real-rules.mjs";
 const DT = 1 / 30, T = 16, W = { type: "grove", species: null };
 const ON = { ...realRules(), places: true, walkIn: true, bossIdeas: true, bossesNew: true, floors: true, levelArt: true, minibosses: true, wagon: true, big: true, jump: true, grand: true };
 const make = (id, seed, more = {}) => AB.newArea({ area: id, team: fighters(null, wildTeam(rng(seed), 3)), cards: 400, ask: null, rand: rng(seed), seed, v2: true, roads: () => [], ...ON, ...more });
-const me = (a) => a.inst.mine[a.inst.me], way = (a) => a.things.find((t) => t.kind === "waystone"), HOME = { willow: "big_willow", mistmere: "big_arch", fort: "big_keep" };
+const me = (a) => a.inst.mine[a.inst.me], way = (a) => a.things.find((t) => t.kind === "waystone"), HOME = { willow: "big_willow", mistmere: "big_arch", fort: "big_keep", dungeon: "big_gate" };
 const run = (a, s, out = []) => { for (let t = 0; t < s - 1e-9; t += DT) { for (const f of a.inst.mine) f.hp = f.max; out.push(...AB.step(a, DT)); } return out; };
 
 test("on many maps nothing stands in the picture's foot or on the ground before it, and it is solid", () => {
-  for (const [area, look] of Object.entries(HOME)) for (let seed = 1; seed <= 30; seed++) {
-    const a = make(area, seed * 131), w = way(a), tx = Math.floor(w.x / T), ty = Math.floor((w.y - 6) / T), at = `${area} ${seed * 131}`; assert.equal(w.way, look, at);
+  let old = 0; for (const [area, look] of Object.entries(HOME)) for (let seed = 1; seed <= 30; seed++) {
+    const a = make(area, seed * 131), w = way(a), tx = Math.floor(w.x / T), ty = Math.floor((w.y - 6) / T), at = `${area} ${seed * 131}`; if (area === "dungeon" && w.way !== look) { old++; continue; } assert.equal(w.way, look, at);
     const [half, up] = a.place.row.way.room, near = a.map.props.filter((q) => q.x + (q.w || 1) > tx - half && q.x <= tx + half && q.y >= ty - up && q.y <= ty + 2); assert.deepEqual(near.map((q) => q.id || q.adv), [], at);
-    for (const t of a.things) if (t !== w && t.kind !== "satchel") assert.ok(!(Math.abs(t.x - w.x) < (half + 0.5) * T && t.y > w.y - up * T && t.y < w.y + 40), `${at}: ${t.kind}`);
+    for (const t of a.things) if (t !== w && t.kind !== "satchel") assert.ok(!(Math.abs(t.x - w.x) < (area === "dungeon" && t.y > w.y ? 56 : (half + 0.5) * T) && t.y > w.y - up * T && t.y < w.y + 40), `${at}: ${t.kind}`);
     for (const [dx, dy] of a.place.row.way.solid) assert.ok(!a.ground.canStand(a.map, (tx + dx) * T + 8, (ty + dy) * T + 8, W), `${at}: solid at ${dx},${dy}`);
     for (const s of w.stones || []) assert.ok(Math.abs(s.x - w.x) >= 100, `${at}: a stone too near`);
   }
+  assert.ok(old <= 3, `${old} dungeons with no wall for the gate: the stair, as ever`);
 });
 test("the cards open it, a tap high up on it walks up its steps, smaller with each, and to the boss", () => {
   for (const area of Object.keys(HOME)) for (const seed of [7, 8]) {
@@ -52,8 +53,8 @@ test("the volcano: on every map, solid but for its stair, which one walks up ove
 });
 test("its pictures are there, as large as said, and wait for the switch; off, everything is as it was", () => {
   const size = (f) => { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-  for (const a of Object.values(PICS)) { assert.deepEqual(size(a.shut), [a.w, a.h]); assert.deepEqual(size(a.open), [a.w, a.h]); const more = a.light || a.torches; assert.deepEqual(size(more.file), [more.w * more.n, more.h]); for (const f of [a.shut, a.open, more.file]) assert.deepEqual(artSwitches(f), ["grand_ways"]); }
+  for (const a of Object.values(PICS)) { assert.deepEqual(size(a.shut), [a.w, a.h]); assert.deepEqual(size(a.open), [a.w, a.h]); const more = a.light || a.torches || a.water; if (a.bars) assert.deepEqual(size(a.bars.file), [a.bars.w, a.bars.h]); assert.deepEqual(size(more.file), [more.w * more.n, more.h]); for (const f of [a.shut, a.open, more.file]) assert.deepEqual(artSwitches(f), ["grand_ways"]); }
   assert.deepEqual([size(HILL.file), size(HILL.fire), size(HILL.smoke)], [[256, 192], [1024, 192], [192, 32]]); for (const f of Object.values(HILL)) assert.deepEqual(artSwitches(f), ["grand_ways"]);
   for (const s of STONES) assert.deepEqual(size(s.file), [s.w, s.h]);
-  assert.equal(Object.keys(LANES).length, 3); assert.equal(way(make("fort", 7, { grand: false })).way, "fort_gate"); assert.equal(way(make("willow", 7, { grand: false })).way, "calling_trees"); assert.equal(way(make("mistmere", 7, { grand: false })).way, "half_arch");
+  assert.equal(Object.keys(LANES).length, 4); assert.equal(way(make("dungeon", 7, { grand: false })).way, "stair"); assert.equal(way(make("fort", 7, { grand: false })).way, "fort_gate"); assert.equal(way(make("willow", 7, { grand: false })).way, "calling_trees"); assert.equal(way(make("mistmere", 7, { grand: false })).way, "half_arch");
 });

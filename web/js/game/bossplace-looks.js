@@ -116,6 +116,7 @@ export const WAYS = {
    * card: they are hers. */
   big_willow(g, t, now, want, more) { drawGrand(g, "big_willow", t, now, want, more && more.adv && more.adv.place, still()); },
   big_keep(g, t, now, want, more) { drawGrand(g, "big_keep", t, now, want, more && more.adv && more.adv.place, still()); },
+  big_gate(g, t, now, want, more) { drawGrand(g, "big_gate", t, now, want, more && more.adv && more.adv.place, still()); },
   big_arch(g, t, now, want, more) { drawGrand(g, "big_arch", t, now, want, more && more.adv && more.adv.place, still()); },
   calling_trees(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, sp = want("boss/silat/sprout.png");
@@ -614,6 +615,11 @@ export const OVERS = {
     }
     const x0 = R(p.way.x), y0 = R(p.way.y), sink = R(30 * clamp((y0 - 6 - m.y) / 50)); // the nearer steps hide more of whoever goes down: the picture's own steps over the legs
     if (sink > 0) { g.save(); g.beginPath(); g.rect(x0 - 64, R(m.y) - sink, 128, y0 - R(m.y) + sink + 1); g.clip(); pic(g, "stair", x0, y0, now, want); g.restore(); }
+    OVERS.names(g, v, p, now, all, open, lamp);
+  },
+  /** The dark closing in, and the names in it. */
+  names(g, v, p, now, all, open, lamp) {
+    const m = v.me;
     lamp("#1b1420", m.x, m.y - 12, 300 - 262 * clamp((p.t - 0.1) / 1.4));
     const names = Object.values(MUFFLES).map((q) => q.name).filter(Boolean);
     g.textAlign = "center"; g.lineJoin = "round";
@@ -686,6 +692,7 @@ OVERS.keep = (...q) => OVERS.gate(...q);
 OVERS.volcano = (g, v, p, now, all) => { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.6) : clamp((p.t - 1) / 0.45), "#fb6b1d"); }; // (into the glow at its mouth)
 const later = (p, to) => (p.down ? p : { ...p, t: p.t < 0.95 ? 0 : clamp((p.t - 0.95) / 0.65) * to });
 OVERS.willow = (g, v, p, ...rest) => { const q = later(p, 1.6); if (q.t) OVERS.voice(g, v, q, ...rest); };
+OVERS.sunken = (g, v, p, ...rest) => { const q = later(p, 1.6); if (p.down) return OVERS.stair(g, v, p, ...rest); if (q.t) OVERS.names(g, v, q, ...rest); };
 OVERS.archway = (g, v, p, ...rest) => { const q = later(p, 1.5); if (q.t) OVERS.fog(g, v, q, ...rest); };
 /** The creature as the entrance carries it: drawn into the spout with the smoke. */
 export function carried(p, me) {

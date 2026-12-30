@@ -84,6 +84,7 @@ export const STEPS = {
   keep: { s: 0.9, go: 0.3, free: [[-1, 0], [0, 0], [1, 0]] },
   willow: { s: 0.9, go: 0.3, free: [[-1, 0], [0, 0], [1, 0]] }, // (prototype grand_ways: bossplace-grand.js)
   archway: { s: 0.9, go: 0.3, free: [[-1, 0], [0, 0], [1, 0]] },
+  sunken: { s: 0.9, go: 0.3, free: [0, -1, -2, -3, -4].flatMap((dy) => [-1, 0, 1].map((dx) => [dx, dy])) },
   cart: { s: 0.6, go: 0.3, free: [[0, 0]] },
   follow: { s: LEAVES.off, go: 0.35, free: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]] },
   upsteps: { s: 1.2, go: 0.3, free: [[-1, 0], [0, 0]] },
@@ -990,6 +991,42 @@ function volcano(a, way, lair = () => false) {
   }
   return false;
 }
+/** (prototype grand_ways) The sunken gate in the back wall of a hall: rock behind it (its frame lies over that), its basin on the floor before
+ * the wall, or in a niche cut into it. Far from the start where it can be; a niche opens onto nothing but its own hall. Nowhere: false. */
+function inWall(a, way, lair = () => false) {
+  const S = GR.SUNKEN, map = a.map, cols = map.cols, end = Math.floor(a.height / T), G = map.advTiles || map.tiles, start = a.inst.starts.me, rock = (x, y) => G[y * cols + x] === "dungeon_wall", F = walks(a, end, walker);
+  const loose = (q) => (q.kind ? q.kind === "satchel" : !(q.guard || q.guardian || q.show || q.of || q.hidden)), light = [...a.things.filter((t) => t !== way && loose(t)), ...a.foes.filter(loose)], marks = (map.props || []).filter((q) => q.landmark || (q.adv && AREA_PROPS[q.adv] && AREA_PROPS[q.adv].landmark));
+  const others = [...a.things.filter((t) => t !== way && !loose(t)), ...a.things.flatMap((t) => [...(t.marks || []), ...(t.patches || [])]).filter((q) => q && Number.isFinite(q.x)), ...a.foes.filter((f) => !loose(f)), start], lairs = a.foes.filter(lair);
+  const steps = a.floors && a.floors.flights, flood = () => reachable(cols, end, T, (x, y) => a.ground.canStand(map, x, y, walker), start), before = flood(), all = [];
+  for (let y = S.wall + S.deep - 2; y < end - 3; y++) for (let x = S.half + 2; x < cols - S.half - 2; x++) {
+    const d = F.far(x, y + 1); if (!(d < Infinity)) continue; let ok = true, cut = 0;
+    for (let v = y - S.deep - S.wall + 1; v <= y - S.deep && ok; v++) for (let u = x - S.half; u <= x + S.half; u++) if (v >= 0 && Math.abs(u - x) <= (v < y - S.deep - 4 ? S.narrow : S.half) && !rock(u, v)) { ok = false; break; }
+    for (let v = y - S.deep + 1; v <= y && ok; v++) for (let u = x - S.half; u <= x + S.half; u++) if (rock(u, v)) { cut++; for (let q = -1; q <= 1 && ok; q++) for (let p = -1; p <= 1; p++) { const n = F.far(u + p, v + q); if (!rock(u + p, v + q) && !(Math.abs(n - d) < 420)) { ok = false; break; } } } else if (steps && inKeep(steps, u, v)) ok = false;
+    for (let v = y + 1; v <= y + S.front && ok; v++) for (let u = x - 2; u <= x + 2; u++) if (rock(u, v)) { if (Math.abs(u - x) < 2) ok = false; else cut += 30; } else if ((steps && inKeep(steps, u, v)) || /water|pool|spikes|grate/.test(G[v * cols + u])) ok = false; // (better before open floor than off a passage)
+    if (ok) all.push({ x, y, d, cut });
+  }
+  const goal = F.goal, worth = (q) => Math.min(1, q.d / goal) * 100 - q.cut * 0.4 - Math.hypot(q.x * T - way.x, q.y * T - way.y) / 200; all.sort((m, n) => worth(n) - worth(m));
+  for (const last of [false, true]) for (const { x, y } of all) {
+    const box = (q, m = 0) => q.x > (x - S.half - m) * T && q.x < (x + S.half + 1 + m) * T && q.y > (y - S.deep - S.wall + 1) * T && q.y < (y + 1 + m) * T, infront = (q) => Math.abs(q.x - x * T - 8) < 56 && q.y > y * T && q.y < (y + 5) * T;
+    if (others.some((q) => box(q, last ? 0.3 : FREE / T) || infront(q) || (!last && box({ x: q.x, y: q.y - 2.6 * T }, 0.1))) || marks.some((q) => box({ x: q.x * T + 8, y: q.y * T + 8 }, last ? 0.1 : 1)) || (!last && lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < LAIR))) continue;
+    const floor = [], cut = []; for (let v = y - S.deep + 1; v <= y; v++) for (let u = x - S.half; u <= x + S.half; u++) (rock(u, v) ? cut : floor).push(v * cols + u);
+    const near = []; for (let v = y + 1; v <= y + S.front; v++) for (let u = x - S.half; u <= x + S.half; u++) if (!rock(u, v)) near.push(v * cols + u);
+    const on = new Set([...floor, ...cut, ...near]), was = map.propTiles || new Array(map.tiles.length).fill(null), gone = (map.props || []).filter((q) => Array.from({ length: q.w || 1 }, (_, k) => q.y * cols + q.x + k).some((i) => on.has(i)));
+    map.propTiles = was.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * cols + q.x + k] = null;
+    for (const i of floor) map.propTiles[i] = "geode_chamber";
+    const r = flood(); let lost = 0; for (let i = 0; i < r.length; i++) if (before[i] && !r[i] && !on.has(i)) lost++;
+    if (lost > 6 || !r[(y + 1) * cols + x]) { map.propTiles = was; continue; }
+    for (const i of floor) map.propTiles[i] = null;
+    if (Array.isArray(map.under)) map.under = map.under.slice();
+    change(a, [...cut, ...floor].map((i) => [i, "stone_floor"]));
+    map.props = (map.props || []).filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
+    Object.assign(way, { x: x * T + 8, y: y * T + 12 });
+    const spare = []; if (light.some((q) => box(q, 0.6) || infront(q))) for (let i = 0; i < r.length; i++) { const q = { x: (i % cols) * T + 8, y: Math.floor(i / cols) * T + 8 }; if (r[i] && !box(q, 1.2) && !infront(q)) spare.push(q); }
+    for (const q of light) if (box(q, 0.6) || infront(q)) { const to = spare.filter((t) => ![...light, ...others].some((o) => o !== q && dist(o, t) < 24)).sort((m, n) => dist(m, q) - dist(n, q))[0]; if (to) Object.assign(q, { x: to.x, y: to.y }, q.home ? { home: { x: to.x, y: to.y } } : {}); }
+    return true;
+  }
+  return false;
+}
 /** (prototype grand_ways) On the volcano's stair. */
 const onHill = (l, q) => q.y < l.foot && q.y > l.foot - GR.VOLCANO.up - 30 && Math.abs(q.x - l.x) < 30;
 /** The bridge, a row for every few cards. */
@@ -1014,15 +1051,17 @@ const walker = { type: "grove", species: null };
 
 /** The area is made: does its guardian have a place of his own? Then his room and the road are laid under the map, and the
  * Waystone becomes his way in (its cards, its shield and what it pays stay as they are). */
-export function begin(a, boss, api) {
-  const base = a.calm ? (Object.hasOwn(CALM, a.area) ? CALM[a.area] : null) : placeFor(boss, a.area), plain = base && base.isle && a.isle ? { ...base, arena: base.isle } : base, row = a.grand ? GR.grand(plain, boss) : plain, way = a.things.find((t) => t.kind === "waystone");
+export function begin(a, boss, api) { return beginAs(a, boss, api, null); }
+function beginAs(a, boss, api, set) {
+  const base = a.calm ? (Object.hasOwn(CALM, a.area) ? CALM[a.area] : null) : placeFor(boss, a.area), plain = base && base.isle && a.isle ? { ...base, arena: base.isle } : base, row = set || (a.grand ? GR.grand(plain, boss) : plain), way = a.things.find((t) => t.kind === "waystone");
   if (!row || !way || !Array.isArray(a.map.tiles)) return null;
   registerGround(a.ground, true); registerProps(a.ground, true); // (the grounds and props his place is made of; an area without the new art still shows none of them, advareas.js dressMap)
   const spot = row.way.at === "sea" ? bySea(a, way) : null;
   if (row.way.at === "sea" && !spot) return null; // (no such spot: the Waystone, as ever)
   const statue = row.way.at === "statue" ? a.things.find((t) => t.kind === "sleeping_boss") : null;
   if (row.way.at === "statue" && (!statue || !a.map.canyon)) return null;
-  if (!spot && !statue) siteFor(a, way, row.way.room || [4, 3], Array.isArray(row.way.solid) ? row.way.solid : [], api && api.lair); // (every way in, far from the start)
+  if (row.inWall && !inWall(a, way, api && api.lair)) return beginAs(a, boss, api, plain);
+  if (!spot && !statue && !row.inWall) siteFor(a, way, row.way.room || [4, 3], Array.isArray(row.way.solid) ? row.way.solid : [], api && api.lair); // (every way in, far from the start)
   if (a.calm) return calmBegin(a, way, row);
   const map = a.map, h0 = a.height, floor0 = map.floors ? map.floors.length : 1, rand = seeded((Number(a.seedNo) || map.seedNum || 1) ^ 0x9e0de);
   const from = { map, dir: spot ? spot.dir : 1, rows: floorEnd(map), start: { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, x: spot ? spot.tx : Math.floor(way.x / T), y: Math.floor((way.y + 18) / T), exit: exitOn(a, row) };
@@ -1067,10 +1106,12 @@ export function begin(a, boss, api) {
   if (row.enter === "stair") a.place.line = [{ x: way.x, y: way.y - 4 }, { x: way.x, y: way.y - 58 }];
   if (row.enter === "voice") a.place.line = [{ x: way.x, y: way.y }, { x: way.x, y: way.y - 40 }];
   if (GR.LANES[row.enter]) { a.place.line = [{ x: way.x, y: way.y }, { x: way.x, y: way.y - GR.LANES[row.enter].up }]; way.sortY = way.y; }
+  if (row.inWall) { a.place.steps = GR.laneOf(row.enter, way); a.place.line[0].y = way.y - 70; way.sortY = way.y - 120; } // (one walks up half of it oneself, before its picture)
   if (row.enter === "cart") a.place.line = [{ x: way.x, y: way.y + 2 }, { x: way.x, y: way.y + 2 }, { x: way.x, y: way.y - 40 }];
   if (row.enter === "gate" || row.enter === "shelf" || row.enter === "icefall") a.place.line = [{ x: way.x, y: way.y + 6 }, { x: way.x, y: way.y - 34 }];
   for (const d of a.drops) d.laid = true; // (what the map itself lays out: not earned, so it is not brought along)
-  block(a, way, row.way.solid);
+  if (row.inWall) { map.propTiles = map.propTiles.slice(); const x = Math.floor(way.x / T), y = Math.floor((way.y - 6) / T); for (const [dx, dy] of row.way.solid) map.propTiles[(y + dy) * map.cols + x + dx] = "geode_chamber"; a.place.shut = { x: x - 5, y, n: row.way.solid.length }; } // (its ground was tried already)
+  else block(a, way, row.way.solid);
   if (row.stones) stonesBy(a, way);
   if (a.hazard && a.hazard.parts && a.hazard.parts.dark) { // (seen from far off in the dark, and the room's own edge)
     if (row.way.light) a.hazard.lights.push({ x: way.x, y: way.y - 18, r: row.way.light, until: Infinity });
@@ -1288,6 +1329,7 @@ function mouthOf(a) {
     case "ebb": { const s = p.line[0], up = p.line[1].y < s.y ? -1 : 1, y = up > 0 ? (ty + 2) * T : (ty - 1) * T; return { x: s.x, y: y + up * 10, hw: 44, y1: up > 0 ? y : y - 400, y2: up > 0 ? y + 400 : y, to: { x: 0, y: up } }; }
     case "crater": return { x: w.x, y: ty * T - (p.lake.rows.length ? 8 : 4), hw: 24, y1: (ty - 5) * T, y2: ty * T - 1, to: { x: 0, y: -1 } };
     case "volcano": { const y = p.lake.foot - GR.VOLCANO.up; return { x: w.x, y: y + 2, hw: 24, y1: y - 16, y2: y + 14, to: { x: 0, y: -1 } }; }
+    case "sunken": return { x: w.x, y: ty * T - 56, hw: 24, y1: ty * T - 72, y2: ty * T - 46, to: { x: 0, y: -1 } }; // (up its lower steps, on foot)
     case "gate": return { x: w.x, y: ty * T + 8, hw: 34, y1: ty * T - 2, y2: ty * T + 11, to: { x: 0, y: -1 } };
     case "follow": if (p.breach) return BR.mouthIn(p.breach); { const g = p.guide.to; return { x: g.x, y: g.y - 8, hw: 15, y1: g.y - 40, y2: g.y + 2, to: { x: 0, y: -1 } }; }
     case "icefall": case "shelf": return { x: w.x, y: ty * T + 8, hw: 14, y1: ty * T - 2, y2: ty * T + 11, to: { x: 0, y: -1 } };
@@ -1572,7 +1614,7 @@ export function tick(a, h, events, api) {
       if (tide && !p.joined && !p.cut && p.t >= SLIDE.cut) { p.cut = true; api.moveMe(q); }
       m.x = q.x; m.y = q.y;
     }
-    if (p.row.enter === "stair" && !p.skip) for (const [k, at] of MURMURS.entries()) if (was < at && p.t >= at) events.push({ kind: "place-murmur", boss: p.boss, n: k + 1 });
+    if ((p.row.enter === "stair" || p.row.enter === "sunken") && !p.skip) for (const [k, at] of MURMURS.entries()) if (was < at && p.t >= at) events.push({ kind: "place-murmur", boss: p.boss, n: k + 1 });
     if (!p.down && p.t >= ENTER.drop + late) { p.down = true; fallIn(a, api, events); events.push({ kind: "place-land", boss: p.boss }); }
     if (p.hail && p.t >= (p.art && p.row.wakes ? ENTER.end : p.row.hail)) { events.push(...p.hail); p.hail = null; }
     if (p.down && p.row.arena.stir) { const f = a.foes.find((q) => q.id === a.guardian); if (f && f.show) p.row.arena.stir(f.show, clamp01((p.t - ENTER.land) / (p.row.hail + 0.2 - ENTER.land)), f, (p.arena.heaps || []).map((q) => down(q, p.ya))); }
@@ -1766,7 +1808,9 @@ const outside = (p) => p.state === "road" || (p.state === "climb" && p.down); //
 export const onStair = (a, m) => { const s = a.place && a.place.stair; return !!s && s.st === "up" && !outside(a.place) && ICE.stepOf(s, m) >= 0; };
 export const stairLift = (a, q) => (onStair(a, q) ? ICE.liftAt(a.place.stair, q) * ICE.sizeOn(a.place.stair, q) : 0);
 /** How large it is shown on a staircase that narrows into the picture (way-depth.js); 1 anywhere else. */
-export const stairSize = (a, q) => { const l = a.place && a.place.lake; if (l && l.big && !a.place.crossed && !a.place.down && onHill(l, q)) return sizeAt(GR.stairUp(l), q.y); const s = a.place && a.place.stair; return s && s.st === "up" && !outside(a.place) ? ICE.sizeOn(s, q) : 1; };
+export const stairSize = (a, q) => { const l = a.place && a.place.lake; if (l && l.big && !a.place.crossed && !a.place.down && onHill(l, q)) return sizeAt(GR.stairUp(l), q.y); const g = a.place && !a.place.crossed && !a.place.down && a.place.steps; if (g && q.y < g.foot && q.y > g.top - 8 && Math.abs(q.x - g.x) < 30) return sizeAt(g, q.y); const s = a.place && a.place.stair; return s && s.st === "up" && !outside(a.place) ? ICE.sizeOn(s, q) : 1; };
+/** (prototype grand_ways) A way in with steps one walks up on the map itself. */
+export const walksUp = (a) => !!a.place && !!((a.place.lake && a.place.lake.big) || a.place.row.inWall);
 
 function comeOut(a, api, events) {
   const p = a.place, doors = p.doors, sealed = p.sealed, n = a.wagonOn ? 1 : doors.length + (sealed ? 1 : 0), at = p.road.forks[n - 1].map((q) => down(q, p.yr));
