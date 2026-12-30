@@ -1996,6 +1996,7 @@ html[dir="rtl"] .lb-move::before, html[dir="rtl"] .lb-move::after { border-radiu
   clip-path: polygon(1px 0, 100% 0, 100% 100%, calc(var(--cut) - 1px) 100%); }
 html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-move.nope { animation: lb-nope .25s; }
+@keyframes st-glint { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes lb-nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 /* our six elements */
 .lb-move.el-ember { --c1: color-mix(in srgb, var(--el-ember) 45%, var(--game-on)); --c2: var(--el-ember); --c3: color-mix(in srgb, var(--el-ember) 50%, var(--game-black)); }
