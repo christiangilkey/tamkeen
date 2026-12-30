@@ -49,7 +49,7 @@ test("it goes down, never stands still while it is down, and gets up the way it 
 test("each boss has its own look for it in each of its shapes, but one that lies there already", () => {
   const f = (boss, o = {}) => lowOf({ boss, fin: { worn: 1 }, ...o });
   for (const id of ["ifrit", "silat", "marid", "mumbler", "geode_warden", "nasnas", "static", "blank_page", "tide_leviathan"]) assert.equal(f(id), LOW[id], id);
-  assert.equal(f("word_collector", { stage: 0 }), LOW.collector_book); assert.equal(f("word_collector", { stage: 2 }), LOW.word_collector);
+  assert.equal(f("word_collector", { stage: 0 }), LOW.collector_book); assert.equal(f("word_collector", { stage: 1 }), LOW.word_collector); assert.equal(f("word_collector", { stage: 2 }), LOW.collector_storm);
   assert.equal(f("static", { show: { junk: "spark" } }), null); assert.equal(f("blank_page", { show: { page: "lies" } }), null);
   assert.deepEqual([0, 0.5, 1].map((t) => goesOn(t, 8, 5)), [5, 6, 7]); assert.equal(goesOn(0, 8), 0);
 });

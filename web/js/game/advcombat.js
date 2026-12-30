@@ -181,7 +181,7 @@ export function finishTick(a, rowOf, kit, events) {
     gettingUp(a, f, events);
     return;
   }
-  if (f.guardian && row && row.flee) events.push({ kind: "say", text: row.flee, x: f.x, y: f.y, flee: true }); // (the Word Collector's last word)
+  if (f.guardian && row && row.flee && !a.ends) events.push({ kind: "say", text: row.flee, x: f.x, y: f.y, flee: true }); // (the Word Collector's last word)
   f.hp = 0;
   f.fell = { dir }; // (the screen throws it: adventure-draw.js)
   kit.beaten(f, events);

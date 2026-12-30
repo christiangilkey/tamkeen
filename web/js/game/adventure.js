@@ -63,6 +63,7 @@ export function sealAnswer(seal, answer, now = Date.now()) {
 // ---------- the save: the Item book ----------
 // The Item book lives in advbook.js (the items team's file, game save `adventure`); kept here by name.
 import { cleanUps } from "./advmoveup.js";
+import { cleanWords } from "./advending.js"; // (prototype last_ending)
 export { newBook, cleanBook as cleanAdventure, recordRun, joinBooks } from "./advbook.js";
 const count = (v) => Math.max(0, Math.min(1e6, Math.floor(Number(v) || 0)));
 
@@ -83,9 +84,14 @@ export function newRun({ seed = (Math.random() * 2 ** 32) >>> 0, level = 1, firs
 export const areaSeed = (run) => (Math.imul((run.seed >>> 0) ^ 0x9e3779b9, run.cleared + 1 + 7 * run.seen.length) >>> 0);
 /** What the area just played gave the run (advbattle result): letters, items, relic, cards, foes, the clock, health. */
 export function areaDone(run, r, now = Date.now()) {
+  const before = Number(run.minutes) || 0;
   Object.assign(run, { letters: count(r.letters), items: { ...(r.items || {}) }, relic: r.relic || null, cards: count(r.cards), beaten: { ...(r.beaten || {}) },
                        minutes: Math.max(0, Number(r.minutes) || 0), at: now / 1000, ...(r.ups ? { ups: { ...r.ups } } : {}), portal: r.portal || null }); // (portal: a fog portal woken in it, advsecrets)
   if (r.crew) { run.crew = cleanCrew(r.crew); run.crewHome = cleanCrew(r.crewHome, 20); } // (prototype adv_crew: the Muffles walking with it, and those gone home)
+  if (r.words) { // (prototype last_ending: the words answered so far, and the areas walked, to be shown at the run's end)
+    run.words = cleanWords(r.words);
+    run.walked = cleanWalked([...(run.walked || []), { a: run.area, s: areaSeed(run), m: Math.max(0, (Number(r.minutes) || 0) - before), b: r.won ? 1 : 0 }]);
+  }
   delete run.mid; // (this area is behind it: prototype adv_resume)
   if (!r.won) { run.stage = "over"; run.won = false; return run; }
   run.cleared++;
@@ -118,6 +124,9 @@ export const runTier = (run) => { const a = AREAS[run.area]; return a && a.tier 
 /** No door left after this one: the short run is done when tier 3 is cleared and the Archive isn't open. */
 export const runOver = (run) => run.stage === "over";
 
+/** (prototype last_ending) The areas a run walked: {a: area, s: its map's seed, m: minutes there, b: 1 once its boss was beaten}, checked. */
+export const cleanWalked = (l) => (Array.isArray(l) ? l.filter((w) => w && Object.hasOwn(AREAS, w.a)).slice(-12).map((w) => ({ a: w.a, s: Number(w.s) >>> 0, m: Math.round(Math.max(0, Math.min(600, Number(w.m) || 0)) * 10) / 10, b: w.b ? 1 : 0 })) : []);
+
 /** A saved run, checked (from the save, or another device): anything unknown is dropped; null if it isn't one. */
 export function cleanRun(v) {
   if (!v || typeof v !== "object" || Array.isArray(v) || v.v !== 1 || !AREAS[v.area]) return null;
@@ -138,6 +147,7 @@ export function cleanRun(v) {
     ...(v.stage === "doors" && cleanChoice(v.choice) ? { choice: cleanChoice(v.choice) } : {}), // (prototype road_fork: the roads this fork has, the same ones when one comes back to it)
     ...(v.fogged === true && v.stage === "area" ? { fogged: true } : {}), // (prototype road_fork)
     won: !!v.won, at: Number.isFinite(Number(v.at)) ? Math.max(0, Number(v.at)) : 0,
+    ...(Array.isArray(v.words) && v.words.length ? { words: cleanWords(v.words) } : {}), ...(Array.isArray(v.walked) && v.walked.length ? { walked: cleanWalked(v.walked) } : {}), // (prototype last_ending)
     ...(crew.length ? { crew } : {}), ...(crewHome.length ? { crewHome } : {}), // (prototype adv_crew)
     portal: AREAS[v.portal] && AREAS[v.portal].hidden ? v.portal : null, // (a fog portal woken in the last area: a hidden place's id)
     ...(v.stage === "area" && cleanMid(v.mid) ? { mid: v.mid } : {}), // (prototype adv_resume: left in the middle of that area, advresume.js)

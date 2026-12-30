@@ -1,0 +1,6 @@
+# The run's ending and the Word Collector's final form, 2026-12-30
+982eec6a	Der Sturm schließt sich
+305a88a9	Papier, Tinte und Glas fliegen durch die ganze Halle, nur nicht in der Mitte des Sturms. Geh nah an ihn heran.
+3538c623	Tippe, um weiterzugehen. Halte gedrückt, um zu überspringen.
+19398c16	Glasklauen
+64b6c014	Zwei Klauen aus Glas heben sich, eine auf jeder Seite des Sturms, und schlagen auf die zwei markierten Stellen. Stell dich dazwischen.

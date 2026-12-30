@@ -29,11 +29,13 @@ const pairs = (text) => Object.fromEntries([...text.matchAll(/(\w+):\s*feature\(
 
 test("the list of switches an area starts with is the game's own: adventure-ui.js, option for option", () => {
   const ui = read("web/js/game/adventure-ui.js");
-  const starts = calls(ui, "newArea"); // (AB.newArea, or the newArea that puts a saved area back: prototype adv_resume)
+  const all = calls(ui, "newArea"), ends = all.filter((c) => /seed: z\.seed|^newArea\(\{ area: "willow", \.\.\.o/.test(c)); // (the run's ending makes the walked areas' maps once more, to show them by day, and a land of its own: advending-land.js)
+  assert.equal(ends.length, 2); const starts = all.filter((c) => !ends.includes(c)); // (AB.newArea, or the newArea that puts a saved area back: prototype adv_resume)
   assert.equal(starts.length, 1, "the game starts an area in one place (a second one needs its own check here)");
   const nets = calls(ui, "adventureNet").filter((c) => /feature\(/.test(c));
   assert.ok(nets.length >= 1, "playArea hands the rebalanced moves' switch to adventureNet");
-  const game = { ...pairs(starts[0]) };
+  const game = { ...pairs(starts[0]) }, again = pairs(ends[0]);
+  assert.ok(Object.keys(again).length > 5); for (const [k, id] of Object.entries(again)) assert.equal(game[k], id, `${k}: the ending makes the same map as the walk`);
   for (const c of nets) Object.assign(game, pairs(c));
   assert.deepEqual(Object.fromEntries(Object.entries(game).sort()), Object.fromEntries(Object.entries(AREA_SWITCHES).sort()),
     "tools/game_sim/real-rules.mjs AREA_SWITCHES must list exactly the switches adventure-ui.js starts an area with: add the new one there, then run the sims again with --real");

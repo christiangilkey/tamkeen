@@ -1,0 +1,6 @@
+# The run's ending and the Word Collector's final form, 2026-12-30
+982eec6a	La tormenta se cierra
+305a88a9	Papel, tinta y cristal vuelan por toda la sala, menos en el centro de la tormenta. Acércate a él.
+3538c623	Toca para seguir. Mantén pulsado para saltar.
+19398c16	Garras de cristal
+64b6c014	Se alzan dos garras de cristal, una a cada lado de la tormenta, y golpean los dos sitios marcados. Colócate entre ellas.

@@ -1,0 +1,6 @@
+# The run's ending and the Word Collector's final form, 2026-12-30
+982eec6a	La tempesta es tanca
+305a88a9	Paper, tinta i vidre volen per tota la sala, però no al centre de la tempesta. Acosta-t'hi.
+3538c623	Toca per continuar. Mantén premut per saltar-ho.
+19398c16	Urpes de vidre
+64b6c014	S'alcen dues urpes de vidre, una a cada costat de la tempesta, i colpegen els dos llocs marcats. Posa't al mig.
