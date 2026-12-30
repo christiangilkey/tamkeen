@@ -312,13 +312,13 @@ function homeSoon(run, words, net) {
   ready.job = (async () => { for (const z of [...zones]) { await new Promise((r) => setTimeout(r, 60)); if (homeReady !== ready) return; try { ready.pieces.push(cut(z)); } catch (e) { console.error("Adventure: an area couldn't be shown again:", e); zones.splice(zones.indexOf(z), 1); } } })();
 }
 /** The way home on the battle screen, as the fork in the road plays; then the run's end card. */
-export async function playHome(vocab, run) { // (exported for the phone checks)
+export async function playHome(vocab, run, mine = null) { // (exported for the phone checks; `mine`: their creatures, for a player who has none)
   if (!homeReady) homeSoon(run, null, null); // (put back in the middle of it: cut now)
   const ready = homeReady; loreCover();
   try {
     await ready.job; homeReady = null;
     const village = battlemap.generateMap((run.seed || 1) >>> 0, { theme: "village" }), map = LAND.laySheet([...ready.pieces, { map: village, at: LAND.bestPiece(village, battlemap) }], village, battlemap);
-    const game = getGame(), team = fighters(game, teamOf(game).map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
+    const game = getGame(), team = mine || fighters(game, teamOf(game).map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
     const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, seed: 5, fork: { make: (o) => AB.newArea({ area: "willow", ...o, run: A.newRun({ first: "willow" }), map, cardMode: feature("adv_cards"), home: { zones: ready.zones, still: lessMotion() } }) } });
     net.quiet = true; net.sky = () => ({ hour: HM.hourAt(net.battle && net.battle.home), rain: false, indoor: false }); net.through = () => false; net.leaving = null;
     net.finish = async (won, lines) => { if (lines && ready.told) ready.told(lines); }; net.againLabel = () => t("New run");
