@@ -7,7 +7,7 @@ const ACTS = {
   search_camp: () => t("Search the camp"), step_in: () => t("Step into the ring"), light_cairn: () => t("Light the cairn"), touch_stone: () => t("Touch the stone"), turn_wheel: () => t("Turn the wheel"),
   ring_bell: () => t("Ring the bell"), touch_crystal: () => t("Touch the crystal"), raise_flag: () => t("Raise the flag"), touch_arrow: () => t("Touch the arrow"), touch_seal: () => t("Touch the seal stone"),
   hang_lamp: () => t("Hang the lamp"), hang_bell: () => t("Hang the bell"), put_hat: () => t("Put on the hat"), fit_horn: () => t("Fit the horn"), mend_drum: () => t("Mend the drum"), plug_hole: () => t("Plug the hole"),
-  turn_keys: () => t("Turn both keys"), fit_feather: () => t("Fit the feather"), search_here: () => t("Search here"), behind_falls: () => t("Go behind the falls"), go_down: () => t("Go down the steps"),
+  locked: () => t("Locked: needs the double key"), open: () => t("Open"), fit_feather: () => t("Fit the feather"), search_here: () => t("Search here"), behind_falls: () => t("Go behind the falls"), go_down: () => t("Go down the steps"),
   read_sign: () => t("Read the sign"), dig_here: () => t("Dig here"), push_stone: () => t("Push the stone"),
 };
 export const actText = (near) => (ACTS[near.act] ? ACTS[near.act]() : t("Look closer"));

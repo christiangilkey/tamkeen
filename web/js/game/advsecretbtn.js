@@ -12,12 +12,12 @@ const FIND = { wreck: "search", mound: "dig_up", kiln: "open_kiln", bathhouse: "
 const CHAIN = { beacon: "light_cairn", ring: "touch_stone", sluice: "turn_wheel", tide_gates: "turn_wheel", bells: "ring_bell", echo: "touch_crystal", map_room: "raise_flag", chalk: "touch_arrow", seals: "touch_seal" };
 const GUARDED = new Set(["tunnel", "fairy", "lava_tube", "cairn", "postern", "shaft"]);
 /** What the key does at its lock (advlocks.js; feather_door is Cibola's). */
-const LOCK = { lamp_door: "hang_lamp", bell_post: "hang_bell", bowl_mat: "put_hat", foul_spring: "fit_horn", drum_frame: "mend_drum", filling_pool: "plug_hole", two_lock_door: "turn_keys", feather_door: "fit_feather" };
+const LOCK = { lamp_door: "hang_lamp", bell_post: "hang_bell", bowl_mat: "put_hat", foul_spring: "fit_horn", drum_frame: "mend_drum", filling_pool: "plug_hole", two_lock_door: "open", feather_door: "fit_feather" };
 const MOMENTS = new Set(MOMENT_IDS);
 /** Every kind that has a button here. (The word stones and lanterns are chests with a button of their own.) */
 export const BUTTON_KINDS = [...Object.keys(FIND), ...Object.keys(CHAIN), ...GUARDED, ...Object.keys(LOCK), ...MOMENTS, "falls", "stair", "plates", "dig_sign", "gazer", "worn_ring", "bud", "rock_door"];
-/** px from the creature's feet: at a thing, at a marker or patch (they lie close together), and "Look closer". */
-export const REACH = { thing: 28, mark: 24, look: 46 };
+/** px from the creature's feet: at a thing, at a marker or patch (they lie close together), and "Look closer"; `door`: about two tiles from the front or the sides of one 64 px wide. */
+export const REACH = { thing: 28, mark: 24, look: 46, door: 66 };
 /** Once offered, it stays till the creature is this many times as far: it must not blink out from under the thumb. */
 export const KEEP = 1.4;
 
@@ -34,6 +34,7 @@ export function offersOf(t, { ready = () => "", ebb = false } = {}) {
   if (CHAIN[t.kind]) return t.done ? [] : [...t.marks.flatMap((m, k) => (m.lit ? [] : [at(CHAIN[t.kind], { sub: `m${k}`, mark: k, x: m.x, y: m.y, r: REACH.mark })])), look("near")];
   if (MOMENTS.has(t.kind)) return t.on && !t.late ? [at("search_here", { r: 30 })] : [];
   if (GUARDED.has(t.kind)) return t.walk ? [at("look_inside")] : [look("guards")];
+  if (t.kind === "two_lock_door") { const why = ready(); return [at(why ? "locked" : "open", { y: t.y + 6, r: REACH.door, ...(why ? { info: "near" } : {}) })]; }
   if (LOCK[t.kind]) { const why = ready(); return why ? [look(why, { y: t.y + 8 })] : [at(LOCK[t.kind], { y: t.y + 8, r: 34 })]; }
   switch (t.kind) {
     case "falls": return [at("behind_falls", { y: t.y + 14, r: 34 })];
