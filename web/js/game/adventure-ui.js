@@ -616,7 +616,7 @@ export function pressNow(el, fn) {
 /** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
 const OWED = [];
 function makeHud(a, pictures = () => null, windowNow = () => null) { // (`windowNow`: what the window shows now, in the arena's px)
-  let hearing = null, held = null; // (the event a line belongs to; a line held back while a boss's entrance plays: PUI.hush)
+  let hearing = null, saidLater = null; // (the event a line belongs to; a line held back while a boss's entrance plays: PUI.hush)
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
   if (!arena) return null;
@@ -965,7 +965,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { if (hearing && PUI.hush(a, hearing)) { held = [text, ms, icon]; return; } if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low", "foot"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { if (hearing && PUI.hush(a, hearing)) { saidLater = [text, ms, icon]; return; } if (wrap.stSay) { wrap.stSay(text, ms, icon); return; } say.classList.remove("has-card", "near", "low", "foot"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; if (NEW_BOSSES) place(); if (BOSS_ART_ON) { sayOffHead(); place(); } clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   const skips = PUI.skipper(a), tell2 = (list) => a.fired.push(...list); // (prototype adv_boss_places; `tell2`: said at the next step, with the run's own events, so that they are saved too)
   pressNow(btn, () => use());
@@ -1142,7 +1142,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (placeAgain(placeFacts())) place(); // (its sizes laid the page out anew every frame: askless.js)
     if (a.place) skips.tick(); // (prototype adv_boss_places)
     placeLeave();
-    if (held && !PUI.hush(a, "")) { const l = held; held = null; speak(...l); } // (the last one held, once it is quiet)
+    if (saidLater && !PUI.hush(a, "")) { const l = saidLater; saidLater = null; speak(...l); } // (the last one held, once it is quiet)
     if (backAt !== null && a.inst.time > backAt) { backAt = null; speak(t("Ready?"), 2400); }
     const adv = v.adv;
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
