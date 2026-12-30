@@ -1019,9 +1019,9 @@ function inWall(a, way, lair = () => false) {
   } };
   const goal = F.goal, worth = (q) => Math.min(1, q.d / goal) * 60 - q.hall * 0.6 - q.cut * 0.1 - (steps && Array.from({ length: 63 }, (_, k) => inKeep(steps, q.x - 8 + (k % 9) * 2, q.y + 1 + Math.floor(k / 9))).some(Boolean) ? 70 : 0) - Math.hypot(q.x * T - way.x, q.y * T - way.y) / 200; 
   for (const last of [0, 1, 2, 3, 4]) { if (last === 0 || last > 2) { front = [S.front, 3, 2][Math.max(0, last - 2)]; wide = last > 2 ? 1e9 : 420; collect(); all.sort((m, n) => worth(n) - worth(m)); } for (const { x, y } of all) {
-    if (last < 3 && steps && Array.from({ length: 77 }, (_, k) => inKeep(steps, x - 5 + (k % 11), y + 1 + Math.floor(k / 11))).some(Boolean)) continue; // (no stairwell in the ground before it)
+    if (last < 2 && steps && Array.from({ length: 77 }, (_, k) => inKeep(steps, x - 5 + (k % 11), y + 1 + Math.floor(k / 11))).some(Boolean)) continue; // (no stairwell in the ground before it)
     const box = (q, m = 0) => q.x > (x - S.half - m) * T && q.x < (x + S.half + 1 + m) * T && q.y > (y - S.deep - S.wall + 1) * T && q.y < (y + 1 + m) * T, infront = (q) => Math.abs(q.x - x * T - 8) < (last > 1 ? 30 : 56) && q.y > y * T && q.y < (y + (last > 1 ? 3 : 5)) * T;
-    if (others.some((q) => box(q, last > 1 ? 0.7 : last ? 0.8 : FREE / T) || infront(q) || (!last && box({ x: q.x, y: q.y - 2.6 * T }, 0.1))) || marks.some((q) => box({ x: q.x * T + 8, y: q.y * T + 8 }, last > 1 ? -0.4 : last ? 0.1 : 1)) || (last < 3 && lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < (last ? 90 : LAIR)))) continue;
+    if (others.some((q) => box(q, last > 1 ? 0.7 : last ? 0.8 : FREE / T) || infront(q) || (!last && box({ x: q.x, y: q.y - 2.6 * T }, 0.1))) || marks.some((q) => box({ x: q.x * T + 8, y: q.y * T + 8 }, last > 1 ? -0.4 : last ? 0.1 : 1) || (last < 4 && q.y > y && q.y <= y + ROOM + 1 && q.x + (q.w || 1) > x - 4 && q.x <= x + 4)) || (last < 3 && lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < (last ? 90 : LAIR)))) continue;
     const floor = [], cut = []; for (let v = y - S.deep + 1; v <= y; v++) for (let u = x - S.half; u <= x + S.half; u++) (rock(u, v) ? cut : floor).push(v * cols + u);
     if (narrows(a, floor.map((i) => [(i % cols) - x, Math.floor(i / cols) - y]), x, y)) continue;
     const near = [], fore = []; for (let v = y + 1; v <= y + front; v++) for (let u = x - S.half; u <= x + S.half; u++) if (!rock(u, v)) near.push(v * cols + u); else if (within(u, v, F.far(x, y + 1))) fore.push(v * cols + u);
@@ -1261,7 +1261,7 @@ function stonesBy(a, way) {
     if (!clear || [...a.things.filter((t) => t !== way), ...a.foes, me(a)].some((q) => Math.abs(q.x - at.x) < 52 && q.y > at.y - 100 && q.y < at.y + 44)) continue;
     const was = map.propTiles, before = count(); map.propTiles = was.slice(); for (const [u, v] of tiles) map.propTiles[v * cols + u] = "geode_chamber";
     if (before - count() > 12) { map.propTiles = was; continue; }
-    map.propTiles = was.slice(); if (narrows(a, tiles.map(([u, v]) => [u - tx, v - ty]), tx, ty)) { map.propTiles = was; continue; } for (const [u, v] of tiles) map.propTiles[v * cols + u] = "geode_chamber"; // (nor in the widest creature's way)
+    map.propTiles = was.slice(); if ([true, false].some((asIs) => narrows(a, tiles.map(([u, v]) => [u - tx, v - ty]), tx, ty, asIs))) { map.propTiles = was; continue; } for (const [u, v] of tiles) map.propTiles[v * cols + u] = "geode_chamber"; // (nor in the widest creature's way)
     way.stones.push({ ...at, n: (tx + (side > 0 ? 1 : 0)) % 3 }); break;
   }
 }
@@ -1467,8 +1467,8 @@ const clutter = (map, n, tx, ty) => {
   return (map.props || []).filter((q) => q.y >= y0 && q.y <= y1 && q.x + (q.w || 1) > x0 && q.x <= x1 && !q.landmark && !(q.adv && AREA_PROPS[q.adv] && AREA_PROPS[q.adv].landmark) && !BUILT.test(q.adv || q.id || ""));
 };
 /** Whether something as wide as the widest creature (five tiles) could pass before `solid` stood there at (x, y) and can't any more. */
-function narrows(a, solid, x, y) {
-  const map = a.map, cols = map.cols, end = Math.floor(a.height / T), was = map.propTiles, free = was.slice(); for (const q of clutter(map, solid, x, y)) for (let k = 0; k < (q.w || 1); k++) free[q.y * cols + q.x + k] = null;
+function narrows(a, solid, x, y, asIs = false) {
+  const map = a.map, cols = map.cols, end = Math.floor(a.height / T), was = map.propTiles, free = was.slice(); if (!asIs) for (const q of clutter(map, solid, x, y)) for (let k = 0; k < (q.w || 1); k++) free[q.y * cols + q.x + k] = null;
   for (const [dx, dy] of solid) free[(y + dy) * cols + x + dx] = null;
   const parts = () => { // (each tile's part of the map, for the widest)
     const g = new Uint8Array(cols * end), c = new Int32Array(cols * end).fill(-1); for (let v = 0; v < end; v++) for (let u = 0; u < cols; u++) if (a.ground.canStand(map, u * T + 8, v * T + 8, walker)) g[v * cols + u] = 1;
@@ -1482,10 +1482,17 @@ function narrows(a, solid, x, y) {
   return false;
 }
 export function roomRound(a, way) {
-  const map = a.map, cols = map.cols, n = Array.isArray(a.place.row.way.solid) ? a.place.row.way.solid : [], gone = clutter(map, n, Math.floor(way.x / T), Math.floor((way.y - 6) / T)); if (!gone.length) return;
+  const map = a.map, cols = map.cols, n = Array.isArray(a.place.row.way.solid) ? a.place.row.way.solid : [], cx = Math.floor(way.x / T), cy = Math.floor((way.y - 6) / T), before = a.place.row.inWall || way.way === "big_gate" ? (map.props || []).filter((q) => q.landmark && q.y > cy && q.y <= cy + ROOM + 1 && q.x + (q.w || 1) > cx - 4 && q.x <= cx + 4) : [], gone = [...new Set([...clutter(map, n, cx, cy), ...before])]; // (the one hall there is has its own wall right before the gate: that goes too)
+  if (gone.length) {
   const tx = Math.floor(way.x / T), ty = Math.floor((way.y - 6) / T), own = new Set(a.place.shut ? n.map(([dx, dy]) => (ty + dy) * cols + tx + dx) : []);
   map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * cols + q.x + k] = own.has(q.y * cols + q.x + k) ? "geode_chamber" : null; // (under the way in itself it stays shut)
   map.props = map.props.filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
+  }
+  for (const st of way.stones || []) { // (a tall stone beside it that would now shut the widest creature out: gone)
+    const at = Math.round(st.x / T) - 1 - cx, row = Math.floor(st.y / T) - cy; if (!narrows(a, [[at, row], [at + 1, row]], cx, cy, true)) continue;
+    map.propTiles = map.propTiles.slice(); for (const k of [0, 1]) map.propTiles[(cy + row) * cols + cx + at + k] = null; st.off = true;
+  }
+  if (way.stones) way.stones = way.stones.filter((st) => !st.off);
 }
 /** No find beside a way in (Chris, 2026-12-30: a satchel's button took the place of the way's): a satchel, a chest or a Muffle to be found
  * there lies a few tiles further off, not on the side one comes from, or there well before it (the boss's worn picture lies there: bosshints.js clueSpot). What belongs to its own ground stays: siteFor keeps clear of it. */
