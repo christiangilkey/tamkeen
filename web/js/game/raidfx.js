@@ -15,7 +15,7 @@
 // wave is at that moment. Nothing here hits anybody. No page: the tests run it as it is.
 
 import { LOST_WORDS, SPIRAL_MAX, bossMove } from "./raid.js";
-import { WAVE_S, inPattern } from "./crowdbattle.js";
+import { WAVE_S, inPattern, waveOf } from "./crowdbattle.js";
 import { gapHalf, ringEdges } from "./ringshape.js";
 import { PIECES, STARTS, VARIANTS, rnd } from "./raidfxart.js";
 
@@ -84,7 +84,7 @@ const GESTURES = {
   hedge(z, S) { rolling(z, S, 40, () => ({ piece: "sprout", R: 24, o: { hold: 0.2 } }), 19); },
   boltring(z, S) { rolling(z, S, 44, (i, j, n) => ({ piece: "burst", R: 16, dt: ((j * 5) % n) / n * 0.1 }), 34); },
   halves(z, S) { rolling(z, S, 26, (i, j, n) => (j < n / 2 ? { piece: "sprout", R: 34 } : { piece: j % 2 ? "scar" : "sprout", R: 16 }), 24, Math.PI / 2); },
-  drag(z, S) { for (let i = 0; i < 16; i++) { const a = z.gapAt + 0.3 + ((i + 0.5) / 16) * (TAU - 0.6); S.at((i % 4) * 0.06, "fall", z.x, z.y, 10, { any: true, life: WAVE_S, go: (k) => { const d = z.r0 + (z.r1 - z.r0) * k; return { x: z.x + Math.cos(a + k * 0.5) * d, y: z.y + Math.sin(a + k * 0.5) * d }; } }); } rolling(z, S, 34, (i, j) => ({ piece: j % 2 ? "sprout" : "scar", R: 16 }), 26); S.at(WAVE_S, "burst", z.x, z.y, 32, { any: true }); },
+  drag(z, S) { for (let i = 0; i < 16; i++) { const half = Math.max(0.3, gapHalf(z.gap, Math.max(z.r0, z.r1))), a = z.gapAt + half + ((i + 0.5) / 16) * (TAU - 2 * half); S.at((i % 4) * 0.06, "fall", z.x, z.y, 10, { any: true, life: waveOf(z), go: (k) => { const d = z.r0 + (z.r1 - z.r0) * k; return { x: z.x + Math.cos(a + k * 0.5) * d, y: z.y + Math.sin(a + k * 0.5) * d }; } }); } rolling(z, S, 34, (i, j) => ({ piece: j % 2 ? "sprout" : "scar", R: 16 }), 26); S.at(WAVE_S, "burst", z.x, z.y, 32, { any: true }); },
   // in front of it
   breath(z, S) { const a = Math.atan2(z.dy, z.dx); for (const again of [0, 0.18]) for (let i = 0; i < 6; i++) { const d = z.r * (0.14 + i * 0.16), n = 1 + Math.round(i * 0.9 * (z.half / 0.6)); for (let j = 0; j < n; j++) { const b = a + (n > 1 ? (j / (n - 1) - 0.5) * 1.72 * z.half : 0) + (S.r(i * 9 + j) - 0.5) * 0.08; S.at(again + (d / z.r) * 0.17, again && (i + j) % 2 ? "scar" : "sprout", z.x + Math.cos(b) * d, z.y + Math.sin(b) * d, i < 2 ? 16 : i < 4 ? 24 : 34); } } },
   lash(z, S) { const a = Math.atan2(z.dy, z.dx), e = S.r(1) < 0.5 ? 1 : -1; for (let i = 0; i < 7; i++) { const b0 = a + e * (i / 6 - 0.5) * 1.85 * z.half; for (let k = 1; k <= 7; k++) { const d = (z.r * k) / 7.2, b = b0 + e * (k / 7) ** 2 * 0.18; S.at(i * 0.026 + k * 0.012, "sprout", z.x + Math.cos(b) * d, z.y + Math.sin(b) * d, k > 5 ? 24 : 16); } } for (let i = 0; i < 3; i++) S.at(0.1 + i * 0.09, "burst", z.x + Math.cos(a + e * (i - 1) * 0.6 * z.half) * z.r * 0.8, z.y + Math.sin(a + e * (i - 1) * 0.6 * z.half) * z.r * 0.8, 22); },
@@ -114,7 +114,7 @@ const GESTURES = {
   leap() { /* Chain Lightning's bolts run between creatures: chainCues, as it lands */ },
 };
 /** When a ring's wave is `d` px from its middle, in seconds after it lands. */
-const when = (z, d) => (WAVE_S * (d - z.r0)) / (z.r1 - z.r0 || 1);
+const when = (z, d) => (waveOf(z) * (d - z.r0)) / (z.r1 - z.r0 || 1);
 function rolling(z, S, step, what, apart, from = 0) {
   const { inner, outer } = ringEdges(z);
   let i = 0;

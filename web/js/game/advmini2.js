@@ -34,8 +34,8 @@ export const KUI = {
   beat: 0.13,                                           // what a ring that went by you takes when it rolls back in, a share of its health
   beats: 3, gap: 0.34, quick: 0.12, breathS: 0.7, homeS: 0.5,       // leaps to a bar; the rest between them (`quick` below half its health); a breath after the third
   slide: 0.25, wake: 104, leash: 430,
-  gapPx: 48, gapOff: 0.6, walkWarn: 0.65,               // with no jump in the game: the gap in its ring, how far round from you it opens, and its longer warning
-  roll: 1.1, waveS: 0.8,                                // a ring's own time, its warning and its wave together; the wave alone
+  walkWarn: 1,                                          // with no jump in the game: its ring's longer warning (a bite is out of it then: advring.js)
+  warn: 0.45, waveS: 1, firstWarn: 0.75, firstWave: 1.35, // a ring's warning and how long it rolls; the first of a fight: slower (Chris, 2026-12-29: "impossible to dodge")
 };
 export const MINI2_FOES = {
   dokkaebi: local("dokkaebi", NAMES_MINI2.dokkaebi, "willow", { element: "grove", size: 64, hp: hpOf(DOKKAEBI.hits, 18), atk: 22, def: 18, spd: 18, speed: 0.62, reach: 60, every: 1.7, band: "close", hits: DOKKAEBI.hits, tall: 64,
@@ -57,9 +57,9 @@ export const MINI2_MOVES = [
   row("dokkaebi_grab", "Unseen Throw", "grove", 36, { kind: "circle", r: 27, at: "self" }, { warn: 0.8, push: 60, after: "dokkaebi_grab", text: "Its prints reach you and it grabs. Get out of the ring: it falls over, and its hat rolls off." }),
   row("dokkaebi_stones", "Stone Call", "stone", 26, { kind: "circles", n: 4, r: 16 }, { warn: 1.05, text: "It knocks on the ground, and stones jump up. Move off the marks." }),
   row("dokkaebi_slam", "Club Slam", "grove", 34, { kind: "circle", r: 24, at: "front" }, { warn: 0.85, text: "It swings its club at whoever stands between it and its hat. Step out of the ring." }),
-  row("kui_hop", "Thunder Leap", "spark", 34, { kind: "circle", r: 25, at: "target" }, { warn: 1.05, after: "kui_hop", text: "It leaps at the mark. Leave it, and be ready to jump as it lands." }),
-  row("kui_ring", "Drum Ring", "spark", 44, { kind: "ring", r0: 14, r1: 140, gap: KUI.gapPx }, { warn: 0.3, led: "kui_hop", text: "Each landing sends thunder out along the ground. Don't let it touch you." }),
-  row("kui_bellow", "Rain Bellow", "tide", 26, { kind: "cone", deg: 84, r: 84 }, { warn: 1.05, push: 40, text: "It fills its chest and bellows rain. Jump it, or get to its side." }),
+  row("kui_hop", "Thunder Leap", "spark", 34, { kind: "circle", r: 20, at: "target" }, { warn: 1.05, after: "kui_hop", text: "It leaps at the mark. Leave it, and be ready to jump as it lands." }),
+  row("kui_ring", "Drum Ring", "spark", 44, { kind: "ring", r0: 11, r1: 140, gap: 48 }, { warn: KUI.warn, led: "kui_hop", text: "Each landing sends thunder out along the ground. Don't let it touch you." }),
+  row("kui_bellow", "Rain Bellow", "tide", 26, { kind: "cone", deg: 84, r: 68 }, { warn: 1.05, push: 40, text: "It fills its chest and bellows rain. Jump it, or get to its side." }),
   row("kui_rain", "Rain Call", "spark", 28, { kind: "circles", n: 5, r: 18 }, { warn: 1.1, text: "It calls the storm down. Move off the marks." }),
 ];
 
@@ -71,7 +71,7 @@ export const MINI2_ROLES = {
     const { f, me, d, api } = ctx, s = mem(f), T = api.time;
     if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
     if (T < (s.hold || 0) || !api.canAttack()) return; // (it keeps its own time, whatever hurries the others)
-    if (s.mode === "voice") { api.attack(d < 88 && !(f.hp < f.max * 0.5 && s.bars % 2) ? "kui_bellow" : "kui_rain"); s.mode = "beat"; s.n = 0; s.kept = 0; s.hold = T + 1.6; return; }
+    if (s.mode === "voice") { api.attack(d < 72 && !(f.hp < f.max * 0.5 && s.bars % 2) ? "kui_bellow" : "kui_rain"); s.mode = "beat"; s.n = 0; s.kept = 0; s.hold = T + 1.6; return; }
     if (d > 190) { api.follow({ x: me.x, y: me.y }, 1.2); return; }
     api.attack("kui_hop"); s.hold = T + 1.2;
   } },
@@ -162,10 +162,10 @@ export const MINI2_TICK = {
   kui(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = f.show || (f.show = { rig: "kui", glow: 1, gone: [] }), T = api.time;
     v.now = T; v.at = { x: f.x, y: f.y };
-    if (rest(ctx, s, v, T, KUI, () => { s.mode = "beat"; s.n = 0; s.kept = 0; s.bars = 0; answer(a, api, a.jumpOn ? "Its step is thunder. Be in the air as each ring comes!" : "Its step is thunder. Slip through the gap in each ring!"); })) { v.glow = 1; v.air = -1; v.back = null; return true; }
+    if (rest(ctx, s, v, T, KUI, () => { s.mode = "beat"; s.n = 0; s.kept = 0; s.bars = 0; answer(a, api, a.jumpOn ? "Its step is thunder. Be in the air as each ring comes!" : "Its step is thunder. Stand where each ring is open!"); })) { v.glow = 1; v.air = -1; v.back = null; return true; }
     const ring = a.zones.find((z) => z.foe === f.id && z.move === "kui_ring"); // (a beat is kept when its ring goes by and never strikes: under your feet, or through its gap; not by standing beneath the ox)
     if (ring && ring.id !== s.counted) {
-      const rolled = ring.r0 + (ring.r1 - ring.r0) * Math.max(0, (ring.t - ring.warn) / KUI.waveS); // (how far out it is)
+      const rolled = ring.r0 + (ring.r1 - ring.r0) * Math.max(0, (ring.t - ring.warn) / (ring.roll || KUI.waveS)); // (how far out it is)
       if (ring.landed && d <= 26) s.under = ring.id;
       if (ring.hit || s.under === ring.id || rolled > ring.r1 + 14) s.counted = ring.id;
       else if (ring.landed && d < ring.r1 && rolled > d + 16) { // by you, and never touched you: its own thunder goes home
@@ -180,8 +180,8 @@ export const MINI2_TICK = {
       if (k < 1) { v.air = k; return true; }
       s.up = 0; f.act = null; f.nextAt = T; api.attack("kui_ring");
       const z = a.zones.filter((q) => q.foe === f.id && q.move === "kui_ring").pop();
-      if (z) Object.assign(z, a.jumpOn ? { gap: 0 } : { warn: KUI.walkWarn, gapAt: Math.atan2(me.y - f.y, me.x - f.x) + (api.rand() < 0.5 ? -1 : 1) * KUI.gapOff }); // (whole when it can be jumped; else a wide gap, a few steps to one side of you)
-      s.roll = KUI.roll + (a.jumpOn ? 0 : KUI.walkWarn - 0.3);
+      if (z) Object.assign(z, a.jumpOn ? { warn: s.rang ? KUI.warn : KUI.firstWarn, roll: s.rang ? KUI.waveS : KUI.firstWave } : { warn: KUI.walkWarn }); // (the first of a fight comes slowest; advring.js has the rest)
+      s.rang = true; s.roll = z ? z.warn + z.roll : KUI.waveS;
       s.n++; s.rung = T; f.nextAt = T; s.hold = T + s.roll + (f.hp < f.max * 0.5 ? KUI.quick : KUI.gap);
     }
     v.glow = Math.max(0, Math.min(3, s.n) - s.kept); // (its light grows with the beat; each beat you keep puts one out)

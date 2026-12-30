@@ -47,9 +47,9 @@ export const MINI_HINTS = {
     hold: () => false,
     weak: () => true,
     after(f, e, was) { const b = f.show.back; if (hurtBy(e, "kui_ring")) return -1; if (b && b.at !== was.back) { was.back = b.at; return 1; } return 0; },
-    /** The gap in the ring on its way, as far out as you are. */
+    /** The open side of the ring on its way, as far out as you are (none where it is to be jumped). */
     use(a, f, m) { const z = a.zones.find((q) => q.foe === f.id && q.move === "kui_ring" && q.gap); if (!z) return []; const d = Math.max(30, Math.hypot(m.x - z.x, m.y - 4 - z.y)); return spot({ x: z.x + Math.cos(z.gapAt) * d, y: z.y + 4 + Math.sin(z.gapAt) * d }, 16); },
-    text(key, a) { return key === "3" ? (a.jumpOn ? "Jump as each ring reaches you. Then it rolls back and hurts it!" : "Each ring has a gap. Stand in the gap as the ring goes by. Then it rolls back and hurts it!") : null; },
+    text(key, a) { return key === "3" ? (a.jumpOn ? "Jump over the ring! Then it rolls back and hurts it!" : "One side of each ring is open. Stand there as it goes by. Then it rolls back and hurts it!") : null; },
   },
   dahu: {
     mini: true, name: "Dahu",

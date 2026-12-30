@@ -12,7 +12,7 @@ export const gapHalf = (gap, r) => (gap > 0 ? Math.min(Math.PI, gap / 2 / Math.m
 /** A ring attack's edges, nearer the middle first (one that closes inwards starts at its outer end). */
 export const ringEdges = (z) => ({ inner: Math.max(0, Math.min(z.r0, z.r1)), outer: Math.max(z.r0, z.r1) });
 
-const STEPS = 8;
+const STEPS = 40; // (a wide bite curls round close to the middle)
 /** The two sides of the way through, each from the inner edge out: lists of [x, y]. */
 export function gapSides(z, inner = ringEdges(z).inner, outer = ringEdges(z).outer) {
   const side = (way) => Array.from({ length: STEPS + 1 }, (_, i) => {

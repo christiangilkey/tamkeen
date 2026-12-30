@@ -34,7 +34,7 @@ test("the Dokkaebi: standing in its arms one is told; treading on its print, out
 test("the Kui: struck by its rings one is told, of the gap or of the jump; in the gap its thunder rolls back and hurts it, and one isn't told", () => {
   const ring = (G) => G.a.zones.find((q) => q.move === "kui_ring"), out = (z, x, y) => { const g = Math.atan2(y - 4 - z.y, x - z.x) - z.gapAt; return Math.abs(Math.atan2(Math.sin(g), Math.cos(g))); };
   for (const jump of [false, true]) {
-    const G = open("kui", 5, { jump }), hit = blows(G, 1, 0.8, 4); play(G, 200, (t, ev) => { const f = G.f, z = ring(G); if (far(G.me(), f) > 110) go(G, (x, y) => far({ x, y }, f) < 90 && far({ x, y }, f) > 50, f, 60); if (z && z.gap && out(z, G.me().x, G.me().y) < 1.2) go(G, (x, y) => out(z, x, y) > 1.6 && far({ x, y }, f) < 100 && far({ x, y }, f) > 45, f, 50); hit(t, ev); }); helped(G); assert.ok(!G.own.some((s) => PLAIN.test(s))); assert.match(G.said.find((s) => s.key === "3").text, jump ? /^Jump as/ : /has a gap/);
+    const G = open("kui", 5, { jump }), hit = blows(G, 1, 0.8, 4); play(G, 200, (t, ev) => { const f = G.f, z = ring(G); if (far(G.me(), f) > 110) go(G, (x, y) => far({ x, y }, f) < 90 && far({ x, y }, f) > 50, f, 60); if (z && z.gap && out(z, G.me().x, G.me().y) < 1.2) go(G, (x, y) => out(z, x, y) > 1.6 && far({ x, y }, f) < 100 && far({ x, y }, f) > 45, f, 50); hit(t, ev); }); helped(G); assert.ok(!G.own.some((s) => PLAIN.test(s))); assert.match(G.said.find((s) => s.key === "3").text, jump ? /^Jump over the ring!/ : /^One side of each ring is open/);
   }
   let ok = 0; for (const seed of [5, 9, 20]) {
     const R = open("kui", seed); let last = 0, back = null, took = 0, lit = 0;

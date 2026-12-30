@@ -25,7 +25,8 @@
 import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
 import { liveMove, matchup, moveById } from "./data.js";
-import { inside, HIT_UP, WAVE_S, SHOW_S } from "./crowdbattle.js";
+import { inside, HIT_UP, WAVE_S, SHOW_S, waveOf } from "./crowdbattle.js";
+import * as RG from "./advring.js";
 import { bossMove } from "./raid.js";
 import { AREA_FOES, CROWD, FAR, FOES, GUARDIANS, IDEA_ROWS, ROLE_TUNE, foeCost, foeMove, makingShare, roleRow, rollElite } from "./advfoes.js";
 import * as FM from "./advfoemoves.js";
@@ -57,7 +58,7 @@ import * as A from "./adventure.js";
 import * as F2 from "./advfoes2.js";
 import * as BM from "./advboss-moves.js";
 import { drySide, isleOf } from "./advboss-isle.js";
-import { FAIR_GAP, warnOf } from "./advfair.js";
+import { warnOf } from "./advfair.js";
 import { inkOf } from "./advboss-page.js";
 import { hiddenAt, shownAt } from "./advsight.js";
 import { joined } from "./advreach.js";
@@ -225,7 +226,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen);
   if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events, statsOf);
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
-  a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
+  a.jump = null; a.jumpAt = 0; a.downAt = null; a.jumpSpots = jumpSpots || [];
   a.floors = floorPlan ? { plan: floorPlan, links: [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 }
     : laid ? { plan: { foes: 0, drops: 0 }, links: shared.links || [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 } : null; // (a laid-out area: its ways in and out are its links, as it made them) // (prototype adv_floors: the links are laid once the finds are placed, layFloors)
   if (walkStairs && a.floors && SW.WALK_AREAS.has(area)) a.floors.flights = []; // (prototype walk_stairs: stairs that are part of the building, walked step by step; advstairs.js)
@@ -1433,7 +1434,12 @@ function attack(a, f, moveId, { again = false } = {}) {
       break;
     }
     case "cone": put({ kind: "cone", x: f.x, y: f.y - HIT_UP, dx: dir.x, dy: dir.y, half: ((z.deg || 50) * Math.PI) / 360, r: z.r }); break;
-    case "ring": put({ kind: "ring", x: f.x, y: f.y - HIT_UP, r0: z.r0, r1: z.r1, gap: fair && z.gap > 0 ? Math.max(z.gap, FAIR_GAP) : z.gap, gapAt: Math.atan2(dir.y, dir.x) + Math.PI * (0.5 + a.rand()) }); break;
+    case "ring": { // (a wave to jump, or one with a wide bite out of it: advring.js)
+      const gap = z.gap > 0 && !(a.jumpOn && RG.WAVES.has(mv.id)) ? RG.biteOf(z) : 0;
+      put({ kind: "ring", x: f.x, y: f.y - HIT_UP, r0: z.r0, r1: z.r1, roll: RG.rollOf(z), gap,
+            gapAt: RG.biteAt(z, gap, { ang: Math.atan2(dir.y, dir.x), d: dist(f, m) }, a.rand, { ok: (x, y) => feetFit(a, m, f.x + x, f.y + y) }) });
+      break;
+    }
     default: put({ kind: "circle", x: m.x, y: m.y - HIT_UP, r: 20 });
   }
   if (mv.after === "heal") for (const zz of out) zz.heal = true;
@@ -1507,7 +1513,16 @@ function zonesTick(a, h, events) {
       if (f && !f.leave) landed(a, f, z, events);
     }
     const waves = z.kind === "ring" || z.kind === "sweep";
-    if (z.heal || z.shows || z.hit || z.t > z.warn + (waves ? WAVE_S : 0.05)) continue; // (`shows`: a showing hurts nobody, bossshows.js)
+    const over = z.kind === "ring" && a.jumpOn && z.high === false; // (a ring to jump: early or a little late will do)
+    if (over && !z.shows && !z.hit && m && !m.fainted && !upOut(m) && !m.under) {
+      if (!z.near) { const s = RG.arrives(z, Math.hypot(m.x - z.x, m.y - HIT_UP - z.y), waveOf(z)); if (s != null && s <= RG.RING.near) { z.near = a.inst.time; events.push({ kind: "ring-near", move: z.move, foe: z.foe, wave: !z.gap }); } }
+      const j = a.jump && a.jump.who === m && !a.jump.dash ? a.jump : null, on = z.t <= z.warn + waveOf(z) && inside(z, m, a) && !(a.high && z.cross === false && !HG.reaches(z.lv, z.onRamp, lvOf(a, m), HG.rampAt(a.high, m.x, m.y)));
+      const got = RG.meets(z, a.inst.time, { touch: on, up: !!j, down: a.downAt && a.downAt.who === m ? a.inst.time - a.downAt.at : Infinity });
+      if (got === "over" && !z.dodged) { z.dodged = true; events.push({ kind: "jump-dodge", move: z.move, x: m.x, y: m.y }); }
+      if (got === "hit") { z.hit = true; if (z.miss) events.push({ kind: "dazzle-miss", move: z.move, x: m.x, y: m.y }); else if (f) events.push(...hitMe(a, f, z)); }
+      continue;
+    }
+    if (z.heal || z.shows || z.hit || z.t > z.warn + (waves ? waveOf(z) : 0.05)) continue; // (`shows`: a showing hurts nobody, bossshows.js)
     if (!m || m.fainted || upOut(m) || m.under) continue;
     if (!inside(z, m, a)) continue;
     if (a.high && z.cross === false && !HG.reaches(z.lv, z.onRamp, lvOf(a, m), HG.rampAt(a.high, m.x, m.y))) continue; // (prototype adv_high_ground: a ground-bound attack on another level doesn't reach it)
@@ -1521,7 +1536,7 @@ function zonesTick(a, h, events) {
     if (z.miss) events.push({ kind: "dazzle-miss", move: z.move, x: m.x, y: m.y }); // (the wick: dazzled, it missed)
     else if (f) events.push(...hitMe(a, f, z));
   }
-  a.zones = a.zones.filter((z) => (z.kind === "orb" ? !z.hit && z.t < z.warn + z.life : z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + SHOW_S));
+  a.zones = a.zones.filter((z) => (z.kind === "orb" ? !z.hit && z.t < z.warn + z.life : z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? waveOf(z) : 0) + SHOW_S));
 }
 /** What follows a move as it lands: the foe hops onto the spot, rolls along its line, grows its ring, blinks. */
 function landed(a, f, z, events) {
@@ -2126,7 +2141,7 @@ function landing(a, m, from, dir, slack = 0) {
 function landingBad(a, x, y, later = 0) {
   const at = { x, y }, t = a.inst.time + later, up = { x, y: y - HIT_UP };
   if (a.fires.some((f) => t < f.until && Math.hypot(x - f.x, y - HIT_UP - f.y) < f.r + 8)) return true;
-  if (a.zones.some((z) => !z.vs && !z.heal && (z.kind === "ring" ? z.t + later < z.warn + WAVE_S && dist(z, up) < z.r1 + 12
+  if (a.zones.some((z) => !z.vs && !z.heal && (z.kind === "ring" ? z.t + later < z.warn + waveOf(z) && dist(z, up) < z.r1 + 12
     : z.kind === "sweep" ? z.t + later < z.warn + WAVE_S && dist(z, up) < z.len + 12 : z.kind === "orb" ? later < 1 && dist(z, up) < z.r + 30 : !z.landed && z.t + later < z.warn && inside(z, at, a)))) return true;
   if (a.pits && PT.inPit(a.pits, x, y - HIT_UP)) return true;
   return !!a.hazard && ((HZ.blocks && HZ.blocks(a.hazard, x, y)) || (a.hazard.cues || []).some((c) => c.t + later < c.warn + c.lasts && HZ.inShape(c.shape, x, y)));
@@ -2274,7 +2289,7 @@ function jumpTick(a, h, events) {
   if (now === "landed") {
     m.x = j.to.x; m.y = j.to.y; m.vx = 0; m.vy = 0;
     if (m.air && m.air.jump) m.air = null;
-    a.jump = null;
+    a.jump = null; a.downAt = { who: m, at: a.inst.time };
     a.jumpAt = a.inst.time + JP.JUMP.wait + JP.JUMP.tired * Math.max(0, j.n - 1);
     freeMe(a, m);
     wayLanded(a, m, !!j.back);
