@@ -214,9 +214,15 @@ function strike(ctx) {
   a.finish = fin;
   fold(ctx, limb, true, Math.round(hp - f.hp));
 }
+/** The limb a word turns to stone: of the pair whose turn it is, the one on the side it was read from, where the reader
+ * sees it. */
+function nextLimb(still, dx) {
+  const left = LIMB_ORDER.filter((l) => !still.includes(l)), pair = left.filter((l) => l[0] === left[0][0]);
+  return pair.find((l) => l[1] === (dx < 0 ? "l" : "r")) || pair[0];
+}
 /** A piece was read out to it. */
 function hear(ctx, t) {
-  const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time, W = WITNESS_TUNE, last = !!t.chest, limb = (t.hand && s.stuck ? s.stuck.limb : null) || LIMB_ORDER.find((l) => !v.still.includes(l));
+  const { a, f, api } = ctx, s = mem(f), v = show(f), T = api.time, W = WITNESS_TUNE, last = !!t.chest, limb = (t.hand && s.stuck ? s.stuck.limb : null) || nextLimb(v.still, t.x - f.x);
   if (s.due) strike(ctx);
   t.heard = true; t.secret = true;
   s.reads++;

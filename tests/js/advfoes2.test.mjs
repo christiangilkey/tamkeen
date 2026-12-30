@@ -190,12 +190,12 @@ test("the witness: a word takes its flight first: then the limb, the health and 
   const a = area({ bossesNew: true, auto: false }), g = wake(a);
   run(a, WITNESS_TUNE.wakeS + 1);
   assert.ok(until(a, g, () => writing(a, g)));
-  const hp = g.hp;
+  const hp = g.hp, side = writing(a, g).x < g.x ? "bl" : "br"; // (the leg on the side it is read from)
   readOut(a, g, "word");
   run(a, WITNESS_TUNE.strikeS / 2);
-  assert.deepEqual([g.show.still.length, g.show.heard.limb, g.hp], [0, "br", hp], "on its way");
+  assert.deepEqual([g.show.still.length, g.show.heard.limb, g.hp], [0, side, hp], "on its way");
   const ev = run(a, WITNESS_TUNE.strikeS / 2 + 0.1);
-  assert.deepEqual([g.show.still, g.show.struck.limb, g.show.cut.br], [["br"], "br", "word"]);
+  assert.deepEqual([g.show.still, g.show.struck.limb, g.show.cut[side]], [[side], side, "word"]);
   assert.ok(g.hp < hp);
   assert.equal(ev.find((e) => e.kind === "limb").dmg, Math.round(hp - g.hp), "its number comes with it");
   for (const k of ["foe-hit", "limb"]) assert.equal(ev.filter((e) => e.kind === k).length, 1, k);
