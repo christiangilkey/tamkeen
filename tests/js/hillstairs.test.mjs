@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as HS from "../../web/js/game/advhillstairs.js";
+import { clueSpot } from "../../web/js/game/bosshints.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 
@@ -19,6 +20,10 @@ test("in the snow every way up is a stair with a picture, and nothing stands on 
     for (const p of a.map.props) for (let k = 0; k < (p.w || 1); k++) assert.ok(!HS.inKeep(S, p.x + k, p.y), `${p.adv || p.id} at a stair`);
     for (const t of a.things) if (t.kind !== "satchel" && t.kind !== "big") assert.ok(!HS.nearStair(S, t.x, t.y), t.kind);
     for (const q of S) for (let y = q.y0 - 14; y < q.y1 + 20; y += 8) for (const x of [q.x0 + 8, q.x1 - 8]) assert.ok(a.ground.canStand(a.map, x, y, W), `${q.look}: walked`);
+  }
+  for (let s = 1; s <= 8; s++) { // (the carved stone that hints at the boss)
+    const a = make("pass", s), p = clueSpot(a, a.things.find((t) => t.kind === "waystone"), a.inst.mine[a.inst.me]); assert.ok(p, "it still finds room");
+    for (const dx of [-30, 0, 30]) for (const dy of [-16, 0, 16]) assert.ok(!HS.nearStair(a.hillStairs, p.x + dx, p.y + dy));
   }
   assert.ok(n > 40);
   for (const f of HS.stairFiles()) { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [48, /s3/.test(f) ? 48 : 32], f); }
