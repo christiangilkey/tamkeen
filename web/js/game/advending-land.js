@@ -15,8 +15,8 @@ export function bestPiece(map, ground) {
   for (let y0 = 0; y0 + Math.min(rows, H) <= H; y0 += 2) for (let x0 = 0; x0 + Math.min(cols, map.cols) <= map.cols; x0 += 2) {
     const cx = x0 + (cols >> 1), cy = y0 + (rows >> 1), free = clear(cx, cy); if (!open || free > open.score) open = { x: x0, y: y0, score: free }; if (free < 0.85) continue;
     const near = props.filter((p) => Math.abs(p.x + (p.w || 1) / 2 - cx) < 9 && Math.abs(p.y - cy) < 8), kinds = new Set(near.map((p) => p.id));
-    let wet = 0; for (let y = cy - 7; y < cy + 7; y++) for (let x = cx - 8; x < cx + 8; x++) if (/water|lava|pool|shallows/.test(String((map.advTiles || map.tiles)[y * map.cols + x]))) wet++;
-    const score = free * 4 + Math.min(8, kinds.size) + Math.min(6, near.length * 0.3) + (near.some((p) => p.landmark) ? 5 : 0) + (wet > 8 && wet < 90 ? 4 : 0);
+    let wet = 0, rock = 0; const sorts = new Set(); for (let y = cy - 7; y < cy + 7; y++) for (let x = cx - 8; x < cx + 8; x++) { const t = String((map.advTiles || map.tiles)[y * map.cols + x]); sorts.add(t); if (/wall/.test(t)) rock++; if (/water|lava|pool|shallows/.test(t)) wet++; }
+    const score = free * 4 + Math.min(8, kinds.size) + Math.min(6, near.length * 0.3) + (near.some((p) => p.landmark) ? 5 : 0) + (wet > 8 && wet < 90 ? 4 : 0) + Math.min(6, sorts.size) * 0.7 - Math.max(0, rock - 40) / 8; // (a canyon's walls are fine at the edge, never half the picture)
     if (!best || score > best.score) best = { x: x0, y: y0, score };
   }
   return best || (open && open.score > 0.3 ? open : null) || { x: Math.max(0, (map.cols - cols) >> 1), y: Math.max(0, (H - rows) >> 1), score: 0 };
