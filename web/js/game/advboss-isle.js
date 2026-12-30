@@ -60,6 +60,7 @@ export function round(ctx, s, v) {
     r.part = "up"; r.at = T; r.struck = 0; f.under = false; f.nextAt = T + ISLE.rest;
     v.splash = { x: f.x, y: f.y, at: T }; s.faced = f.face = me.x < f.x ? -1 : 1; s.turned = T;
   }
+  if (r.part === "up") f.under = false;
   const p = roundAt(o, r.spot);
   v.isle = { part: r.part, t: T - r.at, x: p.x, y: p.y };
   return r.part !== "up";

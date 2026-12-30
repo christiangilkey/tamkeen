@@ -208,11 +208,11 @@ export const TIDE_TICK = {
     v.now = T;
     if (s.next && (s.isle && a.hazard && a.hazard.parts.tide ? !a.hazard.parts.tide.coming : T >= s.nextAt)) { s.set = s.next; s.next = null; } // (on the island exactly as it is drawn, however long a window was open)
     if (v.splash && T - v.splash.at > 0.7) v.splash = null;
-    if (!s.mode && isleOf(a) && a.place.state === "arena" && T - a.place.fightAt < 1.2) { v.tide = "gone"; f.under = true; f.nextAt = Math.max(f.nextAt, T + 1.2); return true; } // (the picture of it rising behind the island is still to be seen, bossplace-looks.js: never two of it)
+    if (!s.mode && isleOf(a) && a.place.state === "arena" && T - a.place.fightAt < 1.2) { v.tide = "gone"; f.under = true; api.hide(true); f.nextAt = Math.max(f.nextAt, T + 1.2); return true; } // (the picture of it rising behind the island is still to be seen, bossplace-looks.js: never two of it)
     if (!s.mode && (s.isle = isleOf(a))) { // (prototype adv_leviathan_island: the sea is all round already)
       lendTide(ctx); if (api.hz.callTide) api.hz.callTide(a.hazard, new Set(), 0); // (the beach's own tide rests meanwhile)
       { const k = f.hp / f.max; f.max = Math.round(f.max * ISLE.hp); f.hp = f.max * k; }
-      s.mode = "swim"; s.mid = { cx: s.isle.x, cy: s.isle.y - s.isle.ry - 40 }; s.base = new Set(); v.tide = "swim";
+      api.hide(false); s.mode = "swim"; s.mid = { cx: s.isle.x, cy: s.isle.y - s.isle.ry - 40 }; s.base = new Set(); v.tide = "swim";
       api.teleport(s.mid.cx, s.mid.cy); goRound(ctx, s);
     }
     if (!s.mode) { // the foam runs up the sand; it comes in with the water
@@ -232,6 +232,7 @@ export const TIDE_TICK = {
       return true;
     }
     if (s.isle) rising(ctx, s, (warn) => pour(ctx, s, warn));
+    if (s.isle && (s.mode === "dry" || s.mode === "back")) f.under = false;
     if (s.mode === "dry") {
       v.tide = "dry"; v.t = Math.min(1, (T - s.at) / TIDE.strandS); f.dizzy = Math.max(f.dizzy || 0, 0.12);
       if (T < s.at + TIDE.strandS) return true;
@@ -275,7 +276,7 @@ export const TIDE_TICK = {
     v.under = z ? { t: z.t, till: z.warn - flyS } : null; // (its dive: how long it has been at it, and when it comes up again)
     if (z && left <= flyS) { // out of the water, and over: its body is where it is drawn
       if (!s.fly) { s.mode = "leaps"; const x = z.x, y = z.y + HIT_UP; s.fly = { x0: f.x, y0: f.y, x, y, go: api.canStand(x, y) }; if (!a.drawn) v.splash = { x: f.x, y: f.y, at: T }; if (s.fly.go) f.face = x < f.x ? -1 : 1; }
-      v.fly = Math.max(0, Math.min(1, 1 - left / flyS));
+      v.fly = Math.max(0, Math.min(1, 1 - left / flyS)); if (s.isle) f.under = true; // (nothing wears it down in the air, where it would hang)
       if (a.drawn) { const p = s.fly, side = v.leap.x1 >= p.x ? 1 : -1, k = p.go ? flown(flyS - left) : 0; api.teleport(p.x0 + (p.x + side * NOSE - p.x0) * k, p.y0 + (p.y - p.y0) * k); return true; }
       const p = s.fly, k = p.go ? Math.max(0, (v.fly - 0.3) / 0.7) : 0;
       api.teleport(p.x0 + (p.x - p.x0) * k, p.y0 + (p.y - p.y0) * k);
@@ -283,7 +284,7 @@ export const TIDE_TICK = {
     }
     if (s.fly) { // (stopped in the air: back into the nearest water)
       const w = wetAt(a, s, f.x, f.y) ? f : waterNear(ctx, s, f.x, f.y) || { x: s.fly.x0, y: s.fly.y0 };
-      s.mode = "swim"; s.fly = v.fly = null; api.teleport(w.x, w.y); v.splash = { x: f.x, y: f.y, at: T };
+      s.mode = "swim"; s.fly = v.fly = null; f.under = false; api.teleport(w.x, w.y); v.splash = { x: f.x, y: f.y, at: T };
     }
     Object.assign(v, parts(ctx, s, h));
     if (s.washed.some((q) => T > q.until) && !s.next) { s.washed = s.washed.filter((q) => T <= q.until); pour(ctx, s, 0.8); }
