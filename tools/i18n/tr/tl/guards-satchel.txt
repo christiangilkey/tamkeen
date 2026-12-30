@@ -4,3 +4,10 @@
 5ef10c6b	Bukas na
 4ba646a9	Kailangan pa ng {0} titik: talunin ang mga kalaban para makahanap pa
 44f9ad4c	Ang lupa rito: {0}
+b6f5b71b	Sumagot ng isang card, at sa iyo na.
+a5636dcf	Malaking baul: sumagot ng isang card
+4de1a279	Silid-yaman: sumagot ng isang card
+1b5b2a9c	Dambana ng salita: sumagot ng isang card
+b6add0b9	Sagutin ang isang card para sirain ang mga selyo.
+582a7adb	Puwesto: sumagot ng isang card
+8fdbe743	Sumagot ng isang card para ibalik ang mga salita.

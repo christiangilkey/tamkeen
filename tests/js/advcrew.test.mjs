@@ -92,7 +92,7 @@ test("buried: told of when near, dug up only by standing still on it", () => {
 test("freeing one: the cards count the same right or wrong, the ones answered are kept, and it walks with the run after", () => {
   for (const right of [true, false]) {
     const { a, t } = withThing("crew_buried");
-    clearFoes(a); t.ready = true;
+    clearFoes(a); t.ready = true; t.need = 5; // (one card since 2026-12-29: the keeping is tried with the five it had)
     put(a, t.x, t.y + 10);
     assert.ok(AB.openSeal(a, t.id).ok);
     let now = Date.now();
@@ -100,16 +100,16 @@ test("freeing one: the cards count the same right or wrong, the ones answered ar
     AB.closeSeal(a); // walked off after two
     assert.equal(t.got, 2);
     const near = AB.nearThing(a);
-    assert.deepEqual([near.cards, near.kept, near.of], [CW.CREW.cards - 2, 2, CW.CREW.cards]);
+    assert.deepEqual([near.cards, near.kept, near.of], [t.need - 2, 2, t.need]);
     AB.openSeal(a, t.id);
-    assert.deepEqual([a.seal.got, a.seal.need], [2, CW.CREW.cards]);
+    assert.deepEqual([a.seal.got, a.seal.need], [2, t.need]);
     const task = P.taskOf(a);
-    assert.deepEqual([task.got, task.need, task.left], [2, CW.CREW.cards, CW.CREW.cards - 2]);
+    assert.deepEqual([task.got, task.need, task.left], [2, t.need, t.need - 2]);
     assert.notEqual(P.titleOf(task), P.titleOf({ kind: "satchel" }));
     const letters = a.run.letters, ev = answerAll(a, right);
     assert.ok(ev.some((e) => e.kind === "crew-joined" && e.who === t.who));
     assert.equal(a.run.letters, letters, "no letters for it");
-    assert.equal(a.run.cards, CW.CREW.cards);
+    assert.equal(a.run.cards, t.need);
     assert.deepEqual(a.run.crew, [t.who]);
     assert.ok(!(AB.nearThing(a) || {}).who, "and it asks nothing more");
     // on to the next area, through the save
