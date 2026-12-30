@@ -1,0 +1,6 @@
+900c9feb	{0} schlägt den, gegen den du kämpfst, und hat nach dem Kampf Brot für dich.
+aea30443	{0} schleudert Steine auf deinen Gegner und stößt dir Fundsachen zu.
+a3ace856	{0} lässt Gegner danebenschlagen, erhellt das Dunkel und zeigt Verstecktes.
+c4dc94d3	Bei einem Boss: stößt dir etwas Nützliches zu.
+bc2c9ee4	Bei einem Boss: zeigt dir, was du benutzen kannst, wenn du nicht weiterkommst.
+03d1b2c4	Bei einem Boss: In jeder Hälfte geht ein kleiner Angriff daneben.

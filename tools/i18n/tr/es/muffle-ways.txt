@@ -1,0 +1,6 @@
+900c9feb	{0} golpea a quien combates y tiene pan para ti después de la pelea.
+aea30443	{0} lanza piedras a quien combates y te acerca lo que hay por el suelo.
+a3ace856	{0} hace fallar a los enemigos, alumbra la oscuridad y muestra cosas ocultas.
+c4dc94d3	Con un jefe: te acerca algo útil.
+bc2c9ee4	Con un jefe: marca qué usar cuando te atascas.
+03d1b2c4	Con un jefe: un ataque pequeño falla en cada mitad.

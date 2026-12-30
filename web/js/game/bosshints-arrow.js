@@ -12,7 +12,7 @@ export const ARROW = { show: 3, fade: 0.4, misses: 2, stuck: 25, gap: 25 }; // (
 
 /** One fight's. `known`: this boss has been beaten before. */
 export function arrowTimes({ known = false } = {}) {
-  let first = !known, left = 0, since = Infinity, missed = 0, slow = 0, done = false, met = false;
+  let first = !known, left = 0, since = Infinity, missed = 0, slow = 0, done = false, met = false, times = 0;
   return {
     /** The trick has just worked, or gone wrong. (Before there was anything to point at, it was another trick.) */
     worked() { if (met) { done = true; left = 0; } }, wrong() { missed++; },
@@ -22,9 +22,11 @@ export function arrowTimes({ known = false } = {}) {
       if (done || stopped) return;
       if (left > 0) { left = can ? Math.max(0, left - h) : 0; if (!left) { since = 0; missed = slow = 0; } return; }
       since += h; if (!can) return; slow += h;
-      if (first || ((missed >= ARROW.misses || slow >= ARROW.stuck) && since >= ARROW.gap)) { first = false; left = ARROW.show + ARROW.fade; }
+      if (first || ((missed >= ARROW.misses || slow >= ARROW.stuck) && since >= ARROW.gap)) { first = false; times++; left = ARROW.show + ARROW.fade; }
     },
     /** How much of it is there now, 0 to 1. */
     get see() { return done ? 0 : Math.min(1, left / ARROW.fade); }, get done() { return done; },
+    /** It has come back for somebody who is stuck (a Muffle with a sling marks the thing then: advcrewways.js). */
+    get again() { return known || times > 1; },
   };
 }

@@ -176,6 +176,11 @@ export function crewDrawer({ ctx, want, fresh = false }) {
       ctx.fillStyle = back ? TEAL : "#625565"; ctx.fillRect(gx, y + 12, 9, 2);
     }
   }
+  const pebble = (b, k) => { const px = Math.round(b.x0 + (b.x1 - b.x0) * k), py = Math.round(b.y0 + (b.y1 - b.y0) * k - Math.sin(k * Math.PI) * 10); ctx.fillStyle = INK; ctx.fillRect(px - 3, py - 3, 7, 7); ctx.fillStyle = "#c7dcd0"; ctx.fillRect(px - 2, py - 2, 5, 5); };
+  /** Struck here: four teal splinters flying apart. */
+  function hitMark(x, y, k) { const r = 5 + k * 13; ctx.save(); ctx.globalAlpha *= 1 - k * 0.8; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const w = dx ? 7 : 3, h = dx ? 3 : 7, px = Math.round(x + dx * r - w / 2), py = Math.round(y + dy * r - h / 2); ctx.fillStyle = INK; ctx.fillRect(px - 1, py - 1, w + 2, h + 2); ctx.fillStyle = TEAL; ctx.fillRect(px, py, w, h); } ctx.restore(); }
+  /** A small loaf (decor/festival_loaf.png without its board). */
+  function loaf(x, y) { const img = want("decor/festival_loaf.png"); if (img && img.width) ctx.drawImage(img, 7, 11, 19, 12, Math.round(x) - 9, Math.round(y) - 6, 19, 12); }
   /** Over the world: a stone in flight, the lantern's flash, glints over hidden things. */
   function fx(adv, now, calm = false, shots = null) {
     const c = adv.crew;
@@ -184,7 +189,17 @@ export function crewDrawer({ ctx, want, fresh = false }) {
       const k = calm ? 0.6 : 0.5 + 0.5 * Math.sin(now / 220 + g.x), x = Math.round(g.x), y = Math.round(g.y) - 26, r = 3 + Math.round(k * 5);
       ctx.fillStyle = gold(0.4 + 0.6 * k); ctx.fillRect(x, y - r, 1, r * 2 + 1); ctx.fillRect(x - r, y, r * 2 + 1, 1); ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, 1, 1);
     }
+    if (adv.hint && adv.hint.by && adv.hint.see > 0) { // (Biel's stone on the thing to use, in place of the hint arrow)
+      const b = adv.hint.by, k = calm ? 1 : (now / 1100) % 1, fly = Math.min(1, k / 0.4); if (fly < 1) pebble(b, fly); else hitMark(b.x1, b.y1, calm ? 0.4 : (k - 0.4) / 0.6);
+    }
     for (const x of c.fx) {
+      if (x.kind === "loaf") { const p = Math.max(0, (x.k - x.held) / (1 - x.held)); loaf(x.x0 + (x.x1 - x.x0) * p, x.y0 + (x.y1 - x.y0) * p - Math.sin(p * Math.PI) * 26); continue; }
+      if (x.kind === "aim") { // (its sling points: three dots run that way, over and over)
+        const n = Math.max(1, Math.hypot(x.x1 - x.x0, x.y1 - x.y0)), ux = (x.x1 - x.x0) / n, uy = (x.y1 - x.y0) / n;
+        for (let j = 0; j < 4; j++) { const r = 20 + j * 13 + (calm ? 0 : (now / 40) % 13); if (r > n) break; const px = Math.round(x.x0 + ux * r), py = Math.round(x.y0 + uy * r), w = 7 - j; ctx.fillStyle = INK; ctx.fillRect(px - 1, py - 1, w + 2, w + 2); ctx.fillStyle = TEAL; ctx.fillRect(px, py, w, w); }
+        continue;
+      }
+      if (x.kind === "knock") { hitMark(x.x0, x.y0 - 6, x.k); hitMark(x.x1, x.y1 - 6, x.k); for (let j = 0; j < 4; j++) { const q = x.k - j * 0.12; if (q > 0 && q < 1) { ctx.fillStyle = TEAL; ctx.fillRect(Math.round(x.x0 + (x.x1 - x.x0) * q) - 2, Math.round(x.y0 + (x.y1 - x.y0) * q - Math.sin(q * Math.PI) * 18) - 8, 4, 4); } } continue; }
       if (x.kind === "stone") {
         if (x.k <= 0) continue; // (still in the sling)
         const px = Math.round(x.x0 + (x.x1 - x.x0) * x.k), py = Math.round(x.y0 + (x.y1 - x.y0) * x.k - Math.sin(x.k * Math.PI) * 6);

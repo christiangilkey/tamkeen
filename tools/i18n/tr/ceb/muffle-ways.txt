@@ -1,0 +1,6 @@
+900c9feb	Si {0} moigo sa imong giaway, ug naay pan para nimo human sa away.
+aea30443	Si {0} molabayog bato sa imong giaway, ug iduso nganha nimo ang mga butang sa yuta.
+a3ace856	Si {0} mopasipyat sa mga kaaway, mohayag sa kangitngit ug mopakita sa mga natago.
+c4dc94d3	Sa boss: iduso nganha nimo ang usa ka butang nga makatabang.
+bc2c9ee4	Sa boss: markahan ang gamiton kon wala ka kahibalo sa buhaton.
+03d1b2c4	Sa boss: usa ka gamay nga atake matag katunga ang masipyat.

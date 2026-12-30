@@ -21,6 +21,7 @@ import { inside, HIT_UP } from "./crowdbattle.js";
 import { AREA_FOES } from "./advfoes.js";
 import { onlyThere } from "./advboss-moves.js";
 import { gaitTick, newGait } from "./mufflewalk.js";
+import * as WY from "./advcrewways.js";
 
 /** The numbers (tuned by tools/game_sim/adventure-run-sim.mjs --real --crew; the notes file has the results). */
 export const CREW = {
@@ -80,6 +81,7 @@ export function begin(a, seed, api) {
   a.crew = [];
   a.trail = { list: [], n: 0 };
   a.crewFx = [];
+  a.ways = WY.WAYS_ON;
   const m = api.me();
   for (const id of run.crew) join(a, id, m);
   if (a.calm) return;
@@ -158,6 +160,7 @@ export function tick(a, h, events, api) {
   a.crewFx = a.crewFx.filter((x) => now < x.until);
   if (!a.crew.length || m.fainted) return;
   trailTick(a, m, h);
+  WY.tick(a, h, events, api); // (prototype muffle_ways: on the way and at bosses)
   order(a);
   const foe = api.shielded() ? null : target(a, api);
   opens(a, foe);
@@ -444,7 +447,7 @@ function follow(a, c, m, h, api) {
 function glints(a) {
   const c = a.crew.find((x) => KINDS[x.kind].sees);
   if (!c) return [];
-  const r = KINDS[c.kind].sees;
+  const r = a.ways ? WY.WAYS.sees : KINDS[c.kind].sees;
   return a.things.filter((t) => ((t.kind === "crew_buried" && !t.ready) || (t.kind === "cloaked" && !t.found && !t.open) || (t.secret && !t.open && !t.hidden && !onlyThere(t))) && dist(t, c) < r).map((t) => ({ x: t.x, y: t.y }));
 }
 /** For advcrew-draw.js. `dim`: it stands in a danger mark, so it is drawn faint and never hides one. */

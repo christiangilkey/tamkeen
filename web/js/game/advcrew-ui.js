@@ -3,6 +3,7 @@
 // names as advchests-ui.js, which hands over to these for a Muffle. No Muffle is called he or she: only by name.
 import { t } from "../i18n.js";
 import { KINDS } from "./advcrew.js";
+import { WAYS_ON } from "./advcrewways.js";
 
 export const nameOf = (who) => (KINDS[who] ? KINDS[who].name : "");
 
@@ -13,11 +14,21 @@ export const shieldLine = (near) => t("The shield is up: each flashcard you answ
 export const progress = (kind, got, need) => (got === null ? (need === 1 ? t("Answer a flashcard to give the words back.") : t("Answer {0} flashcards to give the words back.", need)) : t("{0} of {1} words are back", got, need));
 
 /** What walking with this one means, in a line. */
-export const joinLine = (who) => ({
+export const joinLine = (who) => (WAYS_ON ? ({
+  till: t("{0} hits what you fight, and has bread for you after a fight.", nameOf(who)),
+  biel: t("{0} slings stones at what you fight, and knocks finds over to you.", nameOf(who)),
+  siraj: t("{0} makes foes miss, lights the dark and shows hidden things.", nameOf(who)),
+}[who] || "") : ({
   till: t("{0} fights beside you and hits whatever you are fighting.", nameOf(who)),
   biel: t("{0} slings stones at whatever you are fighting.", nameOf(who)),
   siraj: t("{0} makes foes miss with a bright lantern, and shows hidden things.", nameOf(who)),
-}[who] || "");
+}[who] || ""));
+/** ...and at a boss (prototype muffle_ways). */
+export const bossLine = (who) => (WAYS_ON ? ({
+  till: t("At a boss: knocks something useful your way."),
+  biel: t("At a boss: marks what to use when you are stuck."),
+  siraj: t("At a boss: one small attack in each half misses."),
+}[who] || "") : "");
 
 /** The line for one of advcrew.js's events and how long it shows (ms), or null. */
 export function eventLine(e) {

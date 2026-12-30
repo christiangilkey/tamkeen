@@ -3521,7 +3521,7 @@ export function runLiveBattle(setup, vocab) {
         case "foe-weak": trick.bounce(ev, { x, y, float, play, sfx, shake: (k) => { if (!calm()) shake = Math.max(shake, k); } }); break; // (a boss struck without its trick: bosstrick-ui.js)
         case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) shake = Math.max(shake, 0.25); break; } // (it shakes itself and roars)
         case "trick-hit": trickHit(ev, { el, x, y, numbers, play, sfx, calm: calm(), hold: (s, k) => { holdS = Math.max(holdS, s); shake = Math.max(shake, k); } }); break;
-        case "crew-hit": case "crew-stops": case "dazzled": case "dazzle-miss": crewFx(ev, x, y, { numbers, play, sfx, float, face: (file) => art.get(file) }); break; // (what a Muffle walking with you does)
+        case "crew-hit": case "crew-bread": case "crew-stops": case "dazzled": case "dazzle-miss": crewFx(ev, x, y, { numbers, play, sfx, float, face: (file) => art.get(file) }); break; // (what a Muffle walking with you does)
         case "glance": glance(ev, { x, y, numbers, play, sfx, float }); break;
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
         case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the wall breaks open over the staircase)

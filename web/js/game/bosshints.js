@@ -192,7 +192,7 @@ export function newHints(a, boss, { level = "all", has = () => false, keep = () 
       s.heard = 0; s.busy = T + 5.2; return true;
     },
     /** For the picture: whether it is open to attack now (the same sign for every boss), and what to light. */
-    view() { const f = awake(); return { open: f && !f.hidden && !f.worn && !(a.place && a.place.state === "enter") && level !== "off" && me() && H.open(f, me(), a) ? f.id : null, use: s.shown, see: arrow.see, point: asks && s.shown.length && !s.shown[0].still ? { ...s.shown[0], ...(s.shown[0].at || {}) } : null }; },
+    view() { const f = awake(); return { open: f && !f.hidden && !f.worn && !(a.place && a.place.state === "enter") && level !== "off" && me() && H.open(f, me(), a) ? f.id : null, use: s.shown, see: arrow.see, again: arrow.again, point: asks && s.shown.length && !s.shown[0].still ? { ...s.shown[0], ...(s.shown[0].at || {}) } : null }; },
     /** After a defeat by it: {move: what hurt most, text} or null. */
     lost() {
       const f = awake(); if (!f || level === "off") return null;

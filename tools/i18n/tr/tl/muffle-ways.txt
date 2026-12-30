@@ -1,0 +1,6 @@
+900c9feb	Tinatamaan ni {0} ang kalaban mo, at may tinapay para sa iyo pagkatapos ng laban.
+aea30443	Nagpapalipad si {0} ng bato sa kalaban mo, at itinutulak sa iyo ang mga nasa lupa.
+a3ace856	Pinapasablay ni {0} ang mga kalaban, pinapaliwanag ang dilim at ipinapakita ang mga nakatago.
+c4dc94d3	Sa boss: itinutulak sa iyo ang isang bagay na makakatulong.
+bc2c9ee4	Sa boss: minamarkahan ang dapat gamitin kapag hindi mo alam ang gagawin.
+03d1b2c4	Sa boss: isang maliit na atake ang sumasablay sa bawat kalahati.

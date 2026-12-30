@@ -74,6 +74,7 @@ import { joined } from "./advreach.js";
 import * as MB from "./advminiboss.js";
 import * as LOST from "./advlost.js";
 import * as CW from "./advcrew.js";
+import * as CWY from "./advcrewways.js";
 import * as PL from "./bossplaces.js";
 import * as NR from "./advnear.js";
 import * as TK from "./advtrick.js";
@@ -1466,6 +1467,7 @@ function attack(a, f, moveId, { again = false } = {}) {
   if (!again) f.nextAt = a.inst.time + (info.every || 3) * (0.85 + a.rand() * 0.3) + warnS + (mv.repeat ? (mv.repeat.n - 1) * (mv.repeat.gap || 0.6) : 0);
   const z = a.roles && info && info.zones && info.zones[mv.id] ? { ...mv.zone, ...info.zones[mv.id] } : mv.zone; // (a close-up foe's shorter shape)
   if (a.roles && !again && info && info.band === "far") a.farAt = a.inst.time;
+  if (!again && a.crewOn && CWY.blinds(a, f, mv.id)) f.dazed = true; // (prototype muffle_ways: Siraj's light, a boss's small attack)
   if (!again) { // (the Lamplighter's wick: dazzled, this whole attack misses, every wave of it; then a rest before a light dazzles it again)
     f.missing = !!f.dazed;
     if (f.dazed) { f.dazed = false; f.dazeRest = a.inst.time + IT.LIGHT.rest; }
@@ -2949,10 +2951,10 @@ function pickUp(a, h, events) {
   for (const d of a.drops) {
     d.t += h;
     if (d.t < 0.4) continue; // (they scatter first)
-    if (a.jump && !d.fly) continue; // (prototype adv_jump: in the air it picks nothing up, and letters don't drift up to it; a beaten foe's come all the same)
+    if (a.jump && !d.fly && !d.fetch) continue; // (prototype adv_jump: in the air it picks nothing up, and letters don't drift up to it; a beaten foe's come all the same)
     const r = Math.hypot(m.x - d.x, m.y - d.y);
-    if (d.kind === "letters" && (d.fly || r < MAGNET_R)) {
-      const pace = d.fly ? Math.max(r < MAGNET_R ? 160 : 0, Math.min(LETTER_FLY.max, LETTER_FLY.from + LETTER_FLY.more * (d.t - 0.4))) : 160;
+    if ((d.kind === "letters" && (d.fly || r < MAGNET_R)) || d.fetch) { // (`fetch`: knocked over by Biel, advcrewways.js)
+      const pace = d.fetch ? 260 : d.fly ? Math.max(r < MAGNET_R ? 160 : 0, Math.min(LETTER_FLY.max, LETTER_FLY.from + LETTER_FLY.more * (d.t - 0.4))) : 160;
       const u = unit(m.x - d.x, m.y - d.y), s = Math.min(r, pace * h);
       d.x += u.x * s; d.y += u.y * s;
     }
@@ -3147,7 +3149,7 @@ export function view(a) {
   }
   if (a.redGround && v.adv) v.adv.redGround = { rims: a.map.light !== "night" }; // (`rims`: by day and at dusk; at night each has its own small light)
   if (a.crewOn) v.adv.guarded = near || a.seal || a.over || PL.holding(a) ? null : CW.watched(a, me(a), TOUCH_R * KEEP_REACH);
-  if (a.crewOn) v.adv.crew = CW.view(a); // (prototype adv_crew)
+  if (a.crewOn) { v.adv.crew = CW.view(a); if (a.ways) CWY.viewWays(a, v); } // (prototype adv_crew)
   v.over = a.over;
   v.won = a.won;
   return v;
