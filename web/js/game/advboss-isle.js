@@ -14,7 +14,7 @@ export const ISLE = {
   turn: 2.1,                  // how fast it goes round (rad/s)
   arc: [1.9, 4.2],            // how far round it goes before it comes up (rad)
   hp: 0.8,                    // its health, of what it has on the beach: it can be reached less of the time here
-  wet: 0.85,                  // what a hit counts for while it is in the water
+  wet: 1,                     // what a hit counts for while it is in the water
   tell: 1,                    // its shape swells this long where it will come up (s)
   rest: 0.7,                  // up, before it strikes and after (s)
   comes: 3, side: [0.46, 2.7, 2.6], // the second half: so long the foam warns before the sea comes over the sand; the side left dry: its middle this far out (of the sand's width), and how far it reaches (tiles)
