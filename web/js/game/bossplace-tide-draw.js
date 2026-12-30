@@ -3,6 +3,7 @@
 // rings running out over the water, the sea standing on both sides of the path, and the long back that rolls through it once.
 import { calm as still } from "./daylight-ui.js";
 import { BELL, bareTo, onLine, openSide, sinks } from "./bossplace-tide.js";
+import { passes } from "./seacover.js";
 import { STRIPS, fxFile, stripFile } from "./bossstrips.js";
 
 const T = 16, R = Math.round, clamp = (v) => Math.max(0, Math.min(1, v)), FOAM = "#ffffff", PALE = "#8fd3ff", DEEP = "#323353";
@@ -10,6 +11,7 @@ const alongs = new WeakMap(); // (how far along the way each spot lies, worked o
 const alongOf = (w, px, py) => { let m = alongs.get(w.line); if (!m) alongs.set(w.line, (m = new Map())); const x = Math.floor(px / 2), y = Math.floor(py / 2), k = y * 32768 + x; let s = m.get(k); if (s === undefined) m.set(k, (s = onLine(w.line, w.sea, { x: x * 2 + 1, y: y * 2 + 1 }).s)); return s; };
 /** Px of water over a spot of the path (over 0: covered), from where its edge is: drawing back, or coming in behind. */
 export function coverOf(w) {
+  if (w.edge) return { at: (tx, ty, px, py) => { const t = passes(onLine(w.line, w.sea, { x: px, y: py }), px, py); return Math.max(w.edge.shut == null ? -Infinity : w.edge.shut + 24 - t.shut, w.edge.open === Infinity ? -Infinity : t.open - w.edge.open); } }; // (as seacover.js draws it)
   const bare = still() || w.still ? Infinity : bareTo(w.sea, w.t), wave = (x, y) => Math.sin(x * 0.09) * 4 + Math.sin(y * 0.11 + 2) * 4 + Math.sin(x * 0.31 + 1) * 3 + Math.sin(x * 0.67 + y * 0.2) * 2;
   return { idle: (bare === Infinity && w.shuts == null) || (w.shuts == null && w.t < BELL.parts), left: (px, py) => (w.shuts != null ? 1 : sinks(alongOf(w, px, py), w.t)), at: (tx, ty, px, py, path) => {
     const s = alongOf(w, px, py), out = bare === Infinity ? -Infinity : s - bare, back = w.shuts != null && path ? w.shuts + 8 - s : -Infinity;

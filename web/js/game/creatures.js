@@ -25,7 +25,7 @@ import { creatureBadges, eggTalentLine, livingStage, talentCard, talentRows } fr
 import { livelyList, livingPlace } from "./creatures-lively.js";
 import { kindName, kindOrName, nameStory, namesNew } from "./beastnames.js";
 import { legendOf } from "./beastlegends.js";
-import { lettersPlace } from "./halo-ui.js";
+import { inSkin, lettersPlace, outOfSkin, skinOff } from "./halo-ui.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const STAGE_NAME = { egg: "Egg", hatchling: "Hatchling", juvenile: "Juvenile" };
@@ -301,8 +301,8 @@ function lookBlock(game, g, i, repaint) {
   }
   // (a Collector's skin won and not chosen yet: open to a tap, which takes it, rules.reshape)
   for (const o of [{ id: null, name: "None", open: true }, ...variantOptions(game, g).map((x) => (x.choose ? { ...x, open: true } : x))]) {
-    const tile = lookTile({ ...g, show: null, variant: o.id }, o.name, (g.variant || null) === o.id,
-      o.open ? () => { reshape(game, i, { variant: o.id }); repaint(); } : () => lockedColouring(g, o));
+    const tile = lookTile({ ...outOfSkin(g), show: null, variant: o.id }, o.name, (g.variant || null) === o.id && !inSkin(g),
+      o.open ? () => { skinOff(g); reshape(game, i, { variant: o.id }); repaint(); } : () => lockedColouring(g, o));
     if (!o.open) {
       tile.classList.add("locked");
       // The lock goes under the name, not over the picture (it covered the hat); beside it, for a colouring earned by
@@ -332,7 +332,7 @@ function lookTile(look, name, on, pick) {
 function lockedColouring(g, o) {
   const prize = prizeOf(o.id); // (a colouring earned by a feat comes with a thing to wear)
   const why = prize ? `${t(o.why)}. ${t("It comes with {0}.", t(prize.name))}` : o.why;
-  infoBox(o.name, portrait({ ...g, show: null, variant: o.id }, 176), why, false,
+  infoBox(o.name, portrait({ ...outOfSkin(g), show: null, variant: o.id }, 176), why, false,
     o.progress ? `${t("Not earned yet")} · ${progressText(o)}` : "Not earned yet");
 }
 

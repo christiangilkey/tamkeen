@@ -1,4 +1,5 @@
 // The freed letters for the creature that beat the Word Collector (web/js/game/halo.js), and the clear screen's words (clearscreen.js).
+import "./fixtures/before-new-year.mjs"; // (the letters: what a creature wears with reward_skin off)
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

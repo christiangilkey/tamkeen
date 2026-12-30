@@ -4,7 +4,7 @@
 // them (advminiboss.js `sign`). `sure`: how often it must go right to count as found out.
 const far = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const nearest = (list, m) => list.slice().sort((p, q) => far(p, m) - far(q, m))[0] || null;
-const spot = (p, r) => (p ? [{ x: Math.round(p.x), y: Math.round(p.y), r }] : []);
+const spot = (p, r, thing) => (p ? [{ x: Math.round(p.x), y: Math.round(p.y), r, ...(thing ? { thing } : {}) }] : []);
 const hurtBy = (e, move) => e.kind === "hit" && e.target === "me" && e.move === move;
 
 export const MINI_HINTS = {
@@ -24,7 +24,7 @@ export const MINI_HINTS = {
       was.mode = s.mode; return q;
     },
     /** Its gold, to be left to it (lit, but no arrow sends anybody there). */
-    use: (a, f) => (f.adv.mode === "full" ? [] : a.things.filter((t) => t.kind === "gold_lump" && t.of === f.id && !t.eaten).slice(0, 1).map((t) => ({ x: t.x, y: t.y, r: 22, still: true }))),
+    use: (a, f) => (f.adv.mode === "full" ? [] : a.things.filter((t) => t.kind === "gold_lump" && t.of === f.id && !t.eaten).slice(0, 1).map((t) => ({ x: t.x, y: t.y, r: 22, thing: "lump of gold", still: true }))),
   },
   dokkaebi: {
     mini: true, name: "Dokkaebi",
@@ -36,7 +36,7 @@ export const MINI_HINTS = {
     weak: (f) => !!f.show.unseen,
     after(f, e, was) { const n = f.adv.hats || 0; if (hurtBy(e, "dokkaebi_grab")) return -1; if (n > (was.hats || 0)) { was.hats = n; return 1; } was.hats = n; return 0; },
     /** Its hat, once it has rolled off; else its newest print, the limping row's. */
-    use(a, f) { const h = a.things.find((t) => t.kind === "magic_hat" && t.of === f.id); return h ? spot(h, 16) : f.adv.mode === "hat" ? spot((f.show.prints || []).find((p) => p.last && !p.row), 13) : []; },
+    use(a, f) { const h = a.things.find((t) => t.kind === "magic_hat" && t.of === f.id); return h ? spot(h, 16, "his hat") : f.adv.mode === "hat" ? spot((f.show.prints || []).find((p) => p.last && !p.row), 13) : []; },
   },
   kui: {
     mini: true, name: "Kui",
@@ -73,16 +73,15 @@ export const MINI_HINTS = {
   karkadann: {
     mini: true, name: "Karkadann",
     start: "Its hide is thick. What here is harder than its hide?",
-    steps: ["It charges long and straight, and it can't stop.", "A standing stone it runs into comes down on its back.", "Get a standing stone behind you. When it charges, step aside, and it runs into the stone!"],
+    steps: ["It charges long and straight, and it can't stop.", "A standing stone it runs into comes down on its back and breaks its hide.", "Get a standing stone behind you. When it charges, step aside, and it runs into the stone!"],
     lost: "Its hide is thick. Next time, let it run into the standing stones.",
-    found: "A stone it runs into hurts it more than any blow.",
-    open: () => false, // (the falling stone is the blow)
-    hold: () => false,
-    weak: () => true,
+    found: "A stone it runs into breaks its hide. While it is down, every blow counts double.",
+    open: (f) => f.adv.mode === "broken",
+    weak: (f) => f.adv.mode !== "broken",
     /** A stone brought down on it, but for the first, which it finds by itself; its horn in you. */
     after(f, e, was) { const n = f.adv.stones || 0; if (hurtBy(e, "karkadann_charge")) return -1; if (n > (was.stones || 0)) { was.stones = n; return n > 1 ? 1 : 0; } return 0; },
     /** The nearest stone that still stands. */
-    use: (a, f, m) => spot(nearest(a.things.filter((t) => t.kind === "horn_stone" && t.of === f.id && t.hits < 2), m), 20),
+    use: (a, f, m) => spot(nearest(a.things.filter((t) => t.kind === "horn_stone" && t.of === f.id && t.hits < 2), m), 20, "standing stone"),
     text(key, a, f) { return key >= "1" && key <= "3" && !a.things.some((t) => t.kind === "horn_stone" && t.of === f.id && t.hits < 2) ? "No stone is left. Step off its line, and strike it after each charge!" : null; },
   },
   bluecap: {
@@ -99,7 +98,7 @@ export const MINI_HINTS = {
       if (s.mode === "caught" && was.mode !== "caught") q = 1; else if (s.mode === "fly" && was.mode === "in" && lit >= was.lit) q = -1;
       was.mode = s.mode; was.lit = lit; return q;
     },
-    use: (a, f) => (f.adv.mode === "in" ? spot(a.things.find((t) => t.kind === "miner_lamp" && t.of === f.id && t.blue), 20) : []),
+    use: (a, f) => (f.adv.mode === "in" ? spot(a.things.find((t) => t.kind === "miner_lamp" && t.of === f.id && t.blue), 20, "blue lamp") : []),
   },
   berberoka: {
     mini: true, name: "Berberoka",
@@ -111,7 +110,7 @@ export const MINI_HINTS = {
     weak: (f) => f.adv.mode === "drink",
     after(f, e, was) { const n = f.adv.took || 0; if (hurtBy(e, "berberoka_flood")) return -1; const q = n > (was.took || 0) ? 1 : 0; was.took = n; return q; },
     /** The fish nearest to you. */
-    use: (a, f, m) => spot(nearest(a.things.filter((t) => t.kind === "bait_fish" && t.of === f.id && !t.fed), m), 14),
+    use: (a, f, m) => spot(nearest(a.things.filter((t) => t.kind === "bait_fish" && t.of === f.id && !t.fed), m), 14, "bait fish"),
   },
   amphisbaena: {
     mini: true, name: "Amphisbaena",

@@ -573,7 +573,7 @@ export const SOFT = new WeakMap();
 const ANIM_MS = 200, FRAMES = 4;
 /** Laying: ROWS of a piece in one go; how many ms a frame for what lies ahead (less while nobody walks), for ground that changed in the window, and
  * before the arena shows; how far round the window (px) it is laid ahead; how many pieces (64 KB each, and their water) stay. */
-const ROWS = 32, STEP_MS = 2.5, REST_MS = 1.2, CHANGE_MS = 6, HURRY_MS = 4, START_MS = 24, AHEAD = 112, KEEP = 40;
+const ROWS = 32, STEP_MS = 2.5, REST_MS = 1.2, CHANGE_MS = 6, HURRY_MS = 4, START_MS = 24, SEA_MS = 8, AHEAD = 112, KEEP = 40;
 /**
  *   map, BM    the map and battlemap.js
  *   want       file -> picture or null; `ready()`: every picture of the arena is in
@@ -657,7 +657,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
         (map.decals || []).slice(marks).forEach((d) => stale(Math.floor(d.x / T), Math.floor(d.y / T)));
       }
       plan = next; onto = g; if (AQUA) AQUA.of(plan); job = null; was = map.tiles.slice(); marks = (map.decals || []).length;
-      if (!SOFT.has(map)) SOFT.set(map, { tide, tideSoon, stats, aqua: AQUA, water: () => waterOf(plan), hill: calm ? (pic, q) => softHill(pic, { ...q, tex, seed: plan.seed, canvas, palette: nearest }) : null });
+      if (!SOFT.has(map)) SOFT.set(map, { tide, tideSoon, tideGone, sea, stats, aqua: AQUA, water: () => waterOf(plan), hill: calm ? (pic, q) => softHill(pic, { ...q, tex, seed: plan.seed, canvas, palette: nearest }) : null });
       if (map.high && !SOFT.has(map.high)) SOFT.set(map.high, SOFT.get(map)); // (the hills' drawer knows the hills alone)
       return true;
     } catch (e) { broken = true; console.warn("soft ground:", e); return false; } // (the ground as it always was, never a black arena)
@@ -778,7 +778,7 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
    */
   function step(v, patient = false, next = null) {
     if (!plan) return false;
-    const t0 = performance.now(), anew = !!redo && replan(), busy = !!redo || anew; if (broken) return false;
+    const t0 = performance.now(), anew = !!redo && !(AQUA && AQUA.cover.holds(performance.now())) && replan(), busy = !!redo || anew; if (broken) return false;
     lay(v, patient, next, busy); if (AQUA) AQUA.took(performance.now() - t0); return anew;
   }
   function lay(v, patient, next, busy) {
@@ -795,10 +795,12 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
     const old = now.filter((k) => pieces[k].old); // (changed ground in the window: laid beside it, then all of it shows at once)
     if (old.length) {
       const k = old.find((q) => !pieces[q].next); if (k !== undefined) { const p = go(k, AQUA && AQUA.late() ? HURRY_MS : CHANGE_MS); if (p) pieces[k].next = p; }
-      if (old.every((q) => pieces[q].next)) for (const q of old) place(q, pieces[q].next);
+      if (AQUA && AQUA.cover.opening()) { if (k !== undefined && pieces[k].next) place(k, pieces[k].next); } // (the sea hides it still)
+      else if (old.every((q) => pieces[q].next)) for (const q of old) place(q, pieces[q].next);
       return;
     }
     if (AQUA && AQUA.more(now.map((k) => pieces[k]).filter((p) => p.wet), v)) return;
+    if (AQUA && AQUA.cover.opening()) { const e = AQUA.cover.list().find((q) => { const p = pieces[q.b * across + q.a]; return !p || p.old; }); if (e) { const k = e.b * across + e.a, p = go(k, SEA_MS); if (p) place(k, p); return; } } // (the way that is about to lie bare, from its near end on)
     const cx = v.x + v.w / 2 + way.x * 60, cy = v.y + v.h / 2 + way.y * 60, far = (k) => Math.max(Math.abs((k % across + 0.5) * PIECE - cx) - v.w / 2, Math.abs((Math.floor(k / across) + 0.5) * PIECE - cy) - v.h / 2);
     const ring = inside(v, AHEAD); let best = job && ring.includes(job.k) ? job.k : -1;
     if (best < 0) { let bd = 1e9; for (const k of ring) { const p = pieces[k]; if (p && !p.old) continue; const d = far(k); if (d < bd) { bd = d; best = k; } } }
@@ -824,7 +826,14 @@ export function softDrawer({ map, BM, want, ready, layer, decals, calm = false, 
   }
   function* tidePlan(tiles, under) { const wet = yield* planning({ ...map, tiles, under }, BM, calm); wet.seed = plan.seed; return textures(wet) ? wet : null; }
   /** The tide's next water, while its foam still runs (new water only): made ahead, a few ms a frame. */
+  function tideGone(ctx, now, view) { if (AQUA && plan && !broken) AQUA.gone(ctx, now, view); }
   function tideSoon(low, now, view) { if (AQUA && plan && !broken) AQUA.soon(low, now, view, tidePlan); }
+  /** The sea over a way that lies bare for a while (seacover.js); null: not this one's to draw. */
+  function sea(ctx, w, now, view) {
+    if (!AQUA || !plan || broken || !AQUA.world) return null;
+    const i0 = w.path[0][0], fresh = !redo && was[i0] === map.tiles[i0];
+    return AQUA.cover.draw(ctx, w, now, view, tidePlan, (k, a, b) => { const p = pieces[b * across + a]; return fresh && (!p || !p.old); });
+  }
   /** Lantern bay's tide in the same hand (advhazards-draw.js tide): the low tiles as shallow water, its edge as any other
    * shore's; before it comes in, only the foam line. False: not this one's to draw. */
   function tide(ctx, t, now, alpha, water, view) {

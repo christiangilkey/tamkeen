@@ -1745,6 +1745,7 @@ export function hurtFoe(a, f, dmg, events, extra = {}) {
     const ctx = foeCtx(a, f, { dmg, from: extra.from || (m ? { x: m.x, y: m.y } : null), burn: !!extra.burn });
     hook(ctx);
     dmg = Math.max(0, Number(ctx.dmg) || 0);
+    if (ctx.glance && dmg > 0 && !extra.burn && !shut) events.push({ kind: "glance", foe: f.id, boss: row.boss || f.kind, dmg: Math.max(1, Math.round(dmg)), x: f.x, y: f.y }); // (its hide took most of it: trickhit-ui.js)
     if (dmg <= 0) { if (!extra.burn) events.push({ kind: "foe-block", foe: f.id, x: f.x, y: f.y }); return; }
   }
   if (stops && !extra.burn && (shut || TK.softNow(a, f, row, me(a)))) events.push({ kind: "foe-weak", foe: f.id, boss: row.boss || f.kind, mark: shut, x: f.x, y: f.y });
@@ -2066,7 +2067,8 @@ function foeCtx(a, f, extra = {}) {
     cloud: (x, y, r, s, { cdSlow = 0.5 } = {}) => { a.clouds.push({ id: ++a.seq, foe: f.id, x, y, r, until: a.inst.time + s, cdSlow }); if (a.clouds.length > 12) a.clouds.shift(); },
     fire: (x, y, r, s, dps) => { a.fires.push({ id: ++a.seq, foe: f.id, x, y, r, until: a.inst.time + s, dps }); if (a.fires.length > 16) a.fires.shift(); },
     hurtMe: (dmg, opts = {}) => a.fired.push(...hurtMe(a, dmg, { ...opts, foe: f.id })),
-    pass: (o, dmg) => hurtFoe(a, o, dmg, a.fired, { self: true }), // (a blow on one of its parts is felt by the other: the Si'lat's bush)
+    pass: (o, dmg, quiet = false) => { const was = o.hp; hurtFoe(a, o, dmg, a.fired, { self: true }); if (!quiet && was - o.hp >= 1) a.fired.push({ kind: "trick-hit", foe: o.id, dmg: Math.round(was - o.hp), from: was / o.max, to: o.hp / o.max, aimed: o.id === a.engaged, x: o.x, y: o.y }); }, // (what its own trick does to it is shown as big as it is, trickhit-ui.js; `quiet`: it has its own number, or none)
+    // (a blow on one of its parts is felt by the other: the Si'lat's bush)
     heal: (n) => { f.hp = Math.min(f.max, f.hp + Math.max(0, n)); },
     mark: (tag) => { f.mark = typeof tag === "string" ? tag.slice(0, 16) : null; }, // (drawn: "sleeping", "shield", "banner"...)
     get lastMove() { return a.lastMove ? { ...a.lastMove } : null; },

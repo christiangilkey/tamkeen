@@ -8,6 +8,7 @@
 //   paintSkin   a sheet of frames in the skin's colours, with its pattern (once per sheet, kept)
 //   finishSkin  what goes round the whole creature: its edge, echoes or shadow (once per pose)
 //   skinAlive   what moves now (from forms.js, in the game's colours; still when the player asked for less motion)
+import { GLASS, glassPaint } from "./glass.js";
 import { RUNE_SHAPES, crack, formParticles, formRows, formSweep, hash, put, ringOf } from "./forms.js";
 
 // The game's 68 colours (game/palette-resurrect64.gpl: the 64, then the four shared ones of game/ART-DIRECTION.md).
@@ -155,9 +156,10 @@ const pick = (list, tone) => list[Math.min(list.length - 1, Math.floor((tone * l
 
 /**
  * A sheet of frames (RGBA `px`, `w` x `h`: the frames, the eyelids in a row below) in skin `tint` ({kind, hue}), in
- * place. `map`: the same sheet's `_skin.png`, read by readMap. `info`: the look, {cell: [width, height, ...], box, marks, colours, twin}.
+ * place. `map`: the same sheet's `_skin.png`, read by readMap. `info`: the look, {cell: [width, height, ...], box, marks, colours, twin, key}.
  */
 export function paintSkin(px, map, w, h, tint, info) {
+  if (tint.kind === GLASS) { glassPaint(px, map, w, h, info); return; } // (the skin for beating the final boss: its own file)
   const skin = SKINS[tint.kind];
   if (!skin) return;
   const [cw, ch] = info.cell;

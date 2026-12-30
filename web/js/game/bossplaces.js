@@ -885,7 +885,7 @@ function pathDown(a, spot) {
       const i = y * cols + x, room = y >= p.ya && y < p.ya + p.arena.p.rows;
       if (x < 0 || x >= cols || y < 0 || y >= p.yr - 1 || Math.hypot((x * T + 8 - q.x) / 1.2, y * T + 8 - q.y) > 34) continue;
       if (!room && y < p.h0 / T && (y - spot.ty) * spot.dir <= 1) continue; // (the beach stays as it is)
-      if (/water|shallows|kelp|pool/.test(G[i] || "") && (!room || p.arena.p.adv[i - p.ya * cols] === p.arena.p.fill)) out.add(i);
+      const own = room ? p.arena.p.adv[i - p.ya * cols] : null; if (/water|shallows|kelp|pool/.test(G[i] || "") && (!room || own === p.arena.p.fill || (p.walks && p.joined && /water|shallows/.test(own)))) out.add(i); // (walked: over the island's own shallows too)
     }
   };
   const lay2 = (u, v) => { const n = Math.ceil(dist(u, v) / 8); for (let q = 0; q <= n; q++) at({ x: u.x + ((v.x - u.x) * q) / n, y: u.y + ((v.y - u.y) * q) / n }); };
@@ -897,7 +897,7 @@ function pathDown(a, spot) {
     const far = { x: spot.x, y: Math.max(20, Math.min(p.h0 - 20, spot.y + spot.dir * RUN * T)) }, rim = { x: gate.x, y: (fromTop ? p.ya + 1 : p.ya + p.arena.p.rows - 2) * T + 8 };
     p.line = [side, far]; p.line2 = [rim, gate, land]; lay2(side, far); lay2(rim, gate);
   }
-  p.path = [...out]; p.was = p.path.map((i) => G[i]);
+  p.path = [...out]; p.was = p.path.map((i) => { const own = p.joined && i >= p.ya * cols ? p.arena.p.adv[i - p.ya * cols] : null; return own && own !== p.arena.p.fill ? own : G[i]; });
   const all = new Map(p.path.map((i, k) => [i, p.was[k]])); // (the sea as it is drawn while it goes and comes, bossplace-looks.js tide: the bare way, and the water beside it, where the sand's ragged edge would show)
   for (const i of p.path) for (const d of [1, -1, cols, -cols, cols + 1, cols - 1, 1 - cols, -1 - cols]) if (!all.has(i + d) && /water|shallows/.test(G[i + d] || "") && (i + d < p.ya * cols || p.arena.p.adv[i + d - p.ya * cols] === p.arena.p.fill)) all.set(i + d, G[i + d]);
   p.cover = [...all];
@@ -1361,7 +1361,7 @@ function walksOut(a, h, events, api) {
   const p = a.place, m = me(a), s = p.sea, was = p.o;
   if (!p.ready) {
     p.o += h;
-    if ((p.o >= SEA.BELL.parts || a.stillPicture) && ebb(a)) events.push(repaint(m)); // (the water is itself until it begins to part)
+    if (ebb(a)) events.push(repaint(m)); // (the ground first: the sea still lies over it, seacover.js)
     SEA.BELL.tolls.forEach((t, k) => { if (was < t && p.o >= t) events.push({ kind: "place-toll", n: k, x: p.line[0].x, y: p.line[0].y }); });
     if (p.o < (a.stillPicture ? SEA.BELL.still : s.ends)) return true;
     p.o = s.ends; p.ready = true; if (ebb(a)) events.push(repaint(m)); if (m) p.stoodAt = { x: m.x, y: m.y };
@@ -1860,6 +1860,7 @@ export function view(a) {
     stair: room && p.stair && p.stair.st !== "waits" ? { ...p.stair, look: r.out.exit, now: a.inst.time, high: ICE.climbed(p.stair, me(a)) } : null, stairSoon: room && exitOn(a, r) ? r.out.exit : null, cooling: room ? coolingOf(a) : null, mid: p.stair && p.stair.go ? ICE.climbS(p.stair) : null, dark: p.stair ? EXITS[r.out.exit].look.fills[0] : r.out.dark || null, noAir: p.state === "road" || (p.state === "climb" && p.down) || (room && r.arena.air === false), walk: p.walks && p.sea && p.ebbed ? { line: p.line, sea: p.sea, t: p.ready ? p.sea.ends : p.o, shuts: p.state === "open" ? p.shuts : p.sea.shore, isle: isleAt(p), tiles: a.map.advTiles || a.map.tiles, still: !!a.stillPicture } : null, run: p.line ? { line: p.line, joined: p.joined, cut: !!p.cut, to: p.line2 && !p.joined && !p.cut ? p.line2[0] : null } : null, lake: p.lake && !p.crossed ? { x: p.lake.x, foot: p.lake.foot, big: !!p.lake.big } : null,
     rise: p.arena.rise && p.down && (p.state === "enter" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { ...down(p.arena.rise, p.ya), t: p.state === "enter" ? p.t : ENTER.end + a.inst.time - p.fightAt } : null, landed: down(p.arena.land, p.ya), paper: room && p.rubbed ? { room: p.arena, n: p.rubbed, cols: a.map.cols, y0: p.ya, lost: p.lost || [], from: p.rubFrom || down(p.arena.boss, p.ya), k: p.state === "enter" ? clamp01((p.t - ENTER.land - 0.1) / 0.85) : p.rubbed < 2 ? 1 : clamp01((a.inst.time - p.rubAt) / 1.1), back: p.redrawn != null ? clamp01((a.inst.time - p.redrawn) / 1.4) : 0 } : null,
     breach: p.breach && !p.crossed ? { ...p.breach, broken: !!p.broken } : null, guide: p.guide && !p.crossed ? p.guide : null, climb: p.state === "climb" ? { look: r.out.look, into: r.out.into || null, at: down(p.arena.out, p.ya), hole: down(p.road.hole, p.yr) } : null,
+    veil: p.walks && p.cover && (a.seal || p.ebbed) && (!p.crossed || p.state === "enter" || p.state === "arena") ? { map: a.map, line: p.line, path: p.cover, isle: () => p.arena.p.adv.flatMap((g, i) => (g !== p.arena.p.fill ? [[p.ya * a.map.cols + i, g]] : [])), bare: !!p.ebbed, open: !p.ebbed || !p.sea ? null : p.ready || a.stillPicture ? Infinity : p.o < SEA.BELL.parts ? null : SEA.bareTo(p.sea, p.o), shut: p.state !== "open" ? (p.shuts == null ? null : Infinity) : p.shuts, gone: !!p.shutBehind } : null,
     bare: p.ebbed && (p.state === "enter" || p.state === "open" || (p.state === "arena" && a.inst.time - p.fightAt < 1.2)) ? { path: p.cover, y0: p.ya, floor: p.arena.p, cols: a.map.cols } : null, words: r.way, out: r.out, hailed: !p.hail, seen: p.seen, crossed: p.crossed, got: way.got, need: way.need, way: { x: way.x, y: way.y },
     name: p.state === "road" ? r.road.name : p.crossed ? r.arena.name : null, hour: p.state === "road" || (p.state === "climb" && p.down) ? r.road.hour : null,
     down: !!p.down, foe: g ? { x: g.x, y: g.y } : null, rested: p.rested };

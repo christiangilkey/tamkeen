@@ -167,7 +167,7 @@ export const HALVES_HURT = {
   /** A blow on the fog half is felt by the other. */
   nasnas_half(ctx) {
     const { a, f, api } = ctx, o = a.foes.find((x) => x.id === f.of);
-    if (o && !o.leave && !o.worn) { f.hurt = 0.2; const n = a.fired.length; api.pass(o, ctx.dmg * HALVES.alone); for (const e of a.fired.slice(n)) if (e.kind === "foe-hit") Object.assign(e, { x: f.x, y: f.y }); // (the number shows where it was struck)
+    if (o && !o.leave && !o.worn) { f.hurt = 0.2; const n = a.fired.length; api.pass(o, ctx.dmg * HALVES.alone, true); for (const e of a.fired.slice(n)) if (e.kind === "foe-hit") Object.assign(e, { x: f.x, y: f.y }); // (the number shows where it was struck)
       if (o.hp <= 0 || o.leave || o.worn) { drop({ a, f: o }); if (o.leave && a.hazard && api.hz.partFog) api.hz.partFog(a.hazard, null); } }
     ctx.dmg = 0;
   },

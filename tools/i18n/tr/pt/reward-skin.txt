@@ -1,0 +1,6 @@
+11b51178	Novo visual: {0}
+54b96fa4	Tirar
+17ac9409	Sua criatura com o novo visual
+88174bb8	Vidro da Noite
+596f1df1	Toque para tirar
+eb1fe5e2	Toque para colocar
