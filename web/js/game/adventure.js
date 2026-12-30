@@ -72,7 +72,7 @@ const count = (v) => Math.max(0, Math.min(1e6, Math.floor(Number(v) || 0)));
 // area left in the middle goes back to the last Waystone. The fog clock (`minutes`) and the areas cleared carry on, so
 // the fog keeps thickening across the run, as in Risk of Rain 2.
 export { RUN_STAGES, stageOf } from "./advareas.js"; // (how long a run is, and where it is)
-export const HEAL_BETWEEN = 0.25;        // at a Waystone each creature gets back this share of its health (fainted ones stand at it)
+export const HEAL_BETWEEN = 0.25, HEAL_ALONE = 0.6;        // at a Waystone each creature gets back this share of its health (fainted ones stand at it)
 
 /** A new run, its first area `first` (advareas.js firstArea). */
 export function newRun({ seed = (Math.random() * 2 ** 32) >>> 0, level = 1, first = "willow", now = Date.now() } = {}) {
@@ -86,10 +86,12 @@ export function areaDone(run, r, now = Date.now()) {
   Object.assign(run, { letters: count(r.letters), items: { ...(r.items || {}) }, relic: r.relic || null, cards: count(r.cards), beaten: { ...(r.beaten || {}) },
                        minutes: Math.max(0, Number(r.minutes) || 0), at: now / 1000, ...(r.ups ? { ups: { ...r.ups } } : {}), portal: r.portal || null }); // (portal: a fog portal woken in it, advsecrets)
   if (r.crew) { run.crew = cleanCrew(r.crew); run.crewHome = cleanCrew(r.crewHome, 20); } // (prototype adv_crew: the Muffles walking with it, and those gone home)
+  run.fights = count(run.fights) + count(r.fightCards); // (the flashcards answered in fights, over the whole run: the clear screen says them)
   delete run.mid; // (this area is behind it: prototype adv_resume)
   if (!r.won) { run.stage = "over"; run.won = false; return run; }
   run.cleared++;
-  run.hp = (r.hp || []).map((x) => Math.min(1, Math.max(HEAL_BETWEEN, (Number(x) || 0) + HEAL_BETWEEN)));
+  const rest = (r.hp || []).length === 1 && (run.cleared || 0) <= 2 ? HEAL_ALONE : HEAL_BETWEEN; // (a creature all alone has nobody to stand in for it: it rests better after the first two areas)
+  run.hp = (r.hp || []).map((x) => Math.min(1, Math.max(rest, (Number(x) || 0) + rest)));
   const tier = (AREAS[run.area] || {}).tier;
   if (run.area === "archive" || tier === 5) { run.stage = "over"; run.won = true; return run; }
   delete run.fogged;
@@ -139,6 +141,7 @@ export function cleanRun(v) {
     ...(v.fogged === true && v.stage === "area" ? { fogged: true } : {}), // (prototype road_fork)
     won: !!v.won, at: Number.isFinite(Number(v.at)) ? Math.max(0, Number(v.at)) : 0,
     ...(crew.length ? { crew } : {}), ...(crewHome.length ? { crewHome } : {}), // (prototype adv_crew)
+    ...(count(v.fights) ? { fights: count(v.fights) } : {}),
     portal: AREAS[v.portal] && AREAS[v.portal].hidden ? v.portal : null, // (a fog portal woken in the last area: a hidden place's id)
     ...(v.stage === "area" && cleanMid(v.mid) ? { mid: v.mid } : {}), // (prototype adv_resume: left in the middle of that area, advresume.js)
   };

@@ -79,8 +79,8 @@ export const FOE_HIT = 0.42;       // a foe move's power times this, times its a
  * healths for one, so every further creature in it makes foes hit `team` harder still: at twice the damage a team of three never
  * lost a run in the sim. `most`: no single blow takes more than this share of the creature's health, so none ends it from full.
  * Pits, steam, logs and the like stay as they are. Tuned by tools/game_sim/adventure-run-sim.mjs (--danger, --team). */
-export const DANGER = { by: [1.4, 1.7, 2], team: 0.5, most: 0.4, alone: 1.5 }; // (alone: the most a guardian's blow is multiplied by against a single creature)
-export const dangerOf = (run, team = 1, guardian = false) => { const by = DANGER.by[Math.min(DANGER.by.length - 1, Math.max(0, (run && run.cleared) || 0))] * (1 + DANGER.team * (Math.max(1, team) - 1)); return guardian && team <= 1 ? Math.min(DANGER.alone, by) : by; };
+export const DANGER = { by: [1.4, 1.7, 2], team: 0.5, most: 0.4, alone: 1.5, ease: [1.1, 1.2, 2] }; // (against a single creature: `alone`, the most a guardian's blow is multiplied by; `ease`, in the place of `by`)
+export const dangerOf = (run, team = 1, guardian = false) => { const l = team <= 1 ? DANGER.ease : DANGER.by, by = l[Math.min(l.length - 1, Math.max(0, (run && run.cleared) || 0))] * (1 + DANGER.team * (Math.max(1, team) - 1)); return guardian && team <= 1 ? Math.min(DANGER.alone, by) : by; };
 const danger = (a, f) => dangerOf(a.run, a.inst.mine.length, !!(f && f.guardian)); // `f`: whose blow it is
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
 export const START_FOES = 7;

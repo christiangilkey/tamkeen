@@ -99,6 +99,7 @@ const bool = (name) => { const i = args.indexOf(name); if (i < 0) return false; 
 const EXPLORE = Number(flag("--explore", 240)), LEVEL = Number(flag("--level", 1)), RIGHT = Number(flag("--right", 0.9));
 const SETS = flag("--set", "");
 const GIVE = flag("--give", ""), GIVE_RELIC = flag("--relic", ""); // (the run begins with these: --give thunder_clog=1,skipping_stone=1 --relic wayfarers_whistle)
+{ const ease = String(flag("--ease", "") || ""); if (ease) AB.DANGER.ease = ease.split("/").map(Number); } // (--ease 1.1/1.2/2: the same for a creature alone)
 { const [by, team, most] = String(flag("--danger", "")).split(","); if (by) Object.assign(AB.DANGER, { by: by.split("/").map(Number) }, team ? { team: Number(team) } : {}, most ? { most: Number(most) } : {}); } // (this run only: --danger 1,0,9 is the game before 2026-12-30)
 const TEAM = Math.max(1, Math.min(3, Number(flag("--team", 3)) || 3)); // (how many creatures walk the run: a new player has one)
 const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
