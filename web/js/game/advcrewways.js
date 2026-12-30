@@ -64,9 +64,10 @@ function biel(a, W, m, now, api) {
     const d = a.drops.filter((o) => !o.fly && !o.fetch && !o.gone && !o.byBiel && o.t > 0.4 && o.item !== "skipping_stone").map((o) => [dist(o, m), o]).filter(([r]) => r > WAYS.fetch[0] && r < WAYS.fetch[1]).sort((p, q) => p[0] - q[0])[0];
     if (d) { W.fetch = now + WAYS.fetchGap; d[1].byBiel = now + WAYS.flyS; stone(a, c, d[1], now, WAYS.flyS); return; }
   }
-  if (a.stillFor > WAYS.still) {
+  if (a.stillFor < WAYS.still) W.aimed = false; // (one chest each time you stand still)
+  if (a.stillFor > WAYS.still && !W.aimed) {
     const t = a.things.filter((o) => api.chest(o) && !o.open && !o.hidden && !o.of && !W.told.has(o.id)).map((o) => [dist(o, m), o]).filter(([r]) => r > 60 && r < WAYS.chest).sort((p, q) => p[0] - q[0])[0];
-    if (t) { W.told.add(t[1].id); c.gait.look = c.face = t[1].x < c.x ? -1 : 1; a.crewFx.push({ kind: "aim", x0: c.x, y0: c.y - 20, x1: t[1].x, y1: t[1].y - 8, at: now, until: now + WAYS.aimS }); }
+    if (t) { W.aimed = true; W.told.add(t[1].id); c.gait.look = c.face = t[1].x < c.x ? -1 : 1; a.crewFx.push({ kind: "aim", x0: c.x, y0: c.y - 20, x1: t[1].x, y1: t[1].y - 8, at: now, until: now + WAYS.aimS }); }
   }
 }
 function stone(a, c, to, now, s) { c.gait.look = c.face = to.x < c.x ? -1 : 1; a.crewFx.push({ kind: "stone", x0: c.x + c.face * 8, y0: c.y - 18, x1: to.x, y1: to.y - 4, at: now, until: now + s }); }

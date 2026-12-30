@@ -846,7 +846,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       heads.set(f.id, { x: x + 33, mid: x, y: top, now });
       if (f.coat) { drips(x, y, 96, f, now); foeCoat(x - 28, top - 5, f.coat, now, f, x + 22, top - 5); }
       if (!worn && (f.dizzy || f.confused)) stars(x, top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2);
-      if (f.dazed && !worn) dazzle(x, top - 10, now); // (its attack will miss)
+      if (f.dazed && !worn) dazzle(x + 8, v && v.adv && v.adv.viewTop != null ? Math.max(top - 10, v.adv.viewTop + 24) : top - 10, now); // (its attack will miss)
       if (f.engaged && v && v.adv && v.adv.target) { if (worn) FIN.late(() => aimArrow(x, top - 6 - over)); else aimArrow(x, top - 14); }
       return;
     }

@@ -207,8 +207,8 @@ export function crewDrawer({ ctx, want, fresh = false }) {
         ctx.fillStyle = INK; ctx.fillRect(px - 2, py - 2, 5, 5); ctx.fillStyle = "#c7dcd0"; ctx.fillRect(px - 1, py - 1, 3, 3);
       } else {
         const a = 1 - x.k, r = calm ? x.r : x.r * (0.4 + 0.6 * x.k);
-        ctx.fillStyle = gold(0.45 * a); ctx.beginPath(); ctx.arc(x.x, x.y - 14, r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = gold(0.7 * a); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x.x, x.y - 14, r, 0, Math.PI * 2); ctx.stroke();
+        const g = ctx.createRadialGradient(x.x, x.y - 14, 2, x.x, x.y - 14, r); g.addColorStop(0, `rgba(255, 246, 200, ${(0.9 * a).toFixed(3)})`); g.addColorStop(0.35, gold(0.4 * a)); g.addColorStop(1, gold(0));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x.x, x.y - 14, r, 0, Math.PI * 2); ctx.fill(); // (a light, no disc: a warning on the ground stays to be seen through it)
       }
     }
   }
