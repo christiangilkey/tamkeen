@@ -229,6 +229,7 @@ Object.assign(PLACES, {
     enter: "stair", hail: 2.5, wakes: true,
     arena: { room: "flooded_hall", rows: 28, name: "The hall of names", light: "dim", see: 130, veil: 0.55, still: { hears: "listens", ear: null, chains: [], streak: 0 } },
     out: { look: "drain", say: "The names are quiet, and the water is running out. Follow it.", button: "Follow the water out", dark: "#313638" },
+    hall: { arena: { rows: 38, look: "names_hall" }, out: { exit: "names", stair: "The names are quiet, and the grate is open. Up the steps!", climb: "Climb out", dark: "#c7dcd0" } }, // (prototype mumbler_hall: the same hall, ten rows more over it for the wall with the grate)
     road: { room: "river_road", rows: 24, from: "drain", name: "The river bank", hour: 12, say: "Daylight. Two ways on.", sayOne: "Daylight. The road goes on." },
   },
   // A gate that opens by itself and drops behind whoever runs in. In the yard the junk gets up and builds itself into him.
@@ -569,20 +570,20 @@ export const ROOMS = {
   },
   /** The Mumbler's hall: walls, pillars two and two (his rush stops at them), dry flagstones to go quietly on, and four basins
    * of flood that splash. In its back wall the wall of names, and the sluice: shut till he is beaten, then all of it drains. */
-  flooded_hall(cols, rows) {
-    const p = paper(cols, rows, "dungeon_wall"), cx = Math.floor(cols / 2), cy = Math.floor(rows / 2) + 2, dry = [], gate = [], top = cy - 10;
+  flooded_hall(cols, rows, rand, from) {
+    const up = from && from.hall ? 10 : 0, p = paper(cols, rows, "dungeon_wall"), cx = Math.floor(cols / 2), cy = Math.floor((rows - up) / 2) + 2 + up, dry = [], gate = [], top = cy - 10;
     for (let y = top; y <= cy + 9; y++) for (let x = cx - 18; x <= cx + 18; x++) {
       const u = Math.abs(x - cx), v = Math.abs(y - cy), wet = u >= 11 && u <= 16 && v >= 3 && v <= 6 && !(u === 11 && v === 3) && !(u === 16 && v === 6);
       p.set(x, y, wet ? "flooded_floor" : "dungeon_lower_floor"); if (wet) dry.push([x, y, "dungeon_lower_floor"]);
     }
     for (const [dx, dy] of [[-8, -5], [7, -5], [-8, 6], [7, 6]]) { p.put("pillar", cx + dx, cy + dy, { solid: true }); p.put("pillar", cx + dx + 1, cy + dy, { solid: true }); }
-    p.put("name_wall", cx - 3, top - 1, { solid: true });
-    for (const dx of [-16, -10, 6, 16]) { p.put("gargoyle_spout", cx + dx, top - 1, { solid: true }); }
+    if (!up) p.put("name_wall", cx - 3, top - 1, { solid: true }); // (else it is drawn whole: nothing stands before it)
+    if (!up) for (const dx of [-16, -10, 6, 16]) { p.put("gargoyle_spout", cx + dx, top - 1, { solid: true }); }
     for (const dx of [-13, -6, 5]) { p.put("drowned_candles", cx + dx, top, { solid: true }); p.lights.push({ ...px(cx + dx, top), r: 50 }); }
     for (const [dx, dy] of [[-18, -3], [18, -3], [-18, 4], [18, 4], [-9, 9], [9, 9]]) { p.put("drowned_candles", cx + dx, cy + dy, { solid: true }); p.lights.push({ ...px(cx + dx, cy + dy), r: 56 }); }
     close(p, cx - 3, cy + 2);
-    for (let y = top - 1; y >= top - 5; y--) for (let x = cx + 9; x <= cx + 13; x++) { p.set(x, y, "flooded_floor"); dry.push([x, y, "dungeon_lower_floor"]); gate.push([x, y]); }
-    return { p, dry, gate, bars: { x: (cx + 11) * T + 8, y: top * T - 2 }, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx + 11, top - 3), mid: px(cx, cy), half: { x: 18 * T, y: 10 * T } };
+    if (!up) for (let y = top - 1; y >= top - 5; y--) for (let x = cx + 9; x <= cx + 13; x++) { p.set(x, y, "flooded_floor"); dry.push([x, y, "dungeon_lower_floor"]); gate.push([x, y]); }
+    return { p, dry, gate, ...(up ? { hall: { x: cx * T + 8, y: top * T } } : { bars: { x: (cx + 11) * T + 8, y: top * T - 2 } }), land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: up ? px(cx, top + 1) : px(cx + 11, top - 3), mid: px(cx, cy), half: { x: 18 * T, y: 10 * T } };
   },
   /** Static's yard: old flags inside the fort's wall, four heaps of junk to stand behind (what he is built from), the gate one
    * came in by in the back wall. `dry`: the piece of the wall that comes down with him. */

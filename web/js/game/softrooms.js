@@ -16,6 +16,7 @@ export const ROOM_GROUND = {
   marsh_twice: { black_water: "bog_water", black_shallows: "bog_shallows", grass: "marsh_moss", flowers: "marsh_moss", tall_grass: "marsh_moss", marsh: "marsh_moss" },
   marsh_road: { black_water: "bog_water", black_shallows: "bog_shallows" },
   yard_hall: { broken_flags: "yard_plate" }, // (Static's junkyard with the wall that breaks)
+  names_hall: { flooded_floor: "hall_water" }, // (the Mumbler's hall with the grate; its floor is one picture: bossplace-exits.js)
   court_hall: { court_flags: "court_calm" }, // (El Testigo's court with the great door)
   lamp_hall: { temple_wall: "lamp_wall", temple_floor: "lamp_plate", court_flags: "lamp_plate" }, // (with its mouth in the back wall)
   lamp_heart: { temple_wall: "lamp_wall", temple_floor: "lamp_floor", court_flags: "lamp_floor" },

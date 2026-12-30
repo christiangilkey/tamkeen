@@ -110,7 +110,7 @@ export function tapped(s, p) {
 /** Px one is shown over its flat place: up onto each step, then along it; 0 where a step begins and ends. */
 export function liftAt(s, p) {
   const k = stepOf(s, p);
-  if (k < 0) return 0;
+  if (k < 0 || s.y - p.y < (shapeOf(s).flat || 0)) return 0; // (`flat`: level ground before the first step)
   const { low, deep } = stepAt(s, k), u = (s.y - p.y - low) / deep;
   return ((shapeOf(s).lift * deep) / 16) * Math.max(0, u < 0.3 ? u / 0.3 : (1 - u) / 0.7);
 }
