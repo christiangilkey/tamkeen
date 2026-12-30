@@ -151,3 +151,9 @@ test("the Amphisbaena's coil sweep, drawn: its warning reaches as far as the sca
   }
   assert.ok(seen[1] && seen[-1], JSON.stringify(seen));
 });
+test("the Dokkaebi's footprints: toes the way it goes, the bandaged foot the light one; plain ones while the picture is not here", async () => {
+  const { hatPrints } = await import("../../web/js/game/advmini-dokkaebi.js"), seen = [], ctx = new Proxy({ drawImage: (i, sx) => seen.push([i, sx]), rotate: (r) => seen.push(Math.round((r / Math.PI) * 2)), fillRect: () => seen.push("box") }, { get: (o, k) => (k in o ? o[k] : () => {}), set: () => true });
+  const row = (pts) => ({ prints: pts.map(([x, y], i) => ({ x, y, limp: i % 2 === 1, at: 1, row: 0, last: false })) });
+  hatPrints(ctx, row([[0, 0], [20, 0], [0, 0], [0, 20], [0, 0]]), 1.2, false, () => "p"); assert.deepEqual(seen, [0, ["p", 0], 0, ["p", 28], 2, ["p", 0], 1, ["p", 28], 3, ["p", 0]]);
+  seen.length = 0; hatPrints(ctx, row([[0, 0]]), 1.2, false, () => null); assert.ok(seen.length && seen.every((q) => q === "box"));
+});

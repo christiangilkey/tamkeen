@@ -81,7 +81,7 @@ MINI_ART.alicanto = { dir: "boss/mini_alicanto/", cell: 160, at: [80, 151], tall
 MINI_ART.karkadann = { dir: "boss/mini_karkadann/", cell: 160, at: [80, 151], tall: 84, files: ["stand", "walk", "rest", "paw", "charge", "stamp", "rake", "fall", "stones", "fx_earth"] };
 MINI_ART.berberoka = { dir: "boss/mini_berberoka/", cell: 160, h: 128, at: [80, 122], tall: 104, files: ["stand", "stand_empty", "rest", "slap", "sling", "drink", "pour", "flow", "choke", "fall", "bait_fish", "mud_ball", "mud_splat", "dry_pool_sign"] };
 MINI_ART.kui = { dir: "boss/mini_kui/", cell: 192, h: 160, at: [96, 151], tall: 118, files: [...STRIP_BODY.kui.sets.flatMap((g) => ["stand", "rest", "hop", "crouch", "leap", "land", "bellow", "call", "wobble", "fall"].map((n) => g + n)), "hoof_print"] };
-MINI_ART.dokkaebi = { dir: "boss/mini_dokkaebi/", cell: 160, at: [80, 151], tall: 104, files: ["stand", "walk", "rest", "slam", "grab", "tumble", "crawl", "laugh", "hat", "hat_roll", "jelly_sign"] };
+MINI_ART.dokkaebi = { dir: "boss/mini_dokkaebi/", cell: 160, at: [80, 151], tall: 104, files: ["stand", "walk", "rest", "slam", "grab", "tumble", "crawl", "laugh", "hat", "hat_roll", "jelly_sign", "prints"] };
 MINI_ART.amphisbaena = { dir: "boss/mini_amphisbaena/", cell: 160, h: 128, at: [80, 118], tall: 78, files: ["stand_a", "stand_b", "rest", "lunge_a", "lunge_b", "spit_a", "spit_b", "coil", "bite", "bite_b", "hoop_in", "hoop", "dizzy", "fall"] };
 /** Its open mouths, from its middle: the crested head's, the scarred one's (px, as drawn). */
 export const MOUTHS = { a: [-66, -72], b: [40, -73] };
@@ -271,6 +271,8 @@ export function miniArt({ ctx, want, wantsCalm = () => false, puff = () => {}, r
   return {
     /** Is the body of `id` drawn from its pictures now? */
     has: (id) => ready(id),
+    /** The Dokkaebi's footprints, the newest a step lighter; null while its pictures are not here. */
+    prints: (newest) => { const img = ready("dokkaebi") ? pic("dokkaebi", "prints") : null; return img && newest ? litOf(img) : img; },
     foe(f, now, inp, v) { const id = f.show && f.show.rig; if (!ready(id)) return 0; return BODY[id] ? BODY[id](f, now, inp, v) : STRIP_BODY[id] ? wholeBody(id, f, now, inp, v) : 0; },
     hidden(f, now, v) { const id = f.show && f.show.rig; if (!HIDDEN[id] || !ready(id)) return false; HIDDEN[id](f, now, v); return true; },
     thing(kind, t, v, now = 0) { const o = THINGS[kind]; if (!o || !ready(o[0])) return false; o[1](t, v, now); return true; },

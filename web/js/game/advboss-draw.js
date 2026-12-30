@@ -371,7 +371,7 @@ export function rigDrawer({ ctx, want }) {
   /** What a fight asks you to find on the ground: over the trees, and again over the night (adventure-draw.js `warnings`). */
   function marks(v, now) {
     const adv = v.adv, calm = wantsCalm(); if (!adv) return;
-    for (const f of adv.foes) if (f.show && f.show.rig === "dokkaebi" && f.show.unseen && !f.leaving) hatPrints(ctx, f.show, f.show.now, calm);
+    for (const f of adv.foes) if (f.show && f.show.rig === "dokkaebi" && f.show.unseen && !f.leaving) hatPrints(ctx, f.show, f.show.now, calm, MINI && MINI.prints);
     for (const f of adv.foes) { const b = f.show && !f.leaving && BODIES.find((q) => q.id === f.show.rig); if (b && b.marks) b.marks(ctx, f.show, now, calm); }
     for (const t of adv.things) if (t.kind === "magic_hat") { if (!(MINI && MINI.over(t, now, calm, adv.time || 0))) magicHat(ctx, t, adv.time || 0, now, calm); } else { const d = THINGS[t.kind]; if (d && d.over && !(MINI && MINI.over(t, now, calm, adv.time || 0, (adv.foes.find((f) => f.id === t.of) || {}).show))) d.over(ctx, t, now, calm, adv.time || 0, (adv.foes.find((f) => f.id === t.of) || {}).show); }
   }
