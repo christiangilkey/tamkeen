@@ -3677,6 +3677,16 @@ export function runLiveBattle(setup, vocab) {
     }
     return best;
   }
+  /** A thing to use under a tap (a stone to read, a chest): it goes before the foe whose arm lies over it. The spot at its foot, or null. */
+  function thingAt(p) {
+    let best = null, bd = Infinity;
+    for (const q of (v && v.adv && v.adv.things) || []) {
+      if (q.secret || q.hidden || q.open || q.gone || q.heard || Math.abs(p.x - q.x) > 28 || p.y > q.y + 12 || p.y < q.y - 40) continue;
+      const d = Math.hypot(p.x - q.x, p.y - (q.y - 14));
+      if (d < bd) { bd = d; best = { x: q.x, y: q.y + 10 }; }
+    }
+    return best;
+  }
   canvas.addEventListener("pointerdown", (e) => {
     if (AIMING && b.aiming && !paused()) { // the aim moment: point it; letting go fires
       if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -3704,9 +3714,10 @@ export function runLiveBattle(setup, vocab) {
     try { canvas.setPointerCapture(e.pointerId); } catch { /* the drag still ends on pointerup */ }
     if (walkTip) walkTip.walked(false);
     target = clampWorld(toWorld(e));
-    const tapped = crackAt(b, target.x, target.y) ? null : foeAt(target);
+    const tapped = crackAt(b, target.x, target.y) ? null : foeAt(target), thing = tapped != null ? thingAt(target) : null;
+    if (thing) { target = thing; pointer.focus = true; } // (its foot, not the spot under a resting finger; a real drag walks on)
     if (crackAt(b, target.x, target.y)) { pointer.crack = true; E.input(b, { open: target }); } // a cracked wall: go and break it open
-    else if (tapped != null) { pointer.focus = true; target = null; E.input(b, { goTo: clampWorld(toWorld(e)), focus: tapped }); } // a foe: aim at it (the engine walks over)
+    else if (tapped != null && !thing) { pointer.focus = true; target = null; E.input(b, { goTo: clampWorld(toWorld(e)), focus: tapped }); } // a foe: aim at it (the engine walks over)
     else E.input(b, { goTo: target });
     e.preventDefault();
   });
