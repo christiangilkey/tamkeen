@@ -21835,8 +21835,8 @@
   "f": "web/js/game/advboss-ifrit.js"
  },
  {
-  "id": "8f27db0f",
-  "k": "The steam put his fire out. Now!",
+  "id": "cc7f6548",
+  "k": "His fire is out. Now strike!",
   "f": "web/js/game/advboss-ifrit.js"
  },
  {
@@ -27860,6 +27860,41 @@
   "f": "web/js/game/advshop.js"
  },
  {
+  "id": "233e0864",
+  "k": "His fire takes the blow",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "7ecbbb71",
+  "k": "His fire is too hot. Lead him onto a steam vent.",
+  "f": "web/js/game/advtrick.js"
+ },
+ {
+  "id": "e5095a9c",
+  "k": "Kick the fish",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "f55e0de3",
+  "k": "Take the hat",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "d7a1f867",
+  "k": "Put out the lamp",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "747c3c55",
+  "k": "Rattle the chain",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
+  "id": "50e1fc90",
+  "k": "Take the pen",
+  "f": "web/js/game/advtrickuse.js"
+ },
+ {
   "id": "eb87c0fe",
   "k": "There it is!",
   "f": "web/js/game/advworld-ui.js"
@@ -30695,8 +30730,8 @@
   "f": "web/js/game/bosshints-rows.js"
  },
  {
-  "id": "3e913869",
-  "k": "Vents have opened in the ground. One boils when he comes near.",
+  "id": "9312568e",
+  "k": "He follows you. Walk past a steam vent, and he steps on it.",
   "f": "web/js/game/bosshints-rows.js"
  },
  {

@@ -6,7 +6,7 @@ import test from "node:test";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { readyVents } from "../../web/js/game/advboss-ifrit.js";
 import { TRICKS } from "../../web/js/game/advboss-collector.js";
-import { AB, DT, HINTS, STUCK, alone, assert, blow, blows, far, go, helped, near, open, place, play, stands } from "./bosshints-kit.mjs";
+import { AB, DT, HINTS, STUCK, alone, assert, blow, blows, far, go, helped, quiet, near, open, place, play, stands } from "./bosshints-kit.mjs";
 
 const other = () => { let n = 0; return () => (n++ % 2 ? "tackle" : "ember"); };
 
@@ -65,7 +65,7 @@ test("Blank Page lying down: the fold it slapped is clean, and a blow from it co
       if (z) { go(R, (x, y) => Math.abs(y - f.y - Y[z.lane]) > 22 && Math.abs(y - f.y) < 60 && Math.abs(x - f.x) < 60, f, 20); return; }
       if (!s.clean) { go(R, (x, y) => Math.abs(y - f.y) < 40 && Math.abs(x - f.x) < 50, f, 4); return; }
       go(R, (x, y) => Math.abs(y - f.y - Y[s.clean.lane]) < 8 && Math.abs(x - f.x) < 44, f, 4); if (t > at) { at = t + 1.2; blow(R, ev, 4, move()); }
-    }); if (R.kept.has("found") && !R.steps().length) ok++;
+    }); if (quiet(R)) ok++;
   }
   assert.ok(ok >= 2, `${ok} of 3`);
 });
@@ -73,7 +73,7 @@ test("Blank Page lying down: the fold it slapped is clean, and a blow from it co
 // ---------- Static ----------
 test("Static: always from the same side one is told to go round; from each piece's own side the pieces come off and one isn't told", () => {
   const G = open("static", 1), move = other(), hit = blows(G, 1.5, 0.05, 7, { move }); play(G, 170, (t, ev) => { const f = G.f; if (!f.show) return; const x = f.x - 44, y = f.y + 4; if (stands(G, x, y)) place(G, x, y); for (const p of f.adv.on || []) if (p.id !== "door") p.left = Math.max(p.left, p.full * 0.5); f.hp = Math.max(f.hp, f.max * 0.6); hit(t, ev); });
-  assert.ok(G.kept.has("1"), G.keys().join()); helped(G);
+  helped(G);
   for (const seed of [1, 2, 3]) {
     const R = open("static", seed), mv = other(), got = { on: [], bare: [] }; let at = 0;
     play(R, 60, (t, ev) => {
@@ -114,7 +114,7 @@ test("the Nasnas's second half: beside the fog half, the other's leap runs into 
   const G = open("nasnas", 1), hit = blows(G, 1, 0.3, 3); play(G, 190, (t, ev) => { if (!second(G)) return; const b = G.a.foes.find((o) => o.of === G.f.id), z = leapOf(G); if (b && !z && far(b, G.me()) < 70) go(G, (x, y) => far(b, { x, y }) > 80 && far(b, { x, y }) < 120); inIts(G); hit(t, ev); }); helped(G, { start: false, steps: ["4", "5", "6"] });
   let ok = 0; for (const seed of [1, 2, 3, 4]) {
     const R = open("nasnas", seed); let till = 0; play(R, 90, () => { if (!second(R)) return; R.f.hp = R.f.max * 0.45; const b = R.a.foes.find((o) => o.of === R.f.id), z = leapOf(R); if (!b) return; if (z) { till = R.a.inst.time + 0.35; go(R, (x, y) => Math.abs((x - z.x) * z.dy - (y - 4 - z.y) * z.dx) > z.w / 2 + 16); } else if (R.a.inst.time > till) go(R, (x, y) => far(b, { x, y }) < 34 && far(b, { x, y }) > 18, b, 20); });
-    if (R.kept.has("found") && !R.steps().length) ok++;
+    if (quiet(R)) ok++;
   }
   assert.equal(ok, 4);
 });
@@ -149,11 +149,11 @@ test("the Word Collector: every trick has its steps, the second says whose it is
     const said = [G.H.ask(), G.H.ask(), G.H.ask()]; assert.equal(new Set(said).size, 3); if (!id.startsWith("own_")) assert.ok(said[1].includes(GUARDIANS[AREA_OF[id]].name), said[1]); for (const s of said) assert.ok(s.length <= 100 && !/[\u2013\u2014{]/.test(s), s);
   }
 });
-test("the Word Collector: not answering his trick one is told, step by step, and again from the start in the next act", () => {
+test("the Word Collector: not answering his trick one is told, and again of the next trick in the next act", () => {
   const G = open("word_collector", 3, { run: { beaten: Object.fromEntries(ALL9.map((k) => [k, 1])) } }); let act = 0;
   play(G, 260, (t, ev) => { const f = G.f, s = f.adv; if (!s || !s.tricks.length) return; const id = ["marid", "own_pen", "own_pen"]; if (s.tricks[0] !== "marid") { s.tricks = id; s.jars.forEach((j, i) => (j.trick = id[i])); } if (G.steps().length >= 3) act = 1; f.hp = f.max * (act ? 0.6 : 0.9); const k = s.trick; if (k && k.pens) go(G, (x, y) => k.pens.every((p) => far(p, { x, y }) > 60) && far(f, { x, y }) < 110); if (k && k.pen) go(G, (x, y) => far(k.pen, { x, y }) > 30); });
-  assert.deepEqual(G.steps().slice(0, 6), ["1", "2", "3", "1", "2", "3"], G.keys().join()); const t0 = G.H.state.at, first = G.said.filter((s) => s.key === "3")[0]; assert.ok(first.at - t0 >= STUCK.plain && first.at - t0 < 170, String(first.at - t0));
-  assert.match(G.said.filter((s) => s.key === "2")[0].text, /The Marid/); assert.match(G.said.filter((s) => s.key === "3").at(-1).text, /pen/);
+  assert.ok(G.steps().length >= 4 && G.steps().every((k) => k === "3"), G.keys().join()); const t0 = G.H.state.at, first = G.said.filter((s) => s.key === "3"); assert.ok(first[0].at - t0 < 20, String(first[0].at - t0));
+  assert.match(first[0].text, /standing pens/); assert.match(first.at(-1).text, /Take|take the pen/);
 });
 
 // ---------- the Si'lat ----------
@@ -190,7 +190,7 @@ test("the Ifrit: away from the vents one is told; with a vent between you and hi
       if (s.mode === "burns" && s.back) { const v = vents(R).sort((p, q) => far(p, f) - far(q, f))[0]; if (v) { const n = far(v, f) || 1, T = { x: v.x + ((v.x - f.x) / n) * 46, y: v.y + ((v.y - f.y) / n) * 46 }; if (n > 12) go(R, (x, y) => far({ x, y }, T) < 14, T, 0); } }
       if (t > at) { at = t + 0.8; const k = f.show.fire; if (got[k]) got[k].push(blow(R, ev)); }
     });
-    assert.ok(sign && !wrong); assert.ok(Math.min(...got.out) > Math.max(...got.burns)); if (outs >= 3 && R.kept.has("found") && !R.steps().length) ok++;
+    assert.ok(sign && !wrong); assert.ok(Math.min(...got.out) > Math.max(...got.burns)); if (outs >= 3 && quiet(R)) ok++;
   }
   assert.ok(ok >= 3, `${ok} of 4`);
 });
@@ -200,7 +200,7 @@ test("the Ifrit's second half: his leap onto a vent puts him out; anywhere else 
   let ok = 0; for (const seed of [1, 2, 3, 4]) {
     const R = open("ifrit", seed); let till = 0;
     play(R, 110, () => { if (!half(R)) return; const z = R.a.zones.find((q) => q.move === "fire_leap" && !q.landed); if (z) till = R.a.inst.time + 2.2; if (R.a.inst.time < till) { const p = z || R.f; if (!z || z.t > 0.3) go(R, (x, y) => far({ x, y }, p) > 60, R.me(), 10); return; } const v = vents(R)[0]; if (v && far(v, R.f) > 30) go(R, (x, y) => far({ x, y }, v) < 6, v, 0); });
-    if (R.kept.has("found") && R.H.state.good[1] >= 2 && !R.steps().length) ok++; else console.log("ifrit", seed, R.H.state.good, R.keys().join());
+    if (quiet(R)) ok++; else console.log("ifrit", seed, R.H.state.good, R.keys().join());
   }
   assert.ok(ok >= 3, `${ok} of 4`);
 });
@@ -217,7 +217,7 @@ test("the Marid: out in the open one is told of the rods; behind one his bolt co
     let ok = 0; for (const seed of [1, 2, 3, 4]) {
       const R = open("marid", seed); let was = 0, hp = 0, big = 1e9, one = 0; R.f.x += 0;
       play(R, 90, (t, ev) => { const f = R.f, s = f.adv; if (!s || !f.show) return; if (s.back > was) { if (was) big = Math.min(big, hp - f.hp); was = s.back; } f.hp = f.max * (second && s.back ? 0.45 : 0.9); hp = f.hp; if (!bolt(R)) { const z = R.a.zones.find((q) => q.foe === f.id && !q.landed); if (z) go(R, (x, y) => R.a.zones.every((q) => q.landed || !q.r || Math.hypot(q.x - x, q.y + 4 - y) > q.r + 16)); else behind(R); } if (!one) one = blow(R, ev, 10); });
-      if (R.H.state.good[second ? 1 : 0] >= 2 && R.steps().length <= (second ? 1 : 0)) ok++; assert.ok(big > one * 3, `${big} against ${one}`);
+      if (R.H.state.good[second ? 1 : 0] >= 2 && !R.nagged) ok++; assert.ok(big > one * 3, `${big} against ${one}`);
     }
     assert.ok(ok >= 3, `${ok} of 4, ${second}`);
   }

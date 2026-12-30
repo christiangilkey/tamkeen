@@ -1,0 +1,9 @@
+cc7f6548	O fogo dele apagou. Ataque agora!
+233e0864	O fogo dele segura o golpe
+7ecbbb71	O fogo dele é quente demais. Leve-o até uma saída de vapor.
+9312568e	Ele segue você. Passe por uma saída de vapor, e ele pisa nela.
+e5095a9c	Chutar o peixe
+f55e0de3	Pegar o chapéu
+d7a1f867	Apagar a lamparina
+747c3c55	Sacudir a corrente
+50e1fc90	Pegar a pena

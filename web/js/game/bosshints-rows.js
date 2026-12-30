@@ -88,9 +88,9 @@ export const GUARDIAN_HINTS = {
       const s = f.adv, all = s ? s.lights : [];
       if (!m || !all.length) return [];
       if (f.show.geode === "curls" && s.after) return [{ x: s.after.x, y: s.after.y, r: 30 }];
-      if (!a.zones.some((z) => z.foe === f.id && z.move === "geode_dark" && !z.landed)) return [];
+      const dark = a.zones.some((z) => z.foe === f.id && z.move === "geode_dark" && !z.landed);
       const l = all.filter((q) => !q.going).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
-      return l ? [{ x: l.x, y: l.y, r: 28 }] : [];
+      return l ? [{ x: l.x, y: l.y, r: 28, still: !dark }] : []; // (lit as soon as one lies there; the arrow only as the dark comes)
     },
   },
   mumbler: {
@@ -116,8 +116,16 @@ export const GUARDIAN_HINTS = {
       if (was.ok < 2) return 0;
       was.ok = 0; return 1;
     },
-    /** The hanging chain nearest to it. */
-    use(a, f) { const c = f.adv.two && nearest((f.show.chains || []).filter((q) => q.ready), f); return c ? [{ x: c.x, y: c.y, r: 18 }] : []; },
+    /** Where to go after a blow it has heard: round it, out of its hearing. Later on the hanging chain nearest to it. */
+    use(a, f, m) {
+      if (!f.adv.two) {
+        if (f.show.free || !f.show.last || f.show.last.ok) return [];
+        const g = Math.atan2(m.y - f.y, m.x - f.x), r = Math.max(44, Math.min(70, far(m, f)));
+        for (const k of [1.3, -1.3, 1.7, -1.7, 2.2, -2.2]) { const x = Math.round(f.x + Math.cos(g + k) * r), y = Math.round(f.y + Math.sin(g + k) * r); if (a.ground.canStand(a.map, x, y, { type: m.type, species: m.species })) return [{ x, y, r: 20 }]; }
+        return [];
+      }
+      const c = f.adv.two && nearest((f.show.chains || []).filter((q) => q.ready), f); return c ? [{ x: c.x, y: c.y, r: 18 }] : [];
+    },
     text(key, a, f) { return key >= "4" && key <= "6" && !f.adv.chains.some((c) => c.state === "hangs") ? "Keep moving. It hears where you were a moment ago." : null; }, // (no chain left to rattle)
   },
   blank_page: {
@@ -132,6 +140,7 @@ export const GUARDIAN_HINTS = {
     found: "A blow from a clean spot counts again.",
     part: (f) => (f.adv && f.adv.mode !== "stands" ? 1 : 0),
     open: (f, m) => !!m && (f.adv.mode === "stands" ? !!gapAt(f.adv, m.x, m.y) : f.adv.mode === "lies" && onClean(f, f.adv, m.x, m.y)),
+    hold: () => false, // (one may stand on a gap and not know it)
     weak: (f, m) => (f.adv.mode === "stands" ? f.adv.gaps.length > 0 && !gapAt(f.adv, m.x, m.y) : !!f.adv.clean && !onClean(f, f.adv, m.x, m.y)),
     after(f, e, was) { const w = f.show.fresh; if (w && w.echo && w.at !== was.echo) { was.echo = w.at; return 1; } return 0; },
     /** The nearest gap; later on the fold it has just slapped down. */
@@ -188,8 +197,8 @@ export const GUARDIAN_HINTS = {
       if (f.adv.mode === "whole" && f.adv.at !== was.whole) { was.whole = f.adv.at; return f.adv.shown ? 0 : 1; } // (the showing isn't the player's doing: bossshows.js)
       return 0;
     },
-    /** Later on: the fog half, to stand beside. */
-    use(a, f) { const b = f.adv.act2 && f.adv.mode === "apart" && a.foes.find((o) => o.of === f.id && !o.leave); return b ? [{ x: Math.round(b.x), y: Math.round(b.y), r: 30 }] : []; },
+    /** The ground between its two halves; later on the fog half, to stand beside. */
+    use(a, f) { const o = !f.adv.act2 && f.adv.mode === "apart" && a.foes.find((q) => q.of === f.id && !q.leave); if (o) return [{ x: Math.round((o.x + f.x) / 2), y: Math.round((o.y + f.y) / 2), r: 24 }]; const b = f.adv.act2 && f.adv.mode === "apart" && a.foes.find((o) => o.of === f.id && !o.leave); return b ? [{ x: Math.round(b.x), y: Math.round(b.y), r: 30 }] : []; },
   },
   word_collector: {
     name: "The Word Collector", word: "word",
@@ -249,7 +258,7 @@ export const GUARDIAN_HINTS = {
     before: "A worn picture: a giant on fire, and someone small. Where the ground steams, his fire goes out.",
     rumour: "He burns day and night. But where the ground steams, I never saw a flame.",
     start: "He is all fire. What puts out a fire?",
-    steps: ["Vents have opened in the ground. One boils when he comes near.", "A vent that bursts under him puts his fire out.", "Stand so that a vent lies between you and him. He follows you onto it, and it bursts. Then strike!"],
+    steps: ["He follows you. Walk past a steam vent, and he steps on it.", "A vent that bursts under him puts his fire out.", "Stand so that a vent lies between you and him. He follows you onto it, and it bursts. Then strike!"],
     turn: "Now he goes round the vents.",
     steps2: ["But he leaps at the spot where you stand.", "What if he came down on a vent?", "Stand on a vent. When the circle shows, step out. He lands on it, and it bursts. Then strike!"],
     lost: "His fire was hardly ever out. Next time, lead him onto the vents.",

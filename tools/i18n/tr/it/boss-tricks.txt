@@ -1,0 +1,9 @@
+cc7f6548	Il suo fuoco è spento. Colpisci ora!
+233e0864	Il suo fuoco para il colpo
+7ecbbb71	Il suo fuoco brucia troppo. Portalo su un soffione di vapore.
+9312568e	Ti segue. Passa vicino a un soffione di vapore e lui ci salirà sopra.
+e5095a9c	Calcia il pesce
+f55e0de3	Prendi il cappello
+d7a1f867	Spegni la lampada
+747c3c55	Scuoti la catena
+50e1fc90	Prendi la penna

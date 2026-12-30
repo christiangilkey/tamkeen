@@ -81,6 +81,8 @@ import { newSay } from "./stonesay.js";
 import { cardMarks, sayOnce } from "./cardmarks.js";
 import { WAYSTONE_CARDS } from "./adventure.js";
 import { FIN, breakBlows } from "./advcombat.js";
+import { hintArrow } from "./bosshints-draw.js";
+import * as trick from "./bosstrick-ui.js";
 import { STUN } from "./advstun.js";
 import { borderOf, headOf, helpLines, newLines } from "./cardwords.js";
 import { cardsFor } from "./cardrules.js";
@@ -1469,7 +1471,7 @@ export function runLiveBattle(setup, vocab) {
     }
     if (GW) warnOver(now); // (last in the world: no creature and no effect hides where an attack will land)
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
-    drawRivalPointer(now);
+    drawRivalPointer(now); if (v.adv && v.adv.hint && v.adv.hint.point) hintArrow(ctx, v.adv.hint, drawn, viewport, want, now); // (a boss that needs its trick: advtrick.js)
   }
   function warnOver(now) {
     GW.over(now);
@@ -3488,6 +3490,7 @@ export function runLiveBattle(setup, vocab) {
           if (!calm()) { holdS = Math.max(holdS, big ? STUN.hold : 0.05); shake = Math.max(shake, big ? 0.35 : 0.12); } // (no ring: that would look like an attack)
           break;
         }
+        case "foe-weak": trick.bounce(ev, { x, y, float, play, sfx, shake: (k) => { if (!calm()) shake = Math.max(shake, k); } }); break; // (a boss struck without its trick: bosstrick-ui.js)
         case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) shake = Math.max(shake, 0.25); break; } // (it shakes itself and roars)
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
         case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the wall breaks open over the staircase)
