@@ -1,0 +1,3 @@
+# The stairs out of the Ifrit's crater (prototype lava_stairs), 2026-12-30
+79752beb	Il suo fuoco ha lasciato la terra. Su per i gradini, fuori dal cratere!
+9ecffaae	Sali fuori dal cratere

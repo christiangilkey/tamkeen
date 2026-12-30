@@ -13,7 +13,7 @@ import { pieceOf } from "./newprops.js";
 import { GRAB_FILES, grabCarries } from "./bossplace-grab.js";
 import { CLIMB, ENTER, RISE, SLIDE } from "./bossplaces.js";
 import { ARCH } from "./bossplace-ways.js";
-import { drawGrand, upInto } from "./bossplace-grand-draw.js"; // (prototype grand_ways)
+import { drawGrand, drawVolcano, upInto } from "./bossplace-grand-draw.js"; // (prototype grand_ways)
 import { feature } from "../prototype.js";
 import { STRIPS, WATER_FX, fxFile, stripFile } from "./bossstrips.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
@@ -380,7 +380,8 @@ export const OUTS = {
   },
   /** The line goes on, and a cart waits on it. */
   cart_out(g, t, now, want, more) {
-    const x = R(t.x), y = R(t.y); day(g, x, y, came(t, more), "#fbff86"); rideCart(g, x, y - 6, now, want, true);
+    const u = still() || !(more && more.adv) ? 1 : clamp((more.adv.time - t.at) / 1.6);
+    rideCart(g, R(t.x + 26 * (1 - u) ** 2), R(t.y) + 7, now, want, true); // (it rolls up to the platform and stops; its wheels on the near rail, so whoever gets in stands behind its side)
   },
   /** Over the hard lava, out of the crater: evening air, a last bit of steam. */
   cooled_way(g, t, now, want, more) {
@@ -413,13 +414,12 @@ export const OUTS = {
     pic(g, "half", x, y, now, want); g.save(); g.globalAlpha *= up; pic(g, "arch", x, y, now, want); g.restore(); // (its other half comes out of the fog)
     wisps(g, x, y + 3, now, 5, 50, 8, 0.2 + 0.3 * (1 - up));
   },
-  /** One steps onto it, so it lies on the ground under whoever is there, in a pool the tide has left (lookGround). */
-  raft(g, t, now, want, more) { if (near(more, t)) ring(g, R(t.x), R(t.y) + 4, now, 34); },
+  /** One steps onto it, so it lies on the ground under whoever is there, in the shallow water it came in on (lookGround). */
+  raft() {},
 };
 function raftOut(g, t, now, time, want) {
-  const x = R(t.x), up = still() ? 1 : clamp((time - t.at) / 1.2), y = R(t.y + (still() ? 0 : Math.sin(now / 700)));
-  g.fillStyle = rgba(SEA, 0.85 * up); g.beginPath(); g.ellipse(x, y - 4, 46 * up, 25 * up, 0, 0, TURN); g.fill(); g.strokeStyle = rgba(FOAM, 0.8 * up); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y - 4, 44 * up, 23 * up, 0, 0, TURN); g.stroke();
-  raft(g, x, y + 13, now, want, up);
+  const u = still() ? 1 : clamp((time - t.at) / 2.2), y = R(t.y + 54 * (1 - u) ** 2 + (still() ? 0 : Math.sin(now / 700))); // (it drifts in from the sea and rocks there)
+  raft(g, R(t.x), y + 13, now, want, clamp(u * 4));
 }
 function raft(g, x, y, now, want, a = 1) {
   g.save(); g.globalAlpha *= a;
@@ -471,7 +471,7 @@ export function lookGround(g, p, now, want, me) {
   if (p.enter === "ebb" && p.bare) { tide(g, p, now, want, p.eye || me); if (p.walk && !p.down) seaStands(g, p, now, want, p.eye || me); }
   if (p.room && p.room.plinth && !feature("adv_boss_art")) { const img = want("boss/lamp_words/lamp_plinth.png"); if (img) g.drawImage(img, R(p.room.plinth.x) - 32, R(p.room.plinth.y) - 16); } // (his small lamp stands on it, with his drawn pictures)
   if (p.rise) rise(g, p.rise, now, want);
-  if (p.lake) crater(g, p.lake, now, want);
+  if (p.lake && p.lake.big) drawVolcano(g, p.lake, now, want, still(), p.state === "enter" ? p.t : 0); else if (p.lake) crater(g, p.lake, now, want);
   if (p.enter === "gate" && (p.state === "enter" || p.open) && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
   if (p.enter === "ride" && (p.open || p.state === "enter")) { // (whoever climbs on goes in at its door; then it rolls off into the fog)
     const u = p.state === "enter" ? clamp((p.t - 1.05) / 1.6) : 0, dx = 210 * u * u; if (u && !still()) for (let i = 0; i < 6; i++) puff(g, p.way.x + dx - 26 - i * 9, p.way.y - 2 - (i % 3) * 2, 4 + i, FOG, 0.35 * (1 - i / 7));
@@ -681,6 +681,7 @@ export const OVERS = {
   },
 };
 /** The great ways in: first one is seen going up the steps, then the leaves or the fog close as ever. */
+OVERS.volcano = (g, v, p, now, all) => { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.6) : clamp((p.t - 1) / 0.45), "#fb6b1d"); }; // (into the glow at its mouth)
 const later = (p, to) => (p.down ? p : { ...p, t: p.t < 0.95 ? 0 : clamp((p.t - 0.95) / 0.65) * to });
 OVERS.willow = (g, v, p, ...rest) => { const q = later(p, 1.6); if (q.t) OVERS.voice(g, v, q, ...rest); };
 OVERS.archway = (g, v, p, ...rest) => { const q = later(p, 1.5); if (q.t) OVERS.fog(g, v, q, ...rest); };

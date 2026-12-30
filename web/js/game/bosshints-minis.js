@@ -23,7 +23,8 @@ export const MINI_HINTS = {
       if ((was.mode === "going" || was.mode === "eating") && s.mode === "hungry") q = -1;
       was.mode = s.mode; return q;
     },
-    use: () => [],
+    /** Its gold, to be left to it (lit, but no arrow sends anybody there). */
+    use: (a, f) => (f.adv.mode === "full" ? [] : a.things.filter((t) => t.kind === "gold_lump" && t.of === f.id && !t.eaten).slice(0, 1).map((t) => ({ x: t.x, y: t.y, r: 22, still: true }))),
   },
   dokkaebi: {
     mini: true, name: "Dokkaebi",
@@ -61,7 +62,13 @@ export const MINI_HINTS = {
     weak: (f) => f.adv.mode !== "down",
     /** Made to turn (the slip it makes by itself doesn't count). */
     after(f, e, was) { const s = f.adv; let q = 0; if (s.mode === "down" && was.mode !== "down" && !s.slip) q = 1; was.mode = s.mode; return q; },
-    use: () => [],
+    /** The way out of its ring: straight on from its middle, past where you are. */
+    use(a, f, m) {
+      const s = f.adv; if (s.mode !== "lap" || !s.c) return [];
+      const to = Math.atan2(m.y - s.c.y, m.x - s.c.x), r = s.r + 34;
+      for (let k = 0; k < 12; k++) { const g = to + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5236, x = Math.round(s.c.x + Math.cos(g) * r), y = Math.round(s.c.y + Math.sin(g) * r * 0.8); if (a.ground.canStand(a.map, x, y, { type: m.type, species: m.species })) return [{ x, y, r: 22 }]; }
+      return [];
+    },
   },
   karkadann: {
     mini: true, name: "Karkadann",

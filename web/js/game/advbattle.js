@@ -74,8 +74,20 @@ import * as LOST from "./advlost.js";
 import * as CW from "./advcrew.js";
 import * as PL from "./bossplaces.js";
 import * as NR from "./advnear.js";
+import * as TK from "./advtrick.js";
+import { trickNear, trickUse } from "./advtrickuse.js";
+import { tidyFight } from "./advtidy.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
+/** How much harder a run's foes, mini bosses and bosses hit than they were tuned for (Chris, 2026-12-30: "during this entire run,
+ * I didn't feel threatened at all. Like maybe attack should do like twice as much damage"): `by` the areas done, milder in the
+ * first two for a new player, twice from the third on. That is for one creature. A team stands up again and again, two or three
+ * healths for one, so every further creature in it makes foes hit `team` harder still: at twice the damage a team of three never
+ * lost a run in the sim. `most`: no single blow takes more than this share of the creature's health, so none ends it from full.
+ * Pits, steam, logs and the like stay as they are. Tuned by tools/game_sim/adventure-run-sim.mjs (--danger, --team). */
+export const DANGER = { by: [1.4, 1.7, 2], team: 0.5, most: 0.4, alone: 1.5 }; // (alone: the most a guardian's blow is multiplied by against a single creature)
+export const dangerOf = (run, team = 1, guardian = false) => { const by = DANGER.by[Math.min(DANGER.by.length - 1, Math.max(0, (run && run.cleared) || 0))] * (1 + DANGER.team * (Math.max(1, team) - 1)); return guardian && team <= 1 ? Math.min(DANGER.alone, by) : by; };
+const danger = (a, f) => dangerOf(a.run, a.inst.mine.length, !!(f && f.guardian)); // `f`: whose blow it is
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
 export const START_FOES = 7;
 export const AGGRO = 170;          // px: a foe notices the player's creature this close
@@ -172,7 +184,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, secretButtons = false, shops = false,
   finish = false, combos = false, moveUps = false, cardMoments = false,
-  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, tideWalk = false, lost = false, walkIn = false, sign = false, grand = false, wagon = false, fork = null, near = foesNew } = {}) {
+  foesNew = false, bossesNew = false, minibosses = false, crew = false, looks = false, levelArt = false, bossIdeas = false, showings = false, fairWarn = false, echoes = false, places = false, met = [], routesLater = false, drawn = false, walkStairs = false, isle = false, hillStairs = false, iceStairs = false, lavaStairs = false, tideWalk = false, lost = false, walkIn = false, sign = false, grand = false, wagon = false, fork = null, near = foesNew } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   const newArt = levelArt || !!(floors && FL.FLOOR_AREAS[area]); // (the level's own new ground, props and decals)
@@ -226,6 +238,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.grand = !!grand; // (prototype grand_ways: the willow and the arch)
   a.walkIn = !!walkIn; // (prototype walk_in_ways: an open way in has no button and no sign; one walks in)
   a.tideWalk = !!tideWalk; // (prototype tide_walk: the sea opens a real path to the Tide leviathan's island, bossplace-tide.js)
+  a.lavaStairs = !!lavaStairs; // (prototype lava_stairs: the same out of the Ifrit's crater, bossplace-exits.js)
   a.iceStairs = !!iceStairs; // (prototype ice_stairs: a staircase rises out of the lake under High pass, bossplace-stair.js)
   a.showings = !!showings && !!bossIdeas; // (prototype boss_hints: the boss shows its trick once as the fight begins, bossshows.js)
   a.bossIdeas = !!bossIdeas; // (prototype adv_boss_ideas: guardians with one idea each, advboss-*.js)
@@ -239,7 +252,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.combos = combos ? CO.newCombos((f, dmg, ev) => hurtFoe(a, f, dmg, ev)) : null; // (prototype adv_combos: one move leaves something on a foe or the ground, another sets it off; advcombo.js)
   a.finishing = null;
   a.chosen = cardMoments && a.finish ? CM.newMoments() : null; // (prototype adv_card_moments: a held attack asks a card and hits harder, only with the finishing moves; advcardmoments.js)
-  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen);
+  if (a.finish) inst.cardFor = (id, heavy) => CB.costOf(a, moveById(id).kind, heavy, !!a.chosen && !shutTarget(a, id)); // (one that would bounce off a boss asks no flashcard)
   if (a.finish) inst.finishOpen = (id, version, events) => CB.open(a, id, version, events, statsOf);
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
   a.jump = null; a.jumpAt = 0; a.downAt = null; a.jumpSpots = jumpSpots || [];
@@ -331,8 +344,8 @@ const placeApi = (a) => ({
 /** The way out taken, or a rest at the fire (prototype adv_boss_places). */
 export const usePlaceThing = (a, thingId) => {
   const near = nearThing(a); if (!near || near.thing !== thingId) return [];
-  const to = near.kind === "enter" && a.walkIn ? PL.seaEnd(a) || PL.wantIn(a) : null;
-  if (to) { a.picked = null; LB.input(a.inst, { goTo: to }, "me"); return []; } // (prototype walk_in_ways: it walks in by itself)
+  const to = near.kind === "enter" && a.walkIn ? PL.seaEnd(a) || PL.wantIn(a) : PL.stairWay(a, thingId);
+  if (to) { a.picked = null; LB.input(a.inst, { goTo: to }, "me"); return []; } // (prototype walk_in_ways: it walks in by itself; lava_stairs: up the steps and out)
   return PL.use(a, thingId, placeApi(a));
 };
 
@@ -1647,11 +1660,11 @@ function hitMe(a, f, z) {
     return [{ kind: "shielded", x: m.x, y: m.y }];
   }
   const mv = moveOf(z.move);
-  const raw = Math.max(1, mv.power * FOE_HIT * (f.atk / Math.max(1, m.def)) * matchup(mv.element, m.type));
+  const raw = Math.min(m.max * DANGER.most, Math.max(1, mv.power * FOE_HIT * danger(a, f) * (f.atk / Math.max(1, m.def)) * matchup(mv.element, m.type)));
   const r = IT.onHurt(a.ist, a.run.items, { dmg: raw, hp: m.hp, max: m.max, time: a.inst.time, rand: a.rand });
   const out = doFx(a, r.fx, f);
   if (r.dodged) return [...out, { kind: "dodged", x: m.x, y: m.y }];
-  let dmg = Math.max(0, r.dmg);
+  let dmg = Math.min(m.max * DANGER.most, Math.max(0, r.dmg)); // (an item that makes blows harder doesn't lift the most one may take)
   a.lastHurt = a.inst.time;
   if (dmg <= 0) return [...out, { kind: r.shrugged ? "shrugged" : "shielded", x: m.x, y: m.y }];
   if (a.shell && a.inst.time < a.shell.until && a.shell.hp > 0) { // the Tide shell's shield takes it first
@@ -1664,7 +1677,7 @@ function hitMe(a, f, z) {
   const then = mv.then === "burn" ? null : mv.then || null;
   const out2 = LB.hurtFrom(a.inst, "me", dmg, { then, move: mv.id, element: mv.element, dir }).map((e) => ({ ...e, foe: f.id }));
   if (mv.push) pushMe(a, dir, mv.push); // (`push` px: thrown back along the blow)
-  if (mv.then === "burn" || mv.burn) a.meBurn = { until: a.inst.time + (mv.burn && mv.burn.s || 3), dps: (mv.burn && mv.burn.dps) || Math.max(1, dmg * 0.15) };
+  if (mv.then === "burn" || mv.burn) a.meBurn = { until: a.inst.time + (mv.burn && mv.burn.s || 3), dps: (mv.burn && mv.burn.dps * danger(a, f)) || Math.max(1, dmg * 0.15) };
   return out2;
 }
 /** The player's creature thrown `px` along `dir`, as far as it can stand. */
@@ -1712,9 +1725,12 @@ function hurtMe(a, dmg, { element = "plain", foe = null, move = "foe" } = {}) {
 }
 
 // ---------- the foes being hit ----------
+/** Is the foe aimed at a boss that a blow would bounce off now? */
+function shutTarget(a, move = null) { const f = a.foes.find((o) => o.id === a.engaged && !o.leave); return !!f && TK.stops(a, f, statsOf(f), me(a), move); }
 /** A foe takes `dmg` (beaten at 0 health: letters, what it leaves, a secret it guards opened). Exported for the tests. */
 export function hurtFoe(a, f, dmg, events, extra = {}) {
   if (f.leave || dmg <= 0 || ((f.hidden || f.under) && !extra.self) || f.worn) return; // (worn: prototype adv_finishers, nothing more hurts it)
+  const row = statsOf(f), stops = TK.stops(a, f, row, me(a)), shut = stops && !!a.finish && f.hp <= CB.lineOf(f, row) + 1; // (a boss struck without its trick: advtrick.js)
   const hook = !extra.self && hookOf(f, "HURT", "hurt"); // (advfoemoves.js HURT: a front shield, a banner's cut; ctx.dmg may be changed)
   if (hook) {
     const m = me(a);
@@ -1723,7 +1739,9 @@ export function hurtFoe(a, f, dmg, events, extra = {}) {
     dmg = Math.max(0, Number(ctx.dmg) || 0);
     if (dmg <= 0) { if (!extra.burn) events.push({ kind: "foe-block", foe: f.id, x: f.x, y: f.y }); return; }
   }
-  if (a.finish && CB.take(a, f, statsOf(f), dmg, events, { quiet: !!extra.burn, hurtS: HURT_S })) return; // (prototype adv_finishers: no foe falls to this, it is worn down)
+  if (stops && !extra.burn && (shut || TK.softNow(a, f, row, me(a)))) events.push({ kind: "foe-weak", foe: f.id, boss: row.boss || f.kind, mark: shut, x: f.x, y: f.y });
+  if (shut && f.adv) f.adv.atMark ??= a.inst.time; // (some bosses then offer their trick more readily)
+  if (a.finish && CB.take(a, f, statsOf(f), dmg, events, { quiet: !!extra.burn, hurtS: HURT_S, weak: stops && !extra.self })) { if (f.worn) TK.newMark(f, row); return; } // (prototype adv_finishers: no foe falls to this, it is worn down)
   f.hp = Math.max(0, f.hp - dmg);
   f.hurt = HURT_S;
   if (f.hp <= 0) beaten(a, f, events);
@@ -1734,7 +1752,7 @@ function beaten(a, f, events) {
   f.act = null;
   if (f.show && f.guardian) BM.restSleeper(a, f); // (the Stone witness: a pillar again)
   a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed);
-  const info = statsOf(f);
+  const info = statsOf(f), gone = hookOf(f, "GONE", "hurt"); if (gone) gone(foeCtx(a, f)); // (what it brought along goes with it)
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
   a.run.beaten[f.kind] = (a.run.beaten[f.kind] || 0) + 1; // (the guardian by its own name: "silat")
   const el = f.elite ? FM.ELITES[f.elite] : null;
@@ -1750,6 +1768,7 @@ function beaten(a, f, events) {
   // when beaten, each one leaves something in its place (the plan, 6.6 "When beaten"; advfoemoves.js BEATEN)
   const left = FOES[f.kind] && FM.BEATEN[FOES[f.kind].beaten || f.kind]; // (a row's `beaten`, else the entry named after the foe)
   if (left) left(foeCtx(a, f));
+  if (f.guardian || f.adv) tidyFight(a, f); // (nothing a boss's fight laid out outlasts it)
   if (f.guard) guardDown(a, f, events);
   if (a.engaged === f.id) a.engaged = null;
   events.push({ kind: "foe-down", foe: f.id, what: f.guardian || f.kind, making, x: f.x, y: f.y, letters: free ? 0 : n, guardian: !!f.guardian });
@@ -2432,7 +2451,7 @@ export function cardAnswer(a, ans = {}) {
   const ev = noted(a, LB.cardAnswer(a.inst, ans));
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
-  if (held) { CM.power(a, held); return ev; } // (a held attack the player paid for: no foe answers it)
+  if (held) { a.paid = { foe: a.engaged, till: a.inst.time + 1.6 }; CM.power(a, held); return ev; } // (a held attack the player paid for: no foe answers it)
   const f = a.foes.find((x) => x.id === a.engaged && !x.leave && x.hp > 0);
   if (f && !a.over) {
     if (COUNTER.mode === "sure") {
@@ -2485,6 +2504,9 @@ export function foeKinds(a) {
   const pool = a.foePool || [...(AREA_FOES[a.area] || AREA_FOES.willow).makings, ...(AREA_FOES[a.area] || AREA_FOES.willow).locals];
   return [...new Set([...pool, ...a.foes.map((f) => f.kind)])].filter((k) => FOES[k] && !FOES[k].rig); // (one built from parts has no strips to ask for)
 }
+const bossIdOf = (f) => statsOf(f).boss || f.kind;
+/** The button at something of a boss's fight, pressed. */
+export const useTrick = (a) => trickUse(a, me(a), bossIdOf);
 export function nearThing(a) {
   const m = me(a);
   if (!m || m.fainted || a.over || PL.holding(a)) { if (a) a.nearKeep = null; return null; }
@@ -2509,6 +2531,7 @@ export function nearThing(a) {
   const kept = !best && a.nearKeep != null ? a.things.find((t) => t.id === a.nearKeep) : null;
   if (kept && usable(kept) && close(kept, KEEP_REACH)) best = kept;
   a.nearKeep = best ? best.id : null;
+  const hand = best ? null : trickNear(a, m, bossIdOf); if (hand) return hand; // (something of a boss's fight to be used: advtrickuse.js)
   const cleared = a.phase === "cleared" && a.sealedShown && !a.roadsUp && !a.endAt; // (only the sealed door stands: walk on from anywhere else)
   if (!best) return cleared ? { thing: 0, kind: "walkon", letters: 0, cards: 0, can: true, why: null } : null;
   if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: Math.max(1, best.need - best.got), can: true, why: null, label: best.label || null };
@@ -2562,7 +2585,7 @@ export function openSeal(a, thingId) {
   const near = nearThing(a);
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
   if (!near.can || near.kind === "enter") return { ok: false, why: near.why };
-  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall" || near.kind === "climb" || near.kind === "rest" || near.kind === "secret") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
+  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road" || near.kind === "stall" || near.kind === "climb" || near.kind === "rest" || near.kind === "secret" || near.kind === "trick") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
   if (a.inst.time < (a.awayUntil || 0)) return { ok: false, why: "away" }; // (just stepped away, stepAway: not again yet)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
@@ -2823,7 +2846,8 @@ export function step(a, dt) {
       if (a.skid) { const d = Math.min(a.skid.left, 110 * h); pushMe(a, a.skid.dir, d); a.skid.left -= d; if (a.skid.left <= 0.01) a.skid = null; } // (the Unmoored shoes: it slides on a tile)
     }
     if (flightsOf(a) && !a.jump && SW.flightAt(a.floors.flights, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE - 60) / 2.5; // (prototype walk_stairs: a little slower on steps; livebattle.js speedOf turned round, as above)
-    if (a.place && a.place.stair && !a.jump && PL.onStair(a, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE - 60) / 2.5; // (prototype ice_stairs: the same)
+    if (a.place && a.place.lake && a.place.lake.big && !a.jump) { const k = PL.stairSize(a, m); if (k < 1) m.spd = ((60 + 2.5 * m.spd) * k - 60) / 2.5; } // (prototype grand_ways: up the volcano, slower as it looks smaller)
+    if (a.place && a.place.stair && !a.jump && PL.onStair(a, m)) m.spd = ((60 + 2.5 * m.spd) * SW.PACE * PL.stairSize(a, m) - 60) / 2.5; // (prototype ice_stairs: the same)
     if (a.hazard && HZ.hazardAt && !hazardFree(a, m)) { const g = HZ.hazardAt(a.hazard, m.x, m.y); if (g && g.speed && g.speed < 1) m.slow = Math.max(m.slow || 0, 0.3); }
     const leaf = IT.cdMult(a.run.items);
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
@@ -2833,7 +2857,7 @@ export function step(a, dt) {
     // a foe's cloud slows the moves' cooldowns; its fire on the ground, and a burn from a hit, hurt a little each moment
     const cloud = a.clouds.find((c) => inst.time < c.until && Math.hypot(m.x - c.x, m.y - HIT_UP - c.y) < c.r);
     if (cloud && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0) m.cd[id] = Math.min(cdBefore[id] ?? m.cd[id], m.cd[id] + h * (1 - cloud.cdSlow));
-    for (const fi of a.fires) if (!up && inst.time < fi.until && Math.hypot(m.x - fi.x, m.y - HIT_UP - fi.y) < fi.r) events.push(...hurtMe(a, fi.dps * h, { element: "ember", foe: fi.foe, move: "fire" }));
+    for (const fi of a.fires) if (!up && inst.time < fi.until && Math.hypot(m.x - fi.x, m.y - HIT_UP - fi.y) < fi.r) events.push(...hurtMe(a, fi.dps * danger(a, a.foes.find((f) => f.id === fi.foe)) * h, { element: "ember", foe: fi.foe, move: "fire" }));
     if (a.meBurn) { if (inst.time >= a.meBurn.until) a.meBurn = null; else events.push(...hurtMe(a, a.meBurn.dps * h, { element: "ember", move: "burn" })); }
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }
@@ -3010,7 +3034,7 @@ function foeView(a, f) {
   const info = g || FOES[f.kind];
   const k = f.slide ? clamp(f.slide.t / SLIDE_S, 0, 1) : 1, e = k * (2 - k); // eased: fast, then settling
   const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
-  const w = CB.wornView(a, f, statsOf(f)); // (prototype adv_finishers)
+  const row0 = statsOf(f), w = CB.wornView(a, f, row0); if (w && f.id === a.engaged && TK.shutNow(a, f, row0, me(a), CB.lineOf(f, row0))) w.shut = true; // (prototype adv_finishers)
   const coat = a.combos ? CO.coatNow(a, f) : null; // (prototype adv_combos)
   const act = f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null; if (act && a.drawn) act.durS = f.act.dur;
   const out = { id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
@@ -3053,7 +3077,7 @@ export function view(a) {
     clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };
   if (a.moveUps) { const m = me(a); v.moves = v.moves.map((x) => { const ups = MU.upsOn(a, m, x.id); return ups.length ? { ...x, ups } : x; }); } // (prototype adv_move_ups: the small pictures on its button)
-  if (a.chosen) v.adv.chosen = CM.view(); // (prototype adv_card_moments)
+  if (a.chosen && !shutTarget(a)) v.adv.chosen = CM.view(); // (prototype adv_card_moments)
   if (a.combos) v.adv.combos = CO.comboView(a); // (prototype adv_combos: what lies on the ground, the steam)
   if (a.finish) { // (prototype adv_finishers: every attack button is the finishing move while the foe aimed at is worn down, whatever its cooldown)
     const w = CB.target(a);
@@ -3077,7 +3101,8 @@ export function view(a) {
     ...(a.floors.plan.up ? { up: true } : {}), ...(a.floors.plan.art ? { art: a.floors.plan.art } : {}), ...(a.floors.plan.name ? { name: a.floors.at > 0 ? a.floors.plan.name : a.name } : {}) };
   if (flightsOf(a) && !PL.away(a)) stairsView(a, v);
   if (a.hillStairs && !PL.away(a)) hillStairsView(a, v);
-  if (a.place && a.place.stair && v.me && !a.jump) { const up = PL.stairLift(a, v.me); if (up) { v.me.sortY = v.me.y; v.me.y -= up; } for (const o of (v.adv.crew && v.adv.crew.list) || []) { const q = PL.stairLift(a, o); if (q) { o.sortY = o.y; o.y -= q; } } } // (prototype ice_stairs: the Muffles that follow too)
+  if (a.place && a.place.lake && a.place.lake.big && v.me) for (const o of [v.me, ...((v.adv.crew && v.adv.crew.list) || [])]) { const k = PL.stairSize(a, o); if (k < 1) o.shrink = { k: k * (o.shrink ? o.shrink.k : 1), a: o.shrink ? o.shrink.a : 1 }; } // (prototype grand_ways)
+  if (a.place && a.place.stair && v.me && !a.jump) { for (const o of [v.me, ...((v.adv.crew && v.adv.crew.list) || [])]) { const k = PL.stairSize(a, o); if (k < 1) o.shrink = { k: k * (o.shrink ? o.shrink.k : 1), a: o.shrink ? o.shrink.a : 1 }; } const up = PL.stairLift(a, v.me); if (up) { v.me.sortY = v.me.y; v.me.y -= up; } for (const o of (v.adv.crew && v.adv.crew.list) || []) { const q = PL.stairLift(a, o); if (q) { o.sortY = o.y; o.y -= q; } } } // (prototype ice_stairs: the Muffles that follow too)
   if (a.map.canyon) { // (a laid-out area: its levels and ways in are part of the place, whatever the jump's switch says)
     const m = me(a);
     if (a.high && !v.adv.high) v.adv.high = { grid: a.high, lv: m ? lvOf(a, m) : 0 };

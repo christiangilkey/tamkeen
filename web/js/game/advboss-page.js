@@ -102,7 +102,7 @@ export const PAGE_ROLES = {
     const { a, f, me, d, api } = ctx, s = mem(f);
     if (s.mode === "lies") {
       if (!api.canAttack() || pending(a, f)) return;
-      if (onPage(f, me.x, me.y, 30) && s.last !== "page_half") { // the lane you are on, or the nearest; settled now, however you move
+      if (onPage(f, me.x, me.y, 110) && s.last !== "page_half") { // the lane you are on, or the nearest; settled now, however you move
         const lane = laneAt(f, me.y);
         s.last = "page_half"; api.attack("page_half");
         const z = a.zones.filter((q) => q.foe === f.id && q.move === "page_half" && !q.landed).pop();

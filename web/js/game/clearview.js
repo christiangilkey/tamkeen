@@ -9,8 +9,12 @@
 import { RIM, RIM_MS } from "./darkrim.js";
 import { gradeAt } from "./lighting.js";
 
-/** The longest a level waits for its ground's pictures before it opens without them, ms. */
-export const ENTRY_MS = 8000;
+/** The longest a level waits for its ground's pictures before it opens without them, ms: this long with not one more picture come in (a
+ * network that has gone), and in all ENTRY_MOST. (A slow phone's first zone opened without its ground, its creature and the stone round it: they
+ * were still coming, one after another, at 8 s.) */
+export const ENTRY_MS = 8000, ENTRY_MOST = 60000;
+/** Whether the wait is over though pictures are missing: `asked` when it began, `came` when the last picture came in (or 0). */
+export const waitedOut = (now, asked, came) => now - asked > ENTRY_MOST || now - Math.max(asked, came || 0) > ENTRY_MS;
 
 // ---------- colours as the eye compares them ----------
 const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };

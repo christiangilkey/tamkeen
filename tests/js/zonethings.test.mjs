@@ -7,7 +7,7 @@ const { PROTOTYPES } = await import("../../web/js/prototype.js");
 test("every picture is there, each stands on its own point, and until one is in the stand-in shows", () => {
   const was = PROTOTYPES.zone_things.released;
   PROTOTYPES.zone_things.released = true;
-  assert.equal(zoneFiles().length, 16);
+  assert.equal(zoneFiles().length, 19);
   for (const f of zoneFiles()) assert.ok(existsSync(new URL(`../../web/game-art/${f}`, import.meta.url)), f);
   const puts = [], g = { drawImage: (...a) => puts.push(a.slice(1)) };
   assert.equal(zoneThing(g, () => null, "dig_sign", 100, 100), false);

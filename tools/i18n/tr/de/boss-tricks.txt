@@ -1,0 +1,19 @@
+cc7f6548	Sein Feuer ist aus. Jetzt zuschlagen!
+233e0864	Sein Feuer fängt den Schlag ab
+7ecbbb71	Sein Feuer ist zu heiß. Lock ihn auf eine Dampfdüse.
+9312568e	Er folgt dir. Geh an einer Dampfdüse vorbei, dann tritt er darauf.
+e5095a9c	Fisch kicken
+f55e0de3	Hut nehmen
+d7a1f867	Lampe löschen
+747c3c55	Kette rütteln
+50e1fc90	Feder nehmen
+8d88357d	Schläge allein reichen nicht
+8842ce64	Jetzt zuschlagen!
+d8525b05	Das Wasser dämpft den Schlag
+870cfd30	Im Wasser ist er zu stark. Lock ihn auf trockenen Sand.
+a8cd90a8	Gestrandet! Jetzt zuschlagen!
+3a8806b3	Sie kennt diesen Angriff
+b170981c	Ihr eigenes Gesicht ist zu sehen. Schlag zu!
+2cd60d47	Nicht den Angriff, den sie nachmacht. Nimm einen anderen!
+190fc9ba	Stell dich in ein Licht, wenn das Dunkel kommt!
+b771b694	Geh herum und triff die leuchtende Seite!

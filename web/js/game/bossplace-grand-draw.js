@@ -11,6 +11,7 @@ export const PICS = {
   big_willow: { shut: F("willow_way_shut"), open: F("willow_way_open"), w: 224, h: 192, foot: [111, 188], hole: [88, 35, 46, 127], light: { file: F("willow_way_light"), at: [79, 66], w: 64, h: 96, n: 8 }, dim: 0.85, glow: [111, 118, 78, "145, 219, 105"] },
   big_arch: { shut: F("arch_way_shut"), open: F("arch_way_open"), w: 192, h: 144, foot: [95, 136], hole: null, light: { file: F("arch_way_light"), at: [0, -26], w: 192, h: 144, n: 8 }, dim: 0.75, glow: [95, 52, 104, "199, 220, 208"] },
 };
+export const HILL = { file: F("volcano"), fire: F("volcano_lava"), smoke: F("volcano_smoke") };
 export const STONES = [{ file: F("fog_stone_1"), w: 38, h: 92 }, { file: F("fog_stone_2"), w: 48, h: 89 }, { file: F("fog_stone_3"), w: 41, h: 83 }];
 /** `p`: the view's place. Shut it stands with a faint light about it, a little stronger with every card; then it opens. */
 export function drawGrand(g, look, t, now, want, p, still) {
@@ -26,8 +27,19 @@ export function drawGrand(g, look, t, now, want, p, still) {
   }
   if (o < 1 && shut) { g.save(); g.globalAlpha *= 1 - o; g.drawImage(shut, x, y); g.restore(); }
 }
+/** The volcano on the ground, its foot at (l.x, l.foot): red light over it that reaches out of the picture's edge, the mountain, its fire
+ * (4 pictures), smoke that rises and drifts far up, embers. With less movement all of it holds still. */
+export function drawVolcano(g, l, now, want, still, into = 0) {
+  const x = R(l.x) - 114, y = R(l.foot) - 188, hill = want(HILL.file), fire = want(HILL.fire), puff = want(HILL.smoke), mx = R(l.x) - 4, my = y + 34, b = still ? 0.85 : 0.8 + 0.2 * Math.sin(now / 1100);
+  const lg = g.createRadialGradient(mx, my, 20, mx, my, 330); lg.addColorStop(0, `rgba(251, 107, 29, ${0.36 * b})`); lg.addColorStop(0.45, `rgba(234, 79, 54, ${0.16 * b})`); lg.addColorStop(1, "rgba(234, 79, 54, 0)"); g.fillStyle = lg; g.fillRect(mx - 330, my - 330, 660, 660);
+  if (hill) g.drawImage(hill, x, y);
+  if (fire) g.drawImage(fire, (still ? 0 : Math.floor(now / 250) % 4) * 256, 0, 256, 192, x, y, 256, 192);
+  if (puff) for (let i = 0; i < 9; i++) { const q = still ? (i + 0.5) / 9 : (now / 7600 + i / 9) % 1, f = Math.min(5, Math.floor(q * 6)); g.save(); g.globalAlpha *= 0.85 * Math.min(1, q * 8) * (1 - q * 0.6); g.drawImage(puff, f * 32, 0, 32, 32, R(mx - 16 + ((i * 37) % 61) - 30 + q * 46), R(my - 26 - q * 150), 32, 32); g.restore(); }
+  if (!still) for (let i = 0; i < 16; i++) { const q = (now / 5200 + i * 0.0625) % 1, a = i * 2.399; g.fillStyle = i % 3 ? "#fb6b1d" : "#f9c22b"; const n = i % 4 ? 1 : 2; if (q < 0.9 || i % 2) g.fillRect(R(mx + Math.cos(a) * (20 + 170 * q)), R(my - 10 - 90 * q + 150 * q * q + Math.sin(a) * 30), n, n); }
+}
 /** Whoever walks in: up the steps, smaller with each, and into the light at the top. Null: not (any more) on them. */
 export function upInto(p, me) {
+  if (p.enter === "volcano" && p.state === "enter" && !p.down) return { x: me.x, y: me.y, shrink: { k: (me.shrink && me.shrink.k) || 0.78, a: 1 - clamp((p.t - 0.7) / 0.6) } };
   const lane = p.state === "enter" && !p.down ? laneOf(p.enter, p.way) : null; if (!lane) return null;
   const far = clamp((lane.foot - me.y) / (lane.foot - lane.top));
   return { x: me.x, y: me.y, sortY: p.way.y + 1, shrink: { k: sizeAt(lane, me.y), a: 1 - clamp((far - 0.8) / 0.2) } };

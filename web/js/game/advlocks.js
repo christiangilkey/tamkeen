@@ -88,22 +88,27 @@ export function doorFaces(map, free, w = 4, h = 4) {
   for (let y = h - 1; y < rows - 2; y++) for (let x = 1; x < cols - w - 1; x++) if (wall(x, y) && !wall(x, y + 1) && all(x, y - h + 1, w, h, wall) && all(x, y + 1, w, 2, free)) out.push({ x: (x + w / 2) * 16, y: (y + 1) * 16 });
   return out;
 }
-/** The door with two keyholes: in a wall if it can be, else free on open ground with a way round it; solid either way. */
+/** Every spot where a low wall (two rows, as round the fort's yard) can be built up behind for the door: the wall `w` + 2 tiles wide, two rows
+ * of ground before it, two free rows behind it to become wall, and a third behind those to walk past on. */
+export function towerSpots(map, free, w = 4) {
+  const { cols, rows, tiles } = map, out = [], all = (x, y, n, m, f) => { for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (!f(x + i, y + j)) return false; return true; };
+  const wall = (x, y) => HALL.has(tiles[y * cols + x]) && !(map.propTiles && map.propTiles[y * cols + x]);
+  for (let y = 5; y < rows - 2; y++) for (let x = 2; x < cols - w - 2; x++) if (wall(x, y) && all(x - 1, y - 1, w + 2, 2, wall) && all(x, y + 1, w, 2, free) && all(x - 2, y - 4, w + 4, 3, free)) out.push({ x: (x + w / 2) * 16, y: (y + 1) * 16, tx: x, ty: y, w });
+  return out;
+}
+/** The door with two keyholes: always in a wall. Where no wall is high enough for it, a low one is built up into a small tower round it. */
 function placeDoor({ a, s, api }) {
-  const T = 16, me = a.inst.starts.me, map = a.map, feet = (x, y) => api.canStand(x * T + 8, y * T + 8), busy = (p) => a.things.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 60);
+  const T = 16, me = a.inst.starts.me, map = a.map, feet = (x, y) => api.canStand(x * T + 8, y * T + 8), busy = (p, r = 60) => a.things.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < r);
   let left = null; const reach = (x, y) => { left = left || walkField(map.cols, map.rows, api.canStand, me); return left[y * map.cols + x] < Infinity; };
-  const faces = doorFaces(map, (x, y) => feet(x, y) && reach(x, y)).filter((p) => Math.hypot(p.x - me.x, p.y - me.y) > 130 && !busy(p) && !busy({ x: p.x, y: p.y + 20 })).sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y));
-  if (faces.length) return api.addThing({ kind: "two_lock_door", key: s.key, wall: true, ...faces[Math.floor(api.rand() * Math.min(6, faces.length))] });
-  const round = []; for (const dx of [-44, -28, -10, 10, 28, 44]) for (const dy of [-22, 8, 22]) round.push([dx, dy]); round.push([-44, -8], [44, -8]);
-  const open = []; for (let ty = 5; ty < map.rows - 3; ty++) for (let tx = 3; tx < map.cols - 7; tx++) { // (every spot with ground all round it, the nearest ones first)
-    const at = { x: (tx + 2) * T, y: (ty + 1) * T }, d = Math.hypot(at.x - me.x, at.y - me.y);
-    if (d > 130 && d < 900 && !busy(at) && round.every(([dx, dy]) => api.canStand(at.x + dx, at.y + dy)) && reach(tx, ty + 1) && !behindCrown(map, at.x, at.y, 72, 60)) open.push({ ...at, d, tx, ty });
-  }
-  open.sort((p, q) => p.d - q.d);
-  if (!open.length) { const p = nearIn(a, api, [[-20, 0], [20, 0], [0, 16]], 60); return p && api.addThing({ kind: "two_lock_door", key: s.key, ...p }); }
-  const { x, y, tx, ty } = open[Math.floor(api.rand() * Math.min(12, open.length))];
-  map.propTiles = map.propTiles.slice(); for (let k = 0; k < 4; k++) if (!map.propTiles[ty * map.cols + tx + k]) map.propTiles[ty * map.cols + tx + k] = "two_lock_door";
-  return api.addThing({ kind: "two_lock_door", key: s.key, x, y });
+  const far = (p) => Math.hypot(p.x - me.x, p.y - me.y), free = (x, y) => feet(x, y) && reach(x, y);
+  const near = (list) => list.filter((p) => far(p) > 130 && !busy(p) && !busy({ x: p.x, y: p.y + 20 })).sort((p, q) => far(p) - far(q));
+  const pick = (list) => list[Math.floor(api.rand() * Math.min(6, list.length))], faces = near(doorFaces(map, free));
+  if (faces.length) return api.addThing({ kind: "two_lock_door", key: s.key, wall: true, ...pick(faces) });
+  const towers = near(towerSpots(map, free)).filter((p) => !busy({ x: p.x, y: p.y - 48 }, 70));
+  if (!towers.length) return null;
+  const { x, y, tx, ty, w } = pick(towers), stone = map.tiles[ty * map.cols + tx];
+  map.tiles = map.tiles.slice(); for (const r of [2, 3]) for (let k = -1; k <= w; k++) map.tiles[(ty - r) * map.cols + tx + k] = stone;
+  return api.addThing({ kind: "two_lock_door", key: s.key, wall: true, tower: true, x, y });
 }
 const HIDDEN = { open: false, hidden: true, secret: false };
 /** What of the player's can be swapped, and for which tier: an Uncommon for a Legendary; with none, a Common for an Uncommon. */
@@ -157,7 +162,7 @@ export const LOCK_KINDS = {
   filling_pool: lock("filling_pool", { feet: [[-26, 0], [26, 0], [0, 18], [-18, 14], [18, 14], [0, -14]],
     open({ t, api }) { for (let k = 0; k < INSIDE.heaps; k++) { const g = (k / INSIDE.heaps) * Math.PI * 2 - 1.2; api.addThing({ kind: "capsule", heap: true, x: Math.round(t.x + Math.cos(g) * 24), y: Math.round(t.y + 6 + Math.sin(g) * 13), secret: false }); } } }),
   /** (Chris, 2026-12-30: "I can't really tell what it's supposed to do": it is a real door now, 64 px wide and high, solid,
-   * in the back wall of a hall where one has room, else standing free; one key opens it, and it says who has that key.)
+   * in the back wall of a hall; the fort's low wall is built up round it; one key opens it, and it says who has that key.)
    * An iron door, a keyhole at each end. Behind it a road to the Quiet Market or the Lost Steps, taken after the
    * Waystone (the run's `portal`, as a fog portal wakes it); where neither is open to this player yet, a store room. */
   two_lock_door: { ...lock("two_lock_door", {

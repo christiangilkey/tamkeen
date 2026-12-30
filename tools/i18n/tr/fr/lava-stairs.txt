@@ -1,0 +1,3 @@
+# The stairs out of the Ifrit's crater (prototype lava_stairs), 2026-12-30
+79752beb	Son feu a quitté le sol. Monte les marches et sors du cratère !
+9ecffaae	Grimper hors du cratère

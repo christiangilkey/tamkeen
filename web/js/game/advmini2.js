@@ -141,7 +141,7 @@ export const MINI2_TICK = {
     const hat = a.things.find((t) => t.kind === "magic_hat" && t.of === f.id);
     if (s.mode === "race") {
       if (!hat) { hatOn(ctx, s, v); return true; }
-      if (T > s.at + 0.25 && away(me, hat) < DOKKAEBI.takeR) { // yours
+      if (T > s.at + 0.25 && (hat.take || away(me, hat) < DOKKAEBI.takeR)) { // yours
         a.things = a.things.filter((t) => t !== hat); v.took = { at: T, x: hat.x, y: hat.y, n: s.hats };
         a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed);
         s.hats++; s.mode = "gap"; s.at = T; f.act = null; v.pose = null; v.laugh = true;

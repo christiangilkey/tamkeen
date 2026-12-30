@@ -377,3 +377,7 @@
 .live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-timer { top: calc(29 * var(--pc-s)); inset-inline: calc(14 * var(--pc-s)); height: calc(2 * var(--pc-s)); border-radius: 0; }
 .live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-timer > * { border-radius: 0; }
 .live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-actions { padding-inline: calc(14 * var(--pc-s)); padding-bottom: max(calc(14 * var(--pc-s)), calc(13 * var(--pc-s) + env(safe-area-inset-bottom))); }
+/* The first pictures still on their way (livebattle-ui.js st-wait): bare words without their stone would stand round the
+   line from the story, so only it and the way out of the battle show. */
+.live-wrap.stone.stone.stone.st-wait:not(.st-in) > * { visibility: hidden; }
+.live-wrap.stone.stone.stone.st-wait:not(.st-in) .lb-arena, .live-wrap.stone.stone.stone.st-wait:not(.st-in) .lb-exit { visibility: visible; }

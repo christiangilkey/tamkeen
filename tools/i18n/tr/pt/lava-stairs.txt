@@ -1,0 +1,3 @@
+# The stairs out of the Ifrit's crater (prototype lava_stairs), 2026-12-30
+79752beb	O fogo dele deixou o chão. Suba os degraus e saia da cratera!
+9ecffaae	Subir para fora da cratera
