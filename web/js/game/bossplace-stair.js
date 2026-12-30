@@ -134,11 +134,16 @@ export function hallEye(hall, me, u) {
   const k = Math.min(1, Math.max(0, Math.min(u, 1 - u)) * 3), e = k * k * (3 - 2 * k), to = { x: hall.x, y: hall.y - 70 };
   return { x: me.x + (to.x - me.x) * e, y: me.y + (to.y - me.y) * e };
 }
+/** What it keeps to in the quiet moment after the last blow: over to where he falls, and there until he is down. `f`: {x, y, t}. */
+export function fallEye(f, me) {
+  const k = clamp01(f.t / 0.45), e = k * k * (3 - 2 * k);
+  return { x: me.x + (f.x - me.x) * e, y: me.y + (f.y - 16 - me.y) * e };
+}
 /** What the picture keeps to while they rise: from the creature to the foot, up with the steps, the opening, back to the creature. */
 export function eye(s, me) {
   if (s.st !== "rises") return null;
   const t = s.t, foot = { x: s.x, y: s.y - 60 }, top = { x: s.x, y: s.top + 28 }, mix = (p, q, k) => { const u = clamp01(k), e = u * u * (3 - 2 * u); return { x: p.x + (q.x - p.x) * e, y: p.y + (q.y - p.y) * e }; };
-  if (t < RISES.first) return mix(me, foot, t / RISES.first);
+  if (t < RISES.first) return mix(s.saw ? { x: s.saw.x, y: s.saw.y - 16 } : me, foot, t / RISES.first); // (from where he fell)
   if (t < RISES.back) return mix(foot, top, (t - RISES.first) / (RISES.last - RISES.first));
   return mix(top, me, (t - RISES.back) / (RISES.ends - RISES.back));
 }

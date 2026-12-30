@@ -89,3 +89,10 @@ test("the lava is hard before the rim breaks; every moment can be drawn; every w
     for (let t = 0; t <= ST.RISES.ends + 0.1; t += 1 / 20) { drawStairs(g, { look, x: 100, y: 300, top: 172, n: 8, at: 0, now: 5, high: 0.5, st: t > ST.RISES.ends ? "up" : "rises", t }, t * 1000, (f) => ({ width: /chunk/.test(f) ? 16 : 112, height: 24 }), {}); assert.equal(depth, 0); }
   }
 });
+test("after the last blow the picture goes to him and stays till he is down, then on to the steps without a jump", () => {
+  const mine = { x: 100, y: 400 }, from = { x: 260, y: 300 }, s = { look: "lava", st: "rises", x: 180, y: 320, top: 182, n: 8, saw: from }, all = [];
+  for (let t = 0; t <= ST.RISES.quiet; t += 1 / 30) all.push(ST.fallEye({ ...from, t }, mine));
+  assert.deepEqual(all[0], mine); assert.deepEqual(all.at(-1), { x: from.x, y: from.y - 16 }); assert.ok(all.filter((q) => q.x === from.x).length > 20, "it rests on him");
+  for (let t = 0; t <= ST.RISES.ends; t += 1 / 30) all.push(ST.eye({ ...s, t }, mine));
+  for (let i = 1; i < all.length; i++) assert.ok(Math.hypot(all[i].x - all[i - 1].x, all[i].y - all[i - 1].y) < 26, `${i}`);
+});
