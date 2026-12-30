@@ -31,7 +31,7 @@ export function cooling(g, s, now, want) {
   const img = want(FILE); if (!img || !s.hot.length) return;
   const m = cover(s.hot, s.from), { d } = m;
   if (m.dark && m.at[m.order[m.dark - 1]] > s.t + 0.5) { d.clearRect(0, 0, m.c.width, m.c.height); m.dark = m.hard = 0; } // (another fight in the same place)
-  for (; m.dark < m.n && m.at[m.order[m.dark]] <= s.t; m.dark++) { const i = m.order[m.dark]; d.fillStyle = (m.px[i] + m.py[i]) % 8 ? "#6e2727" : "#b33831"; d.fillRect(m.px[i], m.py[i], B, B); }
+  for (; m.dark < m.n && m.at[m.order[m.dark]] <= s.t; m.dark++) { const i = m.order[m.dark]; const v = 0.7 * hills(m.px[i] * 2.4, m.py[i] * 2.4) + 0.3 * roll(m.px[i], m.py[i]); d.fillStyle = v < 0.42 ? "#45293f" : v < 0.66 ? "#6e2727" : "#9e4539"; d.fillRect(m.px[i], m.py[i], B, B); }
   for (; m.hard < m.dark && m.at[m.order[m.hard]] + COOL.ember <= s.t; m.hard++) { const i = m.order[m.hard], x = m.px[i], y = m.py[i]; d.drawImage(img, (x + m.x0) % img.width, (y + m.y0) % img.height, B, B, x, y, B, B); }
   g.save(); g.globalAlpha *= s.left; g.drawImage(m.c, m.x0, m.y0);
   if (!still() && s.left === 1) for (let i = 0; i < s.hot.length; i += 5) { // steam where it has just gone hard, and the last sparks
