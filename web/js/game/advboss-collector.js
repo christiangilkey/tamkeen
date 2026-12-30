@@ -10,6 +10,7 @@
 // It takes the place of calling up his makings: no crowd. No card, no jump. He doesn't fall: he flees, as before (game/
 // WORLD-BIBLE.md 4.10). No screen code, and nothing taken from the others' files: a trick here is a short one of its own.
 // Drawing: advboss-dress3.js, advboss-dress4.js. Today's fight: advfoes.js `archive`.
+import { POOL, inPool } from "./collectorart.js";
 import { HIT_UP, away, floorBy, offAxe, once, pending, row } from "./advmini-kit.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
@@ -52,9 +53,12 @@ const same = (a, s) => !!a.myLast && a.myLast.id === s.wrote;
 export const TRICKS = {
   /** He leaps from ink to ink: stand on dry boards, and he comes down with none under him. */
   tide_leviathan: {
-    begin(ctx, t) { const { me, api } = ctx, g = api.rand() * 6.28; t.pools = [me, ...[0, 2.1, 4.2].map((k) => at(ctx, me, g + k, 74))].map((p) => ({ x: p.x, y: p.y, r: TALE.pool })); },
+    begin(ctx, t) { // (the drawn pools, `a.roomArt`, are smaller than the painted ones, so there are more: the ink counts where it is seen)
+      const { a, me, api } = ctx, g = api.rand() * 6.28, l = [me, ...(a.roomArt ? [[0, 48], [2.1, 48], [4.2, 48], [1, 84], [3.1, 84], [5.2, 84]] : [[0, 74], [2.1, 74], [4.2, 74]]).map(([k, r]) => at(ctx, me, g + k, r))];
+      t.pools = l.map((p) => ({ x: p.x, y: p.y, r: a.roomArt ? POOL.rx : TALE.pool, ...(a.roomArt ? POOL : {}) }));
+    },
     tick(ctx, t, s, T) { if (T > t.at + 1.3) cast(ctx, t, "coll_leap"); },
-    land({ api }, t, s, z) { const y = z.y + HIT_UP; if (api.canStand(z.x, y)) api.moveTo(z.x, y); return t.pools.some((p) => Math.hypot(p.x - z.x, p.y - y) < p.r) || z.hit ? "no" : "home"; },
+    land({ api }, t, s, z) { const y = z.y + HIT_UP; if (api.canStand(z.x, y)) api.moveTo(z.x, y); return t.pools.some((p) => inPool(p, z.x, y)) || z.hit ? "no" : "home"; },
   },
   /** He writes down the attack you used last: with that one you only get it back. Use another. */
   silat: {

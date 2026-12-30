@@ -18,6 +18,7 @@
 //   In our world: the gold of Cíbola's stories went somewhere. This is where.
 
 import { answer } from "./advmini-kit.js";
+import { BEAK } from "./advmini-art.js";
 import { KEYS2, MINI2_AFTER, MINI2_FOES, MINI2_HURT, MINI2_MOVES, MINI2_ROLES, MINI2_TICK, MINIBOSSES2, NAMES_MINI2 } from "./advmini2.js";
 import DAHU from "./advmini-dahu-fight.js";
 import KARKADANN from "./advmini-karkadann-fight.js";
@@ -77,6 +78,14 @@ const show = (f) => f.show || (f.show = { rig: "alicanto", pose: "eat", glow: 3,
 const away = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const lumps = (a, f) => a.things.filter((t) => t.kind === "gold_lump" && t.of === f.id);
 
+/** Where it stands to eat: on its gold; in its drawn pictures (prototype adv_mini_art, `a.miniArt`) beside it, its beak on it, on the side it
+ * comes from if there is room. {x, y, at: where it walks, side: 1 to the right of it, -1 to the left}. */
+function eatsAt(a, f, l, s, api) {
+  if (!a.miniArt) return { x: l.x, y: l.y, at: { x: l.x, y: l.y + 6 } };
+  if (!s.eats || s.eats.id !== l.id) { const first = f.x >= l.x ? 1 : -1, side = [first, -first].find((q) => api.canStand(l.x + q * BEAK, l.y + 2) && !api.blocked(l.x, l.y, l.x + q * BEAK, l.y + 2)) || 0; s.eats = { id: l.id, side, x: l.x + side * BEAK, y: l.y + 2 }; }
+  return { ...s.eats, at: s.eats };
+}
+
 export const MINI_ROLES = {
   alicanto: {
     think(ctx) {
@@ -86,8 +95,8 @@ export const MINI_ROLES = {
         const l = a.things.find((t) => t.id === s.lump);
         if (l && api.time - s.goAt > 6) { s.skip = l.id; s.first = l.first = false; } // (it can't get to this one: another, next time)
         if (!l || l.eaten || s.skip === l.id || (!s.first && away(me, l) < ALICANTO.guardR)) { s.mode = "hungry"; s.at = api.time - ALICANTO.hungryS + 1.2; return; }
-        if (away(f, l) < 16) { s.mode = "eating"; s.at = api.time; f.nextAt = Math.max(f.nextAt, api.time + ALICANTO.eatS + ALICANTO.spitAt); return; }
-        if (away(f, l) > 34) api.follow({ x: l.x, y: l.y + 6 }, ALICANTO.dash); else api.walkTo({ x: l.x, y: l.y + 6 }, ALICANTO.dash);
+        const to = eatsAt(a, f, l, s, api); if (away(f, to) < (a.miniArt ? 8 : 16)) { if (to.side) f.face = -to.side; s.mode = "eating"; s.at = api.time; f.nextAt = Math.max(f.nextAt, api.time + ALICANTO.eatS + ALICANTO.spitAt); return; }
+        if (away(f, to) > 34) api.follow(to.at, ALICANTO.dash); else api.walkTo(to.at, ALICANTO.dash);
         return;
       }
       if (s.mode === "full") {
@@ -123,9 +132,9 @@ export const MINI_TICK = {
       s.mode = "rest"; s.hit = false; s.said = false;
     }
     if (s.mode === "rest") {
-      v.pose = "eat"; v.glow = 3; v.eyes = null;
+      v.pose = "eat"; v.glow = 3; v.eyes = null; v.dozes = true;
       if (d > ALICANTO.wake && !s.hit) return true;
-      s.mode = "hungry"; s.at = T; s.darkAt = T; f.state = "chase"; f.nextAt = Math.max(f.nextAt, T + 1.1);
+      v.dozes = false; s.mode = "hungry"; s.at = T; s.darkAt = T; f.state = "chase"; f.nextAt = Math.max(f.nextAt, T + 1.1);
       answer(a, api, "It is hungry. Let it eat till it can hardly walk!");
       s.first = true; s.at = T - ALICANTO.hungryS + ALICANTO.firstS;
       const l = lumps(a, f)[0], to = Math.atan2(f.y - me.y, f.x - me.x); // (its first lump: in plain sight, between it and you and to one side)
@@ -142,9 +151,10 @@ export const MINI_TICK = {
     if (s.mode === "eating") {
       const k = (T - s.at) / ALICANTO.eatS;
       v.pose = "eat"; v.glow = 1 + Math.min(2, Math.floor(k * 3));
+      const l = a.things.find((t) => t.id === s.lump); if (l && k > 0.4) l.bitten = true;
       if (k < 1) return true;
-      const l = a.things.find((t) => t.id === s.lump); s.heavy = s.first ? ALICANTO.taste : ALICANTO.fullS; s.first = false;
-      if (l) { l.eaten = true; l.first = false; if (lumps(a, f).every((t) => t.eaten)) for (const t of lumps(a, f)) t.eaten = t.id === l.id; } // (there is always more in the rock)
+      s.heavy = s.first ? ALICANTO.taste : ALICANTO.fullS; s.first = false;
+      if (l) { l.eaten = true; l.first = false; if (lumps(a, f).every((t) => t.eaten)) for (const t of lumps(a, f)) { t.eaten = t.id === l.id; t.bitten = false; } } // (there is always more in the rock)
       s.mode = "full"; s.at = T; s.spat = false; f.nextAt = T + ALICANTO.spitAt;
       if (!s.said) { s.said = true; api.event({ kind: "say", text: "It ate too much to run. Now!" }); }
     }

@@ -76,13 +76,14 @@
    its own grid with that corner squared, one file a weight (tools/fonts/build-pixel-two.mjs), and Pixelify's faces leave
    U+0032 out. The same files hold our 5 (2026-12-11: Pixelify's, rounded at the top with a tail, read as an S, "12 of S9"),
    its top bar made flat and square, so Pixelify's faces leave U+0035 out too. And our C and c (2026-12-11: Pixelify's are
-   its O and o less one pixel on the right, read as O, "Oharge"), open on the right, so U+0043 and U+0063 too. Every face
+   its O and o less one pixel on the right, read as O, "Oharge"), open on the right, so U+0043 and U+0063 too. And our 3
+   (2026-12-29: Pixelify's is its 9 less a small gap, "30%" read "90%"), so U+0033. Every face
    is given in the same four weight bands, because a browser picks a band of faces by weight before it looks at which
    characters each has: with Pixelify as one 400-700 face, our 2s were never asked. (Each Pixelify file is still downloaded once: the bands share its address, and it is variable, so each band keeps its own weights.) */
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-400.woff") format("woff"); font-weight: 400 449; font-display: swap;
-  unicode-range: U+0032, U+0035, U+0043, U+0063; }
+  unicode-range: U+0032-0033, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -90,9 +91,9 @@
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-500.woff") format("woff"); font-weight: 450 549; font-display: swap;
-  unicode-range: U+0032, U+0035, U+0043, U+0063; }
+  unicode-range: U+0032-0033, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -100,9 +101,9 @@
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-600.woff") format("woff"); font-weight: 550 649; font-display: swap;
-  unicode-range: U+0032, U+0035, U+0043, U+0063; }
+  unicode-range: U+0032-0033, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -110,9 +111,9 @@
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-700.woff") format("woff"); font-weight: 650 700; font-display: swap;
-  unicode-range: U+0032, U+0035, U+0043, U+0063; }
+  unicode-range: U+0032-0033, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -229,7 +230,7 @@
   --game-grey: #aab4c3; --game-heal: #7dffb0; --game-hurt-soft: #ffb3b3;
   /* an attack's papyrus card (prototype papyrus_cards; review.css .rp-dock.papyrus): the same in both themes, every ink 7 to 1 or more on both sheets */
   --copper: #6e2727; --copper-ink: #ffffff; /* (a reading check's papyrus card, prototype reading_in_games) */
-  --papyrus: #d4ac6a; --papyrus-2: #e4d2aa; --papyrus-name: #fbff86; --papyrus-ink: #2e222f; --papyrus-ink-2: #45293f; --papyrus-teal: #04272d; --papyrus-red: #4c1216; --wax: #c32454; --wax-2: #831c5d;
+  --papyrus: #d4ac6a; --papyrus-2: #e4d2aa; --papyrus-name: #fbff86; --papyrus-ink: #2e222f; --papyrus-ink-2: #45293f; --papyrus-teal: #04272d; --papyrus-red: #4c1216; --papyrus-bar: #0b8a8f; --papyrus-bar-2: #f9c22b; --wax: #c32454; --wax-2: #831c5d;
   /* each element's colour (battles, cards, badges) */
   --el-ember: #e1552b; --el-tide: #3b80d8; --el-grove: #3e9f45; --el-spark: #e2bb1e; --el-stone: #a17b4b; --el-dusk: #6c4bb0; --el-plain: #8b8a9e;
   --silhouette: grayscale(1) opacity(.32); /* a badge not earned yet: grey and faint */
@@ -1870,6 +1871,18 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-mini { position: absolute; top: 8px; inset-inline-end: 8px; height: auto; border: 2px solid color-mix(in srgb, var(--game-black) 85%, transparent); border-radius: var(--r-s);
   background: var(--game-night-2); opacity: .9; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
 .lb-mini[hidden] { display: none; }
+/* the map tapped (game/bigmap.js, prototype map_tap): big over the fight, or folded to an icon in its corner */
+.lb-map-tap, .lb-map-icon, .lb-map-x { position: absolute; z-index: 3; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.lb-map-tap:hover:not(:disabled), .lb-map-icon:hover:not(:disabled) { background: none; }
+.lb-map-icon { display: grid; place-items: center; width: 44px; height: 44px; }
+.lb-map-icon { top: 4px; inset-inline-end: 4px; }
+.lb-map-tap[hidden], .lb-map-icon[hidden] { display: none; }
+.lb-map canvas, .lb-map-icon canvas { height: auto; image-rendering: pixelated; }
+.lb-map { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8); background: color-mix(in srgb, var(--game-black) 86%, transparent); cursor: pointer; }
+.lb-map canvas { flex: none; outline: 2px solid var(--game-black); background: var(--game-night-2); }
+.lb-map-foot { order: 2; display: flex; justify-content: center; gap: var(--s-16); }
+.lb-map-hide { opacity: .8; text-decoration: underline; text-underline-offset: 4px; }
+.lb-map-x { position: static; min-height: 44px; padding: 0 var(--s-8); color: var(--game-on); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); }
 .lb-float { position: absolute; transform: translate(-50%, -50%); line-height: var(--lh-head); font-weight: 700; font-size: var(--fs-14); white-space: nowrap;
   text-shadow: 0 1px 0 var(--game-black), 1px 0 0 var(--game-black), -1px 0 0 var(--game-black), 0 -1px 0 var(--game-black); animation: lb-float 1.25s ease-out forwards; }
 .lb-float.failed { color: var(--alert); font-size: var(--fs-20); }

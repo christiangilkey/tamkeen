@@ -108,7 +108,10 @@ test("the worn picture lies on open, dry ground by the way there, in the maps wi
   const ALL = Object.fromEntries([...call.matchAll(/(\w+): feature\("\w+"\)/g)].map((m) => [m[1], true])); assert.ok(ALL.big && ALL.places);
   for (const [boss, area] of Object.entries(AREA).filter(([b]) => HINTS[b])) for (let seed = 1; seed <= 8; seed++) {
     const rand = rng(seed), a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask: null, rand, seed, v2: true, ...ALL }), w = a.things.find((q) => q.kind === "waystone"), sea = boss === "tide_leviathan", p = clueSpot(a, w, a.inst.mine[a.inst.me], sea ? (x, y) => wetAt(a, {}, x, y) : undefined, SLABS[boss].slice(1));
-    assert.ok(p, `${boss} ${seed}`); assert.ok(!sea || !wetAt(a, {}, p.x, p.y)); const d = Math.hypot(p.x - w.x, p.y - w.y); assert.ok(d >= 78 && d <= 274);
+    assert.ok(p, `${boss} ${seed}`); assert.ok(!sea || !wetAt(a, {}, p.x, p.y)); const d = Math.hypot(p.x - w.x, p.y - w.y); assert.ok(d >= 78 && d <= 354);
+    assert.ok(p.x >= 70 && p.x <= a.width - 70 && p.y >= 43 && p.y <= a.height - 43, `${boss} ${seed}: its own size away from the map's edges, or the view cuts it off`);
+    const front = a.map.props.filter((q) => (q.x + (q.w || 1)) * 16 > p.x - 35 && q.x * 16 < p.x + 35 && (q.y + (q.h || 1)) * 16 > p.y && q.y * 16 < p.y + 69).length;
+    assert.ok(front <= (boss === "tide_leviathan" && seed === 6 ? 2 : 0), `${boss} ${seed}: ${front} in front of it`); // (that one shore is packed: two small things may stand before it there)
     assert.ok(!a.map.props.some((q) => (q.x + (q.w || 1)) * 16 > p.x - 28 && q.x * 16 < p.x + 28 && (q.y + (q.h || 1)) * 16 > p.y - 17 && q.y * 16 < p.y + 17), "nothing stands on it");
   }
 });

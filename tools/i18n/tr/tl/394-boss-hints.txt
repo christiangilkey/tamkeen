@@ -163,7 +163,7 @@ e13a6cd1	Tahimik ang palumpong. Siya, hindi.
 80339dd3	Tamaan ang walang anino!
 edcb89b6	Natuto siya ng atake mo. Sa susunod, mag-iba, at umatake pag lumitaw ang mukha.
 145f352f	Wala siyang anino, at lumilitaw ang mukha niya pagkagaya sa iyo.
-6ea54598	Lumang ukit: nagliliyab na higante at isang maliit. Sa pagitan nila, bitak ang lupa at umuusok.
+2af9b036	Lumang ukit: nagliliyab na higante, isang maliit, at umuusok na bitak sa pagitan nila. Sa ibabaw ng bitak, namamatay ang apoy niya.
 4c6e61db	Araw-gabi siyang nagliliyab. Pero sa umuusok na lupa, wala akong nakitang apoy.
 85d66624	Puro apoy siya. Ano'ng pumapatay sa apoy?
 3e913869	May bumukas na butas ng singaw. Kumukulo ang isa paglapit niya.

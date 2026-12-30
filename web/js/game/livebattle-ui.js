@@ -69,6 +69,8 @@ import { cardSayer, stopDevice } from "../voiceplay.js";
 import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.js";
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
+import { windowWatch } from "./safewindow.js";
+import { mapTap } from "./bigmap.js";
 import { freshPress } from "./freshpress.js";
 import { cardFight, cardsInFights } from "./battlecard.js";
 import { artPx, clearSpot, sealsOf, newCardShow, wordSpot } from "./papyruscard.js";
@@ -1492,6 +1494,7 @@ export function runLiveBattle(setup, vocab) {
   // ----- the minimap: the whole arena, a pixel or two per tile, both creatures and the camera's window -----
   const mini = $(".lb-mini");
   const miniCtx = mini.getContext("2d");
+  const bigMap = feature("map_tap") ? mapTap({ arena: $(".lb-arena"), mini, card: () => !!(b.quiz || (NET && NET.sealed && NET.sealed())) }) : null;
   const MINI = 2; // canvas px per tile
   // Adventure's floors (prototype adv_floors, advfloors.js): an area with floors is one tall sheet, floor under floor
   // with a band of wall between. The window and the minimap keep to the floor the creature is on (`floorNow`: its rows,
@@ -1504,7 +1507,7 @@ export function runLiveBattle(setup, vocab) {
   function paintMini() {
     // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner
     const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning) && !(floorNow && floorNow.noMini); // (prototype adv_boss_places: none on the road, where it lay over a sign's word)
-    mini.hidden = !show;
+    if (bigMap) bigMap.frame(show); else mini.hidden = !show;
     if (!show) return;
     if (!miniBase) {
       miniBase = document.createElement("canvas");
@@ -3776,6 +3779,7 @@ export function runLiveBattle(setup, vocab) {
   }
   const onKey = (e) => {
     if (closed || document.querySelector(".modal-back")) return;
+    if (bigMap && !e.repeat && !b.over && bigMap.key(e)) { e.preventDefault(); return; }
     if (STEER_KEYS[e.code]) {
       setDevice("keys");
       if (!b.quiz || WALK) held.add(e.code);
@@ -3869,7 +3873,31 @@ export function runLiveBattle(setup, vocab) {
   // (the app away holds it still too: no frames come then. The page's "hidden" isn't asked: a phone that never said
   // "shown" again kept the battle frozen with the app in front, game/away.js)
   let pausedBy = 0; // how many things hold the battle still (the pause box, the leave box)
-  const paused = () => pausedBy > 0;
+  const ALONE = HOLDS || !!NET.practice; // (nobody else is in it: a window stands the world still)
+  // (any window over the fight, and the moment after it: safewindow.js, one rule for all of them; asked once a frame)
+  const windows = windowWatch(el);
+  let windowUp = false, still = false, covered = false, waited = false, sign = null;
+  function readWindows(now) {
+    const w = windows.read(now, { cardOpen: !!(b.quiz && b.quiz.card), sealed: !!(NET && NET.sealed && NET.sealed()), over: b.over });
+    if (w.open && !windowUp) { held.clear(); if (pressing) stopHold(); pointer = null; } // (a key or a finger let go over the window is never told here)
+    windowUp = w.open;
+    // (all cards done: the picture above the card says that the fight waits; with others the shield's own sign is there)
+    const waits = ALONE && !b.over && !!el.querySelector(".rp-dock .rv-panel:not([hidden]) > .rv-finish");
+    if (waits) waited = true;
+    else if (waited && !(b.quiz && b.quiz.card) && !el.querySelector(":scope > .rp-dock")) { waited = false; windows.rest(now); w.still = true; } // (after so long away from the fight: a moment before anything on its way lands)
+    const says = !ALONE || b.over ? "" : waits ? t("Paused") : w.still && !w.open ? t("Ready") : "";
+    if (says !== (sign ? sign.lastElementChild.textContent : "")) {
+      if (sign) { sign.remove(); sign = null; }
+      if (says) {
+        sign = h(`<div class="lb-paused${waits ? "" : " ready"}" role="status"><i aria-hidden="true"></i><span></span></div>`);
+        sign.lastElementChild.textContent = says;
+        $(".lb-arena").append(sign);
+      }
+    }
+    still = ALONE && w.still;
+    if (!ALONE && RAID && covered !== w.open) { covered = w.open; E.input(b, { cover: covered }); }
+  }
+  const paused = () => pausedBy > 0 || still;
   // (another box may hold the battle still too: the Adventure bag, advbag-ui.js; returns its let-go, or null when the
   // battle can't hold: over, a question up, or against a person)
   el.lbHold = () => {
@@ -3985,6 +4013,28 @@ export function runLiveBattle(setup, vocab) {
     close();
   }
   $(".lb-exit").onclick = () => leave();
+  /** (prototype practice_cards) The cards' "Find words in Content" leaves the fight for that page: asked first, and said what
+   *  becomes of the fight. An Adventure run is saved where it stands and "Back to your fight" waits on every page
+   *  (fightback.js); no other fight can be saved. `putAway`: the cards, unmarked (their attack isn't used up). */
+  el.lbLeaveTo = async (hash, putAway = () => {}) => {
+    if (closed || pausedBy) return;
+    if (b.over) { putAway(); close(); location.hash = hash; return; }
+    const KEPT = ADV && NET.leaving;
+    pausedBy++;
+    const go = await pauseBox(t("Find new words?"), KEPT ? t("Your run is saved. Tap Back to your fight when you have your words.")
+      : RAID && !(NET && NET.practice) ? t("A raid can't be saved. The others fight on without you.")
+      : ADV ? t("This run can't be saved here. It ends if you go now.")
+      : NET ? t("This battle can't be saved. Leaving it counts as a loss.")
+      : t("This battle can't be saved. It ends if you go now, with nothing lost."), { leave: KEPT ? t("Save and go") : t("End it and go"), stay: t("Keep playing") });
+    pausedBy--;
+    if (!go || closed) return;
+    putAway();
+    if (KEPT) NET.leaving.save(); else if (ADV && NET.leaving) NET.leaving.end(); else if (NET && !ADV && !b.over) NET.quit();
+    saveGame();
+    close();
+    location.hash = hash;
+    if (KEPT) (await import("./fightback.js")).offerBack();
+  };
   // Going to another app or tab with a question open counts as running out of time (else the word could be
   // looked up meanwhile); without one, the battle simply waits (the frames stop while it can't be seen).
   const onHide = () => { if (document.hidden && b.quiz && quizShown) settle(E.answer(b, null), null); };
@@ -4183,6 +4233,7 @@ export function runLiveBattle(setup, vocab) {
     if (now - lastTs < FRAME_MIN_MS) return; // (60 a second at most: lighting.js)
     drew();
     lastTs = now;
+    readWindows(now);
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)

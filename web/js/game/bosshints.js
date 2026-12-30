@@ -180,24 +180,29 @@ export const SLABS = {
 };
 /** Where a map is too tight for a slab, this much room will do: its edge then lies under what stands there. */
 const TIGHT = [56, 34];
+/** How far below its edge a picture may stand and still reach up over it (a net on its post, a chest). */
+const FRONT = 48;
 /** Where the worn picture lies: open, dry ground near the way in (`w`), rather on the side `from` comes from, and with as
  * little as can be standing or lying on it. Null where there is no room at all. */
 export function clueSpot(a, w, from, wet = () => false, size = [70, 43]) {
-  for (const room of [size, TIGHT]) { const p = spotFor(a, w, from, wet, room); if (p) return p; }
+  // (first with nothing in front of it, whole or with its edge under something; only then beside what stands before it)
+  for (const [room, clear] of [[size, true], [TIGHT, true], [TIGHT, false]]) { const p = spotFor(a, w, from, wet, room, size, clear); if (p) return p; }
   return null;
 }
-function spotFor(a, w, from, wet, [wide, high]) {
+function spotFor(a, w, from, wet, [wide, high], [full, deep], clear) {
   const to = Math.atan2(from.y - w.y, from.x - w.x), T = 16, W = wide / 2, HH = high / 2, ok = (x, y) => a.ground.canStand(a.map, x, y, { type: "stone" }) && !wet(x, y);
-  const near = (list, px) => (list || []).map((p) => ({ x0: p.x * px, x1: p.x * px + (p.w || 1) * T, y0: p.y * px, y1: p.y * px + (p.h || 1) * T })).filter((p) => Math.abs(p.x0 - w.x) < 320 && Math.abs(p.y0 - w.y) < 320);
+  const near = (list, px) => (list || []).map((p) => ({ x0: p.x * px, x1: p.x * px + (p.w || 1) * T, y0: p.y * px, y1: p.y * px + (p.h || 1) * T })).filter((p) => Math.abs(p.x0 - w.x) < 440 && Math.abs(p.y0 - w.y) < 440);
   const props = near(a.map.props, T), decals = near(a.map.decals, 1);
   let best = null;
-  for (const r of [96, 104, 112, 120, 128, 136, 144, 80, 88, 152, 160, 168, 176, 184, 192, 208, 224, 240, 256, 272]) for (let k = 0; k < 48; k++) {
+  for (const r of [96, 104, 112, 120, 128, 136, 144, 80, 88, 152, 160, 168, 176, 184, 192, 208, 224, 240, 256, 272, 288, 304, 320, 336, 352]) for (let k = 0; k < 48; k++) {
     const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.1309, x = Math.round(w.x + Math.cos(to + off) * r), y = Math.round(w.y + Math.sin(to + off) * r);
+    if (x < full || y < deep || x > a.width - full || y > a.height - deep) continue; // (its own size away from the map's edges: the view stops there, and it would lie cut off)
+    const before = props.filter((p) => p.x1 > x - full / 2 && p.x0 < x + full / 2 && p.y1 > y && p.y0 < y + deep / 2 + FRONT).length; // (a picture stands up from its foot: one just below hides part of the stone)
+    if (clear && (before || a.things.some((t) => Math.abs(t.x - x) < full / 2 + 14 && t.y > y && t.y < y + deep / 2 + FRONT))) continue;
     if (![-1, -0.5, 0, 0.5, 1].flatMap((p) => [-1, -0.33, 0.33, 1].map((q) => [p * W, q * HH])).every(([p, q]) => ok(x + p, y + q))) continue;
     if (y < w.y + 6 && y > w.y - 150 && Math.abs(x - w.x) < 92) continue; // (behind the way in's own picture, which stands up tall and wide)
     if (a.things.some((t) => Math.hypot(t.x - x, t.y - y) < 28 + W) || props.some((p) => p.x1 > x - W && p.x0 < x + W && p.y1 > y - HH && p.y0 < y + HH)) continue;
-    // (a picture stands up from its foot: one just below would hide part of the stone)
-    const cost = props.filter((p) => p.x1 > x - W && p.x0 < x + W && p.y1 > y && p.y0 < y + HH + 36).length * 4 + decals.filter((p) => p.x1 > x - W && p.x0 < x + W && p.y1 > y - HH && p.y0 < y + HH).length + Math.abs(off) * 0.5 + Math.abs(r - 104) / 60;
+    const cost = before * 4 + decals.filter((p) => p.x1 > x - W && p.x0 < x + W && p.y1 > y - HH && p.y0 < y + HH).length + Math.abs(off) * 0.5 + Math.abs(r - 104) / 60;
     if (!best || cost < best.cost) best = { x, y, cost };
   }
   return best && { x: best.x, y: best.y };

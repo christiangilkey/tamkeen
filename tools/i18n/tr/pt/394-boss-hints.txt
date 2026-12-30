@@ -163,7 +163,7 @@ e13a6cd1	O arbusto fica parado. Ela não consegue.
 80339dd3	Ataque a que não tem sombra!
 edcb89b6	Ela aprendeu seu ataque. Da próxima, varie e ataque quando o rosto dela aparecer.
 145f352f	Ela não tem sombra, e o rosto aparece depois de copiar você.
-6ea54598	Uma figura gasta: um gigante em chamas e alguém pequeno. Entre eles, o chão rachado solta vapor.
+2af9b036	Uma figura gasta: um gigante em chamas, alguém pequeno e uma fenda que solta vapor entre eles. Sobre a fenda, o fogo dele se apaga.
 4c6e61db	Ele arde dia e noite. Mas onde o chão solta vapor, nunca vi chama.
 85d66624	Ele é puro fogo. O que apaga fogo?
 3e913869	Abriram-se saídas de vapor. Uma ferve quando ele chega perto.

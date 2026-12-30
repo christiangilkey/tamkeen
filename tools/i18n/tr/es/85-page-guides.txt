@@ -13,7 +13,7 @@ de123dc8 Lo mejor de los dos
 08d535bc · solo el significado
 c9d88a87 Detallada
 d2a971fe · la explicación completa
-bb76090a Seguir reproduciendo
+bb76090a Continuar
 7ff42ff4 Toca una palabra
 313b2975 Toca cualquier palabra para ver qué significa. Se abre una ventana con su significado.
 d671ba14 Varias palabras a la vez

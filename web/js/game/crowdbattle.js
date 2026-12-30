@@ -151,11 +151,18 @@ const stunned = (b) => b.time < (b.stunUntil || 0);
 // the shield is up; what was already on its way does. The host decides (a guest's card is opened on the host, as now).
 // No random numbers are drawn for it: a seed's raid plays as before until a card is open.
 const focused = (p) => shieldLeft(p) > 0;
+/** How long an open window shields a player in a group raid (s), over the whole raid: filled up again by a card or question
+ *  answered, by nothing else, so that a window left open is no way to sit it out (safewindow.js). */
+export const COVER_S = 12;
+const coverLeft = (p) => (p.cover && !p.down ? p.coverLeft ?? COVER_S : 0);
 /** The seconds left of a player's shield: their attack's card, or (cardLive) a word stone's. */
-const shieldLeft = (p) => (p.stone && p.stone.card && p.stone.open !== undefined ? Math.max(0, CARD_SHIELD_S - p.stone.open) : LB.focusLeft(p.inst));
+const shieldLeft = (p) => Math.max(coverLeft(p), p.stone && p.stone.card && p.stone.open !== undefined ? Math.max(0, CARD_SHIELD_S - p.stone.open) : LB.focusLeft(p.inst));
 /** (cardLive) The seconds left of my own shield, for my screen: on a guest from its own card (`q`, partylive.js), at once. */
-export const cardShield = (b, id, q) => (q && q.card ? Math.max(0, CARD_SHIELD_S - q.open) : b.byId.get(id) ? shieldLeft(b.byId.get(id)) : 0);
-const focusFrom = (b, p) => (p.stone && p.stone.card ? b.time - p.stone.open : p.inst.quiz.card ? b.time - p.inst.quiz.open : p.focusQ === p.inst.quiz ? p.focusAt : b.time - (p.inst.quiz.total - p.inst.quiz.timeLeft)); // (when its card opened, on b's clock: noted in step)
+export const cardShield = (b, id, q) => (q && q.card && !(b.byId.get(id) || {}).cover ? Math.max(0, CARD_SHIELD_S - q.open) : b.byId.get(id) ? shieldLeft(b.byId.get(id)) : 0);
+/** Anybody in this raid has a shield to reckon with: the rule of the raid, or a window open. */
+const shields = (b) => b.focus || b.players.some((p) => p.cover);
+const focusFrom = (b, p) => Math.min(coverLeft(p) > 0 ? p.coverAt : Infinity, cardFrom(b, p));
+const cardFrom = (b, p) => (!(p.stone || p.inst.quiz) || !b.focus ? Infinity : p.stone && p.stone.card ? b.time - p.stone.open : p.inst.quiz.card ? b.time - p.inst.quiz.open : p.focusQ === p.inst.quiz ? p.focusAt : b.time - (p.inst.quiz.total - p.inst.quiz.timeLeft)); // (when its card opened, on b's clock: noted in step)
 const tag = (events, player) => events.map((e) => ({ ...e, player }));
 /** This raid's mood's numbers (raidvariants.js MOODS), or none. */
 const moodOf = (b) => (b.mood && MOODS[b.mood]) || {};
@@ -164,6 +171,11 @@ const moodOf = (b) => (b.mood && MOODS[b.mood]) || {};
 export function input(b, cmd = {}, id = b.me) {
   const p = b.byId.get(id);
   if (!p || p.out || p.down || b.over) return;
+  if (typeof cmd.cover === "boolean" && cmd.cover !== !!p.cover) { // (a window opened or closed over this player's fight)
+    p.cover = cmd.cover;
+    if (cmd.cover) { p.coverAt = b.time; LB.input(p.inst, { move: null, goTo: null, hold: null }, "me"); }
+  }
+  if (p.cover) return; // (it stands still under it)
   if (p.stone && cmd.attack) cmd = { ...cmd, attack: null }; // (one question at a time: the stone's first)
   LB.input(p.inst, cmd, "me");
   if (cmd.fire === true && p.inst.aiming) b.fired.push(...tag(LB.fire(p.inst), p.id)); // (fire now, at the aim just given; told in the next step)
@@ -184,6 +196,7 @@ export const cardOpen = (b, id = b.me) => { const p = b.cardMode || b.cardLive ?
 export function cardAnswer(b, ans = {}, id = b.me) {
   const p = b.byId.get(id);
   if (!cardOpen(b, id) || b.over) return [];
+  if (Number(ans.ms ?? Infinity) >= LB.CARD_FAST_MS) p.coverLeft = COVER_S;
   if (!p.stone) return syncQuiz(b, p, tag(LB.cardAnswer(p.inst, ans), p.id));
   const f = LB.current(p.inst, "me"), said = { side: "me", move: "word_stone", player: p.id, x: f.x, y: f.y };
   if (!(Number(ans.ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", ...said }];
@@ -229,10 +242,10 @@ function bossThink(b, h, events) {
   if (!alive.length) return;
   // Walk after the nearest player, slowly; stop when close enough to reach them.
   boss.replan -= h;
-  const open = b.focus ? alive.filter((x) => !focused(x.p)) : alive; // (focus: the players without the shield up)
+  const heed = shields(b), open = heed ? alive.filter((x) => !focused(x.p)) : alive; // (focus: the players without the shield up)
   const pick = open.length ? open : alive;
-  const held = b.focus && !open.length; // (every player in a card: it waits to strike)
-  const turnAway = b.focus && open.length && boss.target && b.byId.get(boss.target) && focused(b.byId.get(boss.target));
+  const held = heed && !open.length; // (every player in a card: it waits to strike)
+  const turnAway = heed && open.length && boss.target && b.byId.get(boss.target) && focused(b.byId.get(boss.target));
   if (boss.replan <= 0 || turnAway || !boss.target || !b.byId.get(boss.target) || b.byId.get(boss.target).out) {
     boss.replan = REPLAN_S;
     pick.sort((a, c) => dist(boss, a.f) - dist(boss, c.f));
@@ -546,7 +559,7 @@ function zonesTick(b, h, events) {
       if (!f || f.fainted || f.grace > 0 || f.air || f.under) continue;
       if (!inside(z, f, b)) continue;
       z.hit.push(p.id);
-      if (b.focus && z.born != null && focused(p) && z.born >= focusFrom(b, p) - 1e-9) { events.push({ kind: "shielded", player: p.id, x: f.x, y: f.y }); continue; }
+      if (shields(b) && z.born != null && focused(p) && z.born >= focusFrom(b, p) - 1e-9) { events.push({ kind: "shielded", player: p.id, x: f.x, y: f.y }); continue; }
       events.push(...caught(b, p, z));
     }
   }
@@ -774,6 +787,7 @@ export function step(b, dt) {
   const boss = b.boss;
   for (const p of b.players) {
     if (p.out) continue;
+    if (p.cover && p.coverLeft !== 0) p.coverLeft = Math.max(0, (p.coverLeft ?? COVER_S) - h);
     if (p.dodge) { // this player's world waits for their answer
       p.dodge.timeLeft -= h;
       if (p.dodge.timeLeft <= 0) events.push(...settleDodge(b, p, false, null));
@@ -944,7 +958,7 @@ export function snapshot(b) {
     players[p.id] = { i: p.inst.me, f: lf, bench: p.inst.mine.map((x) => ({ hp: x.hp, max: x.max, fainted: !!x.fainted })), down: p.down, out: p.out,
                       aiming: p.inst.aiming ? { move: p.inst.aiming.move, t: round(p.inst.aiming.timeLeft), total: p.inst.aiming.total } : null,
                       combo: p.inst.combo, fx: p.inst.fx.slice(-40).map((x) => pick(x, FX_KEYS)), asking: !!(p.dodge || p.stone || p.inst.quiz),
-                      right: result(b, p.id).right || 0, ...(b.cardLive ? { cards: result(b, p.id).cards || 0, shield: round(shieldLeft(p)) } : {}),
+                      right: result(b, p.id).right || 0, ...(b.cardLive ? { cards: result(b, p.id).cards || 0 } : {}), ...(b.cardLive || p.cover ? { shield: round(shieldLeft(p)) } : {}),
                       meaning: p.meaning ? { id: p.meaning.id, spots: p.meaning.spots.map((x) => ({ x: round(x.x), y: round(x.y) })), right: p.meaning.right, t: round(p.meaning.t), warn: p.meaning.warn } : null };
   }
   return { time: round(b.time), over: b.over, won: b.won, rage: b.rage, dark: b.dark || 0, nextBossAt: b.nextBossAt, lastMove: b.lastMove, sincePattern: b.sincePattern,
@@ -1010,7 +1024,8 @@ export function applySnapshot(b, s, myId = b.me) {
     if (Number.isInteger(x.right) && x.right >= 0 && x.right < 100000) p.rightSeen = x.right; // (everyone's right answers, for the victory picture)
     if (Array.isArray(x.fx)) p.inst.fx = x.fx.slice(0, 40).filter((q) => isObj(q) && finite(q.x) && finite(q.y));
     if (p.id !== myId) p.asking = x.asking === true;
-    if (b.cardLive) { if (Number.isInteger(x.cards) && x.cards >= 0 && x.cards < 100000) p.cardsSeen = x.cards; p.shieldLeft = finite(x.shield) ? clamp(x.shield, 0, CARD_SHIELD_S) : 0; }
+    if (b.cardLive) { if (Number.isInteger(x.cards) && x.cards >= 0 && x.cards < 100000) p.cardsSeen = x.cards; }
+    p.shieldLeft = finite(x.shield) ? clamp(x.shield, 0, CARD_SHIELD_S) : 0;
   }
   if (Array.isArray(s.tiles) && s.tiles.length === b.map.tiles.length) b.map.tiles.splice(0, b.map.tiles.length, ...s.tiles);
   for (const p of b.players) { p.inst.over = b.over; if (b.over) p.inst.won = b.won; }

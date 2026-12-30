@@ -100,7 +100,7 @@ test("a practice answer sends nothing, moves no memory state and pays nothing (p
   assert.match(body(src, "paintLuck"), /if \(practising\) \{ chip\.hidden = true; return; \}/);
   assert.match(src, /const streaking = \(\) => !practising &&[^\n]*\n  const counting = \(\) => streaking\(\) && !check;/);
   assert.match(src, /const bossWord = \(v\) => !practising &&/);
-  assert.match(body(src, "regrade"), /closed \|\| practising/);
+  assert.match(body(src, "regrade"), /closed \|\| \(practising && !practising\.going\)/);
   // its summary has no cheer, burst or XP
   const end = body(src, "finishPractice");
   for (const banned of ["SOUND.cheer", "burst(", "XP", "finds"]) assert.ok(!end.includes(banned), `the practice summary has no ${banned}`);
@@ -108,7 +108,7 @@ test("a practice answer sends nothing, moves no memory state and pays nothing (p
 
 test("the game keeps to its chosen folders when nothing is due, and practice moments give nothing", () => {
   const dock = read("web/js/game/reviewplay.js");
-  assert.match(dock, /const practiseChosen = Boolean\(chosen && !waiting\)/);
+  assert.match(dock, /const practiseChosen = Boolean\(chosen && !waiting && !KEEP\)/);
   assert.match(dock, /practice: practiseChosen \? chosen : null/);
   assert.match(dock, /if \(!only && chosen\) only = chosen\.words\.map/, "Review asks the chosen words");
   const answered = body(dock, "answered");

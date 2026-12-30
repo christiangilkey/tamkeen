@@ -12,6 +12,7 @@
 //   the same blow twice running it has braced for (as the spark: it hops aside), and it does less
 // Nothing here stuns it, nothing grows back. No card, no jump. No screen code. Drawing: advboss-dress3.js. Today's: `fort`.
 import { answer, away, floorBy, once, pending, row } from "./advmini-kit.js";
+import { SHOW, toShow } from "./bossshows.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const JUNK = {
@@ -72,6 +73,27 @@ function dropPiece(ctx, s, p) {
   if (me && s.on.length === 3) once(s, "told", () => { if (!a.met.has("static")) answer(a, api, "One piece off! Go round to the next.", "One piece off!", { taught: "static" }); });
 }
 
+/** Its run: the way to `to` round walls and whatever else stands there, and by when it must have come through. Null: no way there. */
+function runOff(ctx, to, id = null) {
+  const { f, api } = ctx, path = api.route(to), end = path && (path[path.length - 1] || f);
+  if (!end || away(end, to) > 12) return null;
+  let far = 0, from = f; for (const p of path) { far += away(from, p); from = p; }
+  return { x: to.x, y: to.y, id, path, until: api.time + far / JUNK.dash + 1.2 };
+}
+/** One step along it. True when there; false when something it can't get past stands in the way. */
+function runOn(ctx, r, step) {
+  const { f, api } = ctx, lost = !api.canStand(f.x, f.y); // (somewhere it can't stand itself: straight out of there)
+  for (let left = step; left > 0.01;) {
+    const p = r.path[0]; if (!p) return true;
+    const n = away(p, f); if (n < 1) { r.path.shift(); continue; }
+    const k = Math.min(n, left), ux = (p.x - f.x) / n, uy = (p.y - f.y) / n, to = [[ux, uy], [Math.sign(ux), 0], [0, Math.sign(uy)]].map(([u, w]) => ({ x: f.x + u * k, y: f.y + w * k })).find((q) => (q.x !== f.x || q.y !== f.y) && (lost || api.canStand(q.x, q.y)));
+    if (!to) return false;
+    if (Math.abs(ux) > 0.2) f.face = ux < 0 ? -1 : 1;
+    f.x = to.x; f.y = to.y; left -= k;
+  }
+  return !r.path.length;
+}
+
 export const JUNK_ROLES = {
   junk: { think(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), T = api.time;
@@ -96,10 +118,14 @@ export const JUNK_TICK = {
   junk(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = show(f), T = api.time, h = Math.min(0.1, T - (s.was || T)); s.was = T;
     v.now = T;
-    if (!s.mode) { s.mode = "whole"; v.came = T; s.on = PIECES.map((p) => ({ id: p.id, left: f.max * JUNK.piece, full: f.max * JUNK.piece })); f.nextAt = T + 1.3; }
+    if (!s.mode) { s.mode = "whole"; v.came = T; s.on = PIECES.map((p) => ({ id: p.id, left: f.max * JUNK.piece, full: f.max * JUNK.piece })); f.nextAt = T + (toShow(a, s) ? SHOW.shakeS : 1.3); }
+    if (s.mode === "whole" && me && toShow(a, s)) { // (the piece on your side swings loose; walk round, and it is the next one)
+      const side = sideOf(f, me.x, me.y); if (!s.loose || (s.loose.id !== side && T > s.loose.at + 0.6)) s.loose = { id: side, at: T };
+    } else s.loose = null;
     if (f.leave) return false;
     if (s.mode === "whole" && !s.on.length) { s.mode = "falls"; s.at = T; v.heap = { x: f.x, y: f.y }; f.act = null; a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed); f.nextAt = T + JUNK.fallS + 1.2; }
     if (s.mode === "falls" && T > s.at + JUNK.fallS) { s.mode = "spark"; s.last = null; s.move = null; s.runs = null; s.hid = null; s.flees = true; }
+    if (s.runs && (f.act || api.shielded())) { s.runs.until += h; if (s.runs.rest) s.runs.rest += h; } // (it stands still for an attack of its own, and while a shield is up: that isn't running time)
     if (s.mode === "spark" && me && !api.shielded() && !f.act) {
       const place = (id) => s.lying.find((q) => q.id === id);
       if (s.hid && !place(s.hid.id)) s.hid = null;
@@ -109,19 +135,21 @@ export const JUNK_TICK = {
       }
       if (!s.hid) {
         if (!s.runs || T > s.runs.until) { // off to the junk that is furthest from you, or, with none left, round and round
-          const l = s.lying.filter((q) => q.id !== s.avoid || s.lying.length === 1).filter((q) => away(q, f) > 12).sort((p, q) => (away(q, me) - away(q, f) * 0.4) - (away(p, me) - away(p, f) * 0.4))[0];
-          if (l) s.runs = { x: l.x, y: l.y, id: l.id, until: T + 3.2 };
-          else { const g = Math.atan2(f.y - me.y, f.x - me.x) + (s.turn = -(s.turn || 1)) * 0.9, to = floorBy(api, me.x + Math.cos(g) * 84, me.y + Math.sin(g) * 70); s.runs = { ...(to || f.home), until: T + 1.5, rest: T + 0.75 }; }
+          if (s.runs && s.runs.id) s.avoid = s.runs.id; // (it never got there)
+          s.runs = null;
+          for (const l of s.lying.filter((q) => q.id !== s.avoid || s.lying.length === 1).filter((q) => away(q, f) > 12).sort((p, q) => (away(q, me) - away(q, f) * 0.4) - (away(p, me) - away(p, f) * 0.4))) if ((s.runs = runOff(ctx, l, l.id))) break;
+          if (!s.runs) { const g = Math.atan2(f.y - me.y, f.x - me.x) + (s.turn = -(s.turn || 1)) * 0.9, to = floorBy(api, me.x + Math.cos(g) * 84, me.y + Math.sin(g) * 70); s.runs = { ...((to && runOff(ctx, to)) || { x: f.x, y: f.y, path: [] }), until: T + 1.5, rest: T + 0.75 }; }
         }
         if (!(s.runs.rest && T > s.runs.rest)) { // (with nowhere left to go it stops to catch its breath between dashes)
-          const n = away(s.runs, f), k = Math.min(n, JUNK.dash * h);
-          if (n > 3) { const g = Math.atan2(s.runs.y - f.y, s.runs.x - f.x); let went = false; for (const t of [0, 0.5, -0.5, 1, -1, 1.6, -1.6]) { const x = f.x + Math.cos(g + t) * k, y = f.y + Math.sin(g + t) * k; if (api.canStand(x, y)) { f.x = x; f.y = y; went = true; break; } } f.moving = went; f.face = Math.cos(g) < 0 ? -1 : 1; if (!went) s.runs = null; }
-          else if (s.runs.id) { s.hid = { id: s.runs.id, at: T, by: 0 }; s.runs = null; }
+          const x = f.x, y = f.y, there = runOn(ctx, s.runs, JUNK.dash * h);
+          f.moving = f.x !== x || f.y !== y;
+          if (there) { if (s.runs.id) { s.hid = { id: s.runs.id, at: T, by: 0 }; s.runs = null; } }
+          else if (!f.moving) s.runs = { ...s.runs, path: [], id: null, rest: T, until: T + 0.75 }; // (stuck fast: it stops for breath, out in the open, and runs again from there)
         }
       }
     }
     v.junk = s.mode; v.t = s.mode === "falls" ? Math.min(1, (T - s.at) / JUNK.fallS) : 0; v.off = PIECES.length - s.on.length; v.hid = s.hid ? s.hid.id : null; v.runs = !!(s.runs && !(s.runs.rest && T > s.runs.rest));
-    v.on = s.on.map((p) => ({ id: p.id, k: p.left / p.full, at: p.at || 0 })); v.lying = s.lying.map((q) => ({ ...q, hid: !!s.hid && s.hid.id === q.id }));
+    v.on = s.on.map((p) => (s.loose && s.loose.id === p.id ? { id: p.id, k: SHOW.loose, at: s.loose.at + Math.floor((T - s.loose.at) / 1.2) * 1.2, loose: true } : { id: p.id, k: p.left / p.full, at: p.at || 0 })); v.lying = s.lying.map((q) => ({ ...q, hid: !!s.hid && s.hid.id === q.id }));
     if (v.smash && T - v.smash.at > 0.7) v.smash = null;
     if (s.mode === "spark") { f.path = null; return false; }
     return s.mode === "falls";
@@ -143,7 +171,8 @@ export const JUNK_HURT = {
     if (s.mode === "falls") { ctx.dmg = Math.min(ctx.dmg * JUNK.bare, Math.max(1, f.hp - f.max * (1 - JUNK.piece * PIECES.length) * 0.9)); return; }
     const from = ctx.from || me || f, side = sideOf(f, from.x, from.y), hit = !ctx.burn && s.on.find((p) => p.id === side), least = s.on.slice().sort((p, q) => p.left - q.left);
     ctx.dmg *= Math.max(JUNK.least, (hit ? JUNK.on : JUNK.bare) * (again ? JUNK.same : 1));
-    v.struck = { side, bare: !hit, again, at: T };
+    const shows = !!hit && !ctx.burn && toShow(a, s); if (shows) { s.showed = true; ctx.dmg = Math.max(ctx.dmg, hit.left); } // (the first blow brings the loose piece down)
+    v.struck = { side, bare: !hit, again, at: T, ...(shows ? { shown: true } : {}) };
     let left = ctx.dmg; // (what is left over once a piece is off goes into the next: nothing is wasted)
     for (const p of [...(hit ? [hit] : []), ...least.filter((q) => q !== hit)]) {
       if (left <= 0) break;

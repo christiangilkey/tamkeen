@@ -163,7 +163,7 @@ e13a6cd1	Der Busch hält still. Sie nicht.
 80339dd3	Schlag die ohne Schatten!
 edcb89b6	Sie lernte deinen Angriff. Wechsle nächstes Mal und triff, wenn ihr Gesicht kommt.
 145f352f	Sie hat keinen Schatten, und nach dem Kopieren zeigt sich ihr Gesicht.
-6ea54598	Ein altes Bild: ein brennender Riese und jemand Kleines. Dazwischen ist der Boden rissig und dampft.
+2af9b036	Ein altes Bild: ein brennender Riese, jemand Kleines und dazwischen ein dampfender Riss. Über dem Riss geht sein Feuer aus.
 4c6e61db	Er brennt Tag und Nacht. Doch wo der Boden dampft, sah ich nie eine Flamme.
 85d66624	Er ist ganz Feuer. Was löscht Feuer?
 3e913869	Im Boden sind Dampflöcher offen. Eins brodelt, wenn er naht.

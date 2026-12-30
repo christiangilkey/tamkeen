@@ -130,12 +130,15 @@ const place = (ch) => Number(String(ch.id).slice(1));
 
 // ---------- a deck as Content → Words shows it (prototype "dli_words": dliwords.js) ----------
 const listsKept = new Map(); // "key|deck id" -> Promise of its chapters' word lists
-/** Every chapter's word list of `deck` (dli.chapterWords), in the deck's order; null for one not in this version. */
-export function deckLists(deck, key) {
+/** Every chapter's word list of `deck` (dli.chapterWords), in the deck's order; null for one not in this version.
+ *  `onPart(share 0..1)` hears them come in (only when this call fetches them). */
+export function deckLists(deck, key, onPart = () => {}) {
+  let got = 0;
   const k = `${key}|${deck.id}`;
   if (!listsKept.has(k)) {
     const p = Promise.all(deck.chapters.map(async (ch) => {
       const sealed = await fetchSealed(ch.file);
+      onPart(++got / deck.chapters.length);
       return sealed ? dli.chapterWords(await dli.openJson(key, sealed, { name: ch.file })) : null;
     }));
     p.catch(() => listsKept.delete(k)); // (asked again next time)

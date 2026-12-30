@@ -163,7 +163,7 @@ e13a6cd1	Di molihok ang sagbot. Siya, molihok.
 80339dd3	Igoa ang way anino!
 edcb89b6	Nakat-onan niya ang imong atake. Sunod, gamit og lain-lain, ug igo inigtungha sa nawong.
 145f352f	Way anino siya, ug makita ang iyang nawong human ka niya sundoga.
-6ea54598	Karaang hulagway: nagdilaab nga higante ug usa ka gamay. Sa tunga nila, liki ang yuta ug nag-aso.
+2af9b036	Karaang hulagway: nagdilaab nga higante, usa ka gamay, ug liki nga nag-aso sa tunga nila. Ibabaw sa liki, mapalong ang iyang kalayo.
 4c6e61db	Adlaw ug gabii siya magdilaab. Pero sa nag-alisngaw nga yuta, way siga akong nakita.
 85d66624	Puro siya kalayo. Unsay makapalong sa kalayo?
 3e913869	Niabli ang mga buho sa alisngaw. Mobukal ang usa inigduol niya.

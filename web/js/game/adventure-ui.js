@@ -20,7 +20,7 @@ import * as FLOORS from "./advfloors.js";
 import { ART } from "./render.js";
 import { pads } from "./pads.js";
 import { advDrawer } from "./adventure-draw.js";
-import { runHints } from "./bosshints-ui.js"; // (prototype boss_hints)
+import { runHints, wantsShowing } from "./bosshints-ui.js"; // (prototype boss_hints)
 import { hintLights } from "./bosshints-draw.js";
 import * as AR from "./advareas.js";
 import { recordRun as bookRun, recordChains, cleanBook } from "./advbook.js";
@@ -384,8 +384,10 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
-        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), places: feature("adv_boss_places"), drawn: feature("adv_boss_art"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
+        foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), showings: feature("boss_hints") && wantsShowing((GUARDIANS[AB.guardianKey(area, feature("adv_bosses_new"))] || {}).boss, getGame()), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), places: feature("adv_boss_places"), drawn: feature("adv_boss_art"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
         routesLater: true, keep: feature("adv_progress") }); setTimeout(() => AB.readyRoutes(a, (f) => setTimeout(f, 12)), 60); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
+      a.roomArt = feature("adv_collector_room"); // (the ink counts where its drawn pools are: collectorart.js)
+      a.miniArt = feature("adv_mini_art"); // (the Alicanto stands beside its gold to eat, its beak on it: advminiboss.js)
       if (a.place) a.place.seen = L.flagsOf(getGame()).has(`place-${a.place.boss}`), a.place.art = feature("adv_boss_art"), a.place.grabs = a.place.art && a.place.row.enter === "lamp" && !lessMotion(); // (prototype adv_boss_places: seen before, his entrance can be skipped)
       flag("enter", area);
       if (keep) a.heard = keep.heard;
@@ -444,6 +446,8 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         if (run.stage !== "over") { run.stage = "over"; run.won = false; endRun(run); } // (its guardian was down, the doors not yet taken: ended all the same)
       },
     } : null,
+    /** A chest's, the Waystone's or a door's cards are open, or its three to choose from: they have a shield of their own (safewindow.js). */
+    sealed: () => !!(a && (a.seal || a.picking)),
     /** (prototype adv_resume) An area put back stands still until its picture is in: its quiet seconds are for looking round. */
     waits: () => !!(keep && keep.back),
     /** (prototype adv_resume) The words made well known in this area so far: their XP comes at its end, whoever left between. */
@@ -922,6 +926,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const kind = near.kind;
     speak(kind === "waystone" ? (near.cards === 1 ? t("The shield is up: answer a card to wake the Waystone.") : t("The shield is up: answer {0} cards to wake the Waystone.", near.cards)) : CHUI.shieldLine(near), 2600);
     if (a.place && kind === "waystone") speak(PUI.word(a, "shield", near.cards), 2600); // (prototype adv_boss_places: his own way in, in its own words)
+    opening = true; // (no attack's card beside it while these load: the second one took the first one's place)
     const { dockReview } = await import("./reviewplay.js");
     const tell = (ans) => {
       const ev = AB.sealAnswer(a, ans);
@@ -939,12 +944,15 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     dock = await dockReview({
       wrap, foot, kind: "adventure", look: feature("papyrus_cards") ? "papyrus" : "", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
       hold: owed ? { owed } : null, // (prototype adv_progress: spot checks wait until the thing is done, reviewplay.js)
+      say: (text) => speak(text, 2600),
       turn: () => "",
       act: async (ans) => tell(ans),
       again: async (ans) => tell({ ...ans, again: true }),
       practiceAct: async () => tell({ practice: true }),
       ended: () => { dock = null; sealDock = false; away.hidden = true; document.removeEventListener("keydown", awayKey); events(AB.closeSeal(a)); },
     });
+    opening = false;
+    if (stopped) { if (dock) dock.close(); return; }
     if (!dock) { events(AB.closeSeal(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); return; }
     sealDock = true;
     if (feature("papyrus_cards")) dressCard(wrap.querySelector(".rp-dock"));
@@ -958,13 +966,14 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
   /** Prototype adv_cards: a move was pressed and the world stands still (advbattle.js cardAnswer): one of the player's
    *  own cards, due ones first, practice when none are; any answer fires the move the same, and the card closes. */
   async function fightCard() {
-    if (dock || opening || stopped || a.over) return;
+    if (dock || opening || stopped || a.over) { if (!a.over && !stopped && a.inst.quiz && a.inst.quiz.card && !wrap.classList.contains("adv-fight")) events(AB.cardCancel(a, { drop: true })); return; } // (a chest's cards were up first: this one isn't asked, and the world goes on)
     opening = true;
     wrap.classList.add("adv-fight");
+    // (done as soon as no card of the fight waits any more, whatever became of it: the owner, 2026-12-29, was left with cards
+    // that sent nothing off and didn't go away, the fight going on behind them)
     const answer = (ans) => {
-      const ev = AB.cardAnswer(a, ans);
-      events(ev);
-      return ev.some((e) => e.kind === "card-answer") && !(a.inst.quiz && a.inst.quiz.card);
+      try { events(AB.cardAnswer(a, ans)); } catch (err) { console.error("Adventure: a card's attack went wrong:", err); }
+      return !(a.inst.quiz && a.inst.quiz.card);
     };
     const q = a.inst.quiz; // (prototype adv_card_moments: what this card is worth, said over the arena as it opens)
     if (a.chosen && q && q.version && q.finish == null) speak(t("Twice as strong, however you answer."), 2200);
@@ -974,6 +983,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         wrap, foot,
         same: CANCEL ? SAME_CARD : null,
         answer,
+        say: (text) => speak(text, 2600),
         ended: () => { dock = null; wrap.classList.remove("adv-fight"); if (a.inst.quiz && a.inst.quiz.card) events(AB.cardCancel(a)); },
       });
     } catch { d = null; }

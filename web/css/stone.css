@@ -126,6 +126,7 @@
 .live-wrap.stone.stone.stone .rv-docked .rv-clock > svg { display: none; }
 .live-wrap.stone.stone.stone .rv-docked .rv-clock::before { content: ""; width: var(--sw-icon-clock); height: var(--sh-icon-clock); background: var(--sp-icon-clock) 0 0 / 100% 100%; image-rendering: pixelated; }
 .live-wrap.stone.stone.stone .rv-docked .rv-top > .rv-left { inset-inline-end: calc(35 * var(--st)); }
+.live-wrap.stone.stone.stone .rv-docked .rv-top > .rv-newwords:is(button, button:hover):not([hidden]) { display: flex; align-items: center; inset-inline-end: calc(37 * var(--st)); top: 0; height: calc(11 * var(--st)); padding: 0; border-radius: 0; clip-path: none; overflow: visible; background: none; color: var(--st-won); font-family: var(--ui-font); font-size: var(--fs-12); line-height: 1; }
 .live-wrap.stone.stone.stone .rv-docked .rv-top > :is(.rv-undo, .rv-gear):is(button, button:hover:not(:disabled)) { inset-inline-end: calc(17 * var(--st)); top: 0; width: calc(12 * var(--st)); height: calc(11 * var(--st)); border-radius: 0; clip-path: none; overflow: visible; background: var(--sp-icon-undo) center / var(--sw-icon-undo) var(--sh-icon-undo) no-repeat; image-rendering: pixelated; }
 .live-wrap.stone.stone.stone .rv-docked .rv-top > .rv-gear:is(button, button:hover:not(:disabled)) { inset-inline-end: calc(2 * var(--st)); background-image: var(--sp-icon-sliders); }
 .live-wrap.stone.stone.stone .rv-docked .rv-top > .rv-undo:disabled { opacity: .5; }
@@ -250,6 +251,11 @@
 .modal-back.st-box.st-box.st-box .confirm-buttons > button:is(button, :hover:not(:disabled)) { flex: 1 1 calc(44 * var(--st)); min-width: 0; min-height: calc(17 * var(--st)); margin: 0; padding: 0 var(--s-8); border-radius: 0; clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-button) fill / calc(var(--cut-button) * var(--art)) stretch; background: none; box-shadow: none; image-rendering: pixelated; color: var(--st-ink); font-size: var(--fs-16); font-weight: 600; }
 .modal-back.st-box.st-box.st-box .confirm-buttons > button.primary:is(button, :hover:not(:disabled)) { border-image: var(--sp-button-main) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; }
 .modal-back.st-box.st-box.st-box button:focus-visible { outline: 2px solid var(--st-ink); outline-offset: 2px; }
+
+.live-wrap.stone.stone.stone .lb-paused { clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; background: none; }
+/* ----- all cards done (review/finishcard.js): the stone buttons on the sheet ----- */
+.live-wrap.stone.stone.stone .rv-finish .rvf-go:is(button, :hover:not(:disabled)) { clip-path: none; border: 2px solid transparent; border-image: var(--sp-button-plain) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; background: none; box-shadow: none; }
+.live-wrap.stone.stone.stone .rv-finish .rvf-go.main:is(button, :hover:not(:disabled)) { border-image: var(--sp-button-main) var(--cut-main) fill / calc(var(--cut-main) * var(--art)) stretch; }
 
 /* ----- the word card's sheet in the same pixels (cardart.js finePaper): a corner of 10, the band 19 high ----- */
 .live-wrap.stone.stone.stone .rp-dock.papyrus .rv-docked .rv-card { padding: calc(31 * var(--pc-s)) calc(13 * var(--pc-s)) 0; }

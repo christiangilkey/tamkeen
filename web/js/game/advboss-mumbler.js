@@ -13,6 +13,7 @@
 //                  rattled right beside those ears HURTS it, and falls: have it follow you to one
 // Nothing here stuns it. No card, no jump. No screen code. Drawing: advboss-dress3.js. Today's fight: advfoes.js `dungeon`.
 import { HIT_UP, answer, away, offAxe, once, pending, row } from "./advmini-kit.js";
+import { SHOW, showing, toShow } from "./bossshows.js";
 
 /** Every number of the fight that may still move (tools/game_sim/ideas-sim.mjs measures them). */
 export const HEAR = {
@@ -65,6 +66,14 @@ function hang(ctx, s) {
     break;
   }
 }
+/** The showing: the chain furthest from you rattles by itself, and for a while that is all it hears. False: none hangs far enough off. */
+function rattles(ctx, s) {
+  const { a, f, me, api } = ctx, T = api.time;
+  if (!me || !toShow(a, s)) return false;
+  const c = s.chains.filter((q) => away(q, me) > SHOW.away && api.clearAt(q.x, q.y)).sort((p, q) => away(q, me) - away(p, me))[0]; if (!c) return false;
+  c.at = T; s.loud = { until: T + HEAR.rattleS }; s.shows = true;
+  return sound(ctx, s, c.x, c.y, "chain");
+}
 /** Which way to strike, at the place it hears (never at you: it can't see you). */
 function strikeAt(ctx, s, id) {
   const { a, f, api } = ctx;
@@ -86,6 +95,7 @@ export const HEAR_ROLES = {
     if (!s.ear) return;
     if (Math.abs(s.ear.x - f.x) > 2) f.face = s.ear.x < f.x ? -1 : 1;
     const d = away(f, s.ear);
+    if (s.shows) { s.loud = { until: Math.max(s.loud ? s.loud.until : 0, T + 0.3) }; if (api.canAttack() && !pending(a, f)) { s.shows = false; s.last = "mumbler_slam"; s.struck = 1; strikeAt(ctx, s, "mumbler_slam"); showing(a, f, s); } else if (d > HEAR.stop) api.follow({ x: s.ear.x, y: s.ear.y }, 1); return; } // (at the chain, and at nobody)
     if (d > HEAR.stop) api.follow({ x: s.ear.x, y: s.ear.y }, 1);
     if (!api.canAttack() || pending(a, f)) return;
     // after every second strike, or when it has heard nothing for a while, it mumbles to feel for you
@@ -103,7 +113,8 @@ export const HEAR_TICK = {
   hears(ctx) {
     const { a, f, me, d, api } = ctx, s = mem(f), v = show(f), T = api.time;
     v.now = T;
-    if (!s.mode) { s.mode = "one"; v.came = T; s.quiet = T; s.heardN = (a.myLast && a.myLast.n) || 0; hang(ctx, s); f.nextAt = T + 1.2; if (me) sound(ctx, s, me.x, me.y, "step"); }
+    if (!s.mode) { s.mode = "one"; v.came = T; s.quiet = T; s.heardN = (a.myLast && a.myLast.n) || 0; hang(ctx, s); f.nextAt = T + 1.2; s.lookFor = T + SHOW.lookS; if (!rattles(ctx, s) && me) sound(ctx, s, me.x, me.y, "step"); }
+    else if (s.mode === "one" && T < s.lookFor && !s.two && !s.shows && !s.struck && !f.act && !pending(a, f)) rattles(ctx, s); // (no chain was on the screen as it woke: the first that comes into sight)
     listen(ctx, s);
     // its rush carries it along; whoever it touched it has found
     if (s.landed && T > s.landed.at + 0.1) {

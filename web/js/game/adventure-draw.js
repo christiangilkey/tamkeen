@@ -652,7 +652,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
     if (drawnAs(f) && !(DRESS.turning && f.leaving && f.boss)) { silat(f, now, v); return; } // (beaten she is herself again, and wilts: her new pictures)
-    if (f.hidden && RIG.eyesOnly(f)) return;
+    if (f.hidden && RIG.eyesOnly(f, now, v)) return;
     if (f.hidden && dressOf(f)) return; // (under the water that is still coming in)
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
     if (f.boss || dressOf(f)) { guardian(f, now, v); return; } // (the Nasnas's fog half is drawn as the other is)
@@ -815,7 +815,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
       const top = y - (f.leaving && f.fell ? FIN.around(f, x, y, () => RIG.foe(f, now, v), true) : RIG.foe(f, now, v)); // (struck white a moment; its own ending follows)
       if (f.leaving) return;
       if (worn) FIN.skull(x, top - 6, f, now, { w: 40 }); else bar(x, top - 6, f, R64.red, 40); // (prototype adv_finishers)
-      if (f.open) openSign(ctx, x, top - 6, want, now); // (prototype boss_hints)
+      if (f.open) openSign(ctx, x, top - 6, want, now, v && v.adv ? v.adv.viewTop : null); // (prototype boss_hints)
       heads.set(f.id, { x: x + 33, mid: x, y: top, now });
       if (f.coat) { drips(x, y, 96, f, now); foeCoat(x - 28, top - 5, f.coat, now); }
       if (!worn && (f.dizzy || f.confused)) stars(x, top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2);
@@ -847,7 +847,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (fr && fr.own && v && v.adv && v.adv.viewTop != null && y - v.adv.viewTop > 60) tall = Math.min(tall, y - v.adv.viewTop - BAR_IN); // (one that is taller than the picture has room for: its health stays in sight)
     if (f.fin && f.fin.worn != null && !f.leaving) FIN.skull(hx, y - tall + 2, f, now, { w: 40 });
     else if (!f.leaving && DRESS.bar(f)) bar(hx, y - tall + 2, f, R64.red, 40);
-    if (f.open && !f.leaving) openSign(ctx, hx, y - tall + 2, want, now); // (prototype boss_hints: open to attack, the same sign for every boss)
+    if (f.open && !f.leaving) openSign(ctx, hx, y - tall + 2, want, now, v && v.adv ? v.adv.viewTop : null); // (prototype boss_hints: open to attack, the same sign for every boss)
     heads.set(f.id, { x: x + 33, mid: x, y: y - tall + 8, now });
     if (f.coat && !f.leaving) { drips(x, y, tall, f, now); foeCoat(x - 28, y - tall + 3, f.coat, now); } // (prototype adv_combos)
     if (!f.leaving && (f.dizzy || f.confused)) stars(hx, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
