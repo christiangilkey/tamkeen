@@ -1017,7 +1017,7 @@ export function runLiveBattle(setup, vocab) {
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     if (ADVDRAW && ADVDRAW.finish) ADVDRAW.finish.top(blowT += dt);
     if (ADVDRAW) isleMark(now);
-    if (ADVDRAW && v.adv) ADVDRAW.bright(v, now); // (a word read out on its way: gold, never darkened)
+    if (ADVDRAW && v.adv) ADVDRAW.bright(v, now, { x: ox, y: oy, w: viewport.w, h: viewport.h }); // (a word read out on its way: gold, never darkened)
     drawEffects(now, dt);
     if (SEALS && SHOWS) SHOWS.stamps(ctx, want);
     if (RAID) paintFog();
@@ -1647,7 +1647,7 @@ export function runLiveBattle(setup, vocab) {
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
     if (ADV && tallScene() !== isleSeen) { isleSeen = !isleSeen; fit(); }
-    const me = (v.adv && v.adv.fork && v.adv.fork.eye) || (v.adv && v.adv.place && v.adv.place.eye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
+    const me = (v.adv && v.adv.ending && v.adv.ending.eye) || (v.adv && v.adv.home && v.adv.home.eye) || (v.adv && v.adv.fork && v.adv.fork.eye) || (v.adv && v.adv.place && v.adv.place.eye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
     if (map.floors) { // (Adventure's floors: the creature on another floor now: the window is put there at once, and the minimap shows that floor)
       const f = map.floors.find((x) => v.me.y >= x.y0 * TILE && v.me.y < (x.y0 + x.rows) * TILE) || floorNow;
       if (f !== floorNow) { floorNow = f; cam.ready = false; cam.at = null; cam.vx = 0; cam.vy = 0; miniBase = null; mini.height = f.rows * MINI; }

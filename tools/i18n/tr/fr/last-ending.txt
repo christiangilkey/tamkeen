@@ -1,0 +1,6 @@
+# The run's ending and the Word Collector's final form, 2026-12-30
+982eec6a	La tempête se referme
+305a88a9	Papier, encre et verre volent dans toute la salle, sauf au cœur de la tempête. Approche-toi de lui.
+3538c623	Touche pour continuer. Maintiens pour passer.
+19398c16	Griffes de verre
+64b6c014	Deux griffes de verre se lèvent, une de chaque côté de la tempête, et frappent les deux endroits marqués. Place-toi entre elles.

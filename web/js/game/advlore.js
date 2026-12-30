@@ -15,6 +15,7 @@ export const HINT_IDS = [...GUARDIAN_IDS, "word_collector", "alicanto", "dokkaeb
 export const FLAGS = [
   ...AREA_IDS.map((a) => `seen-${a}`), ...AREA_IDS.map((a) => `clear-${a}`), ...GUARDIAN_IDS.map((g) => `guardian-${g}`),
   ...GUARDIAN_IDS.map((g) => `met-${g}`), // (shown this guardian's trick once in words, prototype adv_boss_ideas; from then on the player finds it out)
+  "ending-seen", // (the run's ending has been watched: a Skip button from its start, prototype last_ending)
   ...GUARDIAN_IDS.map((g) => `place-${g}`), // (the way into this guardian's own place has been seen whole, prototype adv_boss_places: it can be skipped from then on)
   ...HINT_IDS.flatMap((g) => ["before", "start", "1", "2", "3", "turn", "4", "5", "6", "found", "lost", "lost2", "won"].map((k) => `hint-${g}-${k}`)), // (the hints heard about this guardian, prototype boss_hints: bosshints.js KEYS)
   "collector-1", "collector-3", "collector-10", "market", "lark", "steps",

@@ -21650,6 +21650,11 @@
   "f": "web/js/game/advbag-ui.js"
  },
  {
+  "id": "56474600",
+  "k": "Words always find their way home... but I collect faster.",
+  "f": "web/js/game/advbattle.js"
+ },
+ {
   "id": "b9881ac7",
   "k": "Not found yet",
   "f": "web/js/game/advbook-ui.js"
@@ -21740,6 +21745,26 @@
   "f": "web/js/game/advboss-collector.js"
  },
  {
+  "id": "982eec6a",
+  "k": "The Storm Closes",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "305a88a9",
+  "k": "Paper, ink and glass fly through the whole hall, but not in the middle of the storm. Get close to him.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "19398c16",
+  "k": "Glass Claws",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
+  "id": "64b6c014",
+  "k": "Two claws of glass rise, one on each side of the storm, and strike the two marked places. Stand between them.",
+  "f": "web/js/game/advboss-collector.js"
+ },
+ {
   "id": "7bbd0834",
   "k": "Lights Out",
   "f": "web/js/game/advboss-collector.js"
@@ -21752,11 +21777,6 @@
  {
   "id": "82ccb5d8",
   "k": "The Word Collector",
-  "f": "web/js/game/advboss-collector.js"
- },
- {
-  "id": "56474600",
-  "k": "Words always find their way home... but I collect faster.",
   "f": "web/js/game/advboss-collector.js"
  },
  {
@@ -23205,8 +23225,23 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
+  "id": "3538c623",
+  "k": "Tap to go on. Hold to skip.",
+  "f": "web/js/game/advending-ui.js"
+ },
+ {
   "id": "695bad88",
   "k": "Hatch a creature first: it walks the run.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "95686558",
+  "k": "New run",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "6e34d2da",
+  "k": "The road",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -23220,11 +23255,6 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "6e34d2da",
-  "k": "The road",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
   "id": "123bdb3a",
   "k": "On to the fork",
   "f": "web/js/game/adventure-ui.js"
@@ -23232,11 +23262,6 @@
  {
   "id": "fd1c4c25",
   "k": "Through the sealed door",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "95686558",
-  "k": "New run",
   "f": "web/js/game/adventure-ui.js"
  },
  {

@@ -5,6 +5,7 @@
 // no canvas. Drawing: stundraw.js; the words: cardwords.js.
 //
 //   f.fin (advcombat.js wornView)   worn: 0 to 1 of its time left; down: s since it went down; up: 0 to 1 of getting up
+import { feature } from "../prototype.js"; // (prototype collector_forms)
 
 export const STUN = {
   fall: 0.5,   // s: going down
@@ -28,6 +29,7 @@ export const LOW = {
   nasnas: { strip: "rise", fall: [5, 4, 3], hold: [2], ms: 900, head: [0, 84], breath: 40 },         // sunk back into the marsh to the hips, whole or half
   collector_book: { strip: "down", fall: [["hit", 1], ["hit", 2]], hold: [1, 2], ms: 900, head: [12, 78] }, // the Word Collector's first shapes: on his knees, the book hanging (PixelLab, 2026-12-30)
   word_collector: { strip: "last_faint", fall: [2, 3, 4], hold: [4], ms: 700, head: [18, 56], breath: 26 }, // his last shape, on his knees
+  collector_storm: { strip: "worn", fall: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ["worn_in", i]), hold: [1, 2, 3], ms: 500, head: [0, 44] }, // his final form, the book flat on the floor, both arms stretched out (PixelLab, 2026-12-30)
   tide_leviathan: { strip: "stranded", fall: [], hold: [0, 1, 2, 3], ms: 260, head: [40, 44] },      // on its back (advboss-tide.js washes it up)
   marid: { strip: "hurt", fall: [0], hold: [2, 3], ms: 900, head: [-22, 92] },                 // thrown back, limp, low over his lamp (his picture says how: advboss-marid-draw.js)
   mumbler: { strip: "rest", fall: [4], hold: [0, 1, 2, 3], ms: 320, head: [40, 38] },                // on his belly, his wings folded
@@ -37,7 +39,8 @@ export const LOW = {
 export const LIES = { karkadann: 60, dokkaebi: 62, dahu: 76, alicanto: 92, berberoka: 92 };
 /** Those of this boss as it is now, or null: Static's spark has none, the Blank Page on the floor lies there already, the leviathan once it lies there. */
 export function lowOf(f) {
-  if (f.boss === "word_collector" && !(f.stage >= 2)) return LOW.collector_book;
+  if (f.boss === "word_collector" && !(f.stage >= (feature("collector_forms") ? 1 : 2))) return LOW.collector_book;
+  if (f.boss === "word_collector" && f.stage >= 2 && feature("collector_forms")) return LOW.collector_storm;
   const L = LOW[f.boss], s = f.show; if (!L || (f.boss === "static" && s && (s.junk === "spark" || s.junk === "falls")) || (f.boss === "blank_page" && s && (s.page === "lies" || s.page === "falls")) || (f.boss === "tide_leviathan" && f.fin && f.fin.up != null)) return null;
   return L;
 }

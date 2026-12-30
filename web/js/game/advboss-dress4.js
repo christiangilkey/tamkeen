@@ -48,11 +48,23 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
     ctx.fillStyle = INK; ctx.fillRect(0, -42, 1, 42); ctx.fillRect(-4, -22, 4, 1); ctx.fillRect(1, -30, 4, 1); ctx.restore();
   }
   const ring = (x, y, r, col, w = 2, dash = [6, 5]) => { for (const [c, l] of [[INK, w + 2], [col, w]]) { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = l; ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(R(x), R(y), r, 0, TURN); ctx.stroke(); ctx.restore(); } };
+  const FORMS = feature("collector_forms");
+  /** As he turns into the storm: torn paper and books out of the game's own pictures whirl round him and hide his old body; `part`: "back" behind him, "front" before him. `k`: 0 to 1, how strong. */
+  function storm(f, now, k, part) {
+    const calm = wantsCalm(), t = calm ? 0 : now / 1000, dart = want("adventure/fx/paper_dart.png"), book = want("adventure/fx/falling_books.png"), n = Math.round(30 * k);
+    for (let q = 0; q < n; q++) {
+      const lane = q % 5, a = q * 2.399 + t * (2.9 - lane * 0.35), r = (38 + lane * 9) * (0.6 + 0.4 * k), x = f.x + Math.cos(a) * r, y = f.y - 12 - lane * 21 + Math.sin(a) * r * 0.3; if ((Math.sin(a) < 0) !== (part === "back")) continue;
+      const img = q % 4 === 3 ? book : dart; if (!img) continue; const w = img === book ? 16 : 8, h = img === book ? 16 : 8, i = img === book ? q % 2 : 0;
+      ctx.save(); ctx.translate(R(x), R(y)); if (Math.sin(a) > 0) ctx.scale(-1, 1); ctx.drawImage(img, i * w, 0, w, h, -w >> 1, -h >> 1, w, h); ctx.restore();
+    }
+  }
+  const stormy = (f) => { const s = f.show; return !FORMS || !s || f.leaving || s.act !== 2 ? 0 : s.tale === "opens" ? clamp((s.t - 0.12) / 0.3) * clamp((0.82 - s.t) / 0.25) : 0; };
   return {
     tale: {
       ground(f, now) {
         const s = f.show, T = s.now || 0, k = s.trick, calm = wantsCalm();
         for (const j of s.jars) if (j.state === "burst") for (let q = 7; q > 0; q--) puff(j.x, j.y, q * 11, q % 2 ? GOLD : "#fdcbb0", 0.035); // (its light stays in the hall)
+        if (stormy(f)) storm(f, now, stormy(f), "back");
         if (!k || f.leaving) return;
         const grow = clamp((T - k.began) / 0.4);
         for (const p of k.pools || []) { if (ROOM && ROOM.pool(p, grow, now)) continue; ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(R(p.x), R(p.y), p.r * grow, 0, TURN); ctx.fill(); ctx.fillStyle = "#484a77"; ctx.beginPath(); ctx.arc(R(p.x), R(p.y), (p.r - 4) * grow, 0, TURN); ctx.fill(); ctx.fillStyle = VIOLET; for (let q = 0; q < 3; q++) ctx.fillRect(R(p.x - 12 + q * 9), R(p.y - 8 + q * 7 + (calm ? 0 : Math.sin(now / 300 + q) * 2)), 8, 1); }
@@ -77,6 +89,11 @@ export function dressTale({ ctx, want = () => null, cut, puff, ink, shade, piece
         } else if (k && !k.id.startsWith("own_")) ghost(k.id, f.x - face * 34, f.y - 58 + (calm ? 0 : Math.sin(now / 300) * 2), 38); // (at his shoulder while its trick goes on)
         if (k && k.wrote) { const m = moveById(k.wrote), w = 74, x = f.x - w / 2, y = f.y - 34; ctx.fillStyle = INK; ctx.fillRect(R(x) - 2, R(y) - 2, w + 4, 19); ctx.fillStyle = PAPER; ctx.fillRect(R(x), R(y), w, 15); ink(m ? tr(m.name) : "", x + 3, y + 1, w - 6, 13, { mid: true }); ctx.strokeStyle = "#ae2334"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 2, y + 13); ctx.lineTo(x + w - 2, y + 2); ctx.stroke(); } // (the attack he has written down, struck through)
         if (s.got && T - s.got.at < 0.6) { const u = (T - s.got.at) / 0.6; for (let q = 0; q < 12; q++) { const a = q * 0.524; ctx.save(); ctx.globalAlpha = 1 - u; ctx.fillStyle = q % 2 ? GOLD : VIOLET; ctx.fillRect(R(f.x + Math.cos(a) * (14 + 34 * u)) - 2, R(f.y - 46 + Math.sin(a) * (14 + 34 * u)) - 2, 4, 5); ctx.restore(); } }
+        if (stormy(f)) storm(f, now, stormy(f), "front");
+        if (FORMS && s.tale === "opens" && s.act > 0 && !f.leaving) { // (his shape changes: the hall goes dark but for him, then the light comes back)
+          const u = s.t, dim = Math.min(1, u * 6) * Math.min(1, (1 - u) * 4) * 0.72, q = ctx.createRadialGradient(f.x, f.y - 50, 46, f.x, f.y - 50, 150); if (q) { q.addColorStop(0, "rgba(46, 34, 47, 0)"); q.addColorStop(1, `rgba(46, 34, 47, ${dim})`); } ctx.fillStyle = q || "transparent"; ctx.fillRect(R(f.x) - 420, R(f.y) - 420, 840, 840);
+        }
+        if (FORMS && s.act === 2 && s.tale === "opens" && !f.leaving) { const c = clamp(1 - Math.abs(s.t - 0.5) / 0.1); if (c > 0) for (let q = 5; q > 0; q--) puff(f.x, f.y - 44, 14 + q * 13, q % 2 ? "#fdcbb0" : "#ffffff", 0.3 * c); } // (a flash of pages: the tidy man is gone, a book hangs there)
         flying(s, T, now);
       },
     },
