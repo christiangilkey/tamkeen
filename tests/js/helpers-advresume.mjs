@@ -75,7 +75,8 @@ export function player(seed, { tough = false, rich = false } = {}) {
       if (a.picking) { const c = a.things.find((x) => x.id === a.picking); if (r() < 0.1) AB.pickOffer(a, a.picking, c.choices[0]); }
       if (!a.seal && !a.picking && t >= next - 1e9 && r() < 0.03) {
         const near = AB.nearThing(a);
-        if (near && near.kind === "pick") AB.holdOffer(a, near.thing);
+        if (near && near.kind === "secret") { if (!near.info) a.fired.push(...AB.pressSecret(a, near.key)); }
+        else if (near && near.kind === "pick") AB.holdOffer(a, near.thing);
         else if (near && near.kind === "stall") { const g = near.wares.find((x) => !x.sold); if (g) AB.openWare(a, near.thing, g.id); }
         else if (near && near.can && near.kind !== "road" && near.kind !== "walkon" && !(near.kind === "waystone" && r() < 0.4)) AB.openSeal(a, near.thing);
         const goals = [...a.foes.filter((f) => !f.leave), ...a.things.filter((x) => !x.open)];

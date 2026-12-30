@@ -214,7 +214,7 @@ export const PROP_IDS = Object.keys(PROPS);
  * built-in list, is unchanged.) */
 export function addProp(id, name, w, h, foot, o = {}) {
   if (PROPS[id]) return PROPS[id];
-  PROPS[id] = { ...prop(id, name, w, h, foot, id, o.frames || 1, o.variants || 1), ...(o.alt ? { alt: o.alt } : {}), ...(o.looks > 1 ? { looks: o.looks } : {}), ...(o.fixed ? { fixed: true } : {}) };
+  PROPS[id] = { ...prop(id, name, w, h, foot, id, o.frames || 1, o.variants || 1), ...(o.alt ? { alt: o.alt } : {}), ...(o.looks > 1 ? { looks: o.looks } : {}), ...(o.fixed ? { fixed: true } : {}), ...(o.lit ? { lit: o.lit } : {}) };
   return PROPS[id];
 }
 /** How long one frame of a moving prop shows (the wall torches' pace). */
@@ -233,6 +233,12 @@ export function propVariant(p) {
 }
 /** The cell of prop `p`'s strip to draw `ms` into the scene (its look, then its frame). */
 export const propCell = (p, ms, still = false) => propVariant(p) * ((PROPS[p.id] && PROPS[p.id].frames) || 1) + propFrame(p, ms, still);
+/** A prop whose first look has a fire that moves (`lit`: how many frames, in battle/terrain/prop_<id>_fire.png): the picture and
+ * the cell to show, slowly; null for every other prop and look, and with "reduce motion" (then its own still picture). */
+export function litCell(p, ms, still = false) {
+  const n = (PROPS[p.id] && PROPS[p.id].lit) || 0;
+  return n && !still && !propVariant(p) ? { art: `battle/terrain/prop_${p.id}_fire.png`, k: (Math.floor(ms / 190) + (p.x | 0) + (p.y | 0)) % n, n } : null;
+}
 function VARIETIES() {
   return [
     variety("tree_birch", "tree", 32, 64, 1), variety("tree_autumn", "tree", 48, 64, 2), variety("tree_fruit", "tree", 48, 64, 2),

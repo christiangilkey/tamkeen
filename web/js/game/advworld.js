@@ -139,6 +139,16 @@ export function newWorld(a, { seed = 1, fits = () => true } = {}) {
   w.birds = layBirds(a, field, rand);
   return w;
 }
+/** The way in went elsewhere, or the start did (bossplaces.js, bossplace-far.js): everything that leads to it is laid anew. */
+export function relay(a, way, seed = 1) {
+  const w = a.world; if (!w) return;
+  const { cols, rows } = a.map, own = a.place ? Math.floor(a.place.h0 / T) : rows, rand = seeded((seed ^ 0x51f15e) >>> 0), stand = (x, y) => y < own * T && a.ground.canStand(a.map, x, y, W), me = a.inst.starts.me;
+  let at = { x: way.x, y: way.y }; for (let r = 1; r <= 5 && !stand(at.x, at.y); r++) for (const [dx, dy] of [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1]]) if (stand(way.x + dx * r * T, way.y + dy * r * T)) { at = { x: way.x + dx * r * T, y: way.y + dy * r * T }; break; }
+  const field = walkField(cols, rows, stand, me);
+  Object.assign(w, { way: { x: way.x, y: way.y }, home: walkField(cols, rows, stand, at), stones: [], folk: null, birds: [] });
+  w.walk = Math.round(w.home[Math.floor(me.y / T) * cols + Math.floor(me.x / T)]);
+  w.stones = layRoad(a, w, field, rand); w.folk = layWayfarer(a, w, field, rand); w.birds = layBirds(a, field, rand);
+}
 const dry = (a, x, y) => { const t = a.ground.terrainAt ? a.ground.terrainAt(a.map, x, y) : null; return !t || (t.walk && !WATERY.has(t.id) && t.status !== "wet"); };
 /** The old road: from somewhere off to one side of the start (never at it: it is come across) to the Waystone. */
 function layRoad(a, w, field, rand) {

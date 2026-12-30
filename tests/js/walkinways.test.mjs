@@ -78,7 +78,7 @@ test("the Lost Steps' arch is solid from every side, shut and open, on foot and 
     const fresh = () => { if (open) return answered("steps", [0, 22], seed); const a = make(newStart("steps", seed), ON).a; return { a, p: a.place, m: me(a), w: a.things.find((t) => t.kind === "waystone") }; };
     const o0 = fresh(), tx = Math.floor(o0.w.x / 16), ty = Math.floor((o0.w.y - 6) / 16), shut = new Set(WAYS.ARCH.solid.filter(([dx, dy]) => !(open && dy === 0 && (dx === -1 || dx === 0))).map(([dx, dy]) => `${tx + dx},${ty + dy}`));
     assert.equal(o0.w.sortY, o0.w.y - WAYS.ARCH.sort);
-    for (const [fx, fy, mx, my] of [[-8, 34, 0, -1], [-40, 34, 0, -1], [24, 34, 0, -1], [-8, -46, 0, 1], [-40, -46, 0, 1], [24, -46, 0, 1], [-76, 0, 1, 0], [60, 0, -1, 0], [-76, -12, 1, 0], [60, -12, -1, 0]]) for (const jump of [false, true]) {
+    for (const [fx, fy, mx, my] of [[-8, 34, 0, -1], [-40, 34, 0, -1], [24, 34, 0, -1], [-80, 34, 0, -1], [76, 34, 0, -1], [-80, -46, 0, 1], [76, -46, 0, 1], [-8, -46, 0, 1], [-40, -46, 0, 1], [24, -46, 0, 1], [-124, 0, 1, 0], [124, 0, -1, 0], [-124, -14, 1, 0], [124, -14, -1, 0]]) for (const jump of [false, true]) {
       const o = fresh(); Object.assign(o.m, { x: o.w.x + fx, y: o.w.y + fy }); if (!o.a.ground.canStand(o.a.map, o.m.x, o.m.y, { type: o.m.type, species: o.m.species })) continue; n++;
       AB.input(o.a, { goTo: null, move: { x: mx, y: my } });
       for (let k = 0; k < 60 && o.p.state !== "enter"; k++) { o.a.foes = []; o.a.points = -1e9; if (jump && k % 14 === 3) AB.jump(o.a); AB.step(o.a, DT); const at = `${Math.floor(o.m.x / 16)},${Math.floor(o.m.y / 16)}`; assert.ok(!shut.has(at), `seed ${seed}, ${open ? "open" : "shut"}, from ${fx},${fy}${jump ? " jumping" : ""}: stands in its stone at ${at}`); }
@@ -86,11 +86,11 @@ test("the Lost Steps' arch is solid from every side, shut and open, on foot and 
   }
   assert.ok(n > 80, `${n} runs at it`);
 });
-test("into the arch: to the foot, up five steps, into the mist, about 1.5 to 2.4 s, never a leap", () => {
+test("into the arch: to the foot, up its steps, into the mist, about 1.5 to 2.4 s, never a leap", () => {
   for (const at of [[0, 22], [-30, 20], [30, 22], [-8, 34]]) {
     const o = answered("steps", at); o.a.things = o.a.things.filter((t) => t === o.w); AB.usePlaceThing(o.a, o.w.id); if (o.p.state === "open") { if (!AB.nearThing(o.a)) AB.input(o.a, { goTo: { x: o.w.x - 8, y: o.w.y - 40 } }); }
     let x = o.m.x, y = o.m.y, s = 0, far = 0, seen = new Set();
     for (let k = 0; k < 400 && !o.a.over; k++) { o.a.foes = []; AB.step(o.a, DT); far = Math.max(far, Math.hypot(o.m.x - x, o.m.y - y)); x = o.m.x; y = o.m.y; if (o.p.march) { s += DT; seen.add(AB.view(o.a).adv.place ? WAYS.archAt(o.p.march, o.p.t).step : 0); } }
-    assert.ok(o.a.over && o.a.won, `from ${at}`); assert.ok(far < 9, `from ${at}: ${far.toFixed(1)} px in one picture`); assert.ok(s > 1.4 && s < 2.5, `${s.toFixed(2)} s`); assert.deepEqual([...seen].sort(), [0, 1, 2, 3, 4, 5]);
+    assert.ok(o.a.over && o.a.won, `from ${at}`); assert.ok(far < 9, `from ${at}: ${far.toFixed(1)} px in one picture`); assert.ok(s > 1.4 && s < 2.5, `${s.toFixed(2)} s`); assert.deepEqual([...seen].sort(), [0, 1, 2, 3, 4]);
   }
 });

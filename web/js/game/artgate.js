@@ -123,6 +123,10 @@ wait({ "adventure/things": "crater crystal_steps drain_mouth floor_break geode_e
 wait({ "adventure/things": "ice_hole ice_foot ice_step_a ice_step_b ice_step_c ice_chunk_1 ice_chunk_2 ice_chunk_3 ice_chunk_4" }, ["ice_stairs"]);
 /** The steps out of the Ifrit's crater. PixelLab's flight 1 (Chris's pick). In the art session's own cut (2026-12-30). */
 wait({ "adventure/things": "crater_gap crater_foot crater_step_1 crater_step_2 crater_step_3 crater_step_4 crater_step_5 crater_step_6 crater_step_7 crater_step_8 crater_chunk_1 crater_chunk_2 crater_chunk_3 crater_chunk_4" }, ["lava_stairs"]);
+/** The Lost Steps' portal (PixelLab, 2026-12-30). */
+wait({ "adventure/things": "portal_arch portal_mist portal_shut portal_steps portal_wall_left portal_wall_right" }, ["adv_boss_places"]);
+/** The small kiln's fire (PixelLab, 2026-12-30). */
+wait({ "battle/terrain": "prop_kiln_fire" }, ["new_ground"]);
 /** The wagon and the word board of the fork in the road (PixelLab, 2026-12-29). */
 wait({ "adventure/things": "wagon_roll wagon_roll_front wagon_turn_left wagon_turn_right word_board_wood" }, ["road_fork"]);
 wait({ "adventure/cliffs": "snow_stair_s2 snow_stair_s3 snow_stair_n" }, ["hill_stairs"]);
