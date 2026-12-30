@@ -1092,7 +1092,6 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "secret-step": if (LINES[e.what] && LINES[e.what].step) speak(t(LINES[e.what].step), 1600); sfx("tick"); break;
         case "secret-wrong": if (LINES[e.what] && LINES[e.what].wrong) speak(t(LINES[e.what].wrong), 1600); sfx("surprise"); break;
         case "say": if (e.text) speak(t(e.text), e.flee ? 3200 : 2400); break; // (a guardian's line: a new phase, the Collector fleeing)
-        case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;
         case "chain": if (e.first) { // (prototype adv_combos: found for the first time ever: what it is, once; the Item book keeps it)
           const game = getGame(), has = cleanBook(game.adventure).chains;
           if (!(has && has[e.chain])) speak(t("New chain effect: {0}", t(CHAINS[e.chain].name)) + " · " + t(CHAINS[e.chain].line), 4200);

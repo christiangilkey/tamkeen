@@ -2324,12 +2324,12 @@ export const COUNTER = { mode: "warning" };
 export const CARD_TUNE = { warning: { hp: 0.85, atk: 0.6, guardHp: 0.8, guardAtk: 0.6 }, sure: { hp: 0.5, atk: 0.3, guardHp: 0.4, guardAtk: 0.22 } };
 /** One real card answered in a card fight ({remembered, ms} from the reviewer): the move lands at full strength either
  * way (the grade only goes to the card scheduler), Glyph chalk draws for every card, then the foe answers (COUNTER).
- * Under a second the answer doesn't count and the move waits for the next card. */
+ * Every answer counts, however quick. */
 export function cardAnswer(a, ans = {}) {
   if (a.over || !a.inst.quiz || !a.inst.quiz.card) return [];
   if (a.inst.quiz.finish != null) return finishAnswer(a, ans); // (prototype adv_finishers)
   const held = a.chosen && a.inst.quiz.version && moveById(a.inst.quiz.move).kind === "attack" ? a.inst.quiz.move : null;
-  if (a.bossIdeas && Number(ans.ms ?? Infinity) >= LB.CARD_FAST_MS) wrote(a, ans.word); // (before the attack goes off: it carries the word)
+  if (a.bossIdeas) wrote(a, ans.word); // (before the attack goes off: it carries the word)
   const ev = noted(a, LB.cardAnswer(a.inst, ans));
   if (!ev.some((e) => e.kind === "card-answer")) return ev;
   ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
@@ -2345,9 +2345,8 @@ export function cardAnswer(a, ans = {}) {
 }
 /** A finishing move's card answered (prototype adv_finishers; advcombat.js): counted as any fight's card is, right or wrong
  * the same; the last one asked sets the blow off. */
-function finishAnswer(a, { remembered = false, ms = Infinity } = {}) {
+function finishAnswer(a, { remembered = false } = {}) {
   const qz = a.inst.quiz, m = me(a), f = a.foes.find((x) => x.id === qz.finish);
-  if (!(Number(ms) >= LB.CARD_FAST_MS)) return [{ kind: "card-fast", side: "me", move: qz.move, x: m.x, y: m.y }];
   a.inst.answers.cards++;
   const ev = [{ kind: "card-answer", side: "me", move: qz.move, remembered: !!remembered, x: m.x, y: m.y, finish: true }];
   a.fired.push(...CB.answered(a, statsOf)); // (told with the next step, which the arena draws, a card still open or not)
@@ -2464,7 +2463,6 @@ export function sealAnswer(a, ans, now = Date.now()) {
   const full = A.sealAnswer(s, ans, now);
   const events = [];
   if (s.got > before) { a.run.cards++; if (t && (t.kind === "waystone" || t.kind === "sealed_door")) t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
-  else if (!ans || !ans.redo) events.push({ kind: "card-fast" });
   if (CW.isCrew(t)) { if (s.got > before) events.push(...CW.remembered(a, t, s.got, full, crewApi(a))); return events; } // (prototype adv_crew)
   if (!full || !t) return events;
   if (t.kind === "sealed_door") { // (the seals broken: the door swings open, and the area ends through it)
