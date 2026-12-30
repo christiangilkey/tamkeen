@@ -23,18 +23,17 @@ function blow({ cleared = 0, n = 1, atk = 20, items = {} } = {}) {
 }
 const near = (x, y, msg) => assert.ok(Math.abs(x - y) < 0.12 * y, `${msg}: ${x.toFixed(3)}, not ${y.toFixed(3)}`);
 
-test("the first area is milder, every later one twice what it was tuned for", () => {
-  const { first, then } = AB.DANGER;
-  assert.ok(first < then);
-  assert.equal(AB.dangerOf({ cleared: 0 }), first);
-  for (const cleared of [1, 2, 5]) assert.equal(AB.dangerOf({ cleared }), then);
-  assert.equal(AB.dangerOf(null), first);
-  near(blow({ cleared: 1, atk: 60 }) / blow({ cleared: 0, atk: 60 }), then / first, "the blows themselves");
+test("the first two areas are milder, every later one twice what it was tuned for", () => {
+  const { by } = AB.DANGER;
+  assert.ok(by[0] < by[1] && by[1] < by[2] && by.length === 3 && by[2] === 2);
+  for (const [cleared, x] of [[0, by[0]], [1, by[1]], [2, by[2]], [5, by[2]]]) assert.equal(AB.dangerOf({ cleared }), x);
+  assert.equal(AB.dangerOf(null), by[0]);
+  near(blow({ cleared: 2, atk: 60 }) / blow({ cleared: 0, atk: 60 }), by[2] / by[0], "the blows themselves");
 });
 
 test("a bigger team is hit harder, since it stands up again", () => {
-  assert.equal(AB.dangerOf({ cleared: 1 }, 3), AB.DANGER.then * (1 + 2 * AB.DANGER.team));
-  assert.ok(AB.dangerOf({ cleared: 1 }, 3) / 3 < AB.DANGER.then, "but a team is still worth having: three healths, never three times the blow");
+  assert.equal(AB.dangerOf({ cleared: 2 }, 3), 2 * (1 + 2 * AB.DANGER.team));
+  assert.ok(AB.dangerOf({ cleared: 2 }, 3) / 3 < 2, "but a team is still worth having: three healths, never three times the blow");
 });
 
 test("no blow takes more than its share of the health, so none ends a creature from full", () => {

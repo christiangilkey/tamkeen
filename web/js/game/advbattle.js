@@ -74,13 +74,13 @@ import * as NR from "./advnear.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 /** How much harder a run's foes, mini bosses and bosses hit than they were tuned for (Chris, 2026-12-30: "during this entire run,
- * I didn't feel threatened at all. Like maybe attack should do like twice as much damage"): the first area milder, for a new player,
- * twice from the second on. That is for one creature. A team stands up again and again, two or three healths for one, so every
- * further creature in it makes foes hit `team` harder still: at twice the damage a team of three never lost a run in the sim.
- * `most`: no single blow takes more than this share of the creature's health, so none ends it from full. Pits, steam, logs and
- * the like stay as they are. Tuned by tools/game_sim/adventure-run-sim.mjs (--danger, --team). */
-export const DANGER = { first: 1.4, then: 2, team: 0.5, most: 0.4 };
-export const dangerOf = (run, team = 1) => (run && run.cleared > 0 ? DANGER.then : DANGER.first) * (1 + DANGER.team * (Math.max(1, team) - 1));
+ * I didn't feel threatened at all. Like maybe attack should do like twice as much damage"): `by` the areas done, milder in the
+ * first two for a new player, twice from the third on. That is for one creature. A team stands up again and again, two or three
+ * healths for one, so every further creature in it makes foes hit `team` harder still: at twice the damage a team of three never
+ * lost a run in the sim. `most`: no single blow takes more than this share of the creature's health, so none ends it from full.
+ * Pits, steam, logs and the like stay as they are. Tuned by tools/game_sim/adventure-run-sim.mjs (--danger, --team). */
+export const DANGER = { by: [1.4, 1.7, 2], team: 0.5, most: 0.4 };
+export const dangerOf = (run, team = 1) => DANGER.by[Math.min(DANGER.by.length - 1, Math.max(0, (run && run.cleared) || 0))] * (1 + DANGER.team * (Math.max(1, team) - 1));
 const danger = (a) => dangerOf(a.run, a.inst.mine.length);
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
 export const START_FOES = 7;

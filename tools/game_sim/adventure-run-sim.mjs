@@ -60,7 +60,7 @@
 //                    of the Lamplighter's wick's light, advitems.js LIGHT: to try a change before making it)
 //
 //        [--team 1]  (one creature, as a new player has; 3 by default)
-//        [--danger 1.4,2,0.5,0.4] (this run only: how much harder foes hit in the first area, after it, more for each further creature in the team, and the most one blow may take: advbattle.js DANGER)
+//        [--danger 1.4/1.7/2,0.5,0.4] (this run only: how much harder foes hit by the areas done, more for each further creature in the team, and the most one blow may take: advbattle.js DANGER)
 //        [--finishers] (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
 //        [--combos]  (prototype adv_combos: chain effects; with --study, how often each went off)
 //        [--fin group=0,breakCards=4] (for this run only, numbers of advcombat.js FIN: to try one option against another)
@@ -99,7 +99,7 @@ const bool = (name) => { const i = args.indexOf(name); if (i < 0) return false; 
 const EXPLORE = Number(flag("--explore", 240)), LEVEL = Number(flag("--level", 1)), RIGHT = Number(flag("--right", 0.9));
 const SETS = flag("--set", "");
 const GIVE = flag("--give", ""), GIVE_RELIC = flag("--relic", ""); // (the run begins with these: --give thunder_clog=1,skipping_stone=1 --relic wayfarers_whistle)
-for (const [i, x] of String(flag("--danger", "")).split(",").filter(Boolean).entries()) AB.DANGER[["first", "then", "team", "most"][i]] = Number(x); // (this run only: --danger 1,1,0,9 is the game before 2026-12-30)
+{ const [by, team, most] = String(flag("--danger", "")).split(","); if (by) Object.assign(AB.DANGER, { by: by.split("/").map(Number) }, team ? { team: Number(team) } : {}, most ? { most: Number(most) } : {}); } // (this run only: --danger 1,0,9 is the game before 2026-12-30)
 const TEAM = Math.max(1, Math.min(3, Number(flag("--team", 3)) || 3)); // (how many creatures walk the run: a new player has one)
 const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
 const SKIP_CHESTS = String(flag("--skip-chest", "")).split(",").filter(Boolean); // (chest kinds the player leaves shut: big, vault, cart, cloaked)
