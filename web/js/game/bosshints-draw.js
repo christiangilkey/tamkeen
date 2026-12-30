@@ -58,6 +58,8 @@ export function chevrons(ctx, x, y, col, turn = 0, see = 1) {
 }
 /** Softly up and down, 0 to 3 px; still with less movement. */
 export const bob = (now) => (calm() ? 0 : Math.round(1.5 + 1.5 * Math.sin(now / 260)));
+/** Things taller than most: the sign stands over their top (px). */
+const TALL = { "standing stone": 76, "lightning rod": 82, "writing stone": 58 };
 const HIGH = new Set(["circle", "cone", "line"]);
 /** The one warning that wears the chevron now: of all that come down from above, the one nearest to the player. `sees(x, y)`: in the picture. */
 export function warnSign(zones, me, sees = () => true) {
@@ -78,7 +80,7 @@ export function hintArrow(ctx, hint, at, view, now, me = null, busy = false) {
   const x = p.x - at.x, y = p.y - at.y, m = 14, hop = bob(now), inside = x > m && x < view.w - m && y > m + 20 && y < view.h - 4;
   let X, Y, turn = 0;
   if (inside) {
-    const mine = me && { x: me.x - at.x, y: me.y - at.y }; X = x; Y = y - (p.up || 44) - 4 - hop; if (Y < m) { Y = y + 26 + hop; turn = 2; } // (no room above it: from below, pointing up)
+    const mine = me && { x: me.x - at.x, y: me.y - at.y }; X = x; Y = y - (p.up || TALL[p.thing] || 44) - 4 - hop; if (Y < m) { Y = y + 26 + hop; turn = 2; } // (no room above it: from below, pointing up)
     if (!turn) { const c = clearOf({ x: X, y: Y }, mine); if (c.y !== Y) { Y = c.y - hop; if (Y < m) { Y = Math.max(y, mine.y) + 20 + hop; turn = 2; } } } else if (mine && Math.abs(X - mine.x) < 22 && Y - 9 < mine.y + 4 && Y + 9 > mine.y - 40) Y = mine.y + 14 + hop;
   } else {
     const dx = x - view.w / 2, dy = y - view.h / 2, k = Math.min((view.w / 2 - m) / Math.max(1e-6, Math.abs(dx)), (view.h / 2 - m) / Math.max(1e-6, Math.abs(dy))), side = Math.abs(dx) / view.w > Math.abs(dy) / view.h;
