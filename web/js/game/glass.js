@@ -69,6 +69,21 @@ export function glassPaint(px, map, w, h, info) {
   }
 }
 
+// On dark ground the game puts a pale line round a creature (darkrim.js, clearview.js, advfloorlight.js). Not round this one: a whole line
+// and the broken rim together made a wire figure of it. Its own rim burns a step brighter there instead, still broken, the far side as it is.
+const UP = new Map([[key("0b8a8f"), "#0eaf9b"], [key("30e1b9"), "#8ff8e2"]]), rims = new WeakMap();
+/** The rim's pixels on a composed frame, a step brighter: [[x, y, colour], ...]. `px`, `map`, `w`, `h` as glassParts takes them. */
+export function rimDots(px, map, w, h) {
+  const out = [];
+  for (let i = 0; i < w * h; i++) { const k = i * 4, c = map[k + 3] && map[k + 2] >> 4 === OUTLINE && px[k + 3] === 255 ? UP.get((px[k] << 16) | (px[k + 1] << 8) | px[k + 2]) : null; if (c) out.push([i % w, (i / w) | 0, c]); }
+  return out;
+}
+export const keepRim = (frame, dots) => { rims.set(frame, dots); };
+/** Whether a picture is a creature in this skin (then no line goes round it). */
+export const isGlass = (frame) => rims.has(frame);
+/** On dark ground, over the creature drawn with its corner at (x, y). */
+export function brighterRim(ctx, frame, x, y) { for (const [a, b, c] of rims.get(frame) || []) { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, 1, 1); } }
+
 /** Where things are on a composed frame. `px`: RGBA of the whole frame, `w` x `h`, with all it wears; `map`: the frame's own part of the
  * skin map laid on the same `w` x `h`; `id`: the drawing. {cracks: [[x, y, how far]], beside: the same for the glass next to them, eyes:
  * [[x, y]], glass: Map(slant -> [[x, y]])}. What is covered is not in it. */

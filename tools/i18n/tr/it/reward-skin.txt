@@ -1,6 +1,6 @@
 11b51178	Nuovo aspetto: {0}
 54b96fa4	Toglilo
 17ac9409	La tua creatura con il suo nuovo aspetto
-88174bb8	Nightglass
+88174bb8	Vetro della notte
 596f1df1	Tocca per toglierlo
 eb1fe5e2	Tocca per metterlo

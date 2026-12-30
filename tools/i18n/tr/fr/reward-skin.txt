@@ -1,6 +1,6 @@
 11b51178	Nouvelle apparence : {0}
 54b96fa4	La retirer
 17ac9409	Ta créature avec sa nouvelle apparence
-88174bb8	Nightglass
+88174bb8	Obsidienne de nuit
 596f1df1	Touche pour la retirer
 eb1fe5e2	Touche pour la mettre

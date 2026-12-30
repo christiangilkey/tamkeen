@@ -1,6 +1,6 @@
 11b51178	Aspecte nou: {0}
 54b96fa4	Treu-lo
 17ac9409	La teva criatura amb l'aspecte nou
-88174bb8	Nightglass
+88174bb8	Vidre de la nit
 596f1df1	Toca per treure'l
 eb1fe5e2	Toca per posar-lo

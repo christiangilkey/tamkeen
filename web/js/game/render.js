@@ -4,7 +4,7 @@
 // own sockets.
 
 import { drawHalo } from "./halo.js";
-import { FLARE, GLASS, flareOf, glassLight, glassParts } from "./glass.js";
+import { FLARE, GLASS, brighterRim, flareOf, glassLight, glassParts, keepRim, rimDots } from "./glass.js";
 import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.js";
 import { eggArt, newDir, newLook, shirtsFit } from "./creatureart.js";
 import { beastOf } from "./genome.js";
@@ -995,7 +995,9 @@ function mapHere(img, frame, [cw, ch], x, y, w, h, rows) {
 const glassy = new WeakMap(), flares = new WeakMap(); // a composed frame -> {parts, flare}; a look -> since when
 async function glassOf(ctx, file, id, frame, cell, x, y, flare) {
   const { width: w, height: h } = ctx.canvas, img = await loadImage(`${file}_skin.png`).catch(() => null);
-  if (img) glassy.set(ctx.canvas, { flare, parts: glassParts(ctx.getImageData(0, 0, w, h).data, mapHere(img, frame, cell, x, y, w, h, [0]), w, h, id) });
+  if (!img) return;
+  const px = ctx.getImageData(0, 0, w, h).data, map = mapHere(img, frame, cell, x, y, w, h, [0]);
+  glassy.set(ctx.canvas, { flare, parts: glassParts(px, map, w, h, id) }); keepRim(ctx.canvas, rimDots(px, map, w, h));
 }
 /** All the light in a creature's glass flares once, from `now` on (it has won): nothing for one that doesn't wear that skin. */
 export function flareGlass(look, now = performance.now()) { if (look && look.tint && look.tint.kind === GLASS) flares.set(look, now); }
@@ -1064,7 +1066,7 @@ export function drawLiving(ctx, frame, look, now = performance.now(), dark = fal
     return;
   }
   const kind = look && look.tint && look.tint.kind;
-  if (!FORM_KINDS.has(kind)) { ctx.drawImage(dark ? rimmed(frame) : frame, -frame.width / 2, -FRAME); if (kind === GLASS) drawGlass(ctx, frame, look, now); return; }
+  if (!FORM_KINDS.has(kind)) { ctx.drawImage(dark ? rimmed(frame) : frame, -frame.width / 2, -FRAME); if (kind === GLASS) { if (dark) brighterRim(ctx, frame, -frame.width / 2, -FRAME); drawGlass(ctx, frame, look, now); } return; }
   const seed = seedOf(look.beast);
   const alive = skinOf(look) ? skinAlive(kind, now, frameBox(look), seed, frame.height, lessMotion()) : null; // (a new drawing's)
   const rows = alive ? alive.rows : formRows(kind, now, seed, frame.height);

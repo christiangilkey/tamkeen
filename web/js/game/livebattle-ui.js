@@ -37,6 +37,7 @@ import { drawPiece, groundDecals, lampPiece, pieceFiles, pieceOf, propsDrawer } 
 import { shownFile } from "./artgate.js";
 import { softDrawer } from "./softground.js";
 import { cliffFiles } from "./advheight.js";
+import { isGlass } from "./glass.js";
 import { waitedOut, RAIN_DROPS, RAIN_HAZE, WARN_EDGE, clearRain, nightGlow, rainLight, shownLight } from "./clearview.js";
 import { FRAME, HOLD_MS, animAt, artReady, artStats, composeCreature, dashOf, drawLiving, drawingOf, flareGlass, FORGET_MS, icon, iconEl, loadImage, releaseArt, sceneGate, strideWatch } from "./render.js";
 import { isType } from "./remote.js";
@@ -2560,9 +2561,9 @@ export function runLiveBattle(setup, vocab) {
       if (body.turn) { ctx.translate(0, -BODY_UP); ctx.rotate(body.turn); ctx.translate(0, BODY_UP); }
       if (body.flip !== 1 || body.sx !== 1 || body.sy !== 1) ctx.scale(body.flip * body.sx, body.sy);
     }
-    const lined = !!(img && side === "me" && NET && NET.rim && !(body && body.hide)); // (one line round it, never two)
-    if (lined) NET.rim(ctx, img, FRAME); // (Adventure's dark levels, prototype adv_floors: a pale line round it; advfloorlight.js)
-    if (img && !(body && body.hide)) drawLiving(ctx, img, f.look, now, !lined && rimAt(side, c.x, c.y, now)); // (as drawImage(img, -FRAME / 2, -FRAME), with a colouring's particles)
+    const lined = !!(img && side === "me" && NET && NET.rim && !(body && body.hide)), glassy = lined && isGlass(img); // (that skin: no line, its own rim a step brighter) // (one line round it, never two)
+    if (lined && !glassy) NET.rim(ctx, img, FRAME); // (Adventure's dark levels, prototype adv_floors: a pale line round it; advfloorlight.js)
+    if (img && !(body && body.hide)) drawLiving(ctx, img, f.look, now, glassy || (!lined && rimAt(side, c.x, c.y, now))); // (as drawImage(img, -FRAME / 2, -FRAME), with a colouring's particles)
     ctx.restore();
     const orbing = c.charging && c.charging.form === "orb" && fx("orb", moveById(c.charging.move).own ? c.type : moveById(c.charging.move).element || c.type);
     const heldK = HOLDING && !c.charging ? heldShare(side) : 0; // (a move held for its heavy version: it gathers power as it charges)

@@ -1,4 +1,5 @@
 // The skin for beating the final boss (web/js/game/glass.js): on every creature, grown and baby, in every movement.
+import "./fixtures/before-new-year.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -84,4 +85,14 @@ test("worn in the letters' place, on a baby too, never on an egg, over any colou
     for (const type of ["ember", "tide", "grove", "spark", "stone", "dusk"]) for (let s = 1; s < 40; s++) { const g = { ...c, seed: s, type }; assert.equal(describe(g).tint.kind, "glass"); kinds.add(beastOf(g).id); }
     assert.equal(kinds.size, BEASTS.length);
   } finally { setPrototype(false); }
+});
+
+test("on dark ground no line goes round it: its own rim a step brighter, still broken", () => {
+  const px = new Uint8ClampedArray(16), map = new Uint8ClampedArray(16), put = (i, c, role) => { px.set([...c, 255], i * 4); map.set([1, 1, role << 4, 255], i * 4); };
+  put(0, [11, 138, 143], 0); put(1, [11, 94, 101], 0); put(2, [48, 225, 185], 0); put(3, [48, 225, 185], 4);
+  const dots = G.rimDots(px, map, 2, 2), frame = {}, drawn = [];
+  assert.deepEqual(dots, [[0, 0, "#0eaf9b"], [0, 1, "#8ff8e2"]]);
+  assert.equal(G.isGlass(frame), false); G.keepRim(frame, dots); assert.equal(G.isGlass(frame), true);
+  G.brighterRim({ fillRect: (...a) => drawn.push(a) }, frame, 10, 20); assert.deepEqual(drawn, [[10, 20, 1, 1], [10, 21, 1, 1]]);
+  for (const f of ["clearview.js", "livebattle-ui.js"]) assert.match(readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8"), /isGlass\(img\)/);
 });
