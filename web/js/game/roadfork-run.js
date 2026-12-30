@@ -31,15 +31,17 @@ export function beginFork(a, { roads, labels = [], still = false }) {
 }
 /** Where the wagon is now. */
 function carry(a) {
-  const f = a.fork, m = a.inst.mine[a.inst.me], from = { x: f.stop.x, y: f.stop.y + 84 };
+  const f = a.fork, m = a.inst.mine[a.inst.me], from = { x: f.stop.x, y: f.stop.y + 128 };
   let p = f.stop;
-  if (f.st === "rolls") { const k = ease(clamp01(f.t / FORK_S.rolls)); p = { x: from.x, y: from.y + (f.stop.y - from.y) * k }; }
+  if (f.st === "rolls") { const u = clamp01(f.t / FORK_S.rolls), k = 1 - (1 - u) ** 2; p = { x: from.x, y: from.y + (f.stop.y - from.y) * k }; }
   else if (f.st === "takes") { const start = f.way[0]; p = along(f.way, ease(clamp01(f.t / FORK_S.takes)) * 0.98 + 0.02 * (start ? 1 : 0)); }
   else if (f.st === "door" || f.st === "seal") p = along([f.stop, f.ways[f.pick][0], f.sealAt], f.st === "seal" ? 1 : ease(clamp01(f.t / FORK_S.door)));
   else if (f.st === "back") p = along([f.sealAt, f.ways[f.pick][0], f.stop], ease(clamp01(f.t / FORK_S.back)));
   f.turn = Math.abs(p.x - f.wagon.x) > 0.15 ? Math.sign(p.x - f.wagon.x) : f.st === "asks" ? 0 : f.turn || 0;
+  f.eye = { x: f.part.x, y: f.part.y + Math.max(0, p.y - f.stop.y) * 0.9 }; // (the picture rides along, so the ground goes by)
+  f.went = (f.went || 0) + Math.hypot(p.x - f.wagon.x, p.y - f.wagon.y);
   f.moves = Math.hypot(p.x - f.wagon.x, p.y - f.wagon.y) > 0.05;
-  f.wagon = { x: p.x, y: p.y }; if (m) Object.assign(m, { x: p.x, y: p.y + 2, vx: 0, vy: 0, face: f.turn < 0 ? -1 : 1 });
+  f.wagon = { x: p.x, y: p.y }; if (m) Object.assign(m, { x: p.x, y: p.y - 13, vx: 0, vy: 0, face: f.turn < 0 ? -1 : 1 });
 }
 /** A road is picked (its number from the left). */
 export function pickRoad(a, i) {

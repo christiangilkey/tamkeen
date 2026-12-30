@@ -6,8 +6,9 @@ import { AREA_PROPS, GROUND } from "./advareas.js";
 
 /** The fork, in tiles: its size, where the roads part, and each road's way up ([x, y] points) for two and three roads; `wide`: half
  * a road. The window shows about 20 by 16 of them, rows 0 to 16. */
-export const FORK = { cols: 26, rows: 20, part: [12.5, 11.4], wagon: [12.5, 14.3], wide: 1.75,
-  ways: { 2: [[[12.5, 11.4], [9.6, 8.6], [7.6, 6], [6.6, 3], [6.4, -1]], [[12.5, 11.4], [15.4, 8.6], [17.4, 6], [18.4, 3], [18.6, -1]]],
+export const FORK = { cols: 26, rows: 30, part: [12.5, 11.4], wagon: [12.5, 14.3], wide: 1.75,
+  ways: { 1: [[[12.5, 11.4], [12.5, 6], [12.5, -1]]], 4: [[[12.5, 11.4], [8, 9.4], [5, 6.8], [3.4, 3], [3.2, -1]], [[12.5, 11.4], [10.6, 7.4], [9.6, 3], [9.4, -1]], [[12.5, 11.4], [14.4, 7.4], [15.4, 3], [15.6, -1]], [[12.5, 11.4], [17, 9.4], [20, 6.8], [21.6, 3], [21.8, -1]]],
+    2: [[[12.5, 11.4], [9.6, 8.6], [7.6, 6], [6.6, 3], [6.4, -1]], [[12.5, 11.4], [15.4, 8.6], [17.4, 6], [18.4, 3], [18.6, -1]]],
     3: [[[12.5, 11.4], [8.8, 9.2], [6.4, 6.6], [5, 3], [4.8, -1]], [[12.5, 11.4], [12.5, -1]], [[12.5, 11.4], [16.2, 9.2], [18.6, 6.6], [20, 3], [20.2, -1]]] } };
 /** What a zone gives its side, from the fork's plain grass on: `ground`: three steps of its ground, `road`: its road's, each a little
  * further up; `pools`: [rim, water, x out from the road, y, rx, ry]; `rows`: what stands along the road, near .. far, [id, side]
@@ -17,6 +18,18 @@ export const SIDES = {
   mistmere: { ground: ["grass", "marsh", "marsh"], road: ["dirt", "dirt", "boardwalk"], pools: [["black_shallows", "black_water", 4, 3.4, 2.6, 2.6], ["black_shallows", "black_water", -3.9, 4.4, 1.4, 1.7]], rows: ["tree_willow", "reeds", "standing_stone", "reeds", "standing_stone", "reeds"], lone: [["broken_arch", 3, 8.6], ["blue_caps", -2.8, 7], ["reeds", 2.6, 6], ["reeds", 3.4, 6], ["reeds", -2.6, 2.6]] },
   ember: { ground: ["grass", "ash", "cooled_crust"], road: ["dirt", "dirt", "ash"], pools: [["cooled_crust", "lava", 4, 3.6, 2.3, 2.4], ["cooled_crust", "lava", -3.7, 3.6, 1.2, 1.9]], rows: ["tree_charred", "charred_shrub", "crag", "tree_charred", "crag"], lone: [["charred_shrub", 3, 9.4], ["kiln", -3, 7]] },
   pass: { ground: ["grass", "bare_ground", "snow"], road: ["dirt", "dirt", "bare_ground"], rows: ["pine", "frost_sapling_big", "frost_pine_big", "frost_spruce_big", "snow_ghost_big", "frost_pine_big"], lone: [["snow_rock_low", 3, 9.6], ["snow_cairn", -2.8, 7.2], ["snow_boulder", 2.8, 6.6]] },
+  willow: { ground: ["grass", "grass", "flowers"], road: ["dirt", "dirt", "dirt"], pools: [["shallows", "deep_water", 4.2, 3.4, 2.2, 2.4]], rows: ["tree_round", "tree_willow", "bush_flower", "tree_willow", "tree_willow", "bush_flower"], lone: [["mushroom_giant", 3, 8.6], ["reeds", 3, 6.2]] },
+  shore: { ground: ["grass", "sand", "wet_sand"], road: ["dirt", "sand", "sand"], pools: [["shallows", "deep_water", 4.4, 3, 2.8, 3.4]], rows: ["bush", "palm", "mooring_post", "palm", "net_pole", "palm"], lone: [["rowboat", 3.4, 8.8], ["lobster_pot", -2.8, 6.8]] },
+  wells: { ground: ["grass", "red_earth_pale", "red_earth"], road: ["dirt", "red_earth", "red_sand"], rows: ["sage_brush", "canyon_tree_small", "red_rock_low", "hoodoo", "canyon_tree", "hoodoo_big"], lone: [["wagon_wheel", 3, 9], ["old_bones", -3, 6.6]] },
+  storm: { ground: ["grass", "heather", "peat"], road: ["dirt", "dirt", "slate_shelf"], pools: [["tarn_shallows", "deep_water", 4.2, 3.2, 2.4, 2.2]], rows: ["bush", "bent_pine", "cairn", "bent_pine", "watchtower_ruin", "bent_pine"], lone: [["cairn", 3, 8.8], ["boulder", -2.8, 6.8]] },
+  grotto: { ground: ["grass", "cave_floor", "crystal_floor"], road: ["dirt", "cave_floor", "cave_floor"], pools: [["still_pool", "still_pool", 4.2, 3.4, 1.8, 2]], rows: ["boulder_mossy", "stalagmite", "crystal", "geode", "crystal_cluster", "crystal_pink"], lone: [["mushroom", 3, 9], ["crystal", -2.8, 6.8]] },
+  dungeon: { ground: ["grass", "stone_floor", "flooded_floor"], road: ["dirt", "stone_floor", "stone_floor"], pools: [["flooded_floor", "deep_water", 4.2, 3.4, 1.8, 2]], rows: ["tree_dead", "pillar", "drowned_candles", "pillar", "gargoyle_spout", "pillar"], lone: [["pillar_fallen", 3.2, 8.6], ["drowned_candles", -2.6, 6.6]] },
+  fort: { ground: ["grass", "scorched_floor", "broken_flags"], road: ["dirt", "broken_flags", "broken_flags"], rows: ["straw_target", "collector_banner", "barrel", "collector_banner", "weapon_rack", "collector_banner"], lone: [["jar_cart", 3.2, 8.8], ["crate", -2.6, 6.8]] },
+  mines: { ground: ["grass", "cave_floor", "ore_rock"], road: ["dirt", "rails", "rails"], rows: ["boulder", "timber_prop", "ore_heap", "hook_lantern", "timber_prop", "hook_lantern"], lone: [["mine_cart", 3.2, 8.8], ["ore_heap", -3, 6.8]] },
+  archive: { ground: ["grass", "parchment_floor", "ink_boards"], road: ["dirt", "parchment_floor", "ink_boards"], pools: [["ink_pool", "ink_pool", 4.2, 3.4, 1.6, 1.8]], rows: ["tree_dead", "book_stack", "word_jar", "tall_clock", "book_stack", "word_jar"], lone: [["giant_quill", 3, 8.8], ["book_stack", -2.6, 6.8]] },
+  market: { ground: ["grass", "packed_earth", "packed_earth"], road: ["dirt", "packed_earth", "packed_earth"], rows: ["bush_flower", "lamp_post", "stall_cloth", "lamp_post", "stall_bread", "lamp_post"], lone: [["barrel", 3, 9], ["crate", -2.6, 6.8]] },
+  steps: { ground: ["grass", "snow", "snow"], road: ["dirt", "worn_steps", "worn_steps"], rows: ["pine", "milestone", "frost_sapling_big", "milestone", "frost_pine_big", "milestone"], lone: [["broken_railing", 3, 8.8], ["snow_boulder", -2.8, 6.8]] },
+  sealed: { ground: ["grass", "bare_ground", "shadow"], road: ["dirt", "dirt", "shadow"], rows: ["boulder_mossy", "pillar", "pillar", "pillar", "pillar", "pillar"], lone: [["pillar_fallen", 3, 9.2]] },
 };
 const roll = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263 + 11, 1274126177); h ^= h >>> 13; return ((Math.imul(h, 1103515245) >>> 8) & 1023) / 1023; };
 const off = (x, y, way) => { let best = 99; for (let i = 1; i < way.length; i++) { const [ax, ay] = way[i - 1], [bx, by] = way[i], L = (bx - ax) ** 2 + (by - ay) ** 2, k = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L)); best = Math.min(best, Math.hypot(x - ax - k * (bx - ax), y - ay - k * (by - ay))); } return best; };
@@ -33,6 +46,7 @@ export function layFork(map, terrain, x0, y0, sides) {
   map.props = map.props.filter((p) => !inside(p, p.w || 1)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((p) => !inside(p, p.w || 1));
   const px = (d) => d.x >= x0 * 16 - 32 && d.x < (x0 + cols) * 16 + 32 && d.y >= y0 * 16 - 32 && d.y < (y0 + rows) * 16 + 32;
   for (const k of ["decals", "ornaments"]) if (Array.isArray(map[k])) map[k] = map[k].filter((d) => !px(d));
+  sides = sides.map((s) => (SIDES[s] ? s : "willow"));
   const mid = FORK.part[0], outward = (i) => Math.sign(ways[i][ways[i].length - 1][0] - mid) || 1, step = (y, n) => { const k = (11 - y) / 9 + n; return k < 0.16 ? 0 : k < 0.52 ? 1 : 2; }; // (plain at the wagon, the zone's own further up, its edges ragged)
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const X = x + 0.5, Y = y + 0.5; let side = 0; for (let i = 1; i < ways.length; i++) if (Math.abs(X - wayAt(ways[i], Math.min(Y, FORK.part[1]))) < Math.abs(X - wayAt(ways[side], Math.min(Y, FORK.part[1])))) side = i;
@@ -44,6 +58,7 @@ export function layFork(map, terrain, x0, y0, sides) {
   }
   const add = [], put = (id, x, y) => {
     const own = AREA_PROPS[id], w = own ? own.foot : /willow|twisted|round|^pine$|dead_tall/.test(id) ? 2 : 1; x = Math.round(x - w / 2); y = Math.round(y);
+    if (y > FORK.part[1] - 1 && Math.abs(x + w / 2 - mid) < FORK.wide + w / 2) return;
     if (x < 0 || x + w > cols || y < 0 || y >= rows || Math.min(...ways.map((v) => off(x + w / 2, y + 0.5, v))) < FORK.wide + w / 2 - 0.1 || add.some((p) => p.y === y0 + y && p.x < x0 + x + w && p.x + p.w > x0 + x)) return;
     if (Array.from({ length: w }, (_, k) => map.advTiles ? map.advTiles[(y0 + y) * W + x0 + x + k] : "").some((g) => /water|lava/.test(g))) return;
     add.push({ id, ...(own ? { adv: id } : {}), x: x0 + x, y: y0 + y, w, solid: true, flip: roll(x, y) < 0.5 });
@@ -54,6 +69,7 @@ export function layFork(map, terrain, x0, y0, sides) {
     for (const [id, dx, y] of S.lone) put(id, wayAt(ways[i], y) + o * dx, y);
     for (let y = 9.6, k = 0; y > 0; y -= 1.7, k++) { const id = S.rows[Math.min(S.rows.length - 1, k)]; for (const s of [1, -1]) put(id, wayAt(ways[i], y) + o * s * (FORK.wide + 1 + roll(k, i + s) * 0.7), y + (s < 0 ? 0.6 : 0)); if (k % 2) put(S.rows[(k + 2) % S.rows.length], wayAt(ways[i], y) + o * (FORK.wide + 3.6), y + 0.8); } // (rows of trees, each zone's own kind)
   });
+  for (let y = 13, k = 0; y < rows - 1; y += 2.4, k++) for (const s of [1, -1]) if (roll(k, s + 5) < 0.86) put(["tree_round", "bush", "tree", "boulder_mossy", "bush_flower"][(k * 2 + (s > 0 ? 1 : 0)) % 5], mid + s * (FORK.wide + 1.5 + roll(k, s) * 2.6), y + (s < 0 ? 0.9 : 0)); // (along the stem, for the wagon to pass)
   map.props = [...map.props, ...add]; if (Array.isArray(map.advProps)) map.advProps = [...map.advProps, ...add];
   const P = ([x, y]) => ({ x: (x0 + x) * 16, y: (y0 + y) * 16 });
   return { x0, y0, sides, pools: sides.map((n) => (SIDES[n].pools || [])[0] || null), ways: ways.map((w) => w.map(P)), wagon: P(FORK.wagon), part: P(FORK.part), eye: P([12.5, 11.4]) };

@@ -325,13 +325,15 @@ function endRun(run) {
 export async function chooseDoor(vocab, run) { // (exported for the phone checks)
   const game = getGame();
   const opts = openOpts(game);
-  const left = doorsLeft; // (the roads that stood in the world and were not taken: the same ones here)
+  const fork = feature("road_fork"), kept = fork ? A.cleanChoice(run.choice) : null; // (prototype road_fork: come back to a fork, it has the same roads)
+  const left = doorsLeft || (kept && { doors: kept.doors.map((d) => AR.doorOf(d, run.loop || 0)), sealed: kept.sealed && { ...kept.sealed, word: null } }); // (the roads that stood in the world and were not taken: the same ones here)
   doorsLeft = null;
   const { doors } = left || AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, opts);
   const sealed = left ? left.sealed : sealedLeft; // (the sealed door stands in the world now; here only when it found no room there)
   sealedLeft = null;
   wentBy = null;
-  if (sealed) { run.sealedShown = true; game.advRun = A.cleanRun(run); saveGame(); } // (the sealed door: once a run, taken or not)
+  if (fork) run.choice = A.cleanChoice({ doors, sealed });
+  if (sealed || fork) { if (sealed) run.sealedShown = true; game.advRun = A.cleanRun(run); saveGame(); } // (the sealed door: once a run, taken or not)
   if (!doors.length && !sealed) { // (no road on: the Archive is behind us, or every road on is still locked by its fishing spot)
     run.stage = "over"; run.won = true; endRun(run);
     toast(run.area === "archive" ? t("The run is won: the fog lifts here.") : t("The roads on are still deep in fog: open more fishing spots to walk them."));
@@ -351,8 +353,8 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
     openWordChoice({ changed: async () => { const m = await import("./battle-ui.js"); if (m.loadWords) vocab = await m.loadWords(getGame()); } });
   };
   const rest = () => { game.advRun = A.cleanRun(run); saveGame(); toast(t(said(L.SAVED_LINE))); }; // (stop here: carry on later)
-  if (feature("road_fork") && (doors.length + (sealed ? 1 : 0)) <= 3) { // (Chris, 2026-12-29: on the wagon to a fork in the road, in the game's own window; no page)
-    const D = await import("./advdoors-ui.js"), kept = feature("adv_resume") && run.stage === "doors" ? teamOf(game) : teamOf(game), team = fighters(game, kept.map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
+  if (feature("road_fork") && (doors.length + (sealed ? 1 : 0)) <= 4) { // (Chris, 2026-12-29: on the wagon to a fork in the road, in the game's own window; no page)
+    const D = await import("./advdoors-ui.js"), team = fighters(game, teamOf(game).map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
     const lab = { lang: studyLanguage(), appLang: uiLanguage() }, plain = doors.filter((d) => !d.portal), mid = [...doors.filter((d) => d.portal), ...(sealed ? [{ ...sealed, sealed: true }] : [])], list = plain.length > 1 ? [plain[0], ...mid, ...plain.slice(1)] : [...plain, ...mid];
     const parts = list.map((d) => (d.sealed ? { doors: [], sealed } : { doors: [d], sealed: null })), cards = parts.map((p) => D.doorCards(p, () => null, lab)[0]), labels = parts.map((p) => D.doorLabels(p, () => null, lab)[0]);
     let taken = null; const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, seed: A.areaSeed(run), fork: { run, roads: list.map((d) => ({ area: d.area, fogged: !!d.fogged, portal: !!d.portal, sealed: !!d.sealed, cards: d.cards })), labels, rest,
@@ -1104,6 +1106,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
         case "road-taken": sfx("lucky"); break;
+        case "fork-asks": sfx("tick"); break;
         case "place-tell": case "place-open": case "place-cracks": case "place-ready": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": case "place-roof": case "place-thud": case "place-glint": case "place-stairs": case "place-left": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(PUI.word(a, "open") || t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;

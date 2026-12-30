@@ -1074,6 +1074,9 @@ export function doorsFor(run, rand = Math.random, opts = {}) {
   }
   return { doors: out, sealed };
 }
+/** (prototype road_fork) A saved road ({area, fogged, portal}) as doorsFor gives it. */
+export const doorOf = ({ area, fogged = false, portal = false }, loop = 0) => ({ area, fogged, ...(portal ? { portal: true } : {}), word: portal ? null : AREAS[area].word, hard: loop > 0, element: AREAS[area].element, weather: AREAS[area].weather,
+  guardian: portal ? null : AREAS[area].guardian, chests: DOORS.chests + (fogged ? DOORS.fogChests : 0), ...(fogged ? { guardianX: DOORS.fogGuardian } : {}) });
 /** What a door shows (for the screen): the road's word to look up, or nothing under fog; its sign and weather. */
 export function doorFace(door, lookup = () => null) {
   if (!door) return null;
