@@ -2154,7 +2154,7 @@ function crewApi(a) {
     hurt: (f, dmg, events, extra) => hurtFoe(a, f, dmg, events, extra),
     stand: (x, y) => feetOk(a, x, y), level: (p, q) => levelWith(a, p, q), rooted: (f) => !!(statsOf(f) || {}).rooted,
     blocked: (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8); for (let i = 1; i < n; i++) if (a.ground.blocksShot(a.map, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return true; return false; },
-    letters: (n) => A.lettersFor(n, fog(a)),
+    letters: (n) => A.lettersFor(n, fog(a)), chest: (t) => CH.isChest(t) && !CH.lights(t) && CH.seen(t),
   });
 }
 const secretCtx = (a, s, t) => ({ a, s, t, api: areaApi(a) });

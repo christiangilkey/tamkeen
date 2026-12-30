@@ -6,8 +6,7 @@
 //   Siraj   lights more of the dark; hidden things seen by that light stay on the little map. At a boss: one small attack
 //           in each half goes wide.
 // While a card, the shield or a window is open they do nothing. No screen code here.
-import { MINIBOSSES } from "./advminiboss.js";
-import { isChest, lights, seen } from "./advchests.js";
+// (nothing of the game is imported: advcrew.js is loaded by adventure.js, and a circle stopped the whole game; the engine hands over what is needed in `api`)
 import { feature } from "../prototype.js";
 
 export const WAYS_ON = feature("muffle_ways");
@@ -25,7 +24,7 @@ export const SMALL = new Set(["thorn_lash", "spray_volley", "margin_lines", "fir
   "alicanto_spit", "dokkaebi_stones", "kui_bellow", "dahu_stones", "karkadann_rake", "bluecap_picks", "berberoka_slap", "amphisbaena_spit"]);
 const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const who = (a, id) => (a.ways && a.crew ? a.crew.find((c) => c.kind === id && !c.winded) : null) || null;
-const isBoss = (f) => !!(f && (f.guardian || (f.adv && MINIBOSSES[f.kind])));
+const isBoss = (f) => !!(f && (f.guardian || f.adv));
 const GIFTS = new Set(["bait_fish", "magic_hat"]);
 
 export function tick(a, h, events, api) {
@@ -42,7 +41,7 @@ export function tick(a, h, events, api) {
   else {
     W.calm += h;
     if (W.hp != null && W.calm > WAYS.calm) { if (W.hp - m.hp / m.max > WAYS.least && !bread(a, W, m, now)) return; W.hp = null; }
-    if (W.calm > 0.8 && !a.zones.some((z) => !z.landed && !z.vs)) biel(a, W, m, now);
+    if (W.calm > 0.8 && !a.zones.some((z) => !z.landed && !z.vs)) biel(a, W, m, now, api);
   }
   const s = who(a, "siraj"); // (what its light has once shown stays on the little map)
   if (s) for (const t of a.things) if (!t.lit && hiddenThing(t) && dist(t, s) < WAYS.sees) t.lit = true;
@@ -58,7 +57,7 @@ function bread(a, W, m, now, gift = false) {
   a.crewFx.push({ kind: "loaf", x0: c.x, y0: c.y - 18, x1: m.x, y1: m.y - 14, held: WAYS.holdS / (WAYS.holdS + WAYS.hopS), at: now, until: W.due });
   return true;
 }
-function biel(a, W, m, now) {
+function biel(a, W, m, now, api) {
   const c = who(a, "biel"); if (!c || c.state !== "follow" || c.hop) return;
   for (const d of a.drops) if (d.byBiel && now >= d.byBiel) { d.byBiel = 0; d.fetch = true; }
   if (now > W.fetch) {
@@ -66,7 +65,7 @@ function biel(a, W, m, now) {
     if (d) { W.fetch = now + WAYS.fetchGap; d[1].byBiel = now + WAYS.flyS; stone(a, c, d[1], now, WAYS.flyS); return; }
   }
   if (a.stillFor > WAYS.still) {
-    const t = a.things.filter((o) => isChest(o) && !lights(o) && seen(o) && !o.open && !o.hidden && !o.of && !W.told.has(o.id)).map((o) => [dist(o, m), o]).filter(([r]) => r > 60 && r < WAYS.chest).sort((p, q) => p[0] - q[0])[0];
+    const t = a.things.filter((o) => api.chest(o) && !o.open && !o.hidden && !o.of && !W.told.has(o.id)).map((o) => [dist(o, m), o]).filter(([r]) => r > 60 && r < WAYS.chest).sort((p, q) => p[0] - q[0])[0];
     if (t) { W.told.add(t[1].id); c.gait.look = c.face = t[1].x < c.x ? -1 : 1; a.crewFx.push({ kind: "aim", x0: c.x, y0: c.y - 20, x1: t[1].x, y1: t[1].y - 8, at: now, until: now + WAYS.aimS }); }
   }
 }
@@ -95,7 +94,7 @@ export function blinds(a, f, move) {
 /** Biel marks the thing in place of the hint arrow, when that comes back for somebody who is stuck (bosshints-arrow.js has the times). */
 export function biels(a, hint) {
   const c = hint && hint.point && hint.again ? who(a, "biel") : null; if (!c) return;
-  hint.by = { x0: c.x + c.face * 8, y0: c.y - 18, x1: hint.point.x, y1: hint.point.y - 10 }; hint.point = null;
+  hint.by = { x0: c.x + c.face * 8, y0: c.y - 18, x1: hint.point.x, y1: hint.point.y - 10 }; hint.point = null; if (a.crewWays) a.crewWays.marked = a.inst.time;
 }
 /** What the picture adds: Siraj's light in the dark. */
 export function viewWays(a, v) { const c = who(a, "siraj"), d = c && v.adv.hazard && v.adv.hazard.dark; if (d) v.adv.hazard.dark = { ...d, see: d.see * WAYS.dark, lights: [...(d.lights || []), { x: c.x, y: c.y - 14, r: WAYS.glow }] }; }

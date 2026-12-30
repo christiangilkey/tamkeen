@@ -12,10 +12,14 @@ const DT = 1 / 30;
 function run(kind, more = {}) {
   const m = { x: 100, y: 100, hp: 100, max: 100 };
   const a = { ways: true, inst: { time: 100 }, crewFx: [], fired: [], foes: [], things: [], drops: [], zones: [], engaged: null, stillFor: 0, crewApi: { stand: () => true }, crew: [{ kind, x: 80, y: 100, face: 1, state: "follow", gait: {}, winded: 0, nextAt: 0 }], ...more };
-  let shut = false; const api = { me: () => m, shielded: () => shut, focused: () => false }, ev = [];
+  let shut = false; const api = { me: () => m, shielded: () => shut, focused: () => false, chest: (t) => t.kind === "satchel" }, ev = [];
   return { a, m, ev, shut: (v) => { shut = v; }, go(s, each) { for (let t = 0; t < s; t += DT) { a.inst.time += DT; if (each) each(); W.tick(a, DT, ev, api); } } };
 }
 const boss = (id) => ({ id: 7, guardian: true, kind: id, x: 160, y: 100, hp: 100, max: 100, state: "chase" });
+test("the game still loads whichever of its files comes first (a circle of imports stopped it once, 2026-12-30)", async () => {
+  const { execFileSync } = await import("node:child_process");
+  for (const f of ["adventure.js", "advcrew.js", "advchests.js", "advbattle.js"]) execFileSync(process.execPath, ["-e", `import(${JSON.stringify(new URL(`../../web/js/game/${f}`, import.meta.url).href)}).catch((e) => { console.error(e); process.exit(1); })`]);
+});
 test("the switch is there", () => assert.ok("muffle_ways" in ON));
 test("Till: bread after a fight that cost health, once a minute, never while a card is up, none after a fight that cost none", () => {
   const r = run("till"), fight = (cost) => { r.a.foes = [{ id: 1, state: "chase", x: 140, y: 100, hp: 5, max: 9 }]; r.a.engaged = 1; r.go(0.5); r.m.hp -= cost; r.a.foes = []; r.a.engaged = null; };
