@@ -17,7 +17,7 @@ const src = fs.readFileSync(new URL("../../web/js/game/adventure-ui.js", import.
 /** What the app hands the engine with every switch on: read from the call itself, so a new switch joins by itself. */
 const call = src.slice(src.indexOf("a = newArea({ area, team"), src.indexOf("if (a.place) a.place.seen"));
 const ALL = Object.fromEntries([...call.matchAll(/(\w+): feature\("\w+"\)/g)].map((m) => [m[1], true]));
-const HOME = { silat: "willow", geode_warden: "grotto", marid: "storm", nasnas: "mistmere", tide_leviathan: "shore", ifrit: "ember", mumbler: "dungeon", static: "fort", blank_page: "mines" };
+const HOME = { silat: "willow", geode_warden: "grotto", marid: "storm", nasnas: "mistmere", tide_leviathan: "shore", ifrit: "ember", mumbler: "dungeon", static: "fort", blank_page: "mines", pass_leviathan: "pass" };
 const ROADS = [{ area: "market", label: { title: "moon" } }, { area: "ruins", fogged: true, label: { title: "key" } }];
 const DT = 1 / 30, run = (a, s, out = []) => { for (let t = 0; t < s - 1e-9; t += DT) out.push(...AB.step(a, DT)); return out; };
 const thing = (a, kind) => a.things.find((t) => t.kind === kind), me = (a) => a.inst.mine[a.inst.me];
@@ -42,7 +42,9 @@ for (const [id, area] of Object.entries(HOME)) for (const seed of [5, 6]) {
       run(a, 1);
     }
     assert.equal(a.place.state, "won", `${cards} cards`); assert.equal(cards, FIN.breaks.length * FIN.breakCards);
-    run(a, 1); const out = thing(a, "way_out"); Object.assign(me(a), { x: out.x, y: out.y + 8 }); AB.usePlaceThing(a, out.id); run(a, PL.CLIMB.end + 0.2); assert.equal(a.place.state, "road");
+    run(a, 1); if (a.place.stair) { run(a, 6); const s = a.place.stair; assert.equal(s.st, "up"); Object.assign(me(a), { x: s.x, y: s.y + 12 }); AB.input(a, { goTo: { x: s.x, y: s.top } }); for (let k = 0; k < 400 && a.place.state !== "road"; k++) AB.step(a, DT); run(a, 0.5); } // (prototype ice_stairs: walked up)
+    else { const out = thing(a, "way_out"); Object.assign(me(a), { x: out.x, y: out.y + 8 }); AB.usePlaceThing(a, out.id); run(a, PL.CLIMB.end + 0.2); }
+    assert.equal(a.place.state, "road");
     const road = thing(a, "road"); Object.assign(me(a), { x: road.x, y: road.y }); run(a, DT); AB.takeRoad(a, road.id); run(a, AB.ROAD_ENTER_S + 0.1);
     const r = AB.result(a); assert.ok(a.over && r.won); assert.equal(r.road.area, "market");
   });

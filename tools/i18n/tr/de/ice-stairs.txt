@@ -1,0 +1,6 @@
+# The staircase out of the leviathan's lake (prototype ice_stairs), 2026-12-29
+2942fea9	{0} wartet hier noch auf Hilfe.
+2ed33f10	Hier steht noch eine Truhe.
+1d642785	Hier liegt noch etwas.
+4e9da264	Hier liegen noch Buchstaben.
+6eed750c	Steig die Treppe hinauf ins Tageslicht.

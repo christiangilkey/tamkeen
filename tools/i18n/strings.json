@@ -30825,6 +30825,26 @@
   "f": "web/js/game/bossplace-ui.js"
  },
  {
+  "id": "2942fea9",
+  "k": "{0} is still waiting for help here.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "2ed33f10",
+  "k": "There is still a chest here.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "1d642785",
+  "k": "There is still something lying here.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
+  "id": "4e9da264",
+  "k": "There are still letters lying here.",
+  "f": "web/js/game/bossplace-ui.js"
+ },
+ {
   "id": "0fdfdec0",
   "k": "Rested. Everyone feels better.",
   "f": "web/js/game/bossplace-ui.js"
@@ -32022,6 +32042,11 @@
  {
   "id": "da2e91a5",
   "k": "Climb the snow",
+  "f": "web/js/game/bossplaces.js"
+ },
+ {
+  "id": "6eed750c",
+  "k": "Climb the stairs into the daylight.",
   "f": "web/js/game/bossplaces.js"
  },
  {

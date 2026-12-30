@@ -1,0 +1,6 @@
+# The staircase out of the leviathan's lake (prototype ice_stairs), 2026-12-29
+2942fea9	{0} attend encore de l'aide ici.
+2ed33f10	Il reste un coffre ici.
+1d642785	Il reste quelque chose par terre ici.
+4e9da264	Il reste des lettres par terre ici.
+6eed750c	Monte l'escalier vers la lumière du jour.
