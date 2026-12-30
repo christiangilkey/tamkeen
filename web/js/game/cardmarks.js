@@ -59,7 +59,7 @@ const STYLE = `
 .cards-hand .resting .cw-cost { display: none; }
 .cards-hand.cw-on .cm-far { top: calc(8 * var(--art)); }
 /* (in the middle of what is seen of the card, as "Too far" is) */
-.cards-hand .lb-move:dir(ltr):has(~ .lb-move:not(.empty)) .cw-cost, .cards-hand .lb-move:not(.empty) ~ .lb-move:dir(rtl) .cw-cost { right: calc(50 * var(--art) - var(--st-fan, 100px)); }
+.cards-hand .lb-move:dir(ltr):has(~ .lb-move:not(.empty)) .cw-cost, .cards-hand .lb-move:not(.empty) ~ .lb-move:dir(rtl) .cw-cost { right: calc(53 * var(--art) - var(--st-fan, 100px)); }
 /* held down for the strong one: the same light round it as its flashcard will wear */
 .cw-magic.cards-hand .cm-held .lh-card { box-shadow: 0 0 0 var(--art) var(--cw-dim, #9babb2), 0 0 0 calc(2 * var(--art)) var(--cw-lit, #ffffff); animation: cw-lit .5s steps(1) infinite; }
 @keyframes cw-lit { 50% { box-shadow: 0 0 0 var(--art) var(--cw-lit, #ffffff), 0 0 0 calc(2 * var(--art)) var(--cw-dim, #9babb2); } }
