@@ -26,6 +26,9 @@ export const WORDS_AT_ONCE = 40;  // words looked for each time the app is opene
 export const TEXTS_AT_ONCE = 40;  // ...in at most this many texts of the library
 export const ENOUGH = 6;          // sentences seen with a word before the best of them is taken
 export const LOOK_AGAIN = 14;     // days
+/** The day kept with a word nothing was found for: without the examples file it is looked for again the next day, as the file
+ * may have come by then ("Add words" brings it). */
+export const triedDay = (today, hadExamples) => (hadExamples ? today : today - LOOK_AGAIN + 1);
 export const TRIED_KEY = "tamkeenSentenceHunt";
 const SLICE_MS = 6;
 const UNSPACED = new Set(["ja", "zh", "th"]);
@@ -127,6 +130,10 @@ const running = new Set();
 export async function huntSentences(lang) {
   if (running.has(lang)) return;
   running.add(lang);
+  try { await hunt(lang); } finally { running.delete(lang); }
+}
+
+async function hunt(lang) {
   const [{ api, state }, { feature }, { readingDay, readingShare }, { detectLanguage }, { ordinaryScreen }, { lexemeOf }, { dictionaries }] = await Promise.all([
     import("../app.js"), import("../prototype.js"), import("./readsched.js"), import("../languages.js"), import("../components/ordinary.js"),
     import("../lexicon/words.js"), import("../lexicon/seen.js")]);
@@ -162,7 +169,7 @@ export async function huntSentences(lang) {
     for (const seg of (text && text.segments) || []) { look.take(seg.text, { own: String(ep.id) }); if (!(await rest())) return; }
   }
   // 2. The examples file, for the words the library doesn't have; asked for by its name, which never downloads it.
-  let more = null;
+  let more = null, readAll = false;
   const missing = look.missing();
   if (missing.length) {
     await free();
@@ -170,6 +177,7 @@ export async function huntSentences(lang) {
       import("../examples.js")]);
     if (data && Array.isArray(data.sentences)) {
       const mine = DIALECT_CODES[courseDialect(lang)] || [];
+      readAll = true;
       more = seeker(missing, lang, { lexeme, enough: Infinity }); // (all of it is read: the best may be the last)
       for (const [line, english, source] of data.sentences) {
         const dialect = String(source || "").split(":")[1] || "";
@@ -183,7 +191,7 @@ export async function huntSentences(lang) {
   const store = loadStore(), found = new Map([...(more ? more.best() : []), ...look.best()]);
   for (const v of want) {
     const got = found.get(uidOf(v));
-    if (got) noteFound(store, uidOf(v), got.s, got.tr); else tried[uidOf(v)] = today;
+    if (got) noteFound(store, uidOf(v), got.s, got.tr); else tried[uidOf(v)] = triedDay(today, readAll);
   }
   if (found.size) saveStore(store);
   try { localStorage.setItem(TRIED_KEY, JSON.stringify(Object.fromEntries(Object.entries(tried).filter(([, d]) => today - d < LOOK_AGAIN).slice(-500)))); } catch { /* storage unavailable */ }

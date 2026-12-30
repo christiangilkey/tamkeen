@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LOOK_AGAIN, seeker, wordsWanted } from "../../web/js/review/sentencehunt.js";
+import { LOOK_AGAIN, seeker, triedDay, wordsWanted } from "../../web/js/review/sentencehunt.js";
 import { emptyStore, noteAiSentence, noteFound, noteTap, pickCheck, readStore, sentenceFor } from "../../web/js/review/readcheck.js";
 
 const card = (uid, text, more = {}) => ({ uid, id: uid, text, meaning: uid, sentence: "", translation: "", ...more });
@@ -45,6 +45,8 @@ test("which words: known ones first, never one with a sentence, one never answer
   const cards = new Map([["missed", { known: false, learning: true, ivl: 0, first: 97 }], ["young", known(3)], ["old", known(60)], ["has", known(60)], ["tried", known(60)], ["waited", known(1)]]);
   const got = wordsWanted({ words, cards, store: emptyStore(), today: 100, tried: { tried: 100 - LOOK_AGAIN + 1, waited: 100 - LOOK_AGAIN }, langOf: () => "en", lang: "en" });
   assert.deepEqual(got.map((v) => v.uid), ["old", "young", "waited", "missed"]);
+  const again = (hadExamples, today) => wordsWanted({ words, cards, store: emptyStore(), today, tried: { old: triedDay(100, hadExamples) }, langOf: () => "en", lang: "en" }).some((v) => v.uid === "old");
+  assert.deepEqual([again(false, 100), again(false, 101), again(true, 101), again(true, 100 + LOOK_AGAIN)], [false, true, false, true], "without the examples file: again the next day");
 });
 
 test("kept with the reading data and asked; a line the learner tapped takes its place, it never takes anything's", () => {
