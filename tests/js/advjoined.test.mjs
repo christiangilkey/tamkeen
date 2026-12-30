@@ -33,13 +33,19 @@ const strike = (a) => me(a).moves.find((id) => moveById(id).kind === "attack");
 const alone = (a, f = null) => { a.foes = f ? [f] : []; a.points = -1e9; return a; };
 /** A finishing move on a worn-down foe, by its button and its cards: what happened. */
 function finish(a, f) {
-  Object.assign(me(a), { x: f.x - 40, y: f.y }); a.engaged = f.id;
-  AB.input(a, { attack: strike(a) });
-  const ev = AB.step(a, 1 / 60);
-  assert.ok(ev.some((e) => e.kind === "card-open" && e.finish), `${f.kind}: the attack button is the finishing move`);
   let cards = 0;
-  while (a.inst.quiz && cards < 9) { AB.cardAnswer(a, { remembered: cards % 2 === 0, ms: 2500 }); cards++; }
-  return { cards, ev: step(a, 1.2) };
+  const all = [];
+  while (cards < 9 && !(cards && !f.worn)) { // (a press and a card for every blow)
+    Object.assign(me(a), { x: f.x - 40, y: f.y }); a.engaged = f.id;
+    AB.input(a, { attack: strike(a) });
+    const ev = AB.step(a, 1 / 60);
+    assert.ok(ev.some((e) => e.kind === "card-open" && e.finish), `${f.kind}: the attack button is the finishing move`);
+    AB.cardAnswer(a, { remembered: cards % 2 === 0, ms: 2500 }); cards++;
+    assert.equal(a.inst.quiz, null, "one press, one card");
+    all.push(...step(a, 0.6));
+  }
+  all.push(...step(a, 0.6));
+  return { cards, ev: all };
 }
 /** The mini boss of an area beaten the way a player does it: woken, worn down, finished. Returns what happened. */
 function beatMini(a, id) {

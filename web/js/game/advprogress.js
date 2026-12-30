@@ -11,8 +11,8 @@
 // all: a satchel, a cloaked chest, a big chest and a Muffle cart, a sealed vault, a word shrine, the Waystone and the
 // sealed door (each its own count: advchests.js priceOf, adventure.js), and the one-card things (a word stone, a lantern, a letter capsule,
 // the Fog altar, a cracked jar, a secret's prize). The count is of cards answered, never of cards remembered: the
-// seal fills the same for either answer (adventure.js sealAnswer; the owner's rule, 2026-12-18). So does a finishing move
-// of several cards (a guardian's opening, a mini boss; advcombat.js), which has no seal: its count is on its card.
+// seal fills the same for either answer (adventure.js sealAnswer; the owner's rule, 2026-12-18). An attack is
+// never here: it is one card, a finishing blow too (advcombat.js).
 import { t } from "../i18n.js";
 
 /** How long the pop-up stays after the last card (its "done" line), ms; the cards close 700 ms after it (adventure-ui.js). */
@@ -35,8 +35,7 @@ export const PIPS_BIG = 10;
  * the area does, and a run carried on later starts its area afresh, chests and all (a run is saved between areas).
  */
 export function taskOf(a) {
-  const s = a && a.seal, q = a && !s && a.inst ? a.inst.quiz : null;
-  if (q && q.finish != null && q.need > 1) return { id: `finish-${q.finish}`, kind: "finish", got: q.got, need: q.need, left: q.need - q.got, done: false, group: false };
+  const s = a && a.seal; // (never an attack: each is one card, a finishing blow too; those left stand at the foe's bar, cardmarks.js)
   if (!s) return null;
   const things = a.things || [];
   const th = things.find((x) => x.id === s.thing) || null;
@@ -70,16 +69,15 @@ export function titleOf(task) {
     case "capsule": return t("Opening the letter capsule");
     case "altar": return t("Answering at the Fog altar");
     case "cracked_jar": return t("Opening the cracked jar");
-    case "finish": return t("Worn down: finish it!");
     case "stall": return t("Paying at the stall");
     case "crew_cage": case "crew_buried": return t("Giving a Muffle its words back"); // (prototype adv_crew)
     default: return t("Opening the satchel");
   }
 }
-/** How far along: the cards still to answer ("3 more cards"); a puzzle's stones or lanterns, how many are lit. */
+/** How far along: the cards answered of those it takes ("3 of 13"); a puzzle's stones or lanterns, how many are lit. */
 export function countOf(task) {
   if (task.group) return t("{0} of {1} lit", task.got, task.need);
-  return task.left === 1 ? t("1 more card") : t("{0} more cards", task.left);
+  return t("{0} of {1}", task.got, task.need);
 }
 /** The line as the last card is answered. */
 export function doneOf(task) {
@@ -102,7 +100,7 @@ export function doneOf(task) {
     default: return t("The satchel opens.");
   }
 }
-/** The count's words with its number apart ("3" in "3 more cards", wherever the language puts it), so the number can
+/** The count's words with its number apart ("3" in "3 of 13", wherever the language puts it), so the number can
  * be shown large: [before, number, after]; no number in it: [the words, "", ""]. */
 export function numberIn(text) {
   const m = /\d+/.exec(String(text));

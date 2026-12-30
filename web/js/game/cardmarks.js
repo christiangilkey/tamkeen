@@ -78,6 +78,8 @@ const STYLE = `
 .cards-hand .cw-chain:not(.resting, .cm-toofar, .cm-finish) .lh-card { box-shadow: 0 0 0 var(--art) var(--cw-coat); }
 .cm-bar { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
 .cm-bar u { position: absolute; top: calc(50% - 5.5 * var(--art)); width: calc(8 * var(--art)); height: calc(11 * var(--art)); margin-inline-start: calc(-4 * var(--art)); background: var(--cm-card) 0 0 / 100% 100%; image-rendering: pixelated; }
+.cm-blows { position: absolute; z-index: 2; inset-inline-start: 0; top: calc(100% + 2 * var(--art)); display: flex; gap: calc(2 * var(--art)); pointer-events: none; }
+.cm-blows b { width: calc(5 * var(--art)); height: calc(5 * var(--art)); box-sizing: border-box; background: #45293f; border: var(--art) solid #7f708a; } .cm-blows b.on { background: #f9c22b; border-color: #fbff86; }
 .cm-bar u.past { background-image: var(--cm-used); }
 .live-wrap.stone.stone.stone[data-boss="yes"].cm-on .lb-card.foe .hud-bar::after { display: none; }
 `;
@@ -152,7 +154,7 @@ export function cardMarks(el, { words = false, magic = false } = {}) {
   el.style.setProperty("--cm-card", `url("${findArt("card_mark")}")`);
   el.style.setProperty("--cm-used", `url("${findArt("card_mark_used")}")`);
   el.style.setProperty("--cm-far", `url("${findArt("too_far")}")`);
-  let bars = "", none = false, letters = 0; // (`letters`: the pixel letters have come: a strip measured before that is measured again)
+  let bars = "", blows = "", none = false, letters = 0; // (`letters`: the pixel letters have come: a strip measured before that is measured again)
   if (words && document.fonts) for (const n of [1, 2]) (n === 1 ? document.fonts.ready : document.fonts.load("700 12px 'Pixelify Sans'")).then(() => { letters++; }, () => {});
   return {
     /** No foe is about: no card warns, and none is held back. */
@@ -184,6 +186,20 @@ export function cardMarks(el, { words = false, magic = false } = {}) {
         if (far) m.pale = !darken(card); // (a card far from the first moment was marked before its pictures had come: its words went pale on a bright card)
         m.btn.classList.toggle("cm-finish", !!s.finish);
         m.btn.setAttribute("aria-description", [far ? t("Too far") : "", n ? (n > 1 ? t("Asks {0} flashcards", n) : t("Asks a flashcard")) : ""].filter(Boolean).join(". "));
+      }
+      // (a worn-down guardian's or mini boss's finishing blows, those struck filled; each is a press of its own)
+      const hits = v.adv && v.adv.blows, many = hits && hits.need > 1 ? `${hits.foe}|${hits.got}|${hits.need}` : "";
+      if (many !== blows) {
+        blows = many;
+        const at = el.querySelector(".lb-card.foe .hud-bar");
+        at.querySelector(".cm-blows")?.remove();
+        if (many) {
+          const row = h(`<span class="cm-blows" role="img"></span>`);
+          row.setAttribute("aria-label", t("{0} of {1}", hits.got, hits.need));
+          for (let i = 0; i < hits.need; i++) row.append(h(`<b${i < hits.got ? ` class="on"` : ""}></b>`));
+          at.style.overflow = "visible";
+          at.append(row);
+        }
       }
       const foe = v.adv && v.adv.foes.find((f) => f.id === v.adv.engaged), hp = foe ? foe.hp / Math.max(1, foe.max) : 0, at = free ? linesOf(foe) : [];
       const key = at.map((k) => `${k}${hp < k - 0.001 ? "x" : ""}`).join();

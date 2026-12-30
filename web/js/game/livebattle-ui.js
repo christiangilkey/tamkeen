@@ -3009,7 +3009,7 @@ export function runLiveBattle(setup, vocab) {
       const mv = moveById(m.id), farOff = !!marks && s.inRange === false && !fin && s.ready; // (card_marks: the mark over the picture says "Too far", here stays its power)
       if (marks && fin && !WORDS) put(t("Finish"));
       else if (farOff || (marks && fin)) put(mv.power > 0 ? String(s.power ?? mv.power) : "");
-      else if (fin) put(fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card"));
+      else if (fin) put(t("1 card"));
       else if (s.why === "cooldown") put(Math.ceil(s.left), true);
       else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && (mv.kind === "attack" || (HAND && mv.power > 0))) put(String(s.power ?? mv.power)); // (its power: the number alone)
       else put(WHY[s.why] !== undefined ? t(WHY[s.why]) || ""

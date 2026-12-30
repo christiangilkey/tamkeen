@@ -1001,11 +1001,12 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         const d = dock;
         if (d && owed) await d.settle();
         if (d && dock === d) d.close();
-      }, 700);
+      }, s.need > 1 ? 700 : 320); // (one card: as soon as it has left the table)
       return { text: text && a.place && kind === "waystone" ? PUI.word(a, "count", s.got, s.need) : text };
     };
     dock = await dockReview({
       wrap, foot, kind: "adventure", look: feature("papyrus_cards") ? "papyrus" : "", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
+      count: () => (a.seal && a.seal.need > 1 ? { got: a.seal.got, need: a.seal.need } : null),
       hold: owed ? { owed } : null, // (prototype adv_progress: spot checks wait until the thing is done, reviewplay.js)
       say: (text) => speak(text, 2600),
       turn: () => "",

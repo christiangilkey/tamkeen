@@ -36,16 +36,13 @@ export async function openFightCard({ wrap, foot, same = null, answer, ended, sa
   let shownAt = 0, dock = null, gone = false;
   const show = cardShow();
   if (show) show.open();
-  /** (papyrus_cards) As `tell` below once the show is over; the reviewer lays its next card, or is gone, after `over`. */
-  const told = async (ans, m) => {
-    await m.done;
-    if (gone || !answer({ remembered: !!ans.remembered, word: ans.word, ms: m.ms })) m.over();
-    else setTimeout(() => { if (dock) dock.close(); m.over(); }, 0);
-    return { text: "" };
-  };
-  const tell = (ans) => {
-    if (show) return told(ans, show.mark());
-    if (answer({ remembered: !!ans.remembered, word: ans.word, ms: performance.now() - shownAt })) setTimeout(() => { if (dock) dock.close(); }, 0);
+  // One press, one flashcard, always (Chris, 2026-12-29: "no move should be more than one card ever"): the cards close after
+  // the one answer, whatever the engine made of it. `ms`: how long the card was up, the reviewer's own count (ans.ms).
+  const tell = async (ans) => {
+    const m = show && show.mark(); // (papyrus_cards: the attack goes off once the show is over)
+    if (m) await m.done;
+    try { if (!gone) answer({ remembered: !!ans.remembered, word: ans.word, ms: ans.ms ?? performance.now() - shownAt }); }
+    finally { setTimeout(() => { if (dock) dock.close(); if (m) m.over(); }, 0); }
     return { text: "" };
   };
   dock = await dockReview({
@@ -107,7 +104,7 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
   const speak = (text, ms) => { if (wrap.stSay) { wrap.stSay(text, ms); return; } say.textContent = text; say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
   const waiting = () => !!(b.quiz && b.quiz.card);
   function answer(ans) {
-    if (ans.ms < CARD_FAST_MS) { speak(t("Too quick to count: take a moment with each card."), 2000); return false; }
+    if (ans.ms < CARD_FAST_MS) return false; // (never a player's own answer: the buttons aren't live before, review/cardbuttons.js)
     try { tell(engine.cardAnswer(b, ans)); } catch (err) { console.error("Battle: a card's attack went wrong:", err); }
     return !waiting(); // (gone, whatever became of the attack: the cards go too)
   }

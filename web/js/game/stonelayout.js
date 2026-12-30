@@ -27,7 +27,7 @@ export const flip = (r, W) => (r ? { ...r, x: W - r.x - r.w } : r);
 /** `W` by `H` game pixels, `step` px each. `now`: "fight", "card" (one of the player's own is open) or "choice" (four answers in its
  *  place). `jump`, `aim`: are there these buttons; `pause`; `boss`: the foe's bar is the long one; `turn`: "foe" when the other
  *  side attacks; `hints`: the question has buttons of its own. Left to right; see `mirrored`. */
-export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause = true, boss = false, wide = false, turn = "me", hints = false, step = 3 } = {}) {
+export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause = true, boss = false, wide = false, turn = "me", hints = false, count = true, step = 3 } = {}) {
   const roomy = wide && H >= 187; // (a computer; a phone on its side has no room to spare)
   // the column beside the picture
   let cw = W;
@@ -38,7 +38,7 @@ export function layoutOf(W, H, { now = "fight", jump = true, aim = true, pause =
   }
   const X = wide ? W - cw : 0, Wl = wide ? X - GAP : W; // (the column's left edge; the picture side's width)
   const L = { W, H, wide, now, X, cw, pic: null, frieze: null, hand: null };
-  const row = now === "fight" ? fight(L, { jump, aim, roomy }) : now === "card" ? card(L, { roomy }) : choice(L, { roomy, turn, hints });
+  const row = now === "fight" ? fight(L, { jump, aim, roomy }) : now === "card" ? card(L, { roomy, count }) : choice(L, { roomy, turn, hints });
   const last = wide ? H - 7 : row;
   L.last = last;
   // the top: two names, two bars, the pause between them, the close at the end
@@ -87,14 +87,14 @@ function fight(L, { jump, aim, roomy }) {
 }
 
 /** An open card, one row over it. */
-function card(L, { roomy }) {
+function card(L, { roomy, count = true }) {
   const { X, cw, H, wide, W } = L;
   const ch = wide ? Math.min(H - 14 - 4, roomy ? Math.round(cw * 1.25) : 112) : Math.max(Math.min(112, H - 88), Math.floor(H * 0.398));
   const cy = wide ? Math.max(16, Math.floor((H - ch - 14) / 2) + 14) : H - 4 - ch;
   const r0 = cy - (!wide && H >= 260 ? 18 : 14);
   const end = X + cw;
   L.card = box(X + 4 - (wide ? 1 : 0), cy, cw - 8 + (wide ? 2 : 0), ch);
-  L.prog = box(X + 2, r0, cw - 84, 11);
+  if (count) L.prog = box(X + 2, r0, cw - 84, 11); // (`count`: the cards open a thing that takes several; a move is one card and has no bar: Chris, 2026-12-29)
   L.clock = box(end - 79, r0, 47, 11);
   L.undo = box(end - 29, r0, 12, 11);
   L.gear = box(end - 14, r0, 12, 11);

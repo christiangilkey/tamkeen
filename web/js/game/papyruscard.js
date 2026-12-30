@@ -16,7 +16,6 @@
 // left of the fire then burns over the attack and holds nothing up. Any press skips to 5. Less movement asked for: the
 // cards fade in and out where they are.
 
-import { CARD_FAST_MS } from "./livebattle.js";
 import { GLOW, PLAIN, frame, part } from "./cardart.js";
 import { dressCard } from "./cardpaper.js";
 import { strongBorder } from "./cardstrong.js";
@@ -106,8 +105,6 @@ export function sealAt(i, n, k) {
 }
 /** How long an upgrade shows on whom the blow hit (ms). */
 export const STAMP_MS = 700;
-/** Whether the card being marked is the attack's last one (`q`: the engine's open question; a finishing move asks more). */
-export const lastCard = (q) => !(q && q.need > (q.got || 0) + 1);
 
 /** Where the pressed control stands on the screen, and how: {x, y} its middle, {w} its width before it is turned (90 at most:
  *  a wide button deals a card, not a plank), {h} the height of one shaped like a card, else 0, {turn} how far it leans in degrees, its parents' lean with it. Any control will do, a leaning card of a hand
@@ -270,33 +267,27 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
   async function play(m, at) {
     const el = table();
     for (const a of moving) a.finish();
-    if (m.fast) { // (too quick to count: it goes back under the pile, and the small one shows its back again)
-      run(el, [{ transform: at, opacity: 1 }, { transform: calm() ? at : "translateY(14px) scale(.97)", opacity: 0 }], SHOW.fade);
-      await pause(SHOW.fade);
-      const c = next();
-      if (c) c.turned = -1;
-      return;
-    }
     if (!next()) show.small();
     const c = next();
     const light = (quiet, late = 0) => { blaze = { lit: clock() - late, n: cards.length, quiet, own, kind, tint, wax }; cards = []; sound("common"); };
     if (calm()) {
       run(el, [{ opacity: 1 }, { opacity: 0 }], SHOW.fade);
       c.joined = true;
-      if (m.last) light(true);
+      light(true);
       await pause(SHOW.fade);
     } else {
       fly(true);
       if (el) el.classList.add("pc-glow");
       launch(el, at);
-      if (m.last) soon(() => { if (marked === m) clear(el); }); // (after what it measured, and a frame later: the whole screen is styled anew by it, 50 ms on a phone, beside the marking's own work)
+      soon(() => { if (marked === m) clear(el); }); // (after what it measured, and a frame later: the whole screen is styled anew by it, 50 ms on a phone, beside the marking's own work)
       await pause(SHOW.shrink);
       if (el) el.classList.remove("pc-glow");
       land();
       c.joined = true;
-      if (m.last) { light(false, !skipped ? 0 : fine() ? lastsMs("burn") : SHOW.light); await pause(SHOW.wait - SHOW.shrink); } else sound("tick");
+      light(false, !skipped ? 0 : fine() ? lastsMs("burn") : SHOW.light);
+      await pause(SHOW.wait - SHOW.shrink);
     }
-    if (m.last) struck = wax.length ? { at: clock(), list: wax.filter((s) => s.hits) } : null;
+    struck = wax.length ? { at: clock(), list: wax.filter((s) => s.hits) } : null;
   }
 
   const one = (ctx, x, y, k, alpha, paint) => { ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(k, k); paint(); ctx.restore(); };
@@ -416,14 +407,13 @@ export function newCardShow({ quiz, element, glow = element, pic = () => "", nam
       for (const a of moving) a.finish();
     },
     /** The card is marked (asked by the reviewer as it takes it off the table, and by battlecard.js): the show starts,
-     *  the same whatever the mark. {ms: how long the word was looked at, fast, last, done: when the attack may go off,
-     *  gone: when battlecard.js has told the engine, over(): it has}. */
+     *  the same whatever the mark. {done: when the attack may go off, gone: when battlecard.js has told the engine,
+     *  over(): it has}. */
     mark(at = "none") {
       if (marked) return marked;
       unborder(true);
       if (morph) morph.skip();
-      const ms = clock() - turnedAt;
-      const m = { ms, fast: ms < CARD_FAST_MS, last: lastCard(quiz()) };
+      const m = {};
       m.gone = new Promise((r) => { m.over = () => { if (marked === m) { marked = null; skipped = false; listen(false); fly(false); away(false); unclear(); } r(); }; });
       marked = m;
       skipped = false;
