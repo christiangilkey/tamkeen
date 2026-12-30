@@ -23360,6 +23360,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "6574c4f3",
+  "k": "Way out",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "b5adcf26",
   "k": "The fog holds the way shut.",
   "f": "web/js/game/adventure-ui.js"

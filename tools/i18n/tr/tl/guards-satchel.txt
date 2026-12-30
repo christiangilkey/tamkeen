@@ -12,3 +12,4 @@ b6add0b9	Sagutin ang isang card para sirain ang mga selyo.
 582a7adb	Puwesto: sumagot ng isang card
 8fdbe743	Sumagot ng isang card para ibalik ang mga salita.
 2404c4bd	Walang kalabang nakikita
+6574c4f3	Daan palabas
