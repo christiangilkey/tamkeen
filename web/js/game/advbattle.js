@@ -50,6 +50,7 @@ import * as HS from "./advhillstairs.js";
 import * as CN from "./advcanyon.js";
 import * as PT from "./advpits.js";
 import * as MO from "./advmoments.js";
+import { startFor, startOver } from "./bossplace-far.js";
 import * as WD from "./advworld.js";
 import * as S2 from "./advsecrets2.js";
 import * as SHOP from "./advshop.js";
@@ -292,7 +293,16 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   const hp = run && Array.isArray(run.hp) ? run.hp : null; // (health carried from the area before: a share of each one's)
   if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
   a.wagonOn = !!wagon; // (prototype road_fork: after a guardian one wagon waits, and the road is chosen on it)
-  if (places && !map && (!laid || bossesNew)) PL.begin(a, a.calm ? null : GUARDIANS[guardianIdOf(a)].boss); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
+  if (places && !map && (!laid || bossesNew)) PL.begin(a, a.calm ? null : GUARDIANS[guardianIdOf(a)].boss, { lair: (f) => !!(statsOf(f) || {}).mini }); // (prototype adv_boss_places: this guardian's own way in, room and road out, if he has them, bossplaces.js; last of all, with random numbers of its own, so the area is the same one)
+  if (a.place && !fork) { // (nobody starts beside the way in: bossplace-far.js)
+    const stays = (f) => !nearApi(a).may(f) || !!f.guardian, w = a.things.find((t) => t.kind === "waystone"), old = a.inst.starts.me;
+    const to = w && startFor(a, w, Math.floor(a.place.h0 / battlemap.TILE), walker("grove"), (x, y) => !!flightsOf(a) && SW.inKeep(a.floors.flights, x, y), stays);
+    if (to) {
+      a.inst.starts = { ...a.inst.starts, me: { x: to.x, y: to.y } }; placeApi(a).moveMe(to);
+      startOver(a, to, w, { stays, spot: (k) => (a.near ? NR.startSpot(a, k, to, nearApi(a)) : null), back: (k) => a.ground.safeSpotNear(a.map, old.x + 26 * (k % 3) - 26, old.y, walker("grove"), { from: old }) });
+    }
+    if (w) WD.relay(a, w, seed || 1);
+  }
   if (fork) { a.jumpOn = false; RF.beginFork(a, fork); return a; } // (the choice itself: a small ground of its own, nothing on it)
   if (a.jumpOn && !auto && ground.findPath === battlemap.findPath) routesOn(a);
   return a;

@@ -99,7 +99,7 @@ test("off, both places are what they were; an ordinary area is the same with it 
     assert.equal(look(area("pass", s)), look(area("pass", s, off)));
     assert.equal(area("steps", s, off).lost, undefined);
     const on = area("steps", s), was = area("steps", s, off);
-    assert.deepEqual(on.things.filter((t) => !t.prize).map((t) => [t.kind, t.x, t.y]), was.things.map((t) => [t.kind, t.x, t.y]));
+    assert.deepEqual(on.things.filter((t) => !t.prize && t.kind !== "waystone").map((t) => [t.kind, t.x, t.y]), was.things.filter((t) => t.kind !== "waystone").map((t) => [t.kind, t.x, t.y])); // (the way on keeps clear of who waits there, so it may stand elsewhere)
   }
 });
 

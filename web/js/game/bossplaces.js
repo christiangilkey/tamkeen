@@ -946,7 +946,7 @@ export function begin(a, boss, api) {
   if (row.way.at === "sea" && !spot) return null; // (no such spot: the Waystone, as ever)
   const statue = row.way.at === "statue" ? a.things.find((t) => t.kind === "sleeping_boss") : null;
   if (row.way.at === "statue" && (!statue || !a.map.canyon)) return null;
-  if (!spot && !statue) siteFor(a, way, row.way.room || [4, 3], Array.isArray(row.way.solid) ? row.way.solid : []); // (every way in, far from the start)
+  if (!spot && !statue) siteFor(a, way, row.way.room || [4, 3], Array.isArray(row.way.solid) ? row.way.solid : [], api && api.lair); // (every way in, far from the start)
   if (a.calm) return calmBegin(a, way, row);
   const map = a.map, h0 = a.height, floor0 = map.floors ? map.floors.length : 1, rand = seeded((Number(a.seedNo) || map.seedNum || 1) ^ 0x9e0de);
   const from = { map, dir: spot ? spot.dir : 1, rows: floorEnd(map), start: { x: Math.floor(a.inst.starts.me.x / T), y: Math.floor(a.inst.starts.me.y / T) }, x: spot ? spot.tx : Math.floor(way.x / T), y: Math.floor((way.y + 18) / T) };
@@ -1047,36 +1047,42 @@ function roadOut(a, way) {
   for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * cols + q.x + k] = null;
   map.props = (map.props || []).filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
 }
+const LAIR = 260; // px between a way in and a mini boss at rest
 /** A wide way in on the nearest clear ground to the Waystone's own spot that one can walk to from there: `half` tiles each side
  * and `up` rows behind it with nothing on them, and room to stand before it. No such ground near: the same with smaller props
  * cleared away for it (never a landmark). None of that either: it stays where it was. */
-function siteFor(a, way, [half, up], solid) {
-  const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, high = a.high && a.high.level, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), marks = (map.props || []).filter((q) => q.landmark), REACH = 20; let goal = 0, over = false, reach = REACH, wide = 1, shove = false; // (shove: foes and lying satchels are moved out of its way)
+function siteFor(a, way, [half, up], solid, lair = () => false) {
+  const map = a.map, cols = map.cols, G = map.advTiles || map.tiles, high = a.high && a.high.level, x0 = Math.floor(way.x / T), y0 = Math.floor((way.y - 6) / T), marks = (map.props || []).filter((q) => q.landmark), REACH = 20; let goal = 0, over = false, reach = REACH, wide = 1, shove = false, front = 4; // (shove: foes and lying satchels are moved out of its way)
   // (over: small props don't count; wide: how much air round it)
   const steps = a.floors && a.floors.flights; // (prototype walk_stairs: nothing stands before a stairway, advstairs.js)
   const free = (x, y) => !(steps && inKeep(steps, x, y)) && x > 0 && y > 0 && x < cols - 1 && y < map.rows - 1 && (a.ground.canStand(map, x * T + 8, y * T + 8, walker) || (over && map.propTiles[y * cols + x])) && (over || !map.propTiles[y * cols + x]) && !/water|shallows|pool|lava|current/.test(G[y * cols + x]) && (!high || high[y * cols + x] === (goal ? 0 : high[y0 * cols + x0]));
-  const light = [...a.foes, ...a.things.filter((t) => t.kind === "satchel")], heavy = [...a.things.filter((t) => t !== way && t.kind !== "satchel"), me(a)];
+  const lairs = a.foes.filter(lair), keeps = (f) => lair(f) || !!(f.guard || f.show || f.of || f.hidden), light = [...a.foes.filter((f) => !keeps(f)), ...a.things.filter((t) => t.kind === "satchel")], heavy = [...a.foes.filter(keeps), ...a.things.filter((t) => t !== way && t.kind !== "satchel"), me(a)]; // (a guard, a mini boss and its other half stay where they are)
   const fits = (x, y) => {
-    for (let v = y - up; v <= y + 2; v++) for (let u = x - half; u <= x + half; u++) if (!free(u, v)) return false;
-    const x1 = (x - half - 1.5 * wide) * T, x2 = (x + half + 1 + 1.5 * wide) * T, y1 = (y - up - 1.5 * wide) * T, y2 = (y + 2 + wide) * T;
+    for (let v = y - up; v <= y + front; v++) for (let u = x - half; u <= x + half; u++) if (!free(u, v)) return false; // (front: rows before it with nothing on them)
+    const side = Math.max(1.5 * wide, 1.45), x1 = (x - half - side) * T, x2 = (x + half + 1 + side) * T, y1 = (y - up - 1.5 * wide) * T, y2 = (y + front + wide) * T;
+    if (lairs.some((q) => Math.hypot(q.x - x * T - 8, q.y - (y + 1) * T) < LAIR)) return false;
     return ![...heavy, ...(shove ? [] : light)].some((q) => q.x > x1 && q.x < x2 && q.y > y1 && q.y < y2) && !marks.some((q) => (q.x + 1) * T > x1 && q.x * T < x2 && q.y * T > y1 && q.y * T < y2 + 64 * wide);
   };
-  const flood = () => reachable(cols, Math.floor(a.height / T), T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me), count = (r) => r.reduce((k, v) => k + v, 0), first = flood(), before = count(first), near = [-1, 0, 1, 2].some((v) => first[(y0 + v) * cols + x0]);
-  const parts = (x, y) => { const was = map.propTiles; map.propTiles = was.slice(); for (const [dx, dy] of solid) map.propTiles[(y + dy) * cols + x + dx] = "geode_chamber"; const r = flood(); map.propTiles = was; return before - count(r) > solid.length * 3 + 6 || (near && !r[(y + 1) * cols + x]); }; // (it would cut something off, or itself)
+  const flood = () => reachable(cols, Math.floor(a.height / T), T, (x, y) => a.ground.canStand(map, x, y, walker), a.inst.starts.me), count = (r) => r.reduce((k, v) => k + v, 0), first = flood(), all = count(first), near = [-1, 0, 1, 2].some((v) => first[(y0 + v) * cols + x0]);
+  const parts = (x, y) => { const was = map.propTiles; let before = all; map.propTiles = was.slice(); if (over) { for (let v = y - up; v <= y + front; v++) for (let u = x - half; u <= x + half; u++) map.propTiles[v * cols + u] = null; before = count(flood()); } for (const [dx, dy] of solid) map.propTiles[(y + dy) * cols + x + dx] = "geode_chamber"; const r = flood(); map.propTiles = was; return before - count(r) > solid.length * 3 + 6 || (near && !r[(y + 1) * cols + x]); }; // (it would cut something off, or itself)
   const rest = (seen, line, x, y) => { const out = []; for (let v = y - up - 6; v <= y + 8; v++) for (let u = x - half - 6; u <= x + half + 6; u++) if (u > 0 && v > 0 && u < cols && v < map.rows && !seen.has(v * cols + u) && first[v * cols + u]) out.push([u, v]); return out; };
-  const W = walks(a, Math.floor(a.height / T), walker), tries = FARAWAY.steps.flatMap((k) => (k ? [[false, 99, 1], [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]] : [[false, REACH, 1], [true, REACH, 1], [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]]).map((q) => [k * W.goal, ...q])); // (never near the start: bossplace-far.js)
-  for ([goal, over, reach, wide, shove = false] of tries) { // (in the end anywhere on its floor)
+  const W = walks(a, Math.floor(a.height / T), walker), tries = [4, 2].flatMap((rows) => FARAWAY.steps.filter((k) => k || rows === 2).flatMap((k) => [...(k ? [[false, 99, 1]] : []), [true, 99, 1], [true, 99, 0.67], [true, 99, 0.67, true]].map(([o, far, air, push = false]) => [k * W.goal, o, far, air, push, rows]))); // (never near the start: bossplace-far.js. Room before it goes first: where the walk stays short, the start moves)
+  const sx = Math.floor(a.inst.starts.me.x / T), sy = Math.floor(a.inst.starts.me.y / T);
+  for ([goal, over, reach, wide, shove, front] of tries) { // (in the end anywhere on its floor)
     const seen = new Set([y0 * cols + x0]), line = [[x0, y0]]; // (walking out from where it stood: the first that fits is the nearest)
+    if (!near && reach > REACH) { seen.add(sy * cols + sx); line.push([sx, sy]); } // (cut off where it stood: over there too, where one can walk)
+    const walkOut = (x, y) => { for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const u = x + dx, v = y + dy, k = v * cols + u; if (seen.has(k) || (reach < 99 && (Math.abs(u - x0) > reach || Math.abs(v - y0) > reach)) || !(u > 0 && v > 0 && u < cols && v < map.rows) || !a.ground.canStand(map, u * T + 8, v * T + 8, walker)) continue; seen.add(k); line.push([u, v]); } };
+    if (!goal) { for (let i = 0; i < line.length; i++) walkOut(...line[i]); const far = ([x, y]) => { const d = W.far(x, y + 1); return d < Infinity ? d : -1; }; line.sort((m, n) => far(n) - far(m)); } // (nowhere far enough: the farthest there is)
     for (let i = 0; i < line.length; i++) {
       const [x, y] = line[i];
       if ((!goal || (W.far(x, y + 1) >= goal && W.far(x, y + 1) < Infinity)) && fits(x, y) && !parts(x, y)) {
-        const gone = (map.props || []).filter((q) => q.y >= y - up && q.y <= y + 2 && q.x + (q.w || 1) > x - half && q.x <= x + half);
+        const gone = (map.props || []).filter((q) => q.y >= y - up && q.y <= y + front && q.x + (q.w || 1) > x - half && q.x <= x + half);
         if (gone.length) {
           map.propTiles = map.propTiles.slice(); for (const q of gone) for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * cols + q.x + k] = null;
           map.props = map.props.filter((q) => !gone.includes(q)); if (Array.isArray(map.advProps)) map.advProps = map.advProps.filter((q) => !gone.includes(q));
         }
         if (x !== x0 || y !== y0) Object.assign(way, { x: x * T + 8, y: y * T + 12 });
-        const inside = (u, v) => u >= x - half - 1 && u <= x + half + 1 && v >= y - up - 1 && v <= y + 2;
+        const inside = (u, v) => u >= x - half - 1 && u <= x + half + 1 && v >= y - up - 1 && v <= y + front;
         if (shove) for (const q of light) { // (each to the nearest ground beside it that one can walk to)
           if (!inside(Math.floor(q.x / T), Math.floor(q.y / T))) continue;
           const to = line.concat(rest(seen, line, x, y)).filter(([u, v]) => !inside(u, v) && !light.some((o) => o !== q && Math.hypot(o.x - u * T - 8, o.y - v * T - 8) < 20) && !heavy.some((o) => Math.hypot(o.x - u * T - 8, o.y - v * T - 8) < 30)).sort((m, n) => Math.hypot(m[0] * T + 8 - q.x, m[1] * T + 8 - q.y) - Math.hypot(n[0] * T + 8 - q.x, n[1] * T + 8 - q.y))[0];
@@ -1084,7 +1090,7 @@ function siteFor(a, way, [half, up], solid) {
         }
         return true;
       }
-      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const u = x + dx, v = y + dy, k = v * cols + u; if (seen.has(k) || Math.abs(u - x0) > reach || Math.abs(v - y0) > reach || !(u > 0 && v > 0 && u < cols && v < map.rows) || !a.ground.canStand(map, u * T + 8, v * T + 8, walker)) continue; seen.add(k); line.push([u, v]); }
+      if (goal) walkOut(x, y);
     }
   }
   return false;
