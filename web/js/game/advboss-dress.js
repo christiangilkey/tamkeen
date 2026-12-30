@@ -23,6 +23,8 @@ export const dressOf = (f) => (f && f.show && (f.boss || f.show.halves) && ["tid
 /** His pictures (8 to 12 MB of memory) are asked for only once he can come: the creature is nearing the Waystone that calls him, at
  * least 4 s of walking off, or he is there. */
 const CALL_R = 340;
+/** Or a few seconds into its area, wherever the way in is: a phone's first load of a boss takes longer than the last steps to it. */
+const SOON = 4000;
 export const comingUp = (v) => (v.adv.foes || []).some((f) => f.boss) || !v.me || (v.adv.things || []).some((t) => t.kind === "waystone" && !t.way && Math.hypot(t.x - v.me.x, t.y - v.me.y) < CALL_R);
 
 export function bossDress({ ctx, strip, want = () => null }) {
@@ -92,6 +94,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
     return fr.tall;
   }
   const NEW = feature("adv_boss_art"); // (the strips of 2026-12-28: advboss-strips-draw.js)
+  const since = { area: null, at: 0 }; // (when this area was first drawn)
   const DRESS = {
     fire: {
       /** The vents it cracked open: broken rock round each, and a breath of steam while one is ready; a dry one is still. */
@@ -261,7 +264,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
   const last = dressLast({ ctx, want, puff, ...more.tools });
   const tale = dressTale({ ctx, want, cut, puff, ink, ...more.tools, ...last.tools });
   const serpent = feature("adv_boss_art") ? serpentDress({ ctx, want, base: DRESS.page, ink, pen }) : null; // (Blank Page: `page` in his own fight, `scroll` in today's)
-  const hears = feature("adv_boss_art") ? mumblerDress({ ctx, want, base: last.hears }) : last.hears, halves = feature("adv_boss_art") ? nasnasDress({ ctx, want, base: more.halves }) : more.halves, junk = feature("adv_boss_art") ? staticDress({ ctx, want, base: last.junk }) : last.junk, strips = NEW ? stripDress({ ctx, want, base: { fire: DRESS.fire, tide: DRESS.tide, tale: tale.tale } }) : null, STRIP = strips ? { fire: strips.fire, tide: strips.tide, tale: strips.tale, silat: strips.silat } : {}, OWN = { storm, hears, halves, junk, ...STRIP, ...(serpent || {}) }, EARLY = feature("adv_boss_ideas") ? { storm, dungeon: hears, mistmere: halves, fort: junk, mines: serpent && serpent.page, ember: STRIP.fire, shore: STRIP.tide, willow: STRIP.silat, archive: STRIP.tale } : {}; // (drawn whole, bossart.js; asked for as their area opens)
+  const hears = feature("adv_boss_art") ? mumblerDress({ ctx, want, base: last.hears }) : last.hears, halves = feature("adv_boss_art") ? nasnasDress({ ctx, want, base: more.halves }) : more.halves, junk = feature("adv_boss_art") ? staticDress({ ctx, want, base: last.junk }) : last.junk, strips = NEW ? stripDress({ ctx, want, base: { fire: DRESS.fire, tide: DRESS.tide, tale: tale.tale } }) : null, STRIP = strips ? { fire: strips.fire, tide: strips.tide, tale: strips.tale, silat: strips.silat } : {}, OWN = { storm, hears, halves, junk, ...STRIP, ...(serpent || {}) }, EARLY = feature("adv_boss_ideas") ? { storm, dungeon: hears, mistmere: halves, fort: junk, mines: serpent && serpent.page, ember: STRIP.fire, shore: STRIP.tide, pass: STRIP.tide, grotto: more.geode, willow: STRIP.silat, archive: STRIP.tale } : {}; // (drawn whole, bossart.js; asked for as their area opens)
   Object.assign(DRESS, { hears, halves, junk, tale: tale.tale, ...STRIP, ...(serpent || {}) }); // (advboss-dress3.js, advboss-dress4.js)
   const rowOf = (f) => dressOf(f) || (serpent && f && f.boss === "blank_page" && !f.show ? "scroll" : strips && f && f.boss && Object.hasOwn(BY_BOSS, f.boss) ? BY_BOSS[f.boss] : null), BY_BOSS = { ifrit: "fire", silat: "silat", word_collector: "tale", tide_leviathan: "tide" };
   return {
@@ -295,7 +298,7 @@ export function bossDress({ ctx, strip, want = () => null }) {
     /** Beaten, it goes on lying there as it is: no other picture of it. */
     stays: (f) => { const d = DRESS[rowOf(f)]; return !!(d && d.stays && d.stays(f)); },
     noShadow: (f) => { const d = DRESS[rowOf(f)]; return !!(d && d.wet && d.wet(f)); },
-    ground(v, now, slab = null) { const E = v.adv && EARLY[v.adv.area]; if (E && E.early && comingUp(v)) E.early(); for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[rowOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v, slab); } },
+    ground(v, now, slab = null) { const E = v.adv && EARLY[v.adv.area]; if (E && E.early) { if (since.area !== v.adv.area) Object.assign(since, { area: v.adv.area, at: now }); if (now - since.at > SOON || comingUp(v)) E.early(); } for (const f of (v.adv && v.adv.foes) || []) { const d = DRESS[rowOf(f)]; if (d && d.ground && (!f.leaving || d.keeps || (d.stays && d.stays(f)))) d.ground(f, now, v, slab); } },
     /** The area's hazards as they are drawn: Mistmere's fog comes back once the Nasnas is beaten, but not over the place where it lies. */
     clearFog(adv) { const hv = adv.hazard, to = halves.lies && hv.banks && hv.banks.length ? halves.lies(adv) : null; return to ? { ...hv, banks: hv.banks.map((b) => [b, Math.max(0, Math.min(1, (Math.hypot(b.x - to.x, b.y - to.y) - 90) / (Math.max(b.w, b.h) / 2)))]).filter(([, k]) => k > 0.1).map(([b, k]) => ({ ...b, w: b.w * k, h: b.h * k })) } : hv; },
     /** What tells one attack from another, on the warnings' own ground and under whoever stands there. */

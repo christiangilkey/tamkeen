@@ -21,7 +21,7 @@ function island(seed) {
   walkIn(a); for (let k = 0; k < 400 && a.place.state !== "arena"; k++) AB.step(a, DT);
   run(a, 1.4); return a;
 }
-const wearDown = (a) => { const f = boss(a); for (let k = 0; k < 900 && (f.under || f.hidden || (f.show && f.show.leap)); k++) run(a, DT); for (let k = 0; k < 90 && !f.worn; k++) AB.hurtFoe(a, f, f.max * 0.1, a.fired); assert.ok(f.worn); return f; };
+const wearDown = (a) => { const f = boss(a); for (let k = 0; k < 900 && (f.under || f.hidden || (f.show && f.show.leap)); k++) run(a, DT); for (let k = 0; k < 90 && !f.worn; k++) { a.paid = { foe: f.id, till: a.inst.time + 1 }; AB.hurtFoe(a, f, f.max * 0.1, a.fired); } a.paid = null; assert.ok(f.worn); return f; }; // (`paid`: a blow that counts wherever it lands, advtrick.js)
 
 test("the star's picture and every strip named are there, with the pictures asked of them", () => {
   const size = (f) => { const b = readFileSync(`web/game-art/${f}`); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };

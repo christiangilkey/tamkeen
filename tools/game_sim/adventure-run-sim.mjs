@@ -2,7 +2,7 @@
 // simulation, and every change is simulated again). The plan's target (ADVENTURE-PLAN.md section 12): about half of
 // first runs reach the Archive, and items at most roughly double a creature's damage by then.
 //
-// A run, as the game plays it (adventure.js newRun, areaDone, enterArea): an area of tier 1, 2 and 3 (RUN_TIERS; a door
+// A run, as the game plays it (adventure.js newRun, areaDone, enterArea): an area of tier 1, 2, 3 and 4 (advareas.js RUN_STAGES; a door
 // picks between two, here one at random), then the Archive and the Word Collector. In each area, as a careful first-time
 // player: fight the nearest foe; whenever the letters cover a satchel (its real price), walk to it and open it (1 real
 // card); after EXPLORE seconds (60 in the Archive), walk to the Waystone, answer its cards and beat the guardian. Between
@@ -59,6 +59,8 @@
 //        [--tune jump.tired=0.4,light.rest=3] [--starts] [--first wells] (for this run only, a number of the jump's own rule, advjump.js JUMP, or
 //                    of the Lamplighter's wick's light, advitems.js LIGHT: to try a change before making it)
 //
+//        [--team 1]  (one creature, as a new player has; 3 by default)
+//        [--danger 1.4/1.7/2,0.5,0.4] (this run only: how much harder foes hit by the areas done, more for each further creature in the team, and the most one blow may take: advbattle.js DANGER)
 //        [--finishers] (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
 //        [--combos]  (prototype adv_combos: chain effects; with --study, how often each went off)
 //        [--fin group=0,breakCards=4] (for this run only, numbers of advcombat.js FIN: to try one option against another)
@@ -72,6 +74,7 @@
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
 
+import { PLAN, READY } from "./plans.mjs";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as IT from "../../web/js/game/advitems.js";
 import * as CH from "../../web/js/game/advchests.js";
@@ -97,6 +100,8 @@ const bool = (name) => { const i = args.indexOf(name); if (i < 0) return false; 
 const EXPLORE = Number(flag("--explore", 240)), LEVEL = Number(flag("--level", 1)), RIGHT = Number(flag("--right", 0.9));
 const SETS = flag("--set", "");
 const GIVE = flag("--give", ""), GIVE_RELIC = flag("--relic", ""); // (the run begins with these: --give thunder_clog=1,skipping_stone=1 --relic wayfarers_whistle)
+{ const [by, team, most] = String(flag("--danger", "")).split(","); if (by) Object.assign(AB.DANGER, { by: by.split("/").map(Number) }, team ? { team: Number(team) } : {}, most ? { most: Number(most) } : {}); } // (this run only: --danger 1,0,9 is the game before 2026-12-30)
+const TEAM = Math.max(1, Math.min(3, Number(flag("--team", 3)) || 3)); // (how many creatures walk the run: a new player has one)
 const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
 const SKIP_CHESTS = String(flag("--skip-chest", "")).split(",").filter(Boolean); // (chest kinds the player leaves shut: big, vault, cart, cloaked)
 const SATCHELS_ONLY = bool("--satchels-only"); // (the old player: walks to satchels only, never the big chest, vault, cart or a found cloaked chest)
@@ -107,7 +112,7 @@ const FOCUS = bool("--focus"); // (prototype "pve_focus")
 const ROLES = bool("--roles"); // (prototype "adv_foe_roles": far attackers and close-up attackers)
 const REAL = bool("--real"), NO_ROLES = bool("--no-roles"); // (the rules everyone plays: real-rules.mjs)
 const DODGE = flag("--dodge", null); // (prototype "adv_jump" on, and the share of low attacks the player jumps: 0 never, 0.7 most; jumper.mjs)
-const MASH = bool("--mash"), CLUMSY = Math.max(0, Math.min(1, Number(flag("--clumsy", "0")) || 0)), VITALS = bool("--vitals");
+const TRICKS_ON = !bool("--no-tricks"), MASH = bool("--mash"), CLUMSY = Math.max(0, Math.min(1, Number(flag("--clumsy", "0")) || 0)), VITALS = bool("--vitals");
 const SIDE_POOLS = bool("--side-pools"), SIDE_CHANCE = flag("--side", null), UNSTICK = bool("--unstick");
 const JUMP = bool("--jump") || DODGE != null || MASH;
 IT.forceProto("adv_jump", JUMP);
@@ -149,8 +154,7 @@ for (const kv of String(flag("--fin", "")).split(",").filter(Boolean)) { // (thi
 }
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
-const DEEP = flag("--deep", "").split(",").filter(Boolean); // (the long run: after tier 3 one deep area, tier 4, or more, then the Archive: --deep mines or --deep mines,fort,dungeon)
-const TIERS = A.RUN_TIERS + DEEP.length; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
+const TIERS = Math.max(2, Number(flag("--stages", A.RUN_STAGES)) || A.RUN_STAGES) - 1; // (the zones before the Archive; --stages 4: the run as it was before 2026-12-30)
 const STARTS = bool("--starts"); // (prototype "adv_starts": the new first areas can start a run too; without it they are left out, as in the game with the switch off)
 const FIRST = flag("--first", ""); // (every run starts in this area: --starts --first wells, to measure one first area)
 const inTier = (t) => AREA_IDS.filter((id) => AREA_ROWS[id].tier === t && (STARTS || AREA_ROWS[id].flag !== "adv_starts"));
@@ -208,7 +212,7 @@ function playArea(team, run, clock, stats) {
   const cl = CLUMSY ? rng(seed * 13 + 3) : null; // (--clumsy: its own dice, so the default player's are untouched)
   const v = VITALS ? vitalsOf(stats, run.area) : null, lows = new Set();
   const dice = rng(seed * 19 + 21); // (--take: its own, so nothing else about a run changes)
-  let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9, astray = 0, still = null;
+  let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9, astray = 0, still = null, gAt = null;
   const steps = Math.round(MAX_AREA_S / DT);
   const hunt = a.world ? seeker(a, rng(seed * 17 + 9)) : null; // (--big)
   for (let i = 0; i < steps && !a.over; i++) {
@@ -219,7 +223,8 @@ function playArea(team, run, clock, stats) {
       // what to walk to: an affordable chest (any kind the player can see), the Waystone once it is time, else the
       // nearest foe; a cart opened shows three and the player takes the first (they're of one tier)
       const near = AB.nearThing(a);
-      if (picking(near)) for (const e of AB.pickCart(a, near.thing, near.choices[0])) note(e, stats);
+      if (near && near.kind === "secret" && !near.info && !a.seal) for (const e of AB.pressSecret(a, near.key)) note(e, stats); // (prototype secret_buttons)
+      else if (picking(near)) for (const e of AB.pickCart(a, near.thing, near.choices[0])) note(e, stats);
       else if (near && near.can && !a.seal && (wanted(near.kind) || near.kind === "crew" || (near.kind === "waystone" && t >= explore))) {
         if (AB.openSeal(a, near.thing).ok) {
           const ev = []; answerSeal(a, clock, ev); for (const e of ev) note(e, stats);
@@ -283,8 +288,22 @@ function playArea(team, run, clock, stats) {
     // ai.me) chases its foe, and one it can't reach (across lava or water) held it short of the Waystone for good. Back on
     // for the guardian.
     if (hunt && t < explore && a.world.seen && !stats.metEarly) stats.metEarly = 1;
+    // (a guardian's trick: the player knows it from the arrow on, 13 s into the fight, and goes where it is; --no-tricks: only hits)
+    const g = a.phase === "guardian" && TRICKS_ON ? a.foes.find((x) => x.guardian && !x.leave) : null;
+    if (g && gAt == null) gAt = a.inst.time;
+    let trick = null;
+    if (g && !g.hidden && !g.worn && !a.inst.quiz && !a.seal && a.inst.time - gAt >= 13) {
+      const st = run.area === "wells" ? a.things.find((q) => q.of === g.id && q.kind === "stone" && !q.secret && !q.lit) : null;
+      trick = st ? { x: st.x, y: st.y + (st.chest ? 14 : 6) } : PLAN[run.area] ? PLAN[run.area](a, g, m) : null;
+      if (st && dist(st, m) < 40 && AB.openSeal(a, st.id).ok) { const ev = []; answerSeal(a, clock, ev); for (const e of ev) note(e, stats); }
+      if (trick) {
+        if (i % 5 === 0 && Math.hypot(trick.x - m.x, trick.y - m.y) > 5) AB.input(a, { goTo: { x: trick.x, y: trick.y } });
+        lastGoal = null; const can = m.moves.filter((id) => moveById(id).kind === "attack");
+        if (i % 8 === 0 && can.length && dist(g, m) < 110 && (!READY[run.area] || READY[run.area](a, g, m))) AB.input(a, { attack: can[(i / 8) % can.length | 0] });
+      }
+    }
     const digging = CREW_ON && goal && goal.kind === "crew_buried" && !goal.ready && dist(goal, m) < 60; // (it stands still on a buried one)
-    const toStone = (a.phase === "explore" && t >= explore) || (SHOPS && a.shop && a.phase === "cleared") || astray > 0 || digging; // (and on a wrong turn the feet are the player's own)
+    const toStone = (a.phase === "explore" && t >= explore) || (SHOPS && a.shop && a.phase === "cleared") || astray > 0 || digging || !!trick; // (and on a wrong turn the feet are the player's own)
     if (toStone && a.inst.ai.me) { ownAi = a.inst.ai.me; a.inst.ai.me = null; } else if (!toStone && ownAi && !a.inst.ai.me) a.inst.ai.me = ownAi;
     if (i % 20 === 0 && a.engaged) AB.input(a, { attack: m.moves[0] });
     const qz = STUDY && a.inst.quiz && a.inst.quiz.card ? a.inst.quiz : null, boss = a.phase === "guardian";
@@ -321,8 +340,9 @@ function vitalsOf(stats, area) {
   const here = (stats.v.areas[area] = stats.v.areas[area] || blank());
   return new Proxy({}, { get: (_, k) => here[k], set: (_, k, x) => { const d = x - here[k]; here[k] = x; stats.v.all[k] += d; return true; } });
 }
+const BLOWS = []; // (every blow the creature took, as a share of its health)
 function vital(e, v, a) {
-  if (e.kind === "hit" && e.target === "me") { v.dmg += (e.dmg || 0) / Math.max(1, me(a).max) / a.inst.mine.length; v.hits++; } // (as adventure-foes-sim.mjs counts it: a share of the team's health)
+  if (e.kind === "hit" && e.target === "me") { v.dmg += (e.dmg || 0) / Math.max(1, me(a).max) / a.inst.mine.length; v.hits++; BLOWS.push((e.dmg || 0) / Math.max(1, me(a).max)); } // (as adventure-foes-sim.mjs counts it: a share of the team's health)
   else if (e.kind === "faint" && e.side === "me") v.faints++;
   else if (e.kind === "foe-down") { v.letters += e.letters || 0; v.beaten++; }
   else if (e.kind === "jump-dodge") v.dodged++;
@@ -351,16 +371,16 @@ function note(e, stats) {
  *  Archive and the Word Collector. endedAt: the stop the run ended at (0-2 the tiers, 3 the Archive, 4 = won). */
 function playRun(k) {
   const rand = rng(5000 + k);
-  const team = fighters(null, wildTeam(rand, 3));
+  const team = fighters(null, wildTeam(rand, TEAM));
   const base = team.map((f) => ({ max: f.max, atk: f.atk, def: f.def, spd: f.spd }));
-  const pick = (t) => { const ids = inTier(t); return ids[Math.floor(rand() * ids.length)]; };
+  const pick = (t, seen = []) => { const ids = inTier(t).filter((id) => !seen.includes(id)); return ids[Math.floor(rand() * ids.length)]; };
   const start = pick(1); // (rolled either way, so --first changes nothing else about a run)
   const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: FIRST && AREA_ROWS[FIRST] ? FIRST : start });
   if (CREW_GIVE.length) run.crew = CREW_GIVE.slice();
   const clock = { ms: 1e12 };
   const stats = { by: {}, heldCards: 0, chains: {}, pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
-    if (n > 0) A.enterArea(run, n < TIERS ? (n >= A.RUN_TIERS ? DEEP[n - A.RUN_TIERS] : pick(n + 1)) : "archive");
+    if (n > 0) A.enterArea(run, n < TIERS ? pick(Math.min(4, n + 1), run.seen) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
     if (n === 0) { for (const kv of String(GIVE).split(",").filter(Boolean)) { const [id, c] = kv.split("="); if (IT.itemById(id)) run.items[id] = Number(c) || 1; } if (GIVE_RELIC && IT.relicById(GIVE_RELIC)) run.relic = GIVE_RELIC; }
     stats.hpIn.push(run.hp.length ? run.hp.reduce((x, y) => x + y, 0) / run.hp.length : 1);
@@ -416,6 +436,8 @@ if (VITALS) {
   const runsN = Math.max(1, runs.length);
   // ("creature faints" and "minutes": for each run in the first line, for each visit to the area in the second)
   console.log("vitals:", JSON.stringify(line({ ...all, n: runsN }, runs.reduce((s, r) => s + (r.readS || 0), 0))));
+  BLOWS.sort((p, q) => p - q);
+  console.log("a blow takes (middle, 9 in 10, 99 in 100, hardest):", [0.5, 0.9, 0.99, 1].map((q) => `${Math.round(100 * (BLOWS[Math.min(BLOWS.length - 1, Math.floor(BLOWS.length * q))] || 0))}%`).join(" / "));
   if (UNSTICK) console.log("jumps made to get unstuck, a run:", (runs.reduce((s, r) => s + (r.unstuck || 0), 0) / runsN).toFixed(1));
   console.log("vitals by area:", JSON.stringify(Object.fromEntries(Object.entries(areas).map(([id, x]) => [`${id} x${x.n}`, line(x)]))));
 }

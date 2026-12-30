@@ -72,7 +72,7 @@ const count = (v) => Math.max(0, Math.min(1e6, Math.floor(Number(v) || 0)));
 // Archive (the plan, 3). The run is saved at every Waystone (game save `advRun`, a few hundred bytes; the plan, 10): an
 // area left in the middle goes back to the last Waystone. The fog clock (`minutes`) and the areas cleared carry on, so
 // the fog keeps thickening across the run, as in Risk of Rain 2.
-export const RUN_TIERS = 3;              // the short run (decision 4): tiers 1, 2 and 3, then the Archive
+export { RUN_STAGES, stageOf } from "./advareas.js"; // (how long a run is, and where it is)
 export const HEAL_BETWEEN = 0.25;        // at a Waystone each creature gets back this share of its health (fainted ones stand at it)
 
 /** A new run, its first area `first` (advareas.js firstArea). */

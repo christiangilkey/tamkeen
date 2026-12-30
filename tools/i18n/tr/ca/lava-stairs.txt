@@ -1,0 +1,3 @@
+# The stairs out of the Ifrit's crater (prototype lava_stairs), 2026-12-30
+79752beb	El seu foc ha marxat de la terra. Puja els graons i surt del cràter!
+9ecffaae	Puja fora del cràter

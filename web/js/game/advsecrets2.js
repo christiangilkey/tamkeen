@@ -167,9 +167,9 @@ export const SECRET2_KINDS = {
       return null;
     },
     near: () => true,
-    tick({ t, api }, h) {
+    tick({ a, t, api }, h) {
       const f = feet(api);
-      if (t.open || !f) return;
+      if (t.open || !f || a.secretButtons) return; // (prototype secret_buttons: by the button, dig)
       t.patches.forEach((p, i) => {
         if (p.dug) return;
         if (dist(f, p) > NEED.digR) { p.t = 0; return; }
@@ -178,10 +178,14 @@ export const SECRET2_KINDS = {
         p.at = { x: f.x, y: f.y };
         p.t = still ? p.t + h : 0;
         if (p.t < NEED.digS) return;
-        p.dug = true;
-        if (i === t.right) t.found = true;
-        else { t.wrong++; api.event({ kind: "secret-sign", word: t.word, wrong: true, x: p.x, y: p.y }); }
+        this.dig({ t, api }, i);
       });
+    },
+    /** Patch `i` is dug: the satchel, or nothing and the word's meaning. */
+    dig({ t, api }, i) {
+      const p = t.patches[i]; p.dug = true;
+      if (i === t.right) t.found = true;
+      else { t.wrong++; api.event({ kind: "secret-sign", word: t.word, wrong: true, x: p.x, y: p.y }); }
     },
     touch: ({ t }) => !!t.found,
   },

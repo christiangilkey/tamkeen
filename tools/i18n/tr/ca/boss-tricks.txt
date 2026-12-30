@@ -1,0 +1,19 @@
+cc7f6548	El seu foc s'ha apagat. Colpeja ara!
+233e0864	El seu foc para el cop
+7ecbbb71	El seu foc crema massa. Porta'l a una sortida de vapor.
+9312568e	Et segueix. Passa vora una sortida de vapor i ell la trepitjarà.
+e5095a9c	Xuta el peix
+f55e0de3	Agafa el barret
+d7a1f867	Apaga el llum
+747c3c55	Sacseja la cadena
+50e1fc90	Agafa la ploma
+8d88357d	Només amb cops no n'hi ha prou
+8842ce64	Colpeja ara!
+d8525b05	L'aigua frena el cop
+870cfd30	A l'aigua és massa fort. Atrau-lo a la sorra seca.
+a8cd90a8	Encallat! Colpeja ara!
+3a8806b3	Ella coneix aquest atac
+b170981c	Es veu la seva cara. Colpeja!
+2cd60d47	No l'atac que ha copiat. Fes-ne servir un altre!
+190fc9ba	Posa't en una llum quan arribi la foscor!
+b771b694	Fes la volta i colpeja el costat il·luminat!

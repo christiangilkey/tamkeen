@@ -13,6 +13,7 @@ import { pieceOf } from "./newprops.js";
 import { GRAB_FILES, grabCarries } from "./bossplace-grab.js";
 import { CLIMB, ENTER, RISE, SLIDE } from "./bossplaces.js";
 import { ARCH } from "./bossplace-ways.js";
+import { drawGrand, drawVolcano, upInto } from "./bossplace-grand-draw.js"; // (prototype grand_ways)
 import { feature } from "../prototype.js";
 import { STRIPS, WATER_FX, fxFile, stripFile } from "./bossstrips.js";
 import { KINDS as MUFFLES } from "./advcrew.js";
@@ -91,7 +92,6 @@ export const WAYS = {
     if (!gone && feature("adv_boss_art")) for (const f of GRAB_FILES) want(f); // (he comes up out of it: bossplace-grab.js)
     const lit = p && p.state === "enter" && (p.grab != null ? p.grab > 0.05 && p.grab < 0.45 : p.t > 0.22); // (the bolt lights it: a small flame first, then the full one)
     pic(g, "lamp", x, y, now, want, lit ? (p.t < 0.45 || still() ? 1 : 1 + (Math.floor(now / 260) % 3)) : 0);
-    if (near(more, t)) ring(g, x, y + 4, now, 38);
   },
   half_arch(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed;
@@ -99,24 +99,23 @@ export const WAYS = {
     if (k > 0 && !gone) { g.save(); g.globalAlpha *= 0.42 * k; pic(g, "arch", x, y, now, want); g.restore(); } // the other half, no more than fog as yet
     pic(g, "half", x, y, now, want);
     if (!gone) wisps(g, x, y + 2, now, 7, 46, 26, 0.16 + 0.16 * k);
-    if (near(more, t)) ring(g, x, y + 3, now, 34);
   },
   tide_bell(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), on = !(p && p.crossed), rings = on && !still() && (k > 0 || now % 5200 < 880);
     if (on) glow(g, x, y - 48, 78, TEAL, 0.22 + 0.2 * k);
     pic(g, "bell", x, y, now, want, rings ? null : 0); // (the wind moves it now and then; with the first card it rings)
-    if (near(more, t)) ring(g, x, y + 3, now, 44);
   },
   /** The crater itself lies on the ground beyond the lava (lookGround): here only where one stands. */
-  crater(g, t, now, want, more) { if (near(more, t)) ring(g, R(t.x), R(t.y) + 6, now, 30); },
+  crater() {},
   /** The stair lies in the ground too: here its breath. */
   stair(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need));
     if (!(p && p.crossed)) for (let i = 0; i < 6; i++) { const q = still() ? (i + 0.5) / 6 : (now / 3200 + i / 6) % 1; soft(g, x + Math.sin(i * 2.2 + q * 4) * 22, y - 46 - q * (50 + 40 * k), 8 + q * 14, i % 2 ? VIOLET : SMOKEHI, (0.3 + 0.35 * k) * (1 - q) * Math.min(1, q * 5)); }
-    if (near(more, t)) ring(g, x, y + 5, now, 34);
   },
   /** Two willows with the dark between them. The voice goes out from there in rings; thorns come up on the way in, one with every
    * card: they are hers. */
+  big_willow(g, t, now, want, more) { drawGrand(g, "big_willow", t, now, want, more && more.adv && more.adv.place, still()); },
+  big_arch(g, t, now, want, more) { drawGrand(g, "big_arch", t, now, want, more && more.adv && more.adv.place, still()); },
   calling_trees(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, sp = want("boss/silat/sprout.png");
     if (!gone) { const sh = g.createLinearGradient(0, y - 40, 0, y - 210); sh.addColorStop(0, rgba("#91db69", 0.3)); sh.addColorStop(1, rgba("#91db69", 0)); g.fillStyle = sh; g.beginPath(); g.moveTo(x - 14, y - 34); g.lineTo(x - 34, y - 210); g.lineTo(x + 34, y - 210); g.lineTo(x + 14, y - 34); g.closePath(); g.fill(); }
@@ -124,25 +123,21 @@ export const WAYS = {
     if (!gone) for (let i = 0; i < 3; i++) { const q = still() ? (i + 1) / 4 : (now / 2600 + i / 3) % 1, r = 8 + q * (46 + 30 * k); g.strokeStyle = rgba(FOG, 0.75 * (1 - q)); g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 18, r, r * 0.6, 0, 0, TURN); g.stroke(); }
     willow(g, x - 40, y + 4, want, false); willow(g, x + 40, y + 4, want, true);
     if (sp && !(p && (p.ready || p.state === "enter"))) for (let i = 0; i < R(k * 8 * (p && p.open ? clamp(1 - p.o / 0.6) : 1)); i++) g.drawImage(sp, 48, 0, 24, 16, R(x + (i % 2 ? 9 : -9)) - 12, R(y + 22 - i * 5) - 14, 24, 16);
-    if (near(more, t)) ring(g, x, y + 8, now, 34);
   },
   mine_tunnel(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, off = gone || (p && p.state === "enter" && p.t > 0.4);
     if (!gone) glow(g, x, y - 26, 80, GLOWC, 0.3 + 0.15 * k);
     if (!(p && p.state === "enter")) { tunnel(g, x, y - 12, now, want); track(g, x, y - 14, 34, want); } // (then it lies under whoever rides in: lookGround)
     if (!off) rideCart(g, x + (still() || !k ? 0 : R(Math.sin(now / 45) * k * 1.2)), y + 4, now, want); // (it shakes harder with every card)
-    if (near(more, t)) ring(g, x, y + 8, now, 34);
   },
   /** The figure itself is drawn as the monument it is (advboss-draw.js stone_guide): here its eyes, one opening with every card. */
   stone_eyes(g, t, now, want, more) {
     const p = more && more.adv && more.adv.place; if (!p || p.crossed || !p.guide) return;
-    if (!p.open && p.state !== "enter" && near(more, t)) ring(g, R(t.x), R(t.y) + 6, now, 48);
   },
   /** Hollin's wagon: a lantern lights with every card. Open it lies under whoever climbs on (lookGround). */
   hollin_wagon(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place;
     if (!(p && (p.open || p.state === "enter"))) wagon(g, x, y, clamp(t.got / Math.max(1, t.need)), now, want, more);
-    if (near(more, t)) ring(g, x, y + 3, now, 38);
   },
   /** The last steps, in fog: it thins with every card. Open they lie under whoever climbs them (lookGround). */
   last_steps(g, t, now, want, more) {
@@ -150,25 +145,21 @@ export const WAYS = {
     { const m = p && p.march, o = p && p.open ? clamp(p.o / 1.1) : on ? 1 : 0; lastSteps(g, x, y, now, want, on ? 1 - clamp(o * 1.6) : 1, m ? Math.max(0.55 * m.k, m.light) : o > 0 && o < 1 ? 0.85 * Math.sin(Math.PI * o) : 0); } // (shut to the last card; it wakes with light)
     const left = on ? (p.state === "enter" ? 0 : 0.35 * (1 - clamp(p.o / 1.1))) : 0.5 - 0.4 * k, up = on ? 46 * clamp(p.o / 1.1) : 0;
     if (left > 0) for (let i = 0; i < 22; i++) { const w = still() ? i * 1.7 : now / 2400 + i * 1.7; soft(g, x - 44 + ((i * 37) % 89) + Math.sin(w) * 6, y - 4 - ((i * 23) % 84) - up + Math.cos(w * 0.8) * 3, 20 + (i % 4) * 5, i % 3 ? "#ffffff" : FOG, left * 0.95); }
-    if (near(more, t)) ring(g, x, y + 5, now, 42);
   },
   /** The frozen waterfall: cracked further with every third card. Open it lies under whoever walks in (lookGround). */
   ice_fall(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed;
     if (!(p && (p.open || p.state === "enter")) || gone) iceFall(g, x, y, gone ? 5 : Math.ceil(k * 3), now, want);
-    if (near(more, t)) ring(g, x, y + 5, now, 40);
   },
   /** The great shelf: a jar lights with every card. Sliding and open it lies under whoever walks in (lookGround). */
   jar_shelf(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed;
     if (!(p && (p.open || p.state === "enter")) || gone) jarShelf(g, x, y, gone ? 1 : k, now, want);
-    if (near(more, t)) ring(g, x, y + 5, now, 40);
   },
   fort_gate(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), p = more && more.adv && more.adv.place, k = clamp(t.got / Math.max(1, t.need)), gone = p && p.crossed, on = p && (p.state === "enter" || p.open);
     gate(g, x, y, gone ? 0 : p && p.open ? 0.8 + 0.2 * clamp(p.o / 0.6) : on ? 1 : k * 0.8, now, want, !gone && !on, !on); // (whoever runs in is seen against the dark behind it, which is on the ground then: lookGround) (up a little with every card; somebody small behind it, frightened of everything)
     for (const [id, dx, dy] of [["barrel", -52, 8], ["signal_horn", 40, 10]]) { const img = want((pieceOf(id) || { file: `battle/terrain/prop_${id}.png` }).file), sh = still() || gone ? 0 : R(Math.sin(now / 60) * Math.max(0, Math.sin(now / 900 + dx)) ** 4); if (img) g.drawImage(img, x + dx - img.width / 2 + sh, y + dy - img.height); }
-    if (near(more, t)) ring(g, x, y + 5, now, 40);
   },
 };
 /** The shelf's ten small jars as [x, y] in a frame of its picture (each with its light 13 by 13), in the order they light: the
@@ -380,33 +371,29 @@ export const OUTS = {
     g.save(); g.globalAlpha *= 0.8 * up; g.drawImage(img, 0, 0, 64, 56, x - 32, y - 90, 64, 56); g.restore();
     if (h) g.drawImage(img, 0, 94 - h, 64, h, x - 32, y + 4 - h, 64, h);
     if (!still()) for (let i = 0; i < 7; i++) { const u = (now / 2600 + i / 7) % 1; box(g, x - 12 + ((i * 11) % 25), y - 84 + u * 60, 1, 1, rgba("#ffffff", up)); }
-    if (near(more, t)) ring(g, x, y + 5, now, 30);
   },
   court_door(g, t, now, want, more) { const x = R(t.x), y = R(t.y) + 8; if (more && more.adv && more.adv.place && more.adv.place.climb) return; oldDoor(g, x, y, true, want); glow(g, x, y - 16, 40, GLOWC, 0.5); if (near(more, t)) ring(g, x, y + 6, now, 26); },
   /** The wood has opened: daylight at the end of a real path. */
   true_path(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y); day(g, x, y, came(t, more), "#fbff86");
     if (!still()) for (let i = 0; i < 7; i++) { const q = (now / 3000 + i / 7) % 1; box(g, x - 40 + ((i * 29) % 80) + Math.sin(q * 6 + i) * 8, y - 70 + q * 74, 4, 2, rgba(i % 2 ? "#91db69" : "#1ebc73", Math.sin(q * Math.PI))); }
-    if (near(more, t)) ring(g, x, y + 3, now, 24);
   },
   /** The line goes on, and a cart waits on it. */
   cart_out(g, t, now, want, more) {
-    const x = R(t.x), y = R(t.y); day(g, x, y, came(t, more), "#fbff86"); rideCart(g, x, y - 6, now, want, true);
-    if (near(more, t)) ring(g, x, y + 3, now, 28);
+    const u = still() || !(more && more.adv) ? 1 : clamp((more.adv.time - t.at) / 1.6);
+    rideCart(g, R(t.x + 26 * (1 - u) ** 2), R(t.y) + 7, now, want, true); // (it rolls up to the platform and stops; its wheels on the near rail, so whoever gets in stands behind its side)
   },
   /** Over the hard lava, out of the crater: evening air, a last bit of steam. */
   cooled_way(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y);
     day(g, x, y, came(t, more, 1.6), "#fdcbb0");
     for (let i = 0; i < 5; i++) { const q = still() ? (i + 0.5) / 5 : (now / 2400 + i / 5) % 1; soft(g, x - 20 - i * 34 + Math.sin(q * 5 + i) * 5, y - 4 - q * 34, 6 + q * 13, FOG, 0.5 * (1 - q) * Math.min(1, q * 5)); } // (along the way there)
-    if (near(more, t)) ring(g, x, y + 4, now, 26);
   },
   /** Up the empty channel, past the sluice. */
   drain(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), up = came(t, more, 1.4);
     day(g, x, y, up, "#fbff86");
     if (!still()) for (let i = 0; i < 6; i++) { const q = (now / 1100 + i / 6) % 1; box(g, x - 26 + i * 10, y + 58 - q * 60, 5, 2, rgba("#8fd3ff", 0.8 * (1 - q) * up)); } // (the last of the water)
-    if (near(more, t)) ring(g, x, y + 4, now, 26);
   },
   breach(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), up = came(t, more, 1);
@@ -414,29 +401,25 @@ export const OUTS = {
     if (!wallGap(g, x, y, now, want)) day(g, x, y, up, "#8fd3ff");
     if (up < 1) for (let i = 0; i < 9; i++) soft(g, x - 60 + ((i * 41) % 110), y - 8 - up * 26 + ((i * 17) % 30), 10 + up * 22, i % 2 ? FOGLO : ROPE, 0.6 * (1 - up)); // (the dust of it)
     if (!want(LOOK_ART.breach.file)) for (const [dx, dy, w] of [[-30, -28, 11], [24, -30, 9], [-34, 14, 9], [27, 15, 12], [-16, 19, 7]]) { box(g, x + dx - 1, y + dy - 1, w + 2, 9, INK); box(g, x + dx, y + dy, w, 7, WOODHI); box(g, x + dx, y + dy, w, 2, ROPE); } // STAND-IN: stones of the wall
-    if (near(more, t)) ring(g, x, y + 4, now, 26);
   },
   /** Up the spout: evening light falls in at its end. */
   spout_light(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), up = still() ? 1 : more && more.adv ? clamp((more.adv.time - t.at) / 1.2) : 1;
     if (more && more.adv && more.adv.place && more.adv.place.climb) return; // (under whoever goes in: lookGround)
     if (want(LOOK_ART.spout.file)) { glow(g, x, y - 18, 52, GLOWC, 0.55 * up); pic(g, "spout", x, y - 2, now, want); } else { glow(g, x + 6, y - 14, 62, GLOWC, 0.6 * up); g.fillStyle = INK; g.beginPath(); g.ellipse(x + 8, y - 16, 17, 24, 0, 0, TURN); g.fill(); g.fillStyle = BRASS; g.beginPath(); g.ellipse(x + 8, y - 16, 15, 22, 0, 0, TURN); g.fill(); g.fillStyle = rgba("#fdcbb0", 0.35 + 0.65 * up); g.beginPath(); g.ellipse(x + 9, y - 16, 11, 18, 0, 0, TURN); g.fill(); g.fillStyle = rgba("#ffffff", 0.7 * up); g.beginPath(); g.ellipse(x + 10, y - 17, 6, 12, 0, 0, TURN); g.fill(); }
-    if (near(more, t)) ring(g, x, y + 4, now, 26);
   },
   whole_arch(g, t, now, want, more) {
     const x = R(t.x), y = R(t.y), up = came(t, more, 1.4), a = clamp((up - 0.5) / 0.5);
     if (a) for (const [w, h, c, q] of [[37, 88, "#fdcbb0", 0.6], [26, 78, FOAM, 0.4]]) { g.fillStyle = rgba(c, q * a); g.beginPath(); g.moveTo(x - w, y); g.lineTo(x - w, y - h + w); g.arc(x, y - h + w, w, Math.PI, 0); g.lineTo(x + w, y); g.closePath(); g.fill(); } // (light in its opening)
     pic(g, "half", x, y, now, want); g.save(); g.globalAlpha *= up; pic(g, "arch", x, y, now, want); g.restore(); // (its other half comes out of the fog)
     wisps(g, x, y + 3, now, 5, 50, 8, 0.2 + 0.3 * (1 - up));
-    if (near(more, t)) ring(g, x, y + 4, now, 34);
   },
-  /** One steps onto it, so it lies on the ground under whoever is there, in a pool the tide has left (lookGround). */
-  raft(g, t, now, want, more) { if (near(more, t)) ring(g, R(t.x), R(t.y) + 4, now, 34); },
+  /** One steps onto it, so it lies on the ground under whoever is there, in the shallow water it came in on (lookGround). */
+  raft() {},
 };
 function raftOut(g, t, now, time, want) {
-  const x = R(t.x), up = still() ? 1 : clamp((time - t.at) / 1.2), y = R(t.y + (still() ? 0 : Math.sin(now / 700)));
-  g.fillStyle = rgba(SEA, 0.85 * up); g.beginPath(); g.ellipse(x, y - 4, 46 * up, 25 * up, 0, 0, TURN); g.fill(); g.strokeStyle = rgba(FOAM, 0.8 * up); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y - 4, 44 * up, 23 * up, 0, 0, TURN); g.stroke();
-  raft(g, x, y + 13, now, want, up);
+  const u = still() ? 1 : clamp((time - t.at) / 2.2), y = R(t.y + 54 * (1 - u) ** 2 + (still() ? 0 : Math.sin(now / 700))); // (it drifts in from the sea and rocks there)
+  raft(g, R(t.x), y + 13, now, want, clamp(u * 4));
 }
 function raft(g, x, y, now, want, a = 1) {
   g.save(); g.globalAlpha *= a;
@@ -482,13 +465,13 @@ export function lookGround(g, p, now, want, me) {
   if (p.paper) rubbed(g, p.paper, want);
   if (p.room && p.room.id === "crater_heart") cracks(g, p.room, now, p.state !== "arena" && p.state !== "enter");
   if (p.enter === "cart" && p.down && p.state === "enter" && !still()) { g.save(); g.globalAlpha *= clamp((ENTER.end - p.t) / 0.3); rideCart(g, ...ridden(p), now, want, true); g.restore(); } // (it goes with the drawing)
-  if (p.room && p.room.gate && p.enter === "voice") { const img = want("battle/terrain/prop_bramble_hedge.png"); p.room.gate.forEach((q, i) => { if (img && i % 2 === 0) g.drawImage(img, (i % 3) * 32, 0, 32, 16, R(q.x) - 16, R(q.y) - 8, 32, 16); }); }
+  if (p.room && p.room.gate && (p.enter === "voice" || p.enter === "willow")) { const img = want("battle/terrain/prop_bramble_hedge.png"); p.room.gate.forEach((q, i) => { if (img && i % 2 === 0) g.drawImage(img, (i % 3) * 32, 0, 32, 16, R(q.x) - 16, R(q.y) - 8, 32, 16); }); }
   else if (p.room && p.room.courtDoor) { if (p.state !== "won" || p.climb) oldDoor(g, p.room.courtDoor.x, p.room.courtDoor.y, !!p.climb, want); }
   else if (p.room && p.room.gate) for (const [i, q] of p.room.gate.entries()) { const w = still() ? 0 : now / 900 + i * 2.1; if (i % 2 === 0) puff(g, q.x + Math.sin(w) * 4, q.y - 4 + Math.cos(w * 0.7) * 3, 13 + (i % 3) * 2, i % 3 ? SMOKE : SLATE, 0.8); }
   if (p.enter === "ebb" && p.bare) { tide(g, p, now, want, p.eye || me); if (p.walk && !p.down) seaStands(g, p, now, want, p.eye || me); }
   if (p.room && p.room.plinth && !feature("adv_boss_art")) { const img = want("boss/lamp_words/lamp_plinth.png"); if (img) g.drawImage(img, R(p.room.plinth.x) - 32, R(p.room.plinth.y) - 16); } // (his small lamp stands on it, with his drawn pictures)
   if (p.rise) rise(g, p.rise, now, want);
-  if (p.lake) crater(g, p.lake, now, want);
+  if (p.lake && p.lake.big) drawVolcano(g, p.lake, now, want, still(), p.state === "enter" ? p.t : 0); else if (p.lake) crater(g, p.lake, now, want);
   if (p.enter === "gate" && (p.state === "enter" || p.open) && !p.crossed && want(LOOK_ART.gate.file)) box(g, R(p.way.x) - 36, R(p.way.y) - 41, 72, 41, INK);
   if (p.enter === "ride" && (p.open || p.state === "enter")) { // (whoever climbs on goes in at its door; then it rolls off into the fog)
     const u = p.state === "enter" ? clamp((p.t - 1.05) / 1.6) : 0, dx = 210 * u * u; if (u && !still()) for (let i = 0; i < 6; i++) puff(g, p.way.x + dx - 26 - i * 9, p.way.y - 2 - (i % 3) * 2, 4 + i, FOG, 0.35 * (1 - i / 7));
@@ -697,8 +680,14 @@ export const OVERS = {
     all(clamp((k - 0.4) / 0.55), FOG);
   },
 };
+/** The great ways in: first one is seen going up the steps, then the leaves or the fog close as ever. */
+OVERS.volcano = (g, v, p, now, all) => { all(p.down ? 1 - clamp((p.t - ENTER.drop) / 0.6) : clamp((p.t - 1) / 0.45), "#fb6b1d"); }; // (into the glow at its mouth)
+const later = (p, to) => (p.down ? p : { ...p, t: p.t < 0.95 ? 0 : clamp((p.t - 0.95) / 0.65) * to });
+OVERS.willow = (g, v, p, ...rest) => { const q = later(p, 1.6); if (q.t) OVERS.voice(g, v, q, ...rest); };
+OVERS.archway = (g, v, p, ...rest) => { const q = later(p, 1.5); if (q.t) OVERS.fog(g, v, q, ...rest); };
 /** The creature as the entrance carries it: drawn into the spout with the smoke. */
 export function carried(p, me) {
+  const up = upInto(p, me); if (up) return { ...up, moving: true, speed: 60 };
   if (p.march) { const k = p.march.k; return { x: me.x, y: me.y, sortY: p.way.y, moving: k < 0.6, speed: 60, ...(k ? { shrink: { k: 1 - 0.12 * k, a: 1 - k } } : {}) }; } // (up the steps before the arch; then the mist takes it)
   if (p.enter === "ride" && p.state === "enter") { const k = clamp((p.t - 0.7) / 0.3); return k ? { x: me.x, y: me.y, shrink: { k: 1 - 0.3 * k, a: 1 - k } } : null; } // (in at the wagon's door)
   if (p.climb && p.climb.into && !still()) { // (a hole narrower than a creature: it gets smaller and fades into it, and out of it on the other side)

@@ -116,5 +116,5 @@ export function findHead(kind, who = "") {
 
 /** The sentences on the help page, their numbers from the rules. `free` as above; `wake` what opens a boss fight asks, `blows` a boss worn down needs. */
 export const helpLines = (free, { wake = 0, blows = 0 } = {}) => (free
-  ? [t("Tapping an attack is free. Holding it asks 1 flashcard and hits twice as hard."), t("Guard, healing, power-ups, chests and finds ask 1 flashcard each. Waking the boss asks {0}.", wake), t("A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs one at each mark, and {0} at the last, 1 flashcard each.", blows)]
+  ? [t("Tapping an attack is free. Holding it asks 1 flashcard and hits twice as hard."), t("Guard, healing, power-ups, chests and finds ask 1 flashcard each. Waking the boss or opening a sealed door asks {0}.", wake), t("A foe worn down to the mark on its health bar needs a finishing move: 1 flashcard. A boss needs one at each mark, and {0} at the last, 1 flashcard each.", blows)]
   : [t("Each move asks 1 flashcard."), t("Remembered or not, the move goes off just the same.")]);

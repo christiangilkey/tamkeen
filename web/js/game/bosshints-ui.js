@@ -60,7 +60,7 @@ export function runHints(a, { boss, game, save, from = null }) {
     hear(events) { for (const c of both) c.hear(events); if (core && a.phase === "explore" && !(a.place && a.place.state !== "way")) { onTheWay(); whisper(events); } for (const c of both) c.tick(); },
     view(v) {
       const w = both.map((c) => c.view());
-      v.adv.hint = { use: w.flatMap((q) => q.use), clue: clue && (!a.place || a.place.state === "way" || a.place.state === "armed") ? clue : null };
+      v.adv.hint = { use: w.flatMap((q) => q.use), point: (w.find((q) => q.point) || {}).point || null, clue: clue && (!a.place || a.place.state === "way" || a.place.state === "armed") ? clue : null };
       for (const q of w) { const f = q.open != null && v.adv.foes.find((o) => o.id === q.open); if (f) f.open = true; }
     },
     /** For the end card: what beat you, and what to try. */

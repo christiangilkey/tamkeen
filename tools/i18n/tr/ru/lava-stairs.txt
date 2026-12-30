@@ -1,0 +1,3 @@
+# The stairs out of the Ifrit's crater (prototype lava_stairs), 2026-12-30
+79752beb	Его огонь ушёл из земли. Вверх по ступеням, прочь из кратера!
+9ecffaae	Подняться из кратера

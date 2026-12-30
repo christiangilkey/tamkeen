@@ -15,7 +15,7 @@
 
 import * as IT from "./advitems.js";
 import { AREA_FOES, FOES } from "./advfoes.js";
-import { behindCrown } from "./advworld.js";
+import { behindCrown, walkField } from "./advworld.js";
 import { hangLantern } from "./advhazards.js";
 import { hasKey } from "./advminiboss.js";
 
@@ -47,7 +47,7 @@ export const LOCK_LINES = {
   drum_frame: { near: "A great drum frame with no skin, in a ring of scorched stones.", open: "The drum booms, and the thunder answers. Something comes down in the ring!" },
   drum_ring: { open: "The thunder rolls away. Two big chests stand where it struck!" },
   filling_pool: { near: "A round pool that never stops filling: water pours in at a hole in its side.", open: "The plug fits. The water sinks, and the bottom is covered in loose letters!" },
-  two_lock_door: { near: "A low iron door with two keyholes, one at each end.", open: "Both ends turn at once. Behind the door a road goes on: it waits for you after the Waystone." },
+  two_lock_door: { near: "The snake with two heads has it.", open: "Both ends turn at once. Behind the door a road goes on: it waits for you after the Waystone." },
   two_lock_store: { open: "Both ends turn at once. Behind the door: an old store room!" },
 };
 /** A place near the way in, clear of other things, with room: every one of `feet` ([dx, dy] from it) can be stood on. */
@@ -71,12 +71,45 @@ const lock = (kind, { feet = FLOOR, above = 40, inside = null, open = null, read
     return t;
   },
   near: ({ a, t }) => !holdsKey(a.run, t.key),
+  /** Why it can't open now (prototype secret_buttons): "near", its key is missing; "noswap", nothing to give; "", it can. */
+  why: (ctx) => (!holdsKey(ctx.a.run, ctx.t.key) ? "near" : ready && !ready(ctx) ? "noswap" : ""),
   touch(ctx) {
     const { a, t, api } = ctx, m = api.me;
     return holdsKey(a.run, t.key) && !!m && Math.hypot(m.x - t.x, m.y - (api.hitUp || 0) - (t.y + 8)) < 34 && (!ready || ready(ctx));
   },
   open(ctx) { ctx.t.openAt = ctx.a.inst.time; if (open) open(ctx); },
 });
+/** The rock of a hall's back wall. */
+const HALL = new Set(["dungeon_wall", "fort_wall", "wall"]);
+/** Every spot in a wall's face for a door `w` tiles wide and `h` high, with two rows of ground before it that `free(tx, ty)`. */
+export function doorFaces(map, free, w = 4, h = 4) {
+  const { cols, rows, tiles } = map, out = [], all = (x, y, n, m, f) => { for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (!f(x + i, y + j)) return false; return true; };
+  const wall = (x, y) => y >= 0 && HALL.has(tiles[y * cols + x]) && !(map.propTiles && map.propTiles[y * cols + x]);
+  for (let y = h - 1; y < rows - 2; y++) for (let x = 1; x < cols - w - 1; x++) if (wall(x, y) && !wall(x, y + 1) && all(x, y - h + 1, w, h, wall) && all(x, y + 1, w, 2, free)) out.push({ x: (x + w / 2) * 16, y: (y + 1) * 16 });
+  return out;
+}
+/** Every spot where a low wall (two rows, as round the fort's yard) can be built up behind for the door: the wall `w` + 2 tiles wide, two rows
+ * of ground before it, two free rows behind it to become wall, and a third behind those to walk past on. */
+export function towerSpots(map, free, w = 4) {
+  const { cols, rows, tiles } = map, out = [], all = (x, y, n, m, f) => { for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (!f(x + i, y + j)) return false; return true; };
+  const wall = (x, y) => HALL.has(tiles[y * cols + x]) && !(map.propTiles && map.propTiles[y * cols + x]);
+  for (let y = 5; y < rows - 2; y++) for (let x = 2; x < cols - w - 2; x++) if (wall(x, y) && all(x - 1, y - 1, w + 2, 2, wall) && all(x, y + 1, w, 2, free) && all(x - 2, y - 4, w + 4, 3, free)) out.push({ x: (x + w / 2) * 16, y: (y + 1) * 16, tx: x, ty: y, w });
+  return out;
+}
+/** The door with two keyholes: always in a wall. Where no wall is high enough for it, a low one is built up into a small tower round it. */
+function placeDoor({ a, s, api }) {
+  const T = 16, me = a.inst.starts.me, map = a.map, feet = (x, y) => api.canStand(x * T + 8, y * T + 8), busy = (p, r = 60) => a.things.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < r);
+  let left = null; const reach = (x, y) => { left = left || walkField(map.cols, map.rows, api.canStand, me); return left[y * map.cols + x] < Infinity; };
+  const far = (p) => Math.hypot(p.x - me.x, p.y - me.y), free = (x, y) => feet(x, y) && reach(x, y);
+  const near = (list) => list.filter((p) => far(p) > 130 && !busy(p) && !busy({ x: p.x, y: p.y + 20 })).sort((p, q) => far(p) - far(q));
+  const pick = (list) => list[Math.floor(api.rand() * Math.min(6, list.length))], faces = near(doorFaces(map, free));
+  if (faces.length) return api.addThing({ kind: "two_lock_door", key: s.key, wall: true, ...pick(faces) });
+  const towers = near(towerSpots(map, free)).filter((p) => !busy({ x: p.x, y: p.y - 48 }, 70));
+  if (!towers.length) return null;
+  const { x, y, tx, ty, w } = pick(towers), stone = map.tiles[ty * map.cols + tx];
+  map.tiles = map.tiles.slice(); for (const r of [2, 3]) for (let k = -1; k <= w; k++) map.tiles[(ty - r) * map.cols + tx + k] = stone;
+  return api.addThing({ kind: "two_lock_door", key: s.key, wall: true, tower: true, x, y });
+}
 const HIDDEN = { open: false, hidden: true, secret: false };
 /** What of the player's can be swapped, and for which tier: an Uncommon for a Legendary; with none, a Common for an Uncommon. */
 export function swapsOf(items) {
@@ -128,16 +161,18 @@ export const LOCK_KINDS = {
   /** A pool that keeps filling. Stopped, it sinks: heaps of letters on its floor, each a letter capsule (one card). */
   filling_pool: lock("filling_pool", { feet: [[-26, 0], [26, 0], [0, 18], [-18, 14], [18, 14], [0, -14]],
     open({ t, api }) { for (let k = 0; k < INSIDE.heaps; k++) { const g = (k / INSIDE.heaps) * Math.PI * 2 - 1.2; api.addThing({ kind: "capsule", heap: true, x: Math.round(t.x + Math.cos(g) * 24), y: Math.round(t.y + 6 + Math.sin(g) * 13), secret: false }); } } }),
-  /** A low iron door, a keyhole at each end. Behind it a road to the Quiet Market or the Lost Steps, taken after the
+  /** (Chris, 2026-12-30: "I can't really tell what it's supposed to do": it is a real door now, 64 px wide and high, solid,
+   * in the back wall of a hall; the fort's low wall is built up round it; one key opens it, and it says who has that key.)
+   * An iron door, a keyhole at each end. Behind it a road to the Quiet Market or the Lost Steps, taken after the
    * Waystone (the run's `portal`, as a fog portal wakes it); where neither is open to this player yet, a store room. */
-  two_lock_door: lock("two_lock_door", { feet: [[-20, 0], [20, 0], [0, 16]], above: 60,
+  two_lock_door: { ...lock("two_lock_door", {
     open({ a, t, api }) {
       const leads = (id) => { try { return !!a.roadsFn && (a.roadsFn({ portal: id }) || []).some((d) => d && d.portal && d.area === id); } catch { return false; } };
       const to = a.run.portal || ["market", "steps"].find(leads);
       if (to) { a.run.portal = to; t.road = to; return; }
       t.store = true;
       api.addThing({ kind: "big", x: t.x, y: t.y + 18, secret: false, free: true });
-    } }),
+    } }), place: placeDoor },
 };
 /** Another line than the kind's own as a lock opens (the iron door has two endings), or null. */
 export const openLine = (t) => (t && t.kind === "two_lock_door" && t.store ? "two_lock_store" : null);

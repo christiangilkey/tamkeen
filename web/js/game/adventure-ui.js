@@ -15,6 +15,7 @@ import { feature } from "../prototype.js";
 import { shownFile } from "./artgate.js";
 import { askLess } from "./askless.js";
 import { KEYS } from "./advminiboss.js";
+import { zoneFiles } from "./zonethings.js";
 import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
 import * as FLOORS from "./advfloors.js";
@@ -44,6 +45,7 @@ import * as L from "./advlore.js";
 import { relicById, iconOf } from "./advitems.js";
 import { itemCard, itemPic } from "./advbook-ui.js";
 import { SECRET_LINES } from "./advsecrets.js";
+import * as SBUI from "./advsecretbtn-ui.js"; // (prototype secret_buttons)
 import { calm as lessMotion } from "./daylight-ui.js";
 import { shrinkLine } from "./gamemenus.js";
 import { SECRET2_LINES } from "./advsecrets2.js";
@@ -227,6 +229,16 @@ function itemIcon(id, big = false) {
   if (!big) { img.alt = name; img.title = name; } // (the big one sits beside its name: no second reading)
   img.addEventListener("error", () => (big ? img.remove() : img.replaceWith(document.createTextNode(name))), { once: true });
   img.src = `game-art/${shownFile(`adventure/items/${iconOf(id)}${big ? "_big" : ""}.png`)}`; // (its own picture, or the one standing in until it is drawn)
+  return img;
+}
+
+/** The key's own picture beside its line, where there is one (prototype zone_things: the double key). */
+function keyIcon(id) {
+  const file = `adventure/things/zone/${id}.png`;
+  if (!zoneFiles().includes(file)) return null;
+  const img = h(`<img class="adv-ico big" alt="" width="32" height="32">`);
+  img.addEventListener("error", () => img.remove(), { once: true });
+  img.src = `game-art/${file}`;
   return img;
 }
 
@@ -443,9 +455,9 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       if (fork) a = fork.make({ team, cards, v2, ask, seed, level });
       else a = newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), wagon: feature("road_fork"), tideWalk: feature("tide_walk"), walkIn: feature("walk_in_ways"), lost: feature("hidden_foes"), isle: feature("adv_leviathan_island"),
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"), walkStairs: feature("walk_stairs"), hillStairs: feature("hill_stairs"), iceStairs: feature("ice_stairs"), lavaStairs: feature("lava_stairs"), wagon: feature("road_fork"), tideWalk: feature("tide_walk"), walkIn: feature("walk_in_ways"), sign: feature("way_arrow"), grand: feature("grand_ways"), lost: feature("hidden_foes"), isle: feature("adv_leviathan_island"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
-        big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"),
+        big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), secretButtons: feature("secret_buttons"), shops: feature("adv_shops"),
         finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"), cardMoments: feature("adv_card_moments"),
         foesNew: feature("adv_foes_new"), bossesNew: feature("adv_bosses_new"), minibosses: feature("adv_minibosses"), keys: feature("adv_minibosses"), crew: feature("adv_crew"), looks: feature("adv_looks"), levelArt: feature("adv_level_art"), bossIdeas: feature("adv_boss_ideas"), showings: feature("boss_hints") && wantsShowing((GUARDIANS[AB.guardianKey(area, feature("adv_bosses_new"))] || {}).boss, getGame()), fairWarn: feature("adv_fair_warnings"), echoes: feature("adv_echo_bat"), places: feature("adv_boss_places"), drawn: feature("adv_boss_art"), met: L.GUARDIAN_IDS.filter((g) => L.flagsOf(getGame()).has(`met-${g}`)),
         routesLater: true, keep: feature("adv_progress") }); setTimeout(() => AB.readyRoutes(a, (f) => setTimeout(f, 12)), 60); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
@@ -973,6 +985,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     st.left = `${Math.round((x0 + x1) / 2)}px`; st.maxWidth = `${x1 - x0}px`;
     st.top = `${Math.max(0, arena.clientHeight - say.offsetHeight - 8)}px`;
   }
+  let secretUp = { key: null, at: 0, said: 0 }; // (the secret's button: since when it is up, and till when its line is read)
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false;
   /** (prototype adv_move_ups) An upgrade found: which attack does it go on? The battle holds still. Closed without a
    * pick, it stays on the attack used last. Two found at once are asked one after the other. */
@@ -1025,6 +1038,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     if (!near || dock || opening || a.over) return;
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
+    if (near.kind === "trick") { AB.useTrick(a); return; } // (advtrickuse.js: no flashcard, nothing to wait for)
+    if (near.kind === "secret") { if (performance.now() - secretUp.at >= SBUI.GRACE_MS) tell2(AB.pressSecret(a, near.key)); return; } // (prototype secret_buttons)
     if (near.kind === "walkon") { events(AB.walkOn(a)); return; } // (past the sealed door, on to the doors)
     if (near.kind === "climb" || near.kind === "rest" || near.kind === "enter") { tell2(AB.usePlaceThing(a, near.thing)); return; } // (prototype adv_boss_places)
     if (near.kind === "road") { events(AB.takeRoad(a, near.thing)); return; } // (into a road on, standing in the world)
@@ -1123,6 +1138,8 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
           if (e.kind !== "way-hum") sfx(e.kind === "shop-sold" ? "lucky" : e.kind === "way-seen" || e.kind === "shop-open" ? "surprise" : "tick");
           break;
         }
+        case "way-press": setTimeout(() => { if (!stopped && near && near.kind === "waystone") use(); }, 60); break; // (a tap on the way in itself: as its button)
+        case "way-arrow": speak(PUI.word(a, "find") || t("Find the Waystone"), 3200); sfx("surprise"); break; // (prototype way_arrow)
         case "letters": sfx("tick"); break;
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
         case "ring-near": if (cue) cue.near(e); break; // (a rolling ring is nearly there)
@@ -1145,7 +1162,7 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
         case "road-taken": sfx("lucky"); break;
         case "fork-asks": sfx("tick"); break;
-        case "place-tell": case "place-open": case "place-breach": case "place-cracks": case "place-ready": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": case "place-roof": case "place-thud": case "place-glint": case "place-stairs": case "place-left": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
+        case "place-tell": case "place-open": case "place-breach": case "place-cracks": case "place-ready": case "place-murmur": case "place-brought": case "place-sea": case "place-rub": case "place-enter": case "place-land": case "place-won": case "place-road": case "place-rest": case "place-cool": case "place-roof": case "place-thud": case "place-glint": case "place-stairs": case "place-left": { const l = PUI.lineOf(a, e); if (l && l.text) { speak(l.text, l.ms); if (l.low) { say.classList.add("low"); place(); } if (l.foot && !dock) { say.classList.add("low", "foot"); place(); } } if (l && l.sound) sfx(l.sound); break; } // (prototype adv_boss_places)
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(PUI.word(a, "open") || t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
@@ -1153,8 +1170,9 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         case "secret-near": if (LINES[e.what]) { speak(t(LINES[e.what].near), 2600); break; } speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
         case "secret": if (LINES[e.what]) { speak(t(said(LINES[e.what].open)), 2600); sfx("surprise"); break; } speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
         case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area, a.bossesNew)]; speak(g && g.means ? t("{0}, “{1}”, has come!", g.name, t(g.means)) : g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); if (PUI.sayLow(a, e)) { say.classList.add("low"); place(); } break; } // (`means`: a name that stays as it is, with its meaning)
-        case "key": if (KEYS[e.key]) speak(t(KEYS[e.key].got), 3400); sfx("lucky"); break; // (prototype adv_minibosses: a mini boss's key item)
+        case "key": if (KEYS[e.key]) speak(t(KEYS[e.key].got), 3400, keyIcon(e.key)); sfx("lucky"); break; // (prototype adv_minibosses: a mini boss's key item)
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
+        case "secret-look": { const l = SBUI.lookText(e, LINES); if (l) { secretUp.said = performance.now() + SBUI.LOOK_MS; speak(l, SBUI.LOOK_MS); } sfx("tick"); break; } // (prototype secret_buttons)
         case "secret-step": if (LINES[e.what] && LINES[e.what].step) speak(t(LINES[e.what].step), 1600); sfx("tick"); break;
         case "secret-wrong": if (LINES[e.what] && LINES[e.what].wrong) speak(t(LINES[e.what].wrong), 1600); sfx("surprise"); break;
         case "limb": sfx("break_stone"); break; // (El Testigo: a limb of its turns to stone; the line comes with it)
@@ -1228,10 +1246,12 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
     const hunt = !!(adv.world && !adv.world.shown);
     const by = adv.near || (adv.guarded ? { thing: adv.guarded.thing, kind: "guarded", letters: 0, cards: 0, can: false } : null); // (a cage still watched says so where its button will be)
     const lost = adv.lost && !adv.lost.quiet && adv.lost.left ? adv.lost.left : 0; // (prototype hidden_foes: how many still wait here)
-    const key = `${lost}|${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${by ? by.kind + by.thing + ":" + by.can + ":" + by.cards + ":" + by.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
+    const key = `${lost}|${hunt}|${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${by ? by.kind + by.thing + ":" + by.can + ":" + by.cards + ":" + by.letters + ":" + (by.key || "") + (by.info && performance.now() < secretUp.said ? "?" : "") : ""}|${!!dock}|${adv.relic}|${wait}`;
     if (key === shown) return;
     shown = key;
-    line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
+    const fogEl = line.querySelector(".adv-fog"), how = t("{0} · foe level {1}", t(adv.label), adv.level);
+    fogEl.textContent = a.run && a.run.seen ? t("Stage {0} of {1}", A.stageOf(a.run), A.RUN_STAGES) : how; // (Chris, 2026-12-30: how far the run is; the fog and the foes' level in its tooltip)
+    fogEl.title = how;
     line.querySelector(".adv-fogi").style.backgroundPosition = `${-12 * Math.max(0, A.FOG_LABELS.indexOf(adv.label))}px 0`; // (the fog clock's face for this step)
     countLetters(adv.letters);
     const wayEl = line.querySelector(".adv-way");
@@ -1267,12 +1287,14 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
       relic.setAttribute("aria-label", wait > 0 ? t("{0}: ready in {1} s", t(rl.name), wait) : t("Use {0}: {1}", t(rl.name), t(rl.text)));
     }
     near = by;
-    show(btn, near && !dock);
-    if (SLOT) { const on = near && !dock ? "use" : ""; if ((wrap.dataset.slot || "") !== on) { if (on) wrap.dataset.slot = on; else delete wrap.dataset.slot; } }
+    const at = near && near.kind === "secret" ? near.key : null; if (secretUp.key !== at) secretUp = { key: at, at: performance.now(), said: secretUp.said };
+    const aside = !!at && !!near.info && performance.now() < secretUp.said; // ("Look closer" was pressed: its line has the button's place while it is read)
+    show(btn, near && !dock && !aside);
+    if (SLOT) { const on = near && !dock && !aside ? "use" : ""; if ((wrap.dataset.slot || "") !== on) { if (on) wrap.dataset.slot = on; else delete wrap.dataset.slot; } }
     if (near) {
       btn.classList.toggle("cant", !near.can);
-      btn.textContent = (feature("card_words") && findWords(near, near.who ? CWUI.nameOf(near.who) : "")) || (near.kind === "guarded" ? CWUI.guardedText() : near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters));
-      if (feature("card_words")) btn.textContent = asksWords(btn.textContent, near);
+      btn.textContent = near.kind === "trick" ? t(near.act) : (at && SBUI.actText(near)) || (feature("card_words") && findWords(near, near.who ? CWUI.nameOf(near.who) : "")) || (near.kind === "guarded" ? CWUI.guardedText() : near.kind === "waystone" ? PUI.word(a, "wake", near.cards) || (near.cards === 1 ? t("Wake the Waystone · 1 card") : t("Wake the Waystone · {0} cards", near.cards)) : PUI.buttonText(a, near) || CHUI.buttonText(near, adv.letters));
+      if (feature("card_words") && near.kind !== "trick") btn.textContent = asksWords(btn.textContent, near);
       const said = btn.textContent, cut = said.indexOf(" · ");
       if (SLOT) {
         const what = document.createElement("span"), price = document.createElement("span");

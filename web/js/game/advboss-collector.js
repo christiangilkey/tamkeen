@@ -134,7 +134,7 @@ export const TRICKS = {
   },
   /** He throws his pen: it sticks in the floor. Take it. */
   own_pen: {
-    tick(ctx, t, s, T) { const { me } = ctx; if (!t.pen) { if (T > t.at + 0.6) cast(ctx, t, "coll_bolt"); return; } if (me && away(me, t.pen) < 17) return "home"; },
+    tick(ctx, t, s, T) { const { me } = ctx; if (!t.pen) { if (T > t.at + 0.6) cast(ctx, t, "coll_bolt"); return; } if (t.taken || (me && away(me, t.pen) < 17)) return "home"; },
     begin() {},
     land({ api }, t, s, z) { const k = Math.max(40, z.len - 40); t.pen = floorBy(api, z.x + z.dx * k, z.y + HIT_UP + z.dy * k) || { x: z.x + z.dx * 40, y: z.y + z.dy * 40 }; t.at = api.time; t.works = true; return null; },
   },

@@ -134,7 +134,7 @@ export const AREA_PROPS = {
   crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2, breaks: "stone", drawn: true }),
   basin_rim: P("Basin rim", 32, 16, 2, "rock_big_flat", { drawn: true }),
   charred_shrub: P("Charred shrub", 16, 16, 1, "bush_dry", { story: "cinder_newt", breaks: "plant", drawn: true }),
-  kiln: P("Potters' kiln", 32, 32, 2, "well", { variants: 2, drawn: true }),
+  kiln: P("Potters' kiln", 32, 32, 2, "well", { variants: 2, lit: 4, drawn: true }),
   jar_stack: P("Stack of unfinished jars", 16, 32, 1, "barrel", { story: "jar_keeper", variants: 2, breaks: "stone", drawn: true }),
   lava_fall: P("Lava fall", 96, 96, 6, "obsidian_big", { landmark: true, frames: 4, drawn: true }),
   // Stormwatch tarn: "wind and lightning"
@@ -308,7 +308,7 @@ export const AREA_DECALS = {
 for (const [id, d] of Object.entries(AREA_DECALS)) { d.id = id; d.drawn = !!d.drawn; }
 
 // ---------- the areas ----------
-// tier: 1-3 the short run (the owner's decision 4), 4 the deep places (a longer run or a loop), 5 the Archive (final),
+// tier: 1-3 a run's first three zones, 4 the deep places (its last zones: RUN_STAGES), 5 the Archive (final),
 // 0 a hidden place behind the sealed third door (the clock stops there). flag: the prototype row it needs.
 // theme: the battle map theme it is built on (its own `adv_*` theme once battlemap.js has one). pond: the fishing pond
 // whose spot it is (locked until that pond is open: fishing progress opens areas, never strength). word: the road's
@@ -691,7 +691,7 @@ export function registerProps(ground, soon = false) {
   if (!ground || typeof ground.addProp !== "function" || !ground.PROPS) return added;
   for (const p of Object.values(AREA_PROPS)) {
     if (!shows(p, soon) || ground.PROPS[p.id]) continue;
-    ground.addProp(p.id, p.name, p.size[0], p.size[1], p.foot, { frames: p.frames || 1, variants: p.variants || 1, looks: p.alt ? 2 : 1 });
+    ground.addProp(p.id, p.name, p.size[0], p.size[1], p.foot, { frames: p.frames || 1, variants: p.variants || 1, looks: p.alt ? 2 : 1, lit: p.lit });
     added.push(p.id);
   }
   return added;
@@ -1013,7 +1013,7 @@ export const DOORS = {
   fogChests: 1,        // ...one more big chest
   fogGuardian: 1.25,   // ...and a harder guardian
   sealedChance: 0.35,  // the sealed third door, at most once a run
-  sealedCards: 1,      // one real card opens it (advsecrets.js keeps the seal, adventure.js newSeal)
+  sealedCards: 5,      // five real cards open it, as what wakes a boss (Chris, 2026-12-30: "Sealed door should be 5 flashcards") (advsecrets.js keeps the seal, adventure.js newSeal)
   chests: 4,           // the satchels a stone "remembers" (the glimpse through the arch)
 };
 /** The areas of tier `tier` that can be played. */
@@ -1023,39 +1023,40 @@ export function firstArea(rand = Math.random, opts = {}) {
   const open = tierAreas(1, opts);
   return open.length ? open[Math.floor(rand() * open.length)] : "willow";
 }
+/** How many stages a run has, the Archive the last (Chris, 2026-12-30: "I feel like the run was too short ... It should be
+ * maybe 1 or 2 longer", then "just maybe 1 extra stage"; it was four). The only place that says so. */
+export const RUN_STAGES = 5;
+/** The zones a run has been in, each once, the one it is in included; hidden places and the Archive aren't zones. */
+export const zonesOf = (run) => [...new Set([...((run && run.seen) || []), run && run.area])].filter((id) => AREAS[id] && AREAS[id].tier >= 1 && AREAS[id].tier <= 4);
+/** The stage a run is at, 1 to RUN_STAGES (a hidden place: the one it was reached from). */
+export const stageOf = (run) => (run && (AREAS[run.area] || {}).tier === 5 ? RUN_STAGES : Math.max(1, Math.min(RUN_STAGES - 1, zonesOf(run).length)));
 /**
  * The doors at a Waystone, once its guardian is beaten (the plan 4.1). `run`: {area, cleared (areas done, this one
- * included), seen: [areas played], sealedShown, long, loop}. Returns {doors: [{area, fogged, word, loop}], sealed}:
- *   - two word-arches to the next tier's areas (the short run, decision 4: tier 1, 2, 3, then the Archive; a long run
- *     or a loop walks tier 4's deep places after tier 3). If only one is open, one door; if none, the open area of an
- *     earlier tier not yet played (there is always a way on).
+ * included), seen: [areas played], sealedShown, loop}. Returns {doors: [{area, fogged, word, loop}], sealed}:
+ *   - two word-arches to the next tier's areas: tier 1, 2, 3, then the deep places (tier 4) until RUN_STAGES - 1 zones are
+ *     done, never one twice. If only one is open, one door; if none, an open zone of another tier not yet played.
  *   - now and then one of them fogged (from the second Waystone on): its name hidden, the place richer and harder.
  *   - at most once a run, a sealed third door (1 real card) to a hidden place: the Quiet Market or the Lost Steps.
  *     A hidden place doesn't count as an area: after it, the two doors wait again.
- *   - the Archive is the last door (one arch), when its row is on; without it the run ends after tier 3.
+ *   - the Archive is the last door (one arch), when its row is on; without it the run ends after the last zone.
  */
 export function doorsFor(run, rand = Math.random, opts = {}) {
   const r = run || {};
   const here = AREAS[r.area] || AREAS.willow;
-  const seen = new Set(r.seen || []);
-  const deep = !!(r.long || r.loop > 0);
+  const seen = new Set(r.seen || []), zones = zonesOf(r);
   // a hidden place keeps the tier of the road you left by (the last real area walked), so the doors after it go on
   const before = (r.seen || []).map((id) => AREAS[id]).filter((x) => x && x.tier > 0).pop();
   const tier = here.tier === 0 ? (before ? before.tier : r.tier || 1) : here.tier;
-  let next = tier + 1;
-  if (next === 4 && !deep) next = 5;
-  if (next === 5 && deep && tier === 3) next = 4;
-  if (tier === 4 && (r.deepDone || 0) >= 1) next = 5;
-  let doors;
-  if (next === 5 || tier === 5) {
-    doors = tier === 5 ? [] : areaOpen("archive", opts) ? ["archive"] : [];
-  } else {
-    let pool = tierAreas(next, opts).filter((id) => !seen.has(id));
-    // (a starting area of prototype adv_starts is where a run begins, never a road on: it has no door word)
-    if (!pool.length) pool = AREA_IDS.filter((id) => AREAS[id].tier >= 1 && AREAS[id].tier < next && !seen.has(id) && areaOpen(id, opts) && AREAS[id].flag !== "adv_starts");
-    if (!pool.length) pool = tierAreas(1, opts).filter((id) => id !== r.area && AREAS[id].flag !== "adv_starts");
+  let doors = [];
+  if (tier !== 5) {
+    let pool = [];
+    if (zones.length < RUN_STAGES - 1) {
+      const fresh = (id) => !zones.includes(id) && AREAS[id].flag !== "adv_starts"; // (a starting area is where a run begins, never a road on: it has no door word)
+      pool = tierAreas(Math.min(4, tier + 1), opts).filter(fresh);
+      if (!pool.length) pool = [1, 2, 3, 4].flatMap((n) => tierAreas(n, opts)).filter(fresh);
+    }
     for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rand() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
-    doors = pool.slice(0, 2);
+    doors = pool.length ? pool.slice(0, 2) : areaOpen("archive", opts) ? ["archive"] : [];
   }
   const out = doors.map((id) => ({ area: id, fogged: false, word: AREAS[id].word, hard: (r.loop || 0) > 0, element: AREAS[id].element,
     weather: AREAS[id].weather, guardian: AREAS[id].guardian, chests: DOORS.chests }));

@@ -36,7 +36,7 @@ test("behind the hidden switch: off, the rain, the wait and the lines are what t
   const ui = src("livebattle-ui.js");
   assert.match(ui, /const CLEAR = SOFTLY && SOFTLY\.clear \? SOFTLY : null;/); assert.match(src("softground.js"), /paint: paintAll, files, [^\n]*clear: calm,/);
   for (const was of [/\(CLEAR \? clearRain : rainShade\)\(ctx/, /dark: CLEAR \? Math\.max\(share, RAIN_DROPS\) : share/, /haze: CLEAR && sky\.rain \? RAIN_HAZE : 1/, /sky\.ambient \|\| \(CLEAR && sky\.rain \? rainLight\(sky\.hour\) : null\)/,
-    /WAITS \? ENTRY_MS : HOLD_MS/, /edge: CLEAR \? WARN_EDGE : undefined/, /CLEAR && CLEAR\.on \? null : v\.adv\.darkBoss/]) assert.match(ui, was);
+    /WAITS \? longEnough : HOLD_MS/, /edge: CLEAR \? WARN_EDGE : undefined/, /CLEAR && CLEAR\.on \? null : v\.adv\.darkBoss/]) assert.match(ui, was);
   assert.match(src("adventure-draw.js"), /if \(soft && soft\.hill && !pic\.waits\)/); assert.match(src("softground.js"), /hill: calm \? /);
   for (const f of ["advbattle.js", "battlemap.js", "livebattle.js", "advareas.js", "advheight.js"]) assert.doesNotMatch(src(f), /clearview|softhill/, `${f}: rules don't read the picture`);
 });
@@ -100,8 +100,8 @@ test("the forest floor, the roots and the shingle are about as busy as they were
   }
 });
 
-test("the level waits for every picture of its ground, each one there; at most 8 s", () => {
-  assert.equal(CV.ENTRY_MS, 8000); globalThis.document ??= { createElement: () => ({}) };
+test("the level waits for every picture of its ground, each one there; at most 8 s after the last one came, and a minute in all", () => {
+  assert.equal(CV.ENTRY_MS, 8000); assert.ok(!CV.waitedOut(7900, 0, 0) && CV.waitedOut(8100, 0, 0)); assert.ok(!CV.waitedOut(20000, 0, 13000) && CV.waitedOut(21100, 0, 13000) && CV.waitedOut(60100, 0, 60000)); globalThis.document ??= { createElement: () => ({}) };
   for (const id of Object.keys(AREAS)) {
     const run = { v: 1, seed: 5, level: 1, area: id, seen: [id], cleared: 0, minutes: 0, letters: 0, items: {}, relic: null, cards: 0, beaten: {}, hp: [], loop: 0 };
     const m = AB.newArea({ area: id, team: fighters(null, wildTeam(rng(5), 3)), cards: 0, ask: () => null, rand: rng(6), seed: 5, auto: false, jump: true, high: true, floors: true, moments: true, levelArt: true, looks: true, run }).map;

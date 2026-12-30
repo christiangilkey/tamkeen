@@ -417,6 +417,7 @@ export function sfx(kind) {
   else if (kind === "lute") [392, 440, 523, 587, 523, 440, 392, 330, 392, 523].forEach((f, i) => { tone(f, i * 0.22, 0.34, "triangle", 0.05); tone(f / 2, i * 0.22, 0.2, "sine", 0.025); }); // (the Muffles' musician's tune when tapped: Songs Return, glyphrewards.js)
   // (prototype "breakable_props": something an attack broke, by what it was made of; short, quiet, made of tones like the rest)
   else if (kind === "break_stone") { [140, 98, 120, 74].forEach((f, i) => tone(f, i * 0.035, 0.09, "square", 0.035)); tone(60, 0, 0.18, "triangle", 0.07); } // (a crunch, a thud)
+  else if (kind === "lava_thud") { tone(82, 0, 0.13, "triangle", 0.09); tone(49, 0.01, 0.2, "triangle", 0.08); } // (prototype lava_stairs: a step of basalt comes up)
   else if (kind === "ice_thud") { tone(98, 0, 0.1, "triangle", 0.08); tone(65, 0.01, 0.14, "triangle", 0.07); tone(1760, 0.02, 0.05, "sine", 0.012); } // (prototype ice_stairs: a step of ice comes up)
   else if (kind === "break_wood") { tone(1760, 0, 0.025, "square", 0.03); tone(233, 0.02, 0.12, "triangle", 0.07); tone(156, 0.09, 0.16, "triangle", 0.05); } // (a crack, a hollow knock, it falls)
   else if (kind === "break_plant") { [2349, 1976, 2637, 2093].forEach((f, i) => tone(f, i * 0.03, 0.04, "sawtooth", 0.012)); tone(196, 0, 0.08, "triangle", 0.045); } // (a rustle)
