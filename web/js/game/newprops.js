@@ -36,14 +36,17 @@ const NAMED = { mushroom: "mushroom_violet", mushroom_giant: "mushroom_teal", bu
   SNOWED = { bush: "bush_snow", stall: "stall_snow", stall_cloth: "stall_cloth_snow", stall_bread: "stall_bread_snow" };
 /** Pieces with a second picture, by where they stand: standing stones of two shapes, so that a pair is never twins; a birch in
  * every two already yellow, on the maps that have autumn trees. */
-const OTHER = { tree: (p) => (p.theme === "snow" ? "tree_bare_snowy" : null), tree_round: (p) => ["tree_leafy", "tree_leafy_b", "tree_leafy_c"][hash(p.x, p.y) % 3], tree_willow: (p) => (hash(p.x, p.y) & 1 ? "tree_weeping_b" : null),
+const inSnow = (n) => (p) => (p.theme === "snow" ? n : null); // (a fight on snow: the pines with snow on them, not the green ones)
+const OTHER = { tree: (p) => (p.theme === "snow" ? "tree_bare_snowy" : null), pine: inSnow("pine_snowy"), pine_tall: inSnow("pine_full_tall_snow"), tree_round: (p) => ["tree_leafy", "tree_leafy_b", "tree_leafy_c"][hash(p.x, p.y) % 3], tree_willow: (p) => (hash(p.x, p.y) & 1 ? "tree_weeping_b" : null),
   standing_stone: (p) => (((p.x + (p.y >> 2)) & 1) !== (p.flip ? 1 : 0) ? "standing_stone_2" : null), tree_birch: (p) => (AUTUMN.has(p.theme) && hash(p.x, p.y) & 1 ? "birch_autumn" : null) }, AUTUMN = new Set(["forest", "ruins"]);
 /** Strips: how many looks; the second is the lit one (a prop that is `alt`). */
 const LOOKS = { standing_stone: 2 };
 /** The rune stones that light up (advchests-draw.js, advsecrets-draw.js): dark, three steps up, full, a step down, 120 ms each. */
 export const RUNES = { word: at("word_stone"), stone: at("standing_stone"), stone2: at("standing_stone_2") };
 const glowOf = (f) => f.replace(".png", "_glow.png"), litAt = new Map();
-export const PIECE_FILES = [...new Set([...[...PIECES].map((id) => NAMED[id] || id), ...Object.values(SNOWED), "standing_stone_2", "birch_autumn", "tree_leafy_b", "tree_leafy_c", "tree_weeping_b"])].map(at).concat(RUNES.word, ...Object.values(RUNES).map(glowOf));
+/** The green trees' own snowy pictures that are in (winterOf). */
+export const SNOWY_IN = new Set(["tree_oak_snow", "tree_leafy_snow", "tree_leafy_b_snow", "tree_leafy_c_snow", "tree_poplar_snow", "tree_tall_snow", "birch_snow", "pine_full_tall_snow"]); // (another: its file in battle/props/ and its name here)
+export const PIECE_FILES = [...new Set([...[...PIECES].map((id) => NAMED[id] || id), ...Object.values(SNOWED), "standing_stone_2", "birch_autumn", "tree_leafy_b", "tree_leafy_c", "tree_weeping_b", ...SNOWY_IN])].map(at).concat(RUNES.word, ...Object.values(RUNES).map(glowOf));
 /** Draws rune stone `file` with its foot on (x, foot). `cell`: which of its looks it wears; `key`: whose light it is (lighting up is
  * seen once); false: the picture isn't in, or the switch is off. */
 export function drawRune(g, want, file, { key, lit, cell, x, foot, now, still = false }) {
@@ -64,7 +67,7 @@ const UNDER = (id) => FOOT[id] ?? 2, FOOT = { haystack: 0, stall: 3, stall_cloth
 /** The new picture of prop `id` ({file, under}), or null: it keeps today's. */
 /** `p`: the prop itself ({x, y, alt, theme}), where a piece has more than one picture. */
 export const pieceOf = (id, snow = false, p = null) => (PIECES.has(id) && feature("new_ground") ? { file: at((snow && SNOWED[id]) || (p && OTHER[id] && OTHER[id](p)) || NAMED[id] || id), under: UNDER(id), snowy: !!(snow && SNOWED[id]), looks: LOOKS[id] || 1, look: LOOKS[id] && p && p.alt ? 1 : 0 } : null);
-const MORE = { tree: ["tree_bare_snowy"], tree_birch: ["birch_autumn"], standing_stone: ["standing_stone_2"], tree_round: ["tree_leafy", "tree_leafy_b", "tree_leafy_c"], tree_willow: ["tree_weeping_b"] };
+const MORE = { tree: ["tree_bare_snowy"], pine: ["pine_snowy"], pine_tall: ["pine_full_tall_snow"], tree_birch: ["birch_autumn"], standing_stone: ["standing_stone_2"], tree_round: ["tree_leafy", "tree_leafy_b", "tree_leafy_c"], tree_willow: ["tree_weeping_b"] };
 /** The files pieces of prop `id` may ask for. */
 export const pieceFiles = (id) => (pieceOf(id) ? [pieceOf(id).file, ...(OTHER[id] ? MORE[id].map(at) : [])] : []);
 /** The same where nobody fights: the approved rocks too. */
@@ -88,10 +91,21 @@ export function rockOf(id, snow = false, p = null) {
   return { file: at(n), under: 0, snowy: false, looks: 1, look: 0, shade: [r, Math.max(2, Math.round(r * 0.22))], cap: snow && id === "boulder" ? "battle/terrain/prop_boulder_snow.png" : null };
 }
 const rockFiles = (id) => (rockOf(id) ? ROCKS[id].map(at) : []);
+/** WINTER: what the green trees and bushes of the yard, the village, the trail and the ponds wear under snow (snowmap.js keeps what
+ * each one `was`): each keeps its kind, its own picture with
+ * snow on it, `<its picture>_snow`; the fruit tree is a plain oak then, a pine the approved snowy pine, and a tree without one yet
+ * (the willow) the approved bare tree. The foot is where it was: they are counted from the bottom. false: December's frosted trees. */
+export const WINTER = true;
+const WINTRY_NOW = { tree: 1, tree_round: 1, tree_poplar: 1, tree_tall: 1, tree_birch: 1, pine_tall: 1, tree_fruit: "tree_oak_snow", tree_willow: "tree_bare_snowy", pine: "pine_snowy", bush_flower: "bush_snow" }, BARE = "tree_bare_snowy";
+export function winterOf(p) {
+  if (!WINTER || !p.was || !WINTRY_NOW[p.was]) return null; const now = pieceOf(p.was, false, p); if (!now) return null;
+  const own = now.file.slice(13, -4) + "_snow";
+  const n = SNOWY_IN.has(own) ? own : WINTRY_NOW[p.was] === 1 ? BARE : WINTRY_NOW[p.was]; return { ...now, file: at(n), under: n === BARE || n === "pine_snowy" ? 2 : now.under, looks: 1, look: 0 };
+}
 /** Whether prop `id` keeps today's picture under snow: today's has snow drawn on it (snowmap.js), its new one none yet. */
 const keeps = (id, snow, art) => snow && !SNOWED[id] && !!snowOf(art);
 /** The picture prop `p` (its table entry `info`) is drawn with: its piece, or null for today's `info.art`. */
-export const standIn = (p, info, snow = false) => rockOf(p.id, snow, p) || (keeps(p.id, snow, info.art) ? null : pieceOf(p.id, snow, p));
+export const standIn = (p, info, snow = false) => (snow && winterOf(p)) || rockOf(p.id, snow, p) || (keeps(p.id, snow, info.art) ? null : pieceOf(p.id, snow, p));
 /** The shadow under a piece that has none in its picture: `r` px to each side, `h` up and down, round (0, -2). */
 export function shadeUnder(ctx, [r, h]) { ctx.fillStyle = "rgba(20, 10, 38, .43)"; for (let y = -h; y <= h; y++) { const half = Math.round(r * Math.sqrt(1 - (y / (h + 0.5)) ** 2)); ctx.fillRect(-half, y - 2, half * 2, 1); } }
 /** Draws it, foot on (cx, bottom). `cap`: the snow on it (piece.cap's picture), when it has some. */

@@ -16,7 +16,8 @@ const WET = new Set(["shallows", "deep_water"]);
 // added here).
 for (const [id, kind, w, h, foot] of [["frost_pine", "pine", 32, 64, 2], ["frost_spruce", "pine", 32, 80, 2], ["snow_ghost", "pine", 32, 48, 2],
   ["frost_sapling", "pine", 16, 32, 1], ["hoarfrost_tree", "tree", 48, 64, 2], ["frost_log", "log_fallen", 48, 32, 3]]) addProp(id, PROPS[kind].name, w, h, foot);
-/** What each tree and small thing of the green places is drawn as under snow, on the same foot. */
+/** What each tree and small thing of the green places is drawn as under snow, on the same foot. What it `was` goes along, for
+ * whoever has a snowy picture of that very tree. */
 export const SNOWY = { tree_fruit: "snow_ghost", tree_round: "frost_pine", tree_poplar: "frost_spruce", tree: "hoarfrost_tree", tree_tall: "frost_spruce",
   tree_birch: "hoarfrost_tree", tree_willow: "hoarfrost_tree", pine: "frost_pine", pine_tall: "frost_spruce", log_mossy: "frost_log", log_fallen: "frost_log",
   bush_flower: "frost_sapling", boulder_mossy: "boulder" };
@@ -100,7 +101,7 @@ export function snowMap(map) {
   out = {
     ...map, base: ground(map.base), tiles,
     under: map.under && map.under.map((u, i) => (over.snow.has(i) ? null : u && u.map(ground))),
-    props: map.props.map((p) => (SNOWY[p.id] ? { ...p, id: SNOWY[p.id] } : p)),
+    props: map.props.map((p) => (SNOWY[p.id] ? { ...p, id: SNOWY[p.id], was: p.id } : p)),
     decals: [...map.decals.filter((d) => at(d) !== "snow" && !GREEN_DECALS.has(d.id)), ...drifts], // (what grew in the grass is under the snow)
   };
   snowed.set(map, out);

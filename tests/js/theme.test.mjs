@@ -1,6 +1,7 @@
 // The time of year's theme over the game's outdoor places (prototype "winter_theme", web/js/game/theme.js and
 // theme-ui.js; the owner, 2026-12-23: "Right now, let's just get the winter one done"). Looks only: with the switch off,
 // the Settings switch off or outside its dates, everything is as it was.
+import { SNOWY_IN } from "../../web/js/game/newprops.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -143,7 +144,7 @@ test("snow on things: every piece listed has its picture, the sprite's size, and
     wanted.push(theme.snowOf(f));
   }
   const weather = ["adventure/fx/pass_snow.png", "village/cottage_A_thatch_snow.png", "village/elder_house_snow.png", "village/fish_stall_snow.png", "village/round_house_snow.png", "village/tiny_hut_snow.png",
-    "battle/props/bush_snow.png", "battle/props/stall_snow.png", "battle/props/stall_bread_snow.png", "battle/props/stall_cloth_snow.png"]; // (snow that falls, in High pass; the new houses' whole winter pictures, landlook.js: no thing's snow lid)
+    "battle/props/bush_snow.png", "battle/props/stall_snow.png", "battle/props/stall_bread_snow.png", "battle/props/stall_cloth_snow.png", ...[...SNOWY_IN].map((n) => `battle/props/${n}.png`)]; // (snow that falls, in High pass; the new houses' whole winter pictures, landlook.js: no thing's snow lid)
   assert.deepEqual(files.filter((f) => !weather.includes(f)).sort(), wanted.sort());
 });
 
