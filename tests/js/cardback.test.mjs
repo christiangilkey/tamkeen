@@ -63,6 +63,17 @@ test("El Testigo: after every stone read, from right in front of him", () => {
   assert.ok(reads >= 4, `${reads} stones read`);
 });
 
+for (const area of AB.AREA_IDS) test(`${area}: every tap on the boss from right beside its middle moves the creature`, () => {
+  const a = fight(area, 5), g = boss(a); if (!g) return; const m = me(a); let took = 0;
+  const size = AB.view(a).adv.foes.find((f) => f.id === g.id).size; if (size < AB.BIG_FOE) return;
+  for (const [dx, dy] of [[44, 10], [-44, 10], [30, -30], [-30, -30]]) {
+    Object.assign(m, { x: g.x + 6, y: g.y + 8 }); run(a, 0.1); if (held(a)) continue; const p = { x: g.x + dx, y: g.y + dy }; if (!a.ground.canStand(a.map, p.x, p.y, { type: m.type })) continue;
+    const from = { x: m.x, y: m.y }; let stopped = false; run(a, 1.5, (t) => { if (held(a)) stopped = true; if (t % 0.4 < DT) AB.input(a, { goTo: p, focus: g.id }); return Math.hypot(m.x - from.x, m.y - from.y) > 14; });
+    if (stopped) continue; took++; assert.ok(Math.hypot(m.x - from.x, m.y - from.y) > 14, `${dx},${dy}: ${Math.hypot(m.x - from.x, m.y - from.y).toFixed(0)} px`); assert.equal(a.picked, g.id, "and it is the one aimed at");
+  }
+  if (area === "wells") assert.ok(took >= 3);
+});
+
 test("a tap on him from far off still brings the creature into reach", () => {
   const a = fight("wells", 5), g = boss(a), m = me(a), at = AB.view(a).adv.foes.find((f) => f.id === g.id);
   const far = [[150, 40], [-150, 40], [120, 70]].map(([x, y]) => ({ x: g.x + x, y: g.y + y })).find((p) => a.ground.canStand(a.map, p.x, p.y, { type: m.type })); assert.ok(far);
