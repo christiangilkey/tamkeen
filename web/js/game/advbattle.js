@@ -56,6 +56,7 @@ import * as CM from "./advcardmoments.js";
 import * as A from "./adventure.js";
 import * as F2 from "./advfoes2.js";
 import * as BM from "./advboss-moves.js";
+import { drySide, isleOf } from "./advboss-isle.js";
 import { FAIR_GAP, warnOf } from "./advfair.js";
 import { inkOf } from "./advboss-page.js";
 import { hiddenAt, shownAt } from "./advsight.js";
@@ -2173,6 +2174,13 @@ function landsAt(a, m) {
   return foot || { x: j.home.x, y: j.home.y };
 }
 /** No jump of the way begins now: a card or a question is open, a move is being held, aimed, wound up or is just over. */
+/** In a boss's own place the next creature steps in where the last one stood, never outside it: with the boss over deep water no
+ * way led from it to anywhere, and the creature came in at the start of the area, shut out of the fight for good. */
+function cameIn(a, m, stood, e) {
+  const o = isleOf(a), off = o ? Math.hypot((m.x - o.x) / o.rx, (m.y - o.y) / o.ry) > 1.3 : dist(m, stood) > 260; if (!off) return;
+  const f = o && a.foes.find((q) => q.id === a.guardian), to = o ? drySide(f && f.adv) || o : stood, s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, to.x, to.y, { type: m.type, species: m.species }, { from: to }) : null, p = s && dist(s, to) < 80 ? s : to;
+  Object.assign(m, { x: p.x, y: p.y, vx: 0, vy: 0 }); Object.assign(e, { x: p.x, y: p.y });
+}
 const handsFull = (a, m) => !!a.inst.quiz || !!a.inst.aiming || !!m.hold || !!m.charging || m.recover > 0 || m.stun > 0 || !!m.dash || !!a.inst.ctl.me.attack || shielded(a);
 /** The way's own jumps: at a take-off it jumps by itself, the way planned, once a jump may begin and lands well. Can it
  * not, it waits a moment, then goes another way. */
@@ -2638,6 +2646,7 @@ export function step(a, dt) {
   }
   if (inst.route) wayTick(a, h, events);
   if (a.jump && m0 && a.jump.who === m0) m0.air = jumpAir(a.jump); // (prototype adv_jump: in the air, over water too; the battle holds it there)
+  const stood = m0 && a.place && a.place.crossed && a.place.state === "arena" ? { x: m0.x, y: m0.y } : null;
   const ev = noted(a, LB.step(inst, h)).filter((e) => !(a.jump && e.kind === "step" && e.side === "me")); // (its landing is said by jumpTick)
   if (a.jump) jumpTick(a, h, events);
   const taken = BIG - s.hp;
@@ -2662,7 +2671,7 @@ export function step(a, dt) {
     }
     if (e.kind === "attack" && e.side === "me") a.lastMove = { id: e.move, power: e.power, element: e.element, at: { x: e.x, y: e.y }, time: inst.time }; // (the Echo bat's)
     if (a.combos && e.kind === "prop-break") CO.onBreak(a, e, events);
-    if (e.kind === "swap" && e.side === "me") { const m1 = me(a); events.push(...doFx(a, IT.onSwap(a.ist, a.run.items, { max: m1 ? m1.max : 1 }), null)); }
+    if (e.kind === "swap" && e.side === "me") { const m1 = me(a); if (m1 && stood) cameIn(a, m1, stood, e); events.push(...doFx(a, IT.onSwap(a.ist, a.run.items, { max: m1 ? m1.max : 1 }), null)); }
     if (e.kind === "faint" && e.side === "me") IT.onFaint(a.ist, a.run.items);
     events.push(e);
   }

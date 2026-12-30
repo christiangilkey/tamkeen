@@ -85,3 +85,13 @@ test("no letter capsule on the island; and with the switch off the fight is the 
   const a = fight(77); run(a, 0.2); a.capAt = a.inst.time; a.capsules = 0; const n = a.things.length; run(a, 1, () => whole(a)); assert.equal(a.things.filter((t) => t.kind === "capsule").length, 0); assert.ok(a.things.length <= n);
   const b = fight(77, { ...ON, isle: false }); run(b, 0.5); assert.ok(!boss(b).adv || !boss(b).adv.isle); assert.equal(b.place.arena.isle, undefined);
 });
+
+test("a creature that falls is followed by the next one on the island, wherever the leviathan is, in both halves", () => {
+  for (const seed of SEEDS) for (const half of [1, 0.45]) {
+    const a = fight(seed), g = boss(a), o = g.adv.isle; run(a, 1); g.hp = g.max * half; if (half < 1) stay(a, () => ({ x: o.x, y: o.y }), (f) => !!f.adv.set, 20);
+    for (let k = 0; k < 2; k++) {
+      const m = me(a); m.hp = 0.5; m.grace = 0; let t = 0; for (; t < 60 && me(a) === m; t += DT) { if (!m.fainted) { m.hp = Math.min(m.hp, 0.5); Object.assign(m, { x: o.x, y: o.y }); } else { const i = a.inst.mine.findIndex((c) => !c.fainted); AB.input(a, { swap: i }); } AB.step(a, DT); }
+      assert.notEqual(me(a), m, `${seed}: the next one`); const n = me(a); assert.ok(Math.hypot((n.x - o.x) / o.rx, (n.y - o.y) / o.ry) <= 1.3 && stand(a, n.x, n.y), `${seed} ${half}: ${Math.round(n.x - o.x)}, ${Math.round(n.y - o.y)}`);
+    }
+  }
+});
