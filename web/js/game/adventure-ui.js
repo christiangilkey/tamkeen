@@ -1,5 +1,5 @@
 // Adventure mode on the screen (prototype "adventure"; game/ADVENTURE-PLAN.md). The run (phase 2): an area, its
-// Waystone and guardian, then "Switch your words?" and the doors to the next area, three areas and the Archive; the run
+// Waystone and guardian, then "Change words" and the doors to the next area, three areas and the Archive; the run
 // saved at every Waystone (game save `advRun`, adventure.js cleanRun), so it carries on later on any device.
 //
 // The run plays on the battle screen (livebattle-ui.js runLiveBattle), handed a `net` as a practice raid is
@@ -293,16 +293,12 @@ async function playArea(vocab, run) {
     again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : run.stage === "area" ? (wentBy ? wordsNext(vocab, run) : playArea(vocab, run)) : startAdventure(vocab)) }, vocab); // ("area": through a door in the world)
 }
 
-/** Stepping through a door in the world, before the next area loads (no end card: `through` below): the words for
- * that area (the owner's decision 18 and his correction, advdoors-ui wordsBetween), kept with one tap or picked anew;
- * the area asks the words loaded there. Stopping leaves the run saved at that area. */
+/** Stepped through a door in the world: the next area begins at once, with the words the games ask now (Chris, 2026-12-30;
+ * until then a screen of its own asked which). Other words: "Change words" on the pause page. */
 export async function wordsNext(vocab, run) { // (exported for the phone checks)
   wentBy = null;
-  const { wordsBetween } = await import("./advdoors-ui.js");
-  wordsBetween(run.area, {
-    go: (v) => playArea(v || vocab, run),
-    rest: () => toast(t(said(L.SAVED_LINE))), // (saved already, at the next area: record)
-  });
+  const { loadWords } = await import("./battle-ui.js");
+  playArea(await loadWords(getGame()).catch(() => vocab), run); // (words added on the way are there, the ones due marked)
 }
 
 /** The run's end: the Item book keeps what was found (advbook.js), and the saved run goes. */
@@ -320,7 +316,7 @@ function endRun(run) {
   saveGame();
 }
 
-/** After a Waystone: the doors (advdoors-ui.js, the areas team's screen), with "Switch your words?" and a way to stop
+/** After a Waystone: the doors (advdoors-ui.js, the areas team's screen), with "Change words" and a way to stop
  * there. No door left: the run is won. */
 export async function chooseDoor(vocab, run) { // (exported for the phone checks)
   const game = getGame();

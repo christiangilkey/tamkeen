@@ -23125,8 +23125,8 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
-  "id": "e792a853",
-  "k": "Switch your words?",
+  "id": "d292b32c",
+  "k": "Change words",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -23147,16 +23147,6 @@
  {
   "id": "a644ec5d",
   "k": "Your words couldn't be loaded. Try again in a moment.",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "0dca7b14",
-  "k": "Loading your words…",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "0b2abc27",
-  "k": "Keep these words",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -28142,6 +28132,11 @@
  {
   "id": "5630e062",
   "k": "Game words",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "0dca7b14",
+  "k": "Loading your words…",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -50910,11 +50905,6 @@
   "f": "web/js/pages/review.js"
  },
  {
-  "id": "7e6e65f7",
-  "k": "All words",
-  "f": "web/js/pages/review.js"
- },
- {
   "id": "d9e3909a",
   "k": "No words yet",
   "f": "web/js/pages/review.js"
@@ -51817,6 +51807,11 @@
  {
   "id": "639b9d4f",
   "k": "The words in it are kept.",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "7e6e65f7",
+  "k": "All words",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -54027,6 +54022,11 @@
  {
   "id": "d9da27af",
   "k": "All cards done",
+  "f": "web/js/review/finishcard.js"
+ },
+ {
+  "id": "0b2abc27",
+  "k": "Keep these words",
   "f": "web/js/review/finishcard.js"
  },
  {

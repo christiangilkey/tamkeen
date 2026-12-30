@@ -51,7 +51,7 @@ import { fitWidth } from "../review/fitword.js";
 import { wordTools } from "../components/wordtools.js";
 import { t, uiLanguage } from "../i18n.js";
 import { fitSteps, holdFigures } from "../components/steady.js";
-import { cardGoal, deviceTimes, forgetAnswer, looks, model, noteAnswer } from "../review/goal.js";
+import { cardGoal, deviceTimes, forgetAnswer, model, noteAnswer } from "../review/goal.js";
 import { GOAL_CHOICES, GOAL_MAX, GOAL_MIN, clockText, goalSeconds, presence, setClocks, setTimer, stopwatch, timerSettings } from "../review/cardtimer.js";
 import { customChip } from "../review/customchip.js";
 import { BACK_CHOICES, BACK_MAX, BACK_MIN, BOOST, answered as speedAnswered, barState, loadRecord, saveRecord, setSpeed, speedSettings, timedOut,
@@ -68,15 +68,11 @@ import { feature } from "../prototype.js";
 import { flipAudioSequence } from "../review/flipaudio.js";
 import { cardTip } from "../components/firsttips.js";
 import { finishCard } from "../review/finishcard.js";
-import { habits, recommendNext } from "../review/recommend.js";
-import { goalToday, openGoalEditor } from "../review/longgoalview.js";
-import { studyLanguage } from "../languages.js";
-import { folderShows } from "../folderlang.js";
-import { openList, wordLists } from "../wordlists.js";
-import { NONE } from "../review/folderpicks.js";
+import { gameWords } from "../review/gamewords.js";
+import { openGoalEditor } from "../review/longgoalview.js";
 import { langLog } from "../review/longgoal.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
-import { addTicked, startWords, voicesInto } from "../review/startwords.js";
+import { startWords, voicesInto } from "../review/startwords.js";
 import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice.js";
 import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
 import { checkFace, fitCheck, readingChecks, readingInGames, wearReverse } from "../review/readcheckview.js";
@@ -2010,11 +2006,6 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   /** (practice_cards) The end screen under a game (review/finishcard.js): the first time a day the cards run out, by "Other
    *  cards" while practising, and whenever there is nothing to practise. */
   function finishInGame() {
-    const today = dayNumber(), canPlay = Boolean(keepGoing.next(cards, log)), empty = !allWords.length;
-    const aim = goalToday(allWords, log), all = [...new Set([...words, ...allWords])], started = plan([], cards, today, perDay).startedToday;
-    const mine = aim && aim.active && aim.kind === "learned" ? aim : null; // (it says today's number; else the new words a day do)
-    const advice = recommendNext({ perDay, started, canPlay, goal: mine, goalOther: Boolean(aim && aim.active && !mine && aim.left > 0), tomorrow: forecast(all, cards, today, 1)[0], ...habits(looks(log), today) });
-    const part = mine || (perDay > 0 ? { kind: "learned", done: started, target: perDay } : aim && aim.active ? aim : null);
     sessionWatch.stop();
     cardWatch.stop();
     tick();
@@ -2025,41 +2016,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     panel.classList.remove("rv-cta");
     header();
     const deal = (list) => { keepGoing.pick(list.map(uidOf)); begin(); };
-    // the folders with words of this language, and what is due and new in each; "" is every word
-    const lang = studyLanguage(), uids = (list) => new Set(list.map(uidOf)), whole = plan(all, cards, today, 1e9), due = uids(whole.due), fresh = uids(whole.fresh), now = pickFolder ? pickFolder.now() : [];
-    const by = new Map();
-    const tally = (id, v) => { const f = by.get(id) || { due: 0, fresh: 0, count: 0 }, u = uidOf(v); f.count++; if (due.has(u)) f.due++; if (fresh.has(u)) f.fresh++; by.set(id, f); };
-    for (const v of all) if (reviewable(v)) { tally("", v); for (const id of (v.folders || []).length ? v.folders : [NONE]) tally(id, v); }
-    const entry = (id, name, own = false) => ({ id, name, own, ...by.get(id), on: id ? now.includes(id) : !now.length });
-    const list = pickFolder ? [entry("", t("All words")), ...folders().filter((f) => by.has(f.uid) && folderShows(f, lang)).map((f) => entry(f.uid, f.name, true)), ...(by.has(NONE) ? [entry(NONE, t("Not in a folder"))] : [])] : [];
-    const waiting = plan(words, cards, today, 1e9).fresh, [one, two] = forecast(all, cards, today, 2);
     el.classList.add("rv-done"); // (before it is laid out)
     finishCard(panel, {
-      canPlay, advice, empty, lang, folders: list, icon: keepGoing.icon,
-      goal: part && { key: `${lang}/${today}/${part.kind}/${part.target}`, kind: part.kind, done: part.done, target: part.target },
-      long: aim && { text: aim.text, state: aim.state },
-      setGoal: () => {
+      ...gameWords({ words, allWords, log, cards, perDay, keepGoing, pickFolder, folders: folders(), deal, begin: () => begin(), open: () => !closed, setGoal: () => {
         window.removeEventListener("tamkeen:goal", goalSet);
         window.addEventListener("tamkeen:goal", goalSet, { once: true });
         openGoalEditor(null, langLog(log, allWords));
-      },
-      saved: waiting.length,
-      learn: () => deal(waiting.slice(0, Math.max(1, advice.count))),
-      folder: (id) => { if (pickFolder.set(id)) begin(); else deal(plan(words, cards, today, 1e9).fresh.slice(0, Math.max(1, advice.count))); }, // (nothing there but words never asked: the first of them)
-      load: (n) => (one + two + n > advice.limit * 2 ? Math.round((one + two + n) / 10) * 10 : 0), // (a new word is asked again within two days)
-      lists: () => wordLists(lang),
-      open: (l, onPart) => openList(l, lang, onPart),
-      add: async (from, section, chosen) => {
-        const made = await addTicked(from, section.unit, chosen, lang);
-        if (made.length && !closed) {
-          allWords.push(...made);
-          if (pickFolder) pickFolder.added(made);
-          if (!words.includes(made[0])) words.push(...made);
-          deal(made);
-        }
-        return made.length;
-      },
-      play: () => begin(),
+      } }),
       finds: (into) => { const shown = CALM && placeKey(el) !== "battle" ? foundList(placeKey(el), into, { keepIt: true }) : null; listed = shown || listed; return Boolean(shown); }, // (a battle's end card has the list)
       content: () => leaveFor(CONTENT_WORDS),
       leave: () => close(),

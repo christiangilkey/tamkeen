@@ -4023,6 +4023,12 @@ export function runLiveBattle(setup, vocab) {
       row.lastElementChild.onclick = () => m.close();
       const share = CARDS || ADV ? readingShareLine() : null; // (where one's own flashcards come up: how many are reading checks)
       m.body.append(p, ...(share ? [share] : []), row);
+      if (brief && (CARDS || ADV) && feature("practice_cards") && !el.classList.contains("rp-on")) { // (not with a card on the table: that one is of the words chosen before)
+        const words = h(`<button type="button" class="ghost st-more"></button>`);
+        words.textContent = t("Change words");
+        words.onclick = async () => { const { openChangeWords } = await import("./changewords.js"); if (m.el.isConnected) openChangeWords({ picked: () => m.close(), leaveTo: (hash) => { m.close(); setTimeout(() => el.lbLeaveTo(hash)); } }); };
+        row.before(words);
+      }
       if (brief) {
         const all = h(`<button type="button" class="ghost st-more"></button>`);
         all.textContent = t("How to play");
