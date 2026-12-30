@@ -125,3 +125,10 @@ test("in his last form a trick is soon on offer, and again after each: he can on
     assert.ok(first != null && first < 8 && most < 8, `${first} ${most}`);
   }
 });
+
+test("every flying piece has a picture that is really in its strip, flying and lying, and all four pages are used", async () => {
+  const W = await import("../../web/js/game/advstorm-draw.js"), fs = await import("node:fs"), kinds = new Set();
+  const wide = (f) => fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)).readUInt32BE(16);
+  for (const p of [...W.PIECES, ...W.rainAt(9).map((q) => q.p), ...W.trailAt(9, { x: 0, y: 0 }, { x: 50, y: 0 }, 1).map((q) => q.p)]) for (const lies of [false, true]) for (let ms = 0; ms < 4000; ms += 50) { const [a, i] = W.pictureOf(p, ms, lies); assert.ok(Number.isInteger(i) && i >= 0 && (i + 1) * a.size <= wide(a.file), `${p.kind} ${i}`); if (p.kind === "page" && !lies) kinds.add(i < 6 ? 0 : i < 14 ? 1 : i < 22 ? 2 : 3); }
+  assert.equal(kinds.size, 4);
+});

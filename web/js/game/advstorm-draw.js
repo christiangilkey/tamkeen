@@ -5,22 +5,24 @@
 import { calm as wantsCalm } from "./daylight-ui.js";
 
 const DIR = "boss/collector_storm/", TURN = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => v * v * (3 - 2 * v);
-const CELL = 32, F = (n) => `${DIR}${n}.png`, SCRAPS = [1, 2, 3, 4, 5, 6].map((n) => F(`page_scrap_${n}`));
-/** The pictures of the pieces (PixelLab), all in cells of 32 x 32. */
-export const BITS = [...SCRAPS, F("page_tumble"), F("jar_turn"), F("jar_broken_1"), F("jar_broken_2"), F("shard_1"), F("shard_2"), F("shard_3"), F("spark_s"), F("spark_m"), F("spark_l")];
-const OVER = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1], GLINT = ["s", "m", "l", "m"]; // (a page turns over and back; a spark swells and shrinks)
-/** The picture of piece `p` at `ms` of the pieces' own clock: [file, which cell, turned round]. `lies`: on the floor. */
+/** The pictures of the pieces (PixelLab), each kind in one row of square cells. */
+const ART = { page: { file: `${DIR}bit_page.png`, size: 32 }, jar: { file: `${DIR}bit_jar.png`, size: 32 }, shard: { file: `${DIR}bit_shard.png`, size: 24 }, spark: { file: `${DIR}bit_spark.png`, size: 16 } };
+export const BITS = Object.values(ART).map((a) => a.file);
+/** The four pages, each turning over in a round of its own: [first cell, how many, the cell it lies on the floor in]. */
+const PAGES = [[0, 6, 0], [6, 8, 9], [14, 8, 14], [22, 8, 23]];
+/** The picture of piece `p` at `ms` of the pieces' own clock: [its art, which cell, turned round]. Every piece keeps its kind and
+ * starts at a place of its own in it. `lies`: on the floor. */
 export function pictureOf(p, ms, lies = false) {
   const k = ms + p.i * 370;
-  if (p.kind === "page") return lies || p.i % 4 === 2 ? [SCRAPS[p.i % 6], 0, !lies && Math.floor(k / 420) % 2 > 0] : [F("page_tumble"), OVER[Math.floor(k / 105) % OVER.length], p.i % 3 === 0];
-  if (p.kind === "jar") return lies ? [F(`jar_broken_${(p.i % 2) + 1}`), 0, false] : [F("jar_turn"), Math.floor(k / 170) % 4, false];
-  if (p.kind === "shard") return [F(`shard_${(p.i % 3) + 1}`), 0, !lies && Math.floor(k / 260) % 2 > 0];
-  return [F(`spark_${GLINT[Math.floor(k / 170) % 4]}`), 0, false];
+  if (p.kind === "page") { const [from, n, flat] = PAGES[(p.i >> 1) % 4]; return [ART.page, lies ? flat : from + Math.floor(k / 105) % n, p.i % 3 === 0]; }
+  if (p.kind === "jar") return [ART.jar, lies ? 4 + (p.i % 2) : Math.floor(k / 170) % 4, false];
+  if (p.kind === "shard") return [ART.shard, p.i % 3, !lies && Math.floor(k / 260) % 2 > 0];
+  return [ART.spark, Math.floor(k / 260) % 2, false];
 }
 /** Piece `p`'s picture with its middle on (x, y). */
 export function drawPiece(g, want, p, ms, x, y, lies = false) {
-  const [file, i, turned] = pictureOf(p, ms, lies), img = want(file); if (!img) return;
-  g.save(); g.translate(Math.round(x), Math.round(y)); if (turned) g.scale(-1, 1); g.drawImage(img, i * CELL, 0, CELL, CELL, -CELL / 2, -CELL / 2, CELL, CELL); g.restore();
+  const [{ file, size }, i, turned] = pictureOf(p, ms, lies), img = want(file); if (!img) return;
+  g.save(); g.translate(Math.round(x), Math.round(y)); if (turned) g.scale(-1, 1); g.drawImage(img, i * size, 0, size, size, -size / 2, -size / 2, size, size); g.restore();
 }
 const ORDER = ["page", "shard", "page", "jar", "page", "spark", "page", "shard", "page", "jar", "spark", "page", "shard", "page", "spark", "jar", "page", "shard"];
 export const MANY = ORDER.length, FEW = 9, SLOW_MS = 26; // how many; how many on a slow phone, and from which time for one frame it is slow
