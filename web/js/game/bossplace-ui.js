@@ -6,6 +6,7 @@ import { KINDS as MUFFLES } from "./advcrew.js";
 import { carried } from "./bossplace-looks.js";
 import { grabEye } from "./bossplace-grab.js";
 import { eye as stairEye } from "./bossplace-stair.js";
+import { EXITS } from "./bossplace-exits.js";
 import { eye as seaEye } from "./bossplace-tide.js";
 import { eye as breachEye } from "./bossplace-breach.js";
 import { ARCH } from "./bossplace-ways.js";
@@ -14,7 +15,7 @@ import { ENTER, SLIDE, STEPS, rowIn, skip, calm as onRoad } from "./bossplaces.j
 /** One of his way in's own lines (PLACES way), or null: said as at a Waystone. */
 export const word = (a, key, ...args) => { const w = a.place && a.place.row.way; return w ? (args.length === 1 && args[0] === 1 && w[`${key}1`] ? t(w[`${key}1`]) : t(w[key], ...args)) : null; }; // (the last card: said as one)
 /** The button at the way out and at the fire. */
-export const buttonText = (a, near) => (near.kind === "enter" ? word(a, "go") : near.kind === "climb" ? t(a.place.row.out.button) : near.kind === "rest" ? t("Rest by the fire") : null);
+export const buttonText = (a, near) => (near.kind === "enter" ? word(a, "go") : near.kind === "climb" ? t((a.place.stair && a.place.row.out.climb) || a.place.row.out.button) : near.kind === "rest" ? t("Rest by the fire") : null);
 /** Whether what is said now goes low, over the buttons: he stands so far above the player that the line would lie on his head. */
 export const sayLow = (a, e) => !!a.place && a.place.row.enter === "crater" && e.y < a.inst.mine[a.inst.me].y - 40;
 /** What is said: {text, ms, sound} or null. `foot`: at the picture's foot, clear of the word being written above him. */
@@ -41,8 +42,9 @@ export function lineOf(a, e) {
     case "place-won": if (a.place.stair) return { text: "", sound: "lucky" }; // (prototype ice_stairs: a quiet moment, then the roof)
       return { text: t(r.out.say), ms: 4200, sound: r.enter === "fall" ? "break_crystal" : "lucky" };
     case "place-road": return { text: t(e.count > 1 ? r.road.say : r.road.sayOne), ms: 2800, sound: "lucky" };
-    case "place-roof": return { text: "", sound: "break_crystal" };
-    case "place-thud": return { text: "", sound: e.last ? "break_stone" : "ice_thud" };
+    case "place-cool": return { text: "", sound: "roar" }; // (prototype lava_stairs: his fire goes out of the ground)
+    case "place-roof": return { text: "", sound: EXITS[r.out.exit].sounds.roof };
+    case "place-thud": return { text: "", sound: EXITS[r.out.exit].sounds[e.last ? "last" : "thud"] };
     case "place-glint": return { text: "", sound: "lucky" };
     case "place-stairs": return { text: t(r.out.stair), ms: 4600, sound: "" };
     case "place-left": return { text: e.muffle ? t("{0} is still waiting for help here.", muffle(e.muffle)) : e.what === "chest" ? t("There is still a chest here.") : e.what === "item" ? t("There is still something lying here.") : t("There are still letters lying here."), ms: 3000, sound: "tick" };

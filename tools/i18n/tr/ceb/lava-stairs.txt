@@ -1,0 +1,3 @@
+# The stairs out of the Ifrit's crater (prototype lava_stairs), 2026-12-30
+79752beb	Napalong na ang iyang kalayo sa yuta. Saka sa hagdan, gawas sa buho!
+9ecffaae	Saka pagawas sa buho

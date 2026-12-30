@@ -3502,6 +3502,7 @@ export function runLiveBattle(setup, vocab) {
         case "foe-up": { const big = ev.guardian || (foeById(ev.foe) || {}).size > 60; if (!big) break; sfx("roar"); play("dust", null, x - 20, y); play("dust", null, x + 20, y); if (!calm()) shake = Math.max(shake, 0.25); break; } // (it shakes itself and roars)
         case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
         case "place-roof": shake = Math.max(shake, 0.5); break; // (prototype ice_stairs: the wall breaks open over the staircase)
+        case "place-cool": shake = Math.max(shake, 0.6); break; // (prototype lava_stairs)
         case "place-thud": shake = Math.max(shake, ev.last ? 0.3 : 0.12); break;
         case "finish-blow": play("impact", elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain", x, y - BODY_UP); play("dust", null, x, y); shake = Math.max(shake, 0.12); sfx("common"); break;
         case "finish-wind": { // (it gathers itself: the held attack's own glow, and its element drawn in to it)

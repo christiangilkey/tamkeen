@@ -1,0 +1,3 @@
+# The stairs out of the Ifrit's crater (prototype lava_stairs), 2026-12-30
+79752beb	Sein Feuer ist aus dem Boden gewichen. Die Stufen hinauf, raus aus dem Krater!
+9ecffaae	Aus dem Krater steigen
