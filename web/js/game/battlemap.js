@@ -949,7 +949,7 @@ const KEEP = 2.5;     // nothing in the way or hurting within this many tiles of
 const ATTEMPTS = 6;
 const POCKET = 12;
 
-function makeCtx(seedNum, themeId, cols, rows, attempt) {
+function makeCtx(seedNum, themeId, cols, rows, attempt, sea = null) { // (sea: "south", where a shore's sea is to lie; prototype tide_walk)
   const theme = THEMES[themeId];
   const salt = hashN(seedNum, attempt, strKey(themeId));
   const rand = mulberry(hashN(salt, 1));
@@ -966,7 +966,7 @@ function makeCtx(seedNum, themeId, cols, rows, attempt) {
   const R = sym === "rotate" ? (i) => n - 1 - i : (i) => i - (i % cols) + (cols - 1 - (i % cols));
   const big = Math.max(1, Math.sqrt(n / 540));
   const ctx = {
-    theme, themeId, cols, rows, n, seedNum, salt, attempt, r, sym, R, base: theme.base, k: 100,
+    theme, themeId, cols, rows, n, seedNum, salt, attempt, sea, r, sym, R, base: theme.base, k: 100,
     big, grow: 1 + (big - 1) * 0.5, zone: Math.round(5 + big), fade: Math.round(2 + 2 * big),
     tiles: Array(n).fill(theme.base), propTiles: Array(n).fill(null), props: [], under: Array(n).fill(null),
     roofs: [], ornaments: [], hazards: [], doors: [], decals: [], secrets: [],
@@ -2461,7 +2461,7 @@ export const THEMES = {
     uses: ["sand", "grass", "tall_grass", "shallows", "deep_water", "high", "mud"],
     props: ["palm", "boulder", "rock_big", "bush"],
     startRows(ctx) {
-      ctx.seaLow = ctx.r.chance(0.5); // the sea along the bottom (or the top)
+      ctx.seaLow = ctx.r.chance(0.5) || ctx.sea === "south"; // the sea along the bottom (or the top)
       const H = ctx.rows;
       return ctx.seaLow ? [Math.round(H * 0.17), Math.round(H * 0.45)] : [Math.round(H * 0.5), Math.round(H * 0.78)];
     },
@@ -2759,15 +2759,15 @@ const READY = new Map(); // (maps made ahead, each for one taking: warmMap)
 /** Makes the map a battle is about to ask for, a moment before: half of what an Adventure area takes to begin, in a turn
  * of its own, so a slow phone doesn't stop for all of it at once. The same map as ever, handed over by generateMap. */
 export function warmMap(seed, o = {}) { const key = mapKey(seed, o); if (!READY.has(key)) { if (READY.size > 2) READY.clear(); READY.set(key, generateMap(seed, o)); } }
-const mapKey = (seed, { theme = null, cols = 90, rows = 54 } = {}) => [typeof seed, seed, theme, cols, rows].join("|");
-export function generateMap(seed, { theme = null, cols = 90, rows = 54 } = {}) {
-  const key = mapKey(seed, { theme, cols, rows }), made = READY.get(key); if (made) { READY.delete(key); return made; }
+const mapKey = (seed, { theme = null, cols = 90, rows = 54, sea = null } = {}) => [typeof seed, seed, theme, cols, rows, sea].join("|");
+export function generateMap(seed, { theme = null, cols = 90, rows = 54, sea = null } = {}) {
+  const key = mapKey(seed, { theme, cols, rows, sea }), made = READY.get(key); if (made) { READY.delete(key); return made; }
   const seedNum = seedNumber(seed);
   const themeId = theme || PICK_IDS[hashN(seedNum, 0x7e3a) % PICK_IDS.length];
   if (!THEMES[themeId]) throw new Error("battlemap:unknown-theme:" + themeId);
   let map = null;
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-    const ctx = makeCtx(seedNum, themeId, cols, rows, attempt);
+    const ctx = makeCtx(seedNum, themeId, cols, rows, attempt, sea);
     ctx.theme.build(ctx, ctx.r);
     symmetrize(ctx);
     clearStarts(ctx);
