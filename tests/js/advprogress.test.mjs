@@ -107,7 +107,7 @@ test("every chest kind: the pop-up comes up with the right count, in the run's o
     const title = P.titleOf(task);
     assert.ok(title && !/\d/.test(title), `${kind}: a title`);
     titles.add(title);
-    assert.equal(P.countOf(task), cards === 1 ? "1 more card" : `${cards} more cards`, kind);
+    assert.equal(P.countOf(task), `0 of ${cards}`, kind);
     assert.equal(P.spoken(task), `${title}: ${P.countOf(task)}`);
     assert.ok(P.doneOf(task), `${kind}: a line for its last card`);
   }
@@ -143,8 +143,8 @@ test("each answer ticks it, the same for either answer; the last one says done, 
   const remembered = run(() => ({ remembered: true })), missed = run(() => ({ remembered: false })), mixed = run((k) => ({ remembered: k % 2 === 0 }));
   assert.deepEqual(missed, remembered, "\"Not remembered\" fills it exactly as \"Remembered\" does");
   assert.deepEqual(mixed, remembered);
-  assert.deepEqual(remembered[0], ["open", 0, 10, "10 more cards"]);
-  for (let k = 1; k < 10; k++) assert.deepEqual(remembered[k], ["tick", k, 10 - k, 10 - k === 1 ? "1 more card" : `${10 - k} more cards`], `answer ${k}`);
+  assert.deepEqual(remembered[0], ["open", 0, 10, "0 of 10"]);
+  for (let k = 1; k < 10; k++) assert.deepEqual(remembered[k], ["tick", k, 10 - k, `${k} of 10`], `answer ${k}`);
   assert.equal(remembered[10][0], "done");
   assert.equal(remembered[10][2], 0);
   assert.deepEqual(remembered[11], ["close", null, null, null], "the cards closed after the last one: it stays its moment, then goes");
@@ -182,10 +182,10 @@ test("the Waystone: 10 cards, and it keeps the ones answered when the cards clos
   const again = P.taskOf(a);
   assert.deepEqual([again.got, again.need, again.left, again.done], [3, 10, 7, false], "back at it: the three still count");
   assert.equal(P.change(null, again), "open");
-  assert.equal(P.countOf(again), "7 more cards");
+  assert.equal(P.countOf(again), "3 of 10");
   for (let k = 0; k < 6; k++) card(a);
   assert.equal(P.taskOf(a).left, 1);
-  assert.equal(P.countOf(P.taskOf(a)), "1 more card");
+  assert.equal(P.countOf(P.taskOf(a)), "9 of 10");
   const ev = card(a);
   assert.ok(ev.some((e) => e.kind === "waystone"), "the Waystone wakes");
   const last = P.taskOf(a);
@@ -260,7 +260,7 @@ test("a puzzle's word stones: one card each, and the pop-up counts the stones li
   AB.openSeal(b, lone.id);
   assert.equal(P.taskOf(b).group, false);
   assert.equal(P.titleOf(P.taskOf(b)), "Lighting the lantern");
-  assert.equal(P.countOf(P.taskOf(b)), "1 more card");
+  assert.equal(P.countOf(P.taskOf(b)), "0 of 1");
 });
 
 test("another thing's cards take the pop-up over; the same thing with nothing new changes nothing", () => {
@@ -388,8 +388,8 @@ test("left early, a chest keeps its cards: coming back the pips are filled and t
   const task = P.taskOf(a);
   assert.deepEqual(task, { id: t.id, kind: "big", got: 3, need: 10, left: 7, done: false, group: false });
   assert.equal(P.change(null, task), "open");
-  assert.equal(P.countOf(task), "7 more cards");
-  assert.equal(P.spoken(task), "Opening the big chest: 7 more cards");
+  assert.equal(P.countOf(task), "3 of 10");
+  assert.equal(P.spoken(task), "Opening the big chest: 3 of 10");
 });
 
 test("answers count once and the chest pays once, on opening: nothing to farm by leaving and coming back", () => {
@@ -465,7 +465,7 @@ test("never more kept than one short of the price: the last card is always answe
   assert.deepEqual([near(a).cards, near(a).kept, near(a).of], [1, 2, 3]);
   AB.openSeal(a, t.id);
   assert.equal(P.taskOf(a).left, 1);
-  assert.equal(P.countOf(P.taskOf(a)), "1 more card");
+  assert.equal(P.countOf(P.taskOf(a)), "2 of 3");
   // letters gone by the last card: the chest stays shut, and asks one more card when they are found
   const b = newArea(22, KEEP), u = thingAt(b, "satchel");
   AB.openSeal(b, u.id);
@@ -519,7 +519,7 @@ test("the cards under a thing: held checks are never asked mid-way, and settle()
   assert.match(answered, /if \(!checking && !hold\) \{ const c = dueCheck\(checks, answers\); if \(c\) setTimeout\(\(\) => ask\(c\.word\), 450\); \}/);
   const handle = RP.slice(RP.indexOf("  return { close: () => { if (!closed) handle.close(); }"));
   assert.match(handle, /settle: \(\) => new Promise\(\(r\) => \{\n {6}const c = hold && !closed && !checking && covers === 0 \? owedCheck\(hold\.owed\) : null;\n {6}if \(c\) ask\(c\.word\);/);
-  assert.match(RP, /evenLuck = false, hold = null, same = null, look = "", moves = null, say: sayLine = null \}\) \{/, "nothing is held unless the game asks: the pond and the farm are as they were");
+  assert.match(RP, /evenLuck = false, hold = null, same = null, look = "", moves = null, say: sayLine = null, count = null \}\) \{/, "nothing is held unless the game asks: the pond and the farm are as they were");
   // the run's screen: the list lives for the visit to the area, only with the switch; the thing's cards hold, the
   // fight's single card does not; done, the cards close after the check that waited
   assert.match(UI, /\nconst OWED = \[\];\nfunction makeHud\(/, "one list for the whole visit, not one for each area");
@@ -528,7 +528,7 @@ test("the cards under a thing: held checks are never asked mid-way, and settle()
   assert.equal(UI.match(/\bhold: owed/g).length, 1, "only the cards that open a thing");
   const fight = UI.slice(UI.indexOf("  async function fightCard() {"), UI.indexOf("opening = false;", UI.indexOf("  async function fightCard() {")));
   assert.doesNotMatch(fight, /hold/, "the fight's single card holds nothing");
-  assert.match(UI, /if \(s\.got >= s\.need\) setTimeout\(async \(\) => \{[^\n]*\n {8}const d = dock;\n {8}if \(d && owed\) await d\.settle\(\);\n {8}if \(d && dock === d\) d\.close\(\);\n {6}\}, 700\);/);
+  assert.match(UI, /if \(s\.got >= s\.need\) setTimeout\(async \(\) => \{[^\n]*\n {8}const d = dock;\n {8}if \(d && owed\) await d\.settle\(\);\n {8}if \(d && dock === d\) d\.close\(\);\n {6}\}, s\.need > 1 \? 700 : 320\);/);
 });
 
 // ---------- "Step away" (the owner, 2026-12-23) ----------
