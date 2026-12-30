@@ -112,7 +112,7 @@ export function liftAt(s, p) {
   const k = stepOf(s, p);
   if (k < 0) return 0;
   const { low, deep } = stepAt(s, k), u = (s.y - p.y - low) / deep;
-  return ((ICE.lift * deep) / 16) * Math.max(0, u < 0.3 ? u / 0.3 : (1 - u) / 0.7);
+  return ((shapeOf(s).lift * deep) / 16) * Math.max(0, u < 0.3 ? u / 0.3 : (1 - u) / 0.7);
 }
 /** A staircase whose drawing narrows, as a way with depth; null: it is as wide at the top as at its foot. */
 const depthOf = (s) => { const S = shapeOf(s); return S.narrow ? { x: s.x, foot: s.y, top: s.top, wide: S.across || 2 * S.half, narrow: S.narrow, n: s.n } : null; };

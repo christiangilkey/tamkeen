@@ -56,6 +56,14 @@ EXITS.court = {
   look: { spray: ["#fbb954", "#cd683d", "#9e4539"], drift: ["#fdcbb0", "#fbb954"], rises: false, beam: "253, 203, 176", warm: "251, 185, 84", blows: null, glow: [255, 215, 160], fills: ["#fdcbb0", "253, 203, 176", "251, 185, 84"], glint: false, bright: 0.25, clean: true },
   sounds: { thud: "lava_thud", last: "lava_thud", roof: "break_stone" },
 };
+/** Static's junkyard: a cracked wall behind a heap of scrap; the wall breaks open, and the heap is the ramp up to the breach. (No even
+ * steps: its edges lie where the plates and pipes do, and one is lifted only a little on each.) */
+EXITS.yard = {
+  on: "staticHall", mark: "yard_stairs", lays: "broken_flags", shape: { wide: 4, half: 32, edges: [0, 13, 30, 41, 60, 73, 93, 106, 118, 137, 155], n: 10, door: 72, flank: 1, narrow: 62, across: 112, lift: 2, there: true },
+  art: { chunk: "crater_chunk_", hall: { w: 544, h: 240, at: [273, 235], stages: ["junk_wall_shut", "junk_wall_1", "junk_wall_2", "junk_wall_3", "junk_wall_open"], joins: [{ name: "junk_pipe", at: [128, 0] }, { name: "junk_pipe", at: [368, 0] }], apron: { name: "junk_apron", at: [168, 240] } } },
+  look: { spray: ["#fbb954", "#cd683d", "#7f708a"], drift: ["#fdcbb0", "#9babb2"], rises: false, beam: "255, 244, 210", warm: "251, 185, 84", blows: null, glow: [235, 235, 225], fills: ["#ffffff", "255, 255, 255", "143, 211, 255"], glint: false, bright: 0.25, clean: true },
+  sounds: { thud: "lava_thud", last: "break_stone", roof: "break_stone" },
+};
 /** The way out of a boss's place (a row of bossplaces.js PLACES) that rises, or null: it has none, or its switch is off. */
 export const exitOn = (a, row) => { const e = row && row.out && EXITS[row.out.exit]; return e && a[e.on] ? e : null; };
 /** Every switch, for newArea. */

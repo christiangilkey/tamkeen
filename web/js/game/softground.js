@@ -42,7 +42,7 @@ const FAM = {};
 for (const [fam, ids] of Object.entries({
   water: "shallows deep_water spring river_stones falls_pool current_s current_e rock_pool kelp_bed mineral_pool tarn_shallows still_pool black_water black_shallows flooded_floor hall_water bog_water bog_shallows ink_pool thin_stream seep_pool",
   hot: "lava coals", plant: "grass moss_grass marsh_moss forest_floor tall_grass flowers heather reed_bed glow_moss",
-  sand: "sand wet_sand snow red_sand ash parchment_floor", stone: "crystals court_calm geode_floor lamp_plate lamp_floor lamp_wall shingle cobbles broken_flags rubble cooled_crust slickrock worn_steps drain_grate roots ice crystal_floor",
+  sand: "sand wet_sand snow red_sand ash parchment_floor", stone: "crystals yard_plate court_calm geode_floor lamp_plate lamp_floor lamp_wall shingle cobbles broken_flags rubble cooled_crust slickrock worn_steps drain_grate roots ice crystal_floor",
   raised: "high slate_shelf ore_rock cave_rock room_rock red_cave_wall", veil: "shadow",
 })) for (const id of ids.split(" ")) FAM[id] = fam;
 export const famOf = (id) => FAM[id] || "earth";
@@ -103,11 +103,11 @@ export const PAVED = new Set(["cobbles", "worn_steps", "broken_flags", "drain_gr
  * bosses' places there too (drawn as "cave_rock", an upright dark face, so it never looks like the high ground one can
  * climb). In a dungeon, a fort, the Archive, a village or a ruin it is built; Cíbola's canyon has cliffs of its own. */
 const BUILT_IN = new Set(["dungeon", "fortress", "village", "ruins"]), wildRock = (map) => !BUILT_IN.has(map.theme) && !map.canyon;
-const ROCK = { red_cave_wall: "red_cave_wall", dungeon_wall: "cave_rock" }, REAL = { cave_rock: "dungeon_wall", room_rock: "dungeon_wall", hall_water: "flooded_floor", bog_water: "black_water", bog_shallows: "black_shallows", marsh_moss: "grass", lamp_floor: "temple_floor", lamp_wall: "temple_wall", geode_floor: "cave_floor", lamp_plate: "temple_floor", court_calm: "court_flags" };
+const ROCK = { red_cave_wall: "red_cave_wall", dungeon_wall: "cave_rock" }, REAL = { cave_rock: "dungeon_wall", room_rock: "dungeon_wall", hall_water: "flooded_floor", bog_water: "black_water", bog_shallows: "black_shallows", marsh_moss: "grass", lamp_floor: "temple_floor", lamp_wall: "temple_wall", geode_floor: "cave_floor", lamp_plate: "temple_floor", court_calm: "court_flags", yard_plate: "broken_flags" };
 /** What stands behind a name of this file's own. */
 export const realOf = (id) => REAL[id] || id;
 /** Inside the lamp nothing is laid in tiles: its floor and its wall are one picture (softrooms.js lampOver). */
-const LAMP = new Set(["lamp_floor", "lamp_plate", "lamp_wall", "court_calm"]);
+const LAMP = new Set(["lamp_floor", "lamp_plate", "lamp_wall", "court_calm", "yard_plate"]);
 /** A natural cave: Echo mines, the Crystal grotto, the cave arena, the boss rooms in them. */
 export const isCave = (map) => map.theme === "cave";
 
@@ -265,7 +265,7 @@ export function texel(t, seed, x, y, frame, P) {
 export const SURFACES = new Set(["rubble", "scorched_floor", "ash", "cave_floor", "coals", "cooled_crust", "crystals", "dirt", "flowers", "forest_floor", "grass", "high", "ice", "lava", "moss_grass", "mud", "red_cave_floor", "red_cave_wall", "red_earth", "red_earth_pale", "red_sand",
   "river_bed", "river_stones", "roots", "sand", "shingle", "slickrock", "snow", "tall_grass", "wet_sand"]);
 const ONE = new Set(["flowers", "grass", "moss_grass", "lava_open", "lava_crust"]), CAVE = { high: "cave/high", cave_floor: "cave/cave_floor", cave_rock: "cave/cliff", cliff: "cave/cliff" }; // (ONE: drawn once; CAVE: natural caves have rock and floor of their own)
-const NAMED = { room_rock: ["cave/cave_wall", "cave/cave_wall_2"], marsh_moss: ["marsh_moss"], lamp_floor: ["brass_floor"], lamp_wall: ["brass_band"], geode_floor: ["geode_floor"], lamp_plate: ["lamp_plate"], court_calm: ["court_calm"] }; // (the bosses' rooms' own)
+const NAMED = { room_rock: ["cave/cave_wall", "cave/cave_wall_2"], marsh_moss: ["marsh_moss"], lamp_floor: ["brass_floor"], lamp_wall: ["brass_band"], geode_floor: ["geode_floor"], lamp_plate: ["lamp_plate"], court_calm: ["court_calm"], yard_plate: ["yard_plate"] }; // (the bosses' rooms' own)
 const GROUND_SET = "surface"; // (the folder of the set in use: another set of the same names is this one word)
 export const surfaceOf = (id, n = 1) => `battle/${GROUND_SET}/${id}${n > 1 ? `_${n}` : ""}.png`;
 /** Ground `id`'s large pictures ([first, second?]), or null: it has none. `cave`: in a natural cave. */

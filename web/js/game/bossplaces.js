@@ -246,6 +246,7 @@ Object.assign(PLACES, {
     enter: "gate", hail: 2.7,
     arena: { room: "junkyard", rows: 28, name: "The junkyard", still: { junk: "whole", now: 0, t: 0, on: [], lying: [], off: 0 }, stir: builds },
     out: { look: "breach", say: "The junk is down, and a piece of the wall with it. Climb through.", button: "Climb through the wall", dark: "#3e3546", into: [0, -22] },
+    hall: { arena: { rows: 38, look: "yard_hall" }, out: { exit: "yard", stair: "The junk is down, and a piece of the wall with it. Climb through.", climb: "Climb through the wall", dark: "#c7dcd0" } }, // (prototype static_hall: the same yard, ten rows more over it for the wall that breaks)
     road: { room: "signal_road", rows: 24, from: "breach", name: "The signal road", hour: 15, say: "Quiet at last. Two ways on.", sayOne: "Quiet at last. The road goes on." },
   },
 });
@@ -585,8 +586,8 @@ export const ROOMS = {
   },
   /** Static's yard: old flags inside the fort's wall, four heaps of junk to stand behind (what he is built from), the gate one
    * came in by in the back wall. `dry`: the piece of the wall that comes down with him. */
-  junkyard(cols, rows, rand) {
-    const p = paper(cols, rows, "fort_wall"), cx = Math.floor(cols / 2) - 2, cy = Math.floor(rows / 2) + 1, dry = [], top = cy - 10;
+  junkyard(cols, rows, rand, from) {
+    const up = from && from.hall ? 10 : 0, p = paper(cols, rows, "fort_wall"), cx = Math.floor(cols / 2) - 2, cy = Math.floor((rows - up) / 2) + 1 + up, dry = [], top = cy - 10;
     for (let y = top; y <= cy + 10; y++) for (let x = cx - 17; x <= cx + 17; x++) {
       const u = Math.abs(x - cx), v = Math.abs(y - cy); if (u + v > 22) continue; // (a yard with its corners cut)
       p.set(x, y, u + v > 19 || rand() < 0.04 ? "scorched_floor" : "broken_flags");
@@ -595,10 +596,10 @@ export const ROOMS = {
     const HEAPS = [[-12, -4, ["jar_cart", "barrel"]], [9, -4, ["signal_horn", "crate"]], [-12, 5, ["crate", "signal_horn"]], [9, 5, ["barrel", "jar_cart"]]], heaps = [];
     for (const [dx, dy, what] of HEAPS) { let x = cx + dx; for (const id of what) { p.put(id, x, cy + dy, { solid: true, flip: dx > 0 }); x += id === "barrel" || id === "crate" ? 1 : 2; } p.put("crate", cx + dx + 1, cy + dy - 1, { solid: true }); heaps.push(px(cx + dx + 1, cy + dy)); }
     for (const [dx, dy, a, b] of [[-7, 1, "crate", "barrel"], [6, 5, "barrel", "crate"], [-1, 7, "crate", "crate"]]) { p.put(a, cx + dx, cy + dy, { solid: true }); p.put(b, cx + dx + 1, cy + dy, { solid: true, flip: true }); } // (three more, further in: something to get behind)
-    for (const dx of [-14, -8, 8, 14]) p.put("collector_banner", cx + dx, top - 1 + Math.max(0, Math.abs(dx) - 12), { solid: true });
+    for (const dx of up ? [-14, 14] : [-14, -8, 8, 14]) p.put("collector_banner", cx + dx, top - 1 + Math.max(0, Math.abs(dx) - 12), { solid: true });
     close(p, cx - 2, cy - 4);
-    for (let x = cx + 17; x <= cx + 24; x++) for (let y = cy - 1; y <= cy + 2; y++) if (p.at(x, y) === p.fill && !(x > cx + 21 && (y === cy - 1 || y === cy + 2))) dry.push([x, y, "rubble"]);
-    return { p, dry, heaps, door: { x: (cx - 2) * T + 8, y: top * T + 4 }, land: px(cx - 2, cy - 5), boss: px(cx + 3, cy - 1), out: px(cx + 22, cy + 1), mid: px(cx, cy + 1), half: { x: 17 * T, y: 10 * T } };
+    if (!up) for (let x = cx + 17; x <= cx + 24; x++) for (let y = cy - 1; y <= cy + 2; y++) if (p.at(x, y) === p.fill && !(x > cx + 21 && (y === cy - 1 || y === cy + 2))) dry.push([x, y, "rubble"]);
+    return { p, dry, heaps, ...(up ? { hall: { x: cx * T, y: top * T } } : { door: { x: (cx - 2) * T + 8, y: top * T + 4 } }), land: px(cx - 2, cy - 5), boss: px(cx + 3, cy - 1), out: up ? px(cx, top + 1) : px(cx + 22, cy + 1), mid: px(cx, cy + 1), half: { x: 17 * T, y: 10 * T } };
   },
   /** The Si'lat's clearing: the ground round the level's own start (`from.start`), the wrong way round, inside a wood nobody gets
    * through. `gate`: brambles over the real path till she is beaten. The middle is kept plain: her thorns are seen on it. */

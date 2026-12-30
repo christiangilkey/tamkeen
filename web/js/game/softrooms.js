@@ -15,6 +15,7 @@ export const ROOM_GROUND = {
   geode_hall: { ...ROCKY, crystal_floor: "crystals", glow_moss: "moss_grass", cave_floor: "geode_floor" }, // (the same room with the wall that opens: bossplaces.js `look`)
   marsh_twice: { black_water: "bog_water", black_shallows: "bog_shallows", grass: "marsh_moss", flowers: "marsh_moss", tall_grass: "marsh_moss", marsh: "marsh_moss" },
   marsh_road: { black_water: "bog_water", black_shallows: "bog_shallows" },
+  yard_hall: { broken_flags: "yard_plate" }, // (Static's junkyard with the wall that breaks)
   court_hall: { court_flags: "court_calm" }, // (El Testigo's court with the great door)
   lamp_hall: { temple_wall: "lamp_wall", temple_floor: "lamp_plate", court_flags: "lamp_plate" }, // (with its mouth in the back wall)
   lamp_heart: { temple_wall: "lamp_wall", temple_floor: "lamp_floor", court_flags: "lamp_floor" },
