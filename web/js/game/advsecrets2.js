@@ -39,7 +39,7 @@ export const DIG_BY = ["tree", "stone", "flower"];
 export const SECRET2_LINES = {
   gazer: { near: "The old statue turns its head. What is it looking at?", open: "This is what the statue was watching: a satchel!" },
   worn_ring: { near: "A ring of footprints, worn deep. Somebody walked round this stone, and round it again.", step: "The footprints light up as you walk.", open: "Three times round, and the stone gives up its satchel." },
-  bud: { near: "A bud, shut tight. It seems to listen when you answer cards.", step: "The bud opens a little more.", open: "The bud is open: a satchel lies inside!" },
+  bud: { near: "A bud, shut tight. It seems to listen when you answer flashcards.", step: "The bud opens a little more.", open: "The bud is open: a satchel lies inside!" },
   rock_door: { open: "The rock grinds aside. There is a room behind it!" },
   dig_sign: { near: "An old sign with a spade on it, and one word.", open: "The spade was right: a satchel, buried here!" },
 };

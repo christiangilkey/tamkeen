@@ -95,6 +95,11 @@ export function newLines({ say, store = null, clock = () => performance.now() })
 }
 
 const CHESTS = new Set(["satchel", "big", "cloaked", "cart", "vault", "capsule", "cracked_jar"]);
+/** What a button at a thing says, `said` "Follow the voice · 5 cards", with what it asks said as everywhere: "· 5 flashcards". */
+export function asksWords(said, near) {
+  const cut = said.indexOf(" · ");
+  return cut > 0 && near.cards > 0 && !near.letters ? `${said.slice(0, cut)} · ${near.cards === 1 ? t("1 flashcard") : t("{0} flashcards", near.cards)}` : said;
+}
 /** The button at something found that asks 1 flashcard, or "" (its own words then: advchests-ui.js). `near` advbattle.js nearThing, `who` a caged Muffle's name. */
 export function findWords(near, who = "") {
   if (!near.can || near.cards !== 1) return "";

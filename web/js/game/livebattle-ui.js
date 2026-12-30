@@ -995,6 +995,7 @@ export function runLiveBattle(setup, vocab) {
     drawThings(now, ox, oy, seen);
     if (AIR && !(v.adv && v.adv.place && v.adv.place.noAir)) AIR.draw(now, calm()); // (prototype adv_boss_places: none of the area's weather inside a lamp, or on the road after)
     if (ADVDRAW && v.adv) v.adv.cardBox = SHOWS && SHOWS.on() && SHOWS.box() ? { ...SHOWS.box(), view: { x: ox, y: oy, w: viewport.w } } : null; // (what a boss writes over your creature keeps clear of its small card)
+    if (ADVDRAW && v.adv && v.adv.phase === "cleared") v.mapBox = miniBox(now); // (the signs over the ways out keep clear of the little map)
     if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     else if (RAID) focusBubbles(v, now); // (prototype pve_focus: the focus shield round a creature whose card is open)
     if (litNow) lightArena(now, lv, ox, oy);
@@ -1516,6 +1517,15 @@ export function runLiveBattle(setup, vocab) {
   const floorTop = () => (floorNow && floorNow.y0 ? floorNow.y0 * TILE : 0), floorFoot = () => (floorNow ? (floorNow.y0 + floorNow.rows) * TILE : H);
   mini.width = map.cols * MINI;
   mini.height = (floorNow ? floorNow.rows : map.rows) * MINI;
+  let boxAt = -1e9, boxNow = null;
+  /** Where the little map lies on the picture, in shares of it, or null; asked of the page twice a second. */
+  const miniBox = (now) => {
+    if (now - boxAt < 500) return boxNow;
+    boxAt = now;
+    const m = mini.hidden ? null : mini.getBoundingClientRect(), c = m && m.width ? ctx.canvas.getBoundingClientRect() : null;
+    boxNow = c && c.width ? { x: (m.left - c.left) / c.width, y: (m.top - c.top) / c.height, w: m.width / c.width, h: m.height / c.height } : null;
+    return boxNow;
+  };
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
   function paintMini() {
     // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner

@@ -8,7 +8,6 @@
 // No flash and nothing that blinks fast: the dark closes in and opens again. With less motion asked for, it only fades.
 import { calm } from "./daylight-ui.js";
 import { ENTER, CLIMB } from "./bossplaces.js";
-import { doorLabel } from "./advsecrets-draw.js";
 import { grabbed } from "./bossplace-grab.js";
 import { FROMS, OUTS, OVERS, WAYS, lookGround } from "./bossplace-looks.js"; // (the Marid's, the Nasnas's and the Tide leviathan's)
 
@@ -123,7 +122,7 @@ const THINGS = {
     for (const [dx, dy] of [[-28, -18], [28, -18], [-28, 8], [28, 8]]) { g.fillStyle = INK; g.fillRect(x + dx - 2, y + dy - 9, 4, 10); g.fillStyle = WOODHI; g.fillRect(x + dx - 1, y + dy - 8, 2, 8); }
   },
 };
-/** STAND-IN: a road's signpost, the arrow the way the road goes, with today's label (word, meaning, element, chests). */
+/** STAND-IN: a road's signpost, the arrow the way the road goes, its sign's words over it (advsigns.js). */
 function sign(g, t, now, want, more) {
   const x = R(t.x), y = R(t.y);
   if (near(more, t)) ring(g, x, y + 2, now, 20);
@@ -134,7 +133,6 @@ function sign(g, t, now, want, more) {
     g.fillStyle = WOODHI; g.beginPath(); g.moveTo(x - 18, y - 33); g.lineTo(x + 14, y - 33); g.lineTo(x + 22, y - 26); g.lineTo(x + 14, y - 19); g.lineTo(x - 18, y - 19); g.closePath(); g.fill();
     g.fillStyle = SAND; g.fillRect(x - 18, y - 33, 32, 2); g.fillStyle = WOODLO; g.fillRect(x - 12, y - 28, 20, 1); g.fillRect(x - 12, y - 24, 14, 1);
   }
-  if (t.label && !t.open) doorLabel(g, t, want);
 }
 const memo = {};
 /** How a thing of a boss's place is drawn ({layer, draw}, as advsecrets-draw.js), or null when it is none of its things. */
