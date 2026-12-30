@@ -33,7 +33,7 @@ for (const id of Object.keys(ROOMS)) for (const species of [null, "treasure_gole
   }
 });
 for (const id of Object.keys(ROOMS)) test(`${id}: walking along before it, or standing, one is left alone; nothing solid stands before it`, () => {
-  const { a, m, s } = opened(id), W = ST.mouthHalf(s); a.foes = [];
+  const { a, m, s } = opened(id), neck = EXITS[s.look].room && EXITS[s.look].room.neck, W = ST.mouthHalf(s) - (neck ? 12 : 0); a.foes = []; // (in a passage: between its two walls)
   for (const dir of [1, -1]) { Object.assign(m, { x: s.x - dir * (W + 4), y: s.y + 12 }); AB.input(a, { move: { x: dir, y: 0 } }); const y = m.y; let secs = 0; for (; secs < 4 && dir * (m.x - s.x) < W - 6; secs += DT) AB.step(a, DT); assert.equal(a.place.state, "won"); assert.ok(m.y - y > -1 && m.y - y < 3, `never drawn in: ${dir} ${m.x - s.x} ${m.y - y}`); assert.ok(secs < 4, `past it on the other side (${Math.round(m.x - s.x)})`); }
   AB.input(a, { move: { x: 0, y: 0 } }); for (let t = 0; t < 0.6; t += DT) AB.step(a, DT); Object.assign(m, { x: s.x + W - 6, y: s.y + 10 }); const x = m.x; for (let t = 0; t < 0.5; t += DT) AB.step(a, DT); assert.ok(Math.abs(m.x - x) < 0.01, `moved ${m.x - x}`);
   for (let dx = -W; dx <= W; dx += 8) for (let dy = 6; dy <= 40; dy += 8) assert.ok(a.ground.canStand(a.map, s.x + dx, s.y + dy, m), `${id}: something at ${dx}, ${dy}`);

@@ -9,7 +9,8 @@
 // What drifts, the spray, the shaft of light and the glint are code. Everything here is ground: whoever stands or climbs is in front.
 import { hallFiles } from "./bossplace-hall-draw.js";
 import { calm as still } from "./daylight-ui.js";
-import { beginsAt, outOf, stepAt, tall, timesOf } from "./bossplace-stair.js";
+import { coneOpen, drawCone } from "./bossplace-cone.js";
+import { beginsAt, outOf, stageAt, stepAt, tall, timesOf } from "./bossplace-stair.js";
 import { EXITS } from "./bossplace-exits.js";
 
 const fileOf = (n) => `adventure/things/${n}.png`;
@@ -55,7 +56,8 @@ export function drawStairs(g, s, now, want, adv = null) {
   }
   const heap = !A.steps && !A.hall && pic(A.foot), hu = clamp((t - RISES.first) / 0.25);
   if (heap && hu > 0) { const h = Math.max(1, R(24 * hu)); g.drawImage(heap, 0, 0, W, h, x - W / 2, s.y, W, h); }
-  if (day > 0) {
+  if (L.cone) { const n = A.hall.stages.length - 1; drawCone(g, L, x, s.y, coneOpen(t, stageAt(1, n, RISES), stageAt(n, n, RISES)), calm ? null : now); if (adv && day > 0) adv.glows = [-60, -20, 20, 60].map((dy, i) => ({ x, y: s.y + dy, r: 84, k: (1.4 - i * 0.25) * day * fade, rgb: L.glow })); }
+  else if (day > 0) {
     g.save(); if (L.sky) { const x0 = x - A.at[0], y0 = R(s.y) - A.at[1]; g.beginPath(); g.rect(x - 400, s.top - 400, 800, 1200); for (const [y, a, b, h] of L.sky) g.rect(x0 + a, y0 + y, b - a, h); g.clip("evenodd"); } // (the evening keeps its own colours: the glow lies all round the opening, never in it; `sky`: its rows on the picture, [y, from, to, how many])
     g.globalAlpha = fade * 0.4; shaft(g, s, x, day, L); g.globalAlpha = fade; // (and a little of it over the steps)
     warm(g, s, x, day, now, calm, L); g.restore();
@@ -64,7 +66,7 @@ export function drawStairs(g, s, now, want, adv = null) {
   if (!calm) {
     if (s.st === "rises") falls(g, s, t, x, pic, A, L);
     const n = day > 0 ? (L.rises ? 9 : 26) : 0; // snow drifting down in the light, or the last sparks going up in it, for good
-    for (let i = 0; i < n; i++) { const u = (now / (3600 + (i % 5) * 500) + i * 0.137) % 1, y = L.rises ? s.y + 6 - u * (s.y - s.top + 50) : s.top - 30 + u * (s.y - s.top + 40), wide = 22 + 30 * u; g.fillStyle = L.drift[i % 3 ? 1 : 0]; g.globalAlpha = fade * day * Math.min(1, u * 8, (1 - u) * 8); g.fillRect(R(x - wide + ((roll(i, 2) / 1023) * 2 * wide) + Math.sin(now / 700 + i) * 4), R(y), 1 + (i % 4 === 0 ? 1 : 0), 1); }
+    for (let i = 0; i < n; i++) { const u = (now / (3600 + (i % 5) * 500) + i * 0.137) % 1, y = L.rises ? s.y + 6 - u * (s.y - s.top + 50) : s.top - 30 + u * (s.y - s.top + 40 + (L.cone ? L.cone.down * 0.7 : 0)), wide = 22 + 30 * u; g.fillStyle = L.drift[i % 3 ? 1 : 0]; g.globalAlpha = fade * day * Math.min(1, u * 8, (1 - u) * 8); g.fillRect(R(x - wide + ((roll(i, 2) / 1023) * 2 * wide) + Math.sin(now / 700 + i) * 4), R(y), 1 + (i % 4 === 0 ? 1 : 0), 1); }
   }
   g.restore();
 }

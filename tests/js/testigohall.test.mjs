@@ -26,11 +26,12 @@ function toFight(a) {
 }
 const beat = (a) => { const g = boss(a), ev = [], fin = a.finish; a.finish = false; for (let k = 0; k < 5 && boss(a); k++) AB.hurtFoe(a, g, g.max * 90, ev, { self: k > 0 }); a.finish = fin; assert.equal(a.place.state, "won"); for (const f of a.inst.mine) { f.hp = f.max; f.fainted = false; } };
 
-test("the floor and its posts are the very same with the wall and without it; he stands 48 px lower, one comes in below him, his stones about him", () => {
+test("the court is the drawn ground's: rocks at the wall's foot, open before the steps; he stands on the worn ring with his stones about him, and room below him", () => {
   for (const seed of [1, 5, 9]) {
-    const cut = (o) => { const a = make(seed, o), p = a.place.arena.p, gate = new Set((a.place.arena.gate || []).map(([x, y]) => y * p.cols + x)), all = p.adv.map((g, i) => [i, g]).filter(([i, g]) => g !== p.fill && !gate.has(i)) /* (the side spout: stopped up through the whole fight) */, y0 = Math.floor(all[0][0] / p.cols); return { ground: all.map(([i, g]) => `${i - y0 * p.cols}${g}`).join(), posts: p.props.filter((q) => q.id === "carved_post").map((q) => [q.x, q.y - y0]) , land: a.place.arena.land.y - y0 * T, boss: a.place.arena.boss.y - y0 * T }; };
-    const on = cut({}), off = cut({ testigoHall: false }); assert.equal(on.ground, off.ground); assert.deepEqual([on.posts, on.land, on.boss], [off.posts, off.land + 48, off.boss + 48]);
-    const a = make(seed); toFight(a); const h = a.place.hall || AB.view(a).adv.place.hall, f = boss(a); assert.equal(f.home.y - h.y, 184); assert.equal(a.things.filter((t) => t.slab).length, 4); assert.ok(h.y + 272 - (f.home.y + WITNESS_TUNE.roam) > 60, "room below him, wherever he walks");
+    const a = make(seed); toFight(a); const h = AB.view(a).adv.place.hall, f = boss(a), G = EXITS.court.art.hall.ground, on = (x, y) => a.ground.canStand(a.map, x, y, { type: "grove", species: null });
+    assert.deepEqual([f.home.x - h.x - G.at[0], f.home.y - h.y - G.at[1]], [280, 184], "on the ring of the picture"); assert.equal(a.things.filter((t) => t.slab).length, 4); assert.ok(h.y + 240 - (f.home.y + WITNESS_TUNE.roam) > 55, "room below him, wherever he walks");
+    for (const dx of [-72, 0, 72]) assert.ok(on(h.x + dx, h.y + 8)); for (const dx of [-150, 150]) { assert.ok(!on(h.x + dx, h.y + 8), "rocks"); assert.ok(on(h.x + dx, h.y + 24)); }
+    assert.equal(a.place.arena.p.props.filter((q) => q.id === "carved_post").length, 6);
   }
 });
 test("shut all through the fight and nobody passes; beaten, it opens over the steps, one walks up and out, by tap, button or stick", () => {
@@ -52,7 +53,7 @@ test("less movement: open at once; left while it opens: open when one comes back
 });
 test("its pictures are there, all on one canvas; it opens slowly and all the way, and every moment can be drawn", () => {
   const H = EXITS.court.art.hall, size = (f) => { const b = fs.readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-  for (const f of hallFiles(H)) assert.deepEqual(size(f), /pillar/.test(f) ? [48, 240] : /ground/.test(f) ? [560, 304] : [H.w, H.h], f);
+  for (const f of hallFiles(H)) assert.deepEqual(size(f), /ground/.test(f) ? [560, 304] : [H.w, H.h], f);
   const how = ST.timesOf("court"); let was = 0; for (let t = 0; t <= how.roof + 1e-9; t += 0.02) { const k = stageOf(H.stages.length, t, how); assert.ok(k === was || k === was + 1, "never a stage left out"); was = k; } assert.equal(stageOf(H.stages.length, -1, how), 0); assert.equal(stageOf(H.stages.length, how.roof, how), H.stages.length - 1);
   for (const s of [null, ...Array.from({ length: 40 }, (_, i) => ({ st: "rises", t: i / 10 })), { st: "up" }]) { const n = []; drawHall({ drawImage: (f, ...q) => { assert.ok(q.every(Number.isInteger), `${f} ${q}`); n.push(f); } }, H, { x: 500, y: 300 }, s, 1234, (f) => f); assert.ok(n.length >= 1 && /court_(wall|pillar|ground)/.test(n[0])); if (!s) assert.ok(n.some((f) => /shut/.test(f))); if (s && s.st === "up") assert.ok(n.some((f) => /open/.test(f))); }
 });

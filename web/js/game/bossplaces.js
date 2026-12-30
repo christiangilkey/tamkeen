@@ -155,7 +155,7 @@ export const PLACES = {
     enter: "lamp", hail: 2.25, wakes: true,
     arena: { room: "lamp_heart", rows: 26, name: "Inside the lamp", plinth: true, light: "dim", air: false, calm: true, still: { storm: "well", rods: [], back: null } },
     out: { look: "spout_light", say: "The smoke is gone from the spout. Out with you!", button: "Out through the spout", dark: "#4c3e24", into: [0, -8] },
-    hall: { arena: { rows: 32, look: "lamp_hall" }, out: { exit: "lamp", stair: "The smoke is gone from the spout. Out with you!", climb: "Out through the spout" } }, // (prototype lamp_hall: the same floor, six rows more over it; the spout in the back wall, none at the side)
+    hall: { arena: { rows: 40, look: "lamp_hall" }, out: { exit: "lamp", stair: "The smoke is gone from the spout. Out with you!", climb: "Out through the spout" } }, // (prototype lamp_hall: the same floor, six rows more over it; the spout in the back wall, none at the side)
     road: { room: "tarn_road", rows: 24, from: "lamp", name: "The tarn road", hour: 6.6, say: "The storm is over. Two ways on.", sayOne: "The storm is over. The road goes on." },
   },
   // An ambush: no door at all. The fog closes in, and when it thins one stands on the same ground, and on its mirror image.
@@ -330,7 +330,7 @@ Object.assign(PLACES, {
     enter: "follow", hail: 2.5,
     arena: { room: "witness_court", rows: 30, name: "The court behind the temple", still: { rig: "witness", pose: "statue", limb: null, still: [], stuck: null, heard: null, disc: true, now: 0 } },
     out: { look: "court_door", say: "It stands still again, and the court's old door is open. Go through.", button: "Go through the door", dark: "#2e222f", into: [0, -26] },
-    hall: { arena: { rows: 36, look: "court_hall" }, out: { exit: "court", stair: "It stands still again, and the court's old door is open. Go through.", climb: "Go through the door" } }, // (prototype testigo_hall: the same court, six rows more over it for the wall with the great door)
+    hall: { arena: { rows: 36, look: "court_hall" }, out: { exit: "court", stair: "It stands still again, and the court's old door is open. Go through.", climb: "Go through the door" } }, // (prototype testigo_hall: his court on one drawn ground, the wall with the great door over it)
     road: { room: "canyon_road", rows: 24, from: "court_door", name: "The canyon road", hour: 15, say: "Fresh air. Two ways on.", sayOne: "Fresh air. The road goes on." },
   },
 });
@@ -462,6 +462,16 @@ function drawnLamp(cols, rows) {
   for (const [dx, dy] of [[-10, -4], [9, -4], [-10, 5], [9, 5]]) { p.put("carved_post", cx + dx, cy + dy, { solid: true }); p.put("temple_brazier", cx + dx + 1, cy + dy, { solid: true }); p.lights.push({ ...px(cx + dx + 0.5, cy + dy - 1), r: 54 }); }
   close(p, cx - 3, cy + 2);
   return { p, gate: [], hall: { x: cx * T + 8, y: foot * T }, land: px(cx - 3, cy + 2), boss: px(cx + 2, cy), out: px(cx, foot + 1), mid: px(cx, cy), half: { x: R.rx, y: R.ry } };
+}
+/** (prototype testigo_hall) El Testigo's court as it is drawn: the rocks at the wall's foot leave the first row open only before the
+ * steps; he stands on the worn ring, further down than in his old court, so that his statue never hides who walks to the door. */
+function drawnCourt(cols, rows) {
+  const p = paper(cols, rows, "dungeon_wall"), cx = Math.floor(cols / 2), top = 15;
+  for (let y = 0; y < 15; y++) for (let x = -16; x <= 15; x++) if (y > 0 || (x >= -5 && x <= 4)) p.set(cx + x, top + y, "court_flags");
+  for (const y of [2, 7, 13]) for (const x of [-15, 14]) p.put("carved_post", cx + x, top + y, { solid: true });
+  close(p, cx, top + 11);
+  const he = { x: cx * T + 8, y: top * T + 155 };
+  return { p, gate: [], door: null, hall: { x: cx * T, y: top * T }, land: px(cx + 4, top + 13), boss: he, out: px(cx, top + 1), mid: he, half: { x: 16 * T, y: 7.5 * T } };
 }
 export const ROOMS = {
   /** The Geode warden's cave: an oval floor, plain and open in the middle, a ring of crystal round its edge that shines, so
@@ -697,12 +707,13 @@ export const ROOMS = {
   /** El Testigo's court: paving as wide as the court before the temple, cut into the canyon's rock, bare but for its corners. In the
    * back wall the old door, shut till it is beaten (`gate`). */
   witness_court(cols, rows, rand, from) {
-    const up = from && from.hall ? 6 : 0, p = paper(cols, rows, "dungeon_wall"), cx = Math.floor(cols / 2), cy = Math.floor((rows - up) / 2) + 2 + up, top = cy - 8, gate = [], low = up ? 3 : 0; // (`low`: with the great door he stands further down, so that his statue never hides who walks to it)
+    if (from && from.hall) return drawnCourt(cols, rows);
+    const p = paper(cols, rows, "dungeon_wall"), cx = Math.floor(cols / 2), cy = Math.floor(rows / 2) + 2, top = cy - 8, gate = [];
     for (let y = top; y <= cy + 8; y++) for (let x = cx - 16; x <= cx + 15; x++) p.set(x, y, "court_flags");
     for (const [dx, dy] of [[-15, -7], [14, -7], [-15, 0], [14, 0], [-15, 7], [14, 7]]) p.put("carved_post", cx + dx, cy + dy, { solid: true });
     close(p, cx, cy + 4);
-    if (!up) for (let y = top - 3; y < top; y++) for (let x = cx - 1; x <= cx + 1; x++) { p.set(x, y, "court_flags"); gate.push([x, y]); }
-    return { p, gate, door: null, ...(up ? { hall: { x: cx * T, y: top * T } } : { courtDoor: { x: cx * T + 8, y: top * T } }), land: px(cx + 4, cy + 4 + low), boss: px(cx, cy + low), out: px(cx, up ? top + 1 : top - 1), mid: px(cx, cy), half: { x: 16 * T, y: 8.5 * T } };
+    for (let y = top - 3; y < top; y++) for (let x = cx - 1; x <= cx + 1; x++) { p.set(x, y, "court_flags"); gate.push([x, y]); }
+    return { p, gate, door: null, courtDoor: { x: cx * T + 8, y: top * T }, land: px(cx + 4, cy + 4), boss: px(cx, cy), out: px(cx, top - 1), mid: px(cx, cy), half: { x: 16 * T, y: 8.5 * T } };
   },
   /** The lake under High pass: a shore of snow in a cave, the dark water along its back, four pillars of ice to stand behind. */
   ice_lake(cols, rows, rand) {

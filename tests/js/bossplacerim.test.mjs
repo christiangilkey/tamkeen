@@ -10,8 +10,8 @@ test("nothing is cut further in than the rim, nothing at the join of wall and gr
   for (const [id, H] of HALLS) {
     const B = boxesOf(H), { wall: w, ground: g } = B;
     for (let x = w[0] + RIM.deep; x < w[2] - RIM.deep; x += 3) for (const y of [-2, -1, ...(g ? [g[1], g[1] + 1] : [])]) assert.ok(stays(B, x, y), `${id}: a hole in the join at ${x}, ${y}`);
-    for (let x = -50; x <= 50; x += 5) for (let y = w[1]; y < 0; y += 9) assert.ok(stays(B, x, y), `${id}: the way out`);
-    if (g) assert.ok(g[0] <= w[0] && g[2] >= w[2], `${id}: the ground is as wide as the wall`);
+    for (let x = -50; x <= 50; x += 5) for (let y = w[1] + (H.above ? RIM.deep : 0); y < 0; y += 9) assert.ok(stays(B, x, y), `${id}: the way out`);
+    if (g && !H.ground.over) assert.ok(g[0] <= w[0] && g[2] >= w[2], `${id}: the ground is as wide as the wall`);
   }
 });
 test("no edge of it is a straight line: along every side the cut wanders by several px", () => {

@@ -12,6 +12,7 @@
 //           at, w, h}]. `at`: its upper left corner, counted from the foot of the steps. `open`: names in the same order for the
 //           light once the way is open, faded in with the wall's last stage. `layers`: what moves on it (wall-layers.js), from the
 //           start; one with `gone` fades away as the wall opens (water that drains). It lies under the wall and everybody
+//           over: true   it lies over the wall's foot, not under it (its far rim closes before the wall)
 //           light: [[names], [names] ..]   the ground's light drawn in steps, before `open`: then nothing is blended
 //   veils: [{ file, at, w, h, side, px, from, for }]   fog before the shut wall: it breathes a little, then draws off to its `side`
 //           (-1 left, 1 right) by `px`, from second `from` on, and thins to nothing
@@ -81,12 +82,13 @@ export function drawHall(g, H, hall, s, now, want, { still = false, view = null 
 function scene(g, H, hall, s, now, want, { still, view, how }) {
   const img = (n) => want(fileOf(n)), x = R(hall.x) - H.at[0], y = R(hall.y) - H.at[1], t = !s ? -1 : s.st === "up" ? 99 : s.t;
   const n = H.stages.length, k = stageOf(n, t, how), whole = k === n - 1, since = k ? t - stageAt(k, n - 1, how) : 9, jolt = !still && s && s.st !== "up" && since < 0.14 ? (since < 0.07 ? 1 : -1) : 0;
-  const all = H.stages.map((q) => cutOut(H, img(q), -H.at[0], -H.at[1])), i = all[k] || all[0], a = H.apron && img(H.apron.name); // (all asked for from the start: none is missing as it opens)
-  const lit = litAt(n, t, still, how); if (H.ground) drawGround(g, H.ground, hall, lit, now, want, { still, view, H });
+  const all = H.stages.map((q) => cutOut(H, img(q), -H.at[0], -H.at[1], H.ground && H.ground.over ? H.h - H.at[1] : undefined)), i = all[k] || all[0], a = H.apron && img(H.apron.name); // (all asked for from the start: none is missing as it opens)
+  const lit = litAt(n, t, still, how), floor = () => H.ground && drawGround(g, H.ground, hall, lit, now, want, { still, view, H }); if (!H.ground || !H.ground.over) floor();
   if (k > 0) drawLayers(g, H.layers, x, y, now, want, { under: true, still, view }); // (seen through whatever hole there is by now)
   const fades = H.fade && whole && lit < 1 && all[k - 1]; if (fades) g.drawImage(fades, x, y);
   if (i) { const was = g.globalAlpha; if (fades) g.globalAlpha = was * lit; g.drawImage(i, x + (fades ? 0 : jolt), y); if (fades) g.globalAlpha = was; }
-  for (const j of H.joins || []) { const q = img(j.name); if (q) g.drawImage(q, x + j.at[0], y + j.at[1]); }
+  if (H.ground && H.ground.over) floor();
+  for (const j of H.joins || []) { const q = cutOut(H, img(j.name), j.at[0] - H.at[0], j.at[1] - H.at[1]); if (q) g.drawImage(q, x + j.at[0], y + j.at[1]); }
   if (a) g.drawImage(a, x + H.apron.at[0], y + H.apron.at[1]);
   drawLayers(g, whole ? H.layers : (H.layers || []).filter((l) => l.always), x, y, now, want, { still, view });
   if (s) comesUp(g, H, x, y, t, want);
