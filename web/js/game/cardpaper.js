@@ -46,8 +46,18 @@ export function dressCard(el, { element = "", seal = "", name = "" } = {}) {
     down.setAttribute("aria-hidden", "true");
     card.append(band, down);
   }
-  band.firstChild.textContent = name;
-  const called = () => { const kind = card.querySelector(".rv-kind"); if (kind && band.lastChild.textContent !== kind.textContent) band.lastChild.textContent = kind.textContent; }; // (new word, review, reading check: the reviewer's own word for it, up in the band)
+  // (`name` a function, prototype card_words: what this card is for, asked again for each)
+  const head = () => {
+    if (typeof name !== "function") return;
+    const s = band.firstChild, says = name(), kind = card.querySelector(".rv-kind"), side = says.side && !card.classList.contains("rv-checking") ? says.side : kind ? kind.textContent : "";
+    if (s.textContent !== says.text) s.textContent = says.text;
+    if (side && band.lastChild.textContent !== side) band.lastChild.textContent = side;
+    s.style.whiteSpace = "nowrap";
+    for (const [face, size] of [["", ""], ["", "13px"], ["", "12px"], ["var(--ui-font)", "13px"], ["var(--ui-font)", "12px"], ["var(--ui-font)", "11px"]]) { s.style.fontFamily = face; s.style.fontSize = size; if (s.scrollWidth <= s.clientWidth + 1) return; }
+    s.style.whiteSpace = "normal";
+  };
+  if (typeof name !== "function") band.firstChild.textContent = name;
+  const called = () => { const kind = card.querySelector(".rv-kind"); if (typeof name !== "function" && kind && band.lastChild.textContent !== kind.textContent) band.lastChild.textContent = kind.textContent; head(); }; // (new word, review, reading check: the reviewer's own word for it, up in the band)
   called();
   band.classList.toggle("sealed", !!seal);
   for (const [k, v] of [["show", "button_show"], ["no", "button_no"], ["yes", "button_yes"]]) el.style.setProperty(`--pc-${k}`, partUrl(v));

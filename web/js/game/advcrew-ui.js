@@ -4,7 +4,7 @@
 import { t } from "../i18n.js";
 import { KINDS } from "./advcrew.js";
 
-const nameOf = (who) => (KINDS[who] ? KINDS[who].name : "");
+export const nameOf = (who) => (KINDS[who] ? KINDS[who].name : "");
 
 /** Beside a cage that is still watched, where the button will be. */
 export const guardedText = () => t("Beat its guards first");

@@ -84,7 +84,9 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
   const say = h(`<div class="lb-say" dir="auto" hidden></div>`);
   const cancel = h(`<button type="button" class="card-cancel lb-cardcancel" hidden></button>`);
   cancel.textContent = t("Cancel");
-  arena.append(say, cancel);
+  const ROW = wrap.classList.contains("stone") && feature("card_words"); // (it lies on the stone, between the picture and the card)
+  arena.append(say);
+  (ROW ? wrap : arena).append(cancel);
   const put = () => { if (dock) dock.close(); }; // (closing it unmarked cancels: `ended`)
   let pressedAt = -1e9;
   const press = () => { if (cancel.hidden || !dock || cardsBusy()) return; cancel.hidden = true; sfx("tick"); dock.cancel(); };
@@ -137,6 +139,7 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
     if (dock && !opening && over() && !cardsBusy()) put(); // (prototype raid_cards: the raid can end while a card is open; unmarked, it stays due. A papyrus card on its way in or burning is let finish)
     const hide = !(CANCEL && dock && waiting() && !over() && !cardsBusy());
     if (cancel.hidden !== hide) cancel.hidden = hide;
+    if (ROW) { if (hide) delete wrap.dataset.row; else wrap.dataset.row = "one"; return; }
     if (hide) return;
     const top = `${Math.max(0, canvas.offsetTop + canvas.offsetHeight - cancel.offsetHeight - 6)}px`;
     if (cancel.style.top !== top) cancel.style.top = top;
@@ -147,6 +150,7 @@ export function cardFight({ b, wrap, arena, canvas, foot, tell, over, engine = {
     window.removeEventListener("keydown", seeBox, true);
     document.removeEventListener("keydown", keys);
     put();
+    if (ROW) { cancel.remove(); delete wrap.dataset.row; }
   }
   return { open, place, stop };
 }

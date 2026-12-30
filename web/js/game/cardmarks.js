@@ -13,6 +13,9 @@ import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { findArt } from "./findpics.js";
 import { cardsFor, darkOf, linesOf } from "./cardrules.js";
+import { costWords, setsOff } from "./cardwords.js";
+import { COATS } from "./advcombo.js";
+import { lookOf } from "./cardstrong.js";
 
 const STYLE = `
 /* (the pixel font's B reads as a G on a card, "Gody Slam": our own, on the names of moves only; tools/fonts/build-pixel-two.mjs) */
@@ -45,6 +48,34 @@ const STYLE = `
 .cards-hand .cm-finish .lb-cd.lb-cd { color: var(--papyrus-ink); font-family: var(--fun-font); font-size: 14px !important; }
 /* (its strength stays ink: the card itself says it) */
 .cards-hand.cm-on .lb-move.far:not(.cm-toofar) .lb-cd.lb-cd { color: var(--papyrus-ink); }
+/* (prototype card_words) the strip along the foot of the picture: what a press asks, in words */
+.cw-cost { position: absolute; z-index: 3; left: calc(4 * var(--art)); right: calc(6 * var(--art)); bottom: calc(37 * var(--art)); display: grid; box-sizing: border-box; min-height: calc(9 * var(--art)); padding: 1px var(--art); background: #2e222f; color: #c7dcd0; font: 700 var(--fs-12)/16px var(--fun-font); font-variant-ligatures: none; text-align: center; pointer-events: none; }
+.cw-cost > b { grid-area: 1 / 1; align-self: center; font-weight: 700; white-space: nowrap; }
+.cw-cost > b + b { visibility: hidden; }
+.cw-cost.asks, .cm-held .cw-cost { background: #e4d2aa; color: #2e222f; }
+.cm-held .cw-cost > b:not(:only-child) { visibility: hidden; } .cm-held .cw-cost > b + b:not(:only-child) { visibility: visible; }
+.cw-cost.cw-cost.fin { background: #f9c22b; color: #2e222f; } .cw-cost.fin > b { white-space: pre; line-height: 14px; }
+.cards-hand .cm-toofar .cw-cost.cw-cost { background: #2e222f; color: #c7dcd0; }
+.cards-hand .resting .cw-cost { display: none; }
+.cards-hand.cw-on .cm-far { top: calc(8 * var(--art)); }
+/* (in the middle of what is seen of the card, as "Too far" is) */
+.cards-hand .lb-move:dir(ltr):has(~ .lb-move:not(.empty)) .cw-cost, .cards-hand .lb-move:not(.empty) ~ .lb-move:dir(rtl) .cw-cost { right: calc(50 * var(--art) - var(--st-fan, 100px)); }
+/* held down for the strong one: the same light round it as its flashcard will wear */
+.cw-on.cards-hand .cm-held .lh-card { box-shadow: 0 0 0 var(--art) var(--cw-dim, #9babb2), 0 0 0 calc(2 * var(--art)) var(--cw-lit, #ffffff); animation: cw-lit .5s steps(1) infinite; }
+@keyframes cw-lit { 50% { box-shadow: 0 0 0 var(--art) var(--cw-lit, #ffffff), 0 0 0 calc(2 * var(--art)) var(--cw-dim, #9babb2); } }
+@media (prefers-reduced-motion: reduce) { .cw-on.cards-hand .cm-held .lh-card { animation: none; } }
+/* (a lifted card lies over what is on the vine) */
+.live-wrap.cw-on.stone.stone.stone.stone:has(.lb-move:is(.holding, .full)) > :is(.adv-act, .st-say) { z-index: 0; }
+/* on the stone between the picture and the card: Cancel, and for a strong attack Skip flashcard (adventure-ui.js, battlecard.js) */
+.live-wrap.stone.stone.stone.stone > :is(.card-cancel, .adv-leave):is(button, button:hover:not(:disabled)) { position: absolute; z-index: 8; left: calc(var(--dock-x) + 2 * var(--st)); right: auto; top: var(--dock-y); width: calc(36 * var(--st)); max-width: none; height: calc(11 * var(--st)); min-height: 0; padding: 0 2px; font-family: var(--fun-font); font-variant-ligatures: none; line-height: 1; white-space: nowrap; }
+.live-wrap.stone.stone.stone.stone > .adv-leave:is(button, button:hover:not(:disabled)) { left: calc(var(--dock-x) + 41 * var(--st)); width: calc(47 * var(--st)); display: grid; align-content: center; justify-items: center; gap: 2px; }
+.live-wrap.stone.stone.stone.stone > :is(.card-cancel, .adv-leave)[hidden] { display: none; }
+.live-wrap > .adv-leave small { font-size: 0.8em; font-weight: 400; color: #c7dcd0; }
+.live-wrap > :is(.card-cancel, .adv-leave)::after { content: ""; position: absolute; inset: -8px 0; }
+.live-wrap[data-row] .rv-top > .rv-progress, .live-wrap[data-row="two"] .rv-top > :is(.rv-clock, .rv-left, .rv-newwords) { opacity: 0; pointer-events: none; }
+.rp-dock.papyrus .pc-strong { position: absolute; z-index: 0; left: 50%; transform: translateX(-50%); pointer-events: none; image-rendering: pixelated; }
+/* what lies on the foe can be set off with this one: a quiet edge in its colour */
+.cards-hand .cw-chain:not(.resting, .cm-toofar, .cm-finish) .lh-card { box-shadow: 0 0 0 var(--art) var(--cw-coat); }
 .cm-bar { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
 .cm-bar u { position: absolute; top: calc(50% - 5.5 * var(--art)); width: calc(8 * var(--art)); height: calc(11 * var(--art)); margin-inline-start: calc(-4 * var(--art)); background: var(--cm-card) 0 0 / 100% 100%; image-rendering: pixelated; }
 .cm-bar u.past { background-image: var(--cm-used); }
@@ -95,10 +126,28 @@ export function sayOnce(el, v, own) {
   el.stSay(!free ? t("The small card on a move: using it asks a flashcard.") : v.adv.chosen ? t("A small card on a move means it asks a flashcard. Holding an attack asks one too.") : t("A small card on a move means it asks a flashcard. The others are free."), 6500);
 }
 
+/** The strip on a card: what a press asks (`n`, -1: nothing is said), and in its place while it is held down, a flashcard. */
+function strip(card, n, finish, held) {
+  card.querySelector(".cw-cost")?.remove();
+  if (n < 0) return;
+  const c = h(`<span class="cw-cost${n ? " asks" : ""}${finish ? " fin" : ""}"><b dir="auto"></b></span>`), says = c.firstChild;
+  says.textContent = finish ? `${t("Finish:")}\n${costWords(n)}` : costWords(n);
+  if (held && !finish) { const b = h(`<b dir="auto"></b>`); b.textContent = costWords(1); c.append(b); }
+  card.append(c);
+  fitStrip(c);
+}
+/** Its words whole: smaller, then in the narrower letters. */
+function fitStrip(c) {
+  if (!c.clientWidth) return;
+  const over = () => [...c.children].some((b) => b.scrollWidth > c.clientWidth - 2);
+  for (const [face, size] of [["", ""], ["", "11px"], ["", "10px"], ["var(--ui-font)", "12px"], ["var(--ui-font)", "11px"], ["var(--ui-font)", "10px"], ["var(--ui-font)", "9px"]]) { c.style.fontFamily = face; c.style.fontSize = size; if (!over()) return; }
+}
+
 /** For the battle's screen `el` (.live-wrap). paint(moves, v, facts): `moves` as livebattle-ui.js keeps them. */
-export function cardMarks(el) {
+export function cardMarks(el, { words = false } = {}) {
   if (!document.getElementById("cm-style")) document.head.append(Object.assign(document.createElement("style"), { id: "cm-style", textContent: STYLE }));
   el.classList.add("cm-on");
+  if (words) el.classList.add("cw-on");
   el.style.setProperty("--cm-card", `url("${findArt("card_mark")}")`);
   el.style.setProperty("--cm-used", `url("${findArt("card_mark_used")}")`);
   el.style.setProperty("--cm-far", `url("${findArt("too_far")}")`);
@@ -111,14 +160,21 @@ export function cardMarks(el) {
     paint(moves, v, { own, nobody }) {
       none = nobody;
       const fin = v.adv && v.adv.finish ? v.adv.finish : null, free = !!v.adv && "finish" in v.adv;
+      const foeNow = words && v.adv ? v.adv.foes.find((f) => f.id === v.adv.engaged && !f.leaving) : null;
       for (const m of moves) {
         const s = m.id && v.moves.find((x) => x.id === m.id), card = m.btn.querySelector(".lh-card");
         if (!s || !card) continue;
+        if (words) {
+          const coat = foeNow && foeNow.coat && !fin && s.kind === "attack" && setsOff(foeNow.coat, m.element) ? foeNow.coat : "";
+          if (m.lit !== m.element) { m.lit = m.element; const L = lookOf(m.element || "plain").c; m.btn.style.setProperty("--cw-dim", L[2]); m.btn.style.setProperty("--cw-lit", L[4]); }
+          if (m.chain !== coat) { m.chain = coat; m.btn.classList.toggle("cw-chain", !!coat); m.btn.style.setProperty("--cw-coat", coat ? COATS[coat].hi : ""); }
+        }
         const n = cardsFor(s, { fin, own, free }), far = s.ready && s.inRange === false && !nobody, quiet = nobody && s.inRange === false, key = `${n}|${far}|${quiet}|${!!s.finish}`;
         if (m.marked === key && card.querySelector(".cm-far")) { if (far && m.pale) m.pale = !darken(card); continue; }
         m.marked = key;
         card.querySelector(".cm-ask")?.remove();
         { const a = h(`<span class="cm-ask${n > 1 ? " many" : ""}${n ? "" : " held"}"><i></i><b translate="no"></b></span>`); a.lastChild.textContent = n > 1 ? `×${n}` : ""; card.append(a); }
+        if (words) strip(card, own ? n : -1, !!(s.finish && fin), free && s.kind === "attack" && !!v.adv.chosen);
         if (!card.querySelector(".cm-far")) { const f = h(`<span class="cm-far"><i></i><span></span></span>`); f.lastChild.textContent = t("Too far"); card.append(f); }
         m.btn.classList.toggle("cm-toofar", far);
         if (far) m.pale = !darken(card); // (a card far from the first moment was marked before its pictures had come: its words went pale on a bright card)
