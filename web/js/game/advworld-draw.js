@@ -306,8 +306,9 @@ export const DRAW2 = {
     if (t.open) { g.fillStyle = C.tan; g.beginPath(); g.arc(x - 25, y - 14, 4, 0, Math.PI * 2); g.fill(); g.fillStyle = C.soil; g.fillRect(x - 28, y - 15, 7, 1); g.fillRect(x - 28, y - 13, 7, 1); }
     else { g.fillStyle = C.tealPale; g.fillRect(x - 25, y - 13, 3, 8); g.fillStyle = C.white; g.fillRect(x - 24, y - 12, 1, 6); }
   } },
-  two_lock_door: { layer: "things", draw(g, t, now) { // a low iron door, a keyhole at each end; open, a road's light or a dark store behind it
+  two_lock_door: { layer: "things", draw(g, t, now, want) { // a low iron door, a keyhole at each end; open, a road's light or a dark store behind it
     const x = Math.round(t.x), y = Math.round(t.y);
+    if (zoneThing(g, want, t.open ? "double_door_open" : "double_door_shut", x, y)) return; // (two iron leaves in a stone frame; open, steps going down)
     shadow(g, x, y, 26, 4);
     g.fillStyle = C.ink; g.fillRect(x - 26, y - 34, 52, 35); g.fillStyle = C.stoneDark; g.fillRect(x - 25, y - 33, 50, 33); g.fillStyle = C.stoneLo; g.fillRect(x - 25, y - 33, 50, 2);
     g.fillStyle = C.ink; g.fillRect(x - 21, y - 28, 42, 28);

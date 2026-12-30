@@ -103,13 +103,14 @@ test("the nearest thing has the button; an explanation never takes it from a che
   assert.ok(n > 12, `${n}`);
 });
 
-test("the door with two keyholes: in the dungeon's back wall, free in the fort; solid; it says it is locked, what it needs and who has it; the key opens it", () => {
-  for (const [area, where] of [["dungeon", "wall"], ["fort", "free"]]) for (let seed = 1; seed <= 12; seed++) {
+test("the door with two keyholes: in the dungeon's back wall, in a small tower of the fort's; solid; it says it is locked, what it needs and who has it; the key opens it", () => {
+  for (const [area, tower] of [["dungeon", false], ["fort", true]]) for (let seed = 1; seed <= 12; seed++) {
     const a = made(area, seed), t = a.things.find((x) => x.kind === "two_lock_door"), T = 16; assert.ok(t, `${area} ${seed}`);
-    assert.equal(!!t.wall, where === "wall", `${area} ${seed}`);
+    assert.ok(t.wall, `${area} ${seed}`); assert.equal(!!t.tower, tower); // (never free on open ground)
+    for (let ty = -4; ty < 0; ty++) for (const tx of [-2, 1]) assert.match(a.map.tiles[(t.y / T + ty) * a.map.cols + t.x / T + tx], /wall/, `${area} ${seed}: wall behind all of it`);
     for (const dx of [-28, -10, 10, 28]) assert.ok(!a.ground.canStand(a.map, t.x + dx, t.y - 8, { type: "stone", species: null }), `${area} ${seed}: one walks through it at ${dx}`);
     alone(a, t);
-    for (const p of [{ x: t.x, y: t.y + 24 }, { x: t.x - 20, y: t.y + 30 }, ...(t.wall ? [] : [{ x: t.x + 52, y: t.y + 8 }, { x: t.x - 52, y: t.y + 8 }])]) { a.nearKeep = null; at(a, p); const n = AB.nearThing(a); assert.ok(n && n.act === "locked", `${area} ${seed} ${JSON.stringify(n)}`); assert.equal(SBUI.actText(n), "Locked: needs the double key"); assert.deepEqual(AB.pressSecret(a, n.key).map((e) => e.kind), ["secret-look"]); assert.equal(SBUI.lookText({ say: "near", what: t.kind }, LINES), "The snake with two heads has it."); assert.ok(!t.open); }
+    for (const p of [{ x: t.x, y: t.y + 24 }, { x: t.x - 20, y: t.y + 30 }]) { a.nearKeep = null; at(a, p); const n = AB.nearThing(a); assert.ok(n && n.act === "locked", `${area} ${seed} ${JSON.stringify(n)}`); assert.equal(SBUI.actText(n), "Locked: needs the double key"); assert.deepEqual(AB.pressSecret(a, n.key).map((e) => e.kind), ["secret-look"]); assert.equal(SBUI.lookText({ say: "near", what: t.kind }, LINES), "The snake with two heads has it."); assert.ok(!t.open); }
     a.run.beaten = { ...(a.run.beaten || {}), amphisbaena: 1 }; assert.ok(LK.holdsKey(a.run, "double_key"));
     a.nearKeep = null; at(a, { x: t.x, y: t.y + 24 }); const n = AB.nearThing(a); assert.equal(SBUI.actText(n), "Open"); AB.pressSecret(a, n.key); step(a, 0.2); assert.ok(t.open);
   }
