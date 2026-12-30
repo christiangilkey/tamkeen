@@ -139,7 +139,7 @@ const ANSWER = {
 };
 test("the Word Collector: every trick has its steps, the second says whose it is, and doing what the third says sends words home and is never told", () => {
   for (const id of Object.keys(TRICKS)) {
-    const G = open("word_collector", 3, { run: { beaten: Object.fromEntries(ALL9.map((k) => [k, 1])) } }); let at = 0;
+    const G = open("word_collector", 4, { run: { beaten: Object.fromEntries(ALL9.map((k) => [k, 1])) } }); let at = 0;
     play(G, 60, (t, ev) => {
       const f = G.f, s = f.adv; if (!s || !s.tricks.length) return; if (s.tricks[0] !== id) { s.tricks = [id, id, id]; for (const j of s.jars) j.trick = id; } f.hp = f.max;
       if (!s.trick) { go(G, (x, y) => far({ x, y }, f) < 80 && far({ x, y }, f) > 40, f, 45); return; }
