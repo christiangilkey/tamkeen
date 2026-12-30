@@ -949,7 +949,7 @@ test("beside the cards some fish are harder to land: reels by the fish's size, o
   assert.doesNotMatch(body, /remembered|rating|correct\b|escape\(|away\(/);
   // the deck's last card lands whatever is on the line (pages/review.js tells it)
   assert.match(src, /act: \(a, luck\) => reviewCatch\(luck, a\.practice \? PRACTICE_TOP_TIER : Infinity, !!a\.last\)/);
-  assert.match(readFileSync(new URL("../../web/js/pages/review.js", import.meta.url), "utf8"), /onAnswer\(\{ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo\.length \}\)/);
+  assert.match(readFileSync(new URL("../../web/js/pages/review.js", import.meta.url), "utf8"), /onAnswer\(\{ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo\.length, ms: openFor\(\) \}\)/);
   // a card turned with a fish on the line casts nothing; a reel is never a tap (the cards cast and reel)
   assert.match(src, /function reviewCast\(\) \{\n\s+if \(hooked && !closed\) return t\("Answer this card to reel it in\."\);/);
   assert.match(src, /canvas\.addEventListener\("pointerdown", \(e\) => \{\n\s+if \(e\.button \|\| rp\) return;/);
