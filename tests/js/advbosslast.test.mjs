@@ -104,7 +104,7 @@ test("the last piece off, the spark runs from junk to junk; found in one, that o
 });
 
 test("small and frightened, its attacks can still be walked out of", () => {
-  const out = {}; for (const seed of [1, 2]) { const { a, f } = open("fort", seed); run(a, 0.2); for (const p of PIECES) off(a, f, p.id); run(a, JUNK.fallS + 0.5); tried(a, f, 50, out, { start: seed, reach: 100, cues: true }); tried(a, f, 40, out, { start: seed, reach: 42, cues: true }); }
+  const out = {}; for (const seed of [1, 2, 3, 4, 5]) { const { a, f } = open("fort", seed); run(a, 0.2); for (const p of PIECES) off(a, f, p.id); run(a, JUNK.fallS + 0.5); tried(a, f, 50, out, { start: seed, reach: 100, cues: true }); tried(a, f, 40, out, { start: seed, reach: 42, cues: true }); }
   if (process.env.SHOW) console.log(out); for (const id of ["spark_spits", "spark_pop"]) { assert.ok(out[id], id); assert.ok(out[id].shut <= Math.max(1, out[id].n * 0.1), `${id}: shut ${out[id].shut} of ${out[id].n}`); }
 });
 
