@@ -1506,7 +1506,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.fill();
     ctx.restore();
     const el2 = !f.way && want(`icon/type_${f.type}.png`);
-    if (el2) ctx.drawImage(el2, Math.round(ax - Math.cos(a) * 15 - 8), Math.round(ay - Math.sin(a) * 15 - 8));
+    if (el2) ctx.drawImage(el2, Math.round(ax - Math.cos(a) * 15 - 8), Math.round(ay - Math.sin(a) * 15 - 8), 16, 16);
   }
 
   // ----- the minimap: the whole arena, a pixel or two per tile, both creatures and the camera's window -----
@@ -1684,7 +1684,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.ellipse(x, y, 6, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
     const img = want("icon/hint.png");
-    if (img) ctx.drawImage(img, x - 8, y - 22 + bob);
+    if (img) ctx.drawImage(img, x - 8, y - 22 + bob, 16, 16);
     else { ctx.fillStyle = "#ffd54a"; ctx.fillRect(x - 5, y - 20 + bob, 10, 12); }
     if ((now + p.id * 700) % 1600 < 260) { // the glint
       ctx.fillStyle = "#fff";
