@@ -44,7 +44,7 @@ export const POINTS = 1.0;
 /** More of them are met than when they stood all over the map, so each leaves this share of the letters: a minute pays as before. */
 export const LETTERS = 0.85;
 /** How many near the player at most, by the areas behind them; and how the points for new ones grow with it. */
-export const CROWD_BY = { base: 2, each: 0.5, most: 6, rate: 0.12 };
+export const CROWD_BY = { first: 2.6, base: 2, each: 0.5, most: 6, rate: 0.12 };
 /** What the player can handle: its range, the step a fight moves it, and what counts as an ordinary fight. */
 export const HAND = { low: 0.7, high: 1.3, step: 0.15, fightS: 6, cost: 0.05, weak: 0.4 };
 
@@ -60,7 +60,7 @@ export const handOf = (a) => stateOf(a).hand;
 /** The most there may be near the player just now. */
 export function wantOf(a) {
   if (a.phase === "guardian") return 1;
-  const base = Math.min(CROWD_BY.most, CROWD_BY.base + CROWD_BY.each * Math.max(0, a.run.cleared || 0));
+  const base = Math.min(CROWD_BY.most, Math.max(CROWD_BY.first, CROWD_BY.base + CROWD_BY.each * Math.max(0, a.run.cleared || 0))); // (`first`: three at once from the start, not two; 1 puts it back)
   return Math.max(1, Math.round(base * handOf(a)) - (weak(a) ? 1 : 0));
 }
 /** How long the player may be alone before somebody comes whatever else keeps them away (NEAR.long). */

@@ -59,7 +59,7 @@ test("whoever comes in is out of view, on dry open ground, and never one that ke
 test("how many come goes by how far the run is, never by the clock", () => {
   const at = (cleared, minutes) => { const a = area("shore", 3, { cleared, minutes }); return [NR.wantOf(a), NR.rateOf(a)]; };
   for (const n of [0, 2, 5]) assert.deepEqual(at(n, 0), at(n, 90));
-  assert.deepEqual([0, 2, 4].map((n) => at(n, 0)[0]), [2, 3, 4]);
+  assert.deepEqual([0, 2, 4].map((n) => at(n, 0)[0]), [3, 3, 4]);
   assert.ok(at(30, 0)[0] <= AB.MAX_FOES);
   // the director's points, half an hour of clock apart: the same
   const pts = [0, 30].map((minutes) => { const a = area("shore", 3, { minutes }); a.points = -1000; for (let i = 0; i < 300; i++) AB.step(a, DT); return a.points; });
