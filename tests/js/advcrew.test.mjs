@@ -301,3 +301,22 @@ test("a guarded secret whose guards are gone some other way opens as the player 
   }
   assert.ok(n >= 6, `${n}`);
 });
+
+test("what they do is seen (Chris, 2026-12-30: \"It's not clear to me what having the muffle following you even does\"): a hit says who and how much, a foe at its floor is left to the player once, and each has how far it is till it acts", () => {
+  const a = area(3, { run: { crew: ["till", "siraj"] } }), m = me(a), f = a.foes[0], seen = [];
+  a.foes = [f]; a.zones.length = 0; a.points = -1e9;
+  for (let i = 0; i < 30 * 40; i++) { m.hp = m.max; f.nextAt = 1e9; f.act = null; f.state = "fight"; a.engaged = f.id; Object.assign(f, { x: m.x + 30, y: m.y }); const was = f.hp, ev = AB.step(a, DT), hit = ev.find((e) => e.kind === "crew-hit"); if (hit) assert.ok(Math.abs(was - f.hp - hit.dmg) <= 1 && hit.who === "till" && hit.foe === f.id); seen.push(...ev.filter((e) => /^crew-|dazzled/.test(e.kind))); }
+  assert.ok(seen.filter((e) => e.kind === "crew-hit").length >= 3, JSON.stringify(seen.map((e) => e.kind))); assert.equal(seen.filter((e) => e.kind === "crew-stops").length, 1, "once a fight");
+  assert.ok(seen.some((e) => e.kind === "dazzled" && e.crew === "siraj"));
+  for (const c of CW.view(a).list) assert.ok(c.ready >= 0 && c.ready <= 1);
+});
+
+test("on the screen: a Muffle's hit has a teal number with its face, a dazzled foe's attack says Miss!, and a foe built from parts wears the mark as well", async () => {
+  const { readFileSync } = await import("node:fs"), src = readFileSync(new URL("../../web/js/game/advcrewshow-ui.js", import.meta.url), "utf8");
+  const body = src.slice(src.indexOf("export function crewFx"), src.indexOf("/** Their lines")).replace("export ", ""), numbers = [], said = [], drawn = [];
+  const fx = new Function("t", "TEAL", "fileOf", `${body}; return crewFx;`)((s) => s, "#30e1b9", (w) => w), o = { numbers, play: (k) => drawn.push(k), sfx() {}, float: (s) => said.push(s), face: (f) => f };
+  assert.ok(fx({ kind: "crew-hit", who: "till", dmg: 16 }, 10, 90, o) && fx({ kind: "dazzle-miss" }, 10, 90, o) && fx({ kind: "crew-stops", who: "till" }, 10, 90, o) && fx({ kind: "dazzled", crew: "siraj" }, 10, 90, o));
+  assert.deepEqual([numbers.length, numbers[0].text, numbers[0].color, numbers[0].face], [1, "-16", "#30e1b9", "till"]); assert.deepEqual(said, ["Miss!", "Finish it!"]);
+  const draw = readFileSync(new URL("../../web/js/game/adventure-draw.js", import.meta.url), "utf8"), rig = draw.slice(draw.indexOf("function rigFoe("), draw.indexOf("function guardian("));
+  assert.match(rig, /f\.dazed && !worn\) dazzle\(/);
+});

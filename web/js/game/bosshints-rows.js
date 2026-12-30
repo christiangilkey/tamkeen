@@ -175,11 +175,11 @@ export const GUARDIAN_HINTS = {
       if (v.smash && v.smash.at !== was.smash) { was.smash = v.smash.at; q = 1; }
       was.n = n; return q;
     },
-    /** The ground beside the piece that hangs loosest; later on the piece it hides in. */
+    /** The ground beside the piece that hangs loosest; later on the hiding piece. */
     use(a, f, m) {
       const s = f.adv;
       if (s.mode === "whole") { if (sideOf(f, m.x, m.y) === s.lit) return []; const p = nearest(PIECES.filter((q) => q.id === s.lit).map((q) => ({ x: Math.round(f.x + Math.cos(q.at) * 44), y: Math.round(f.y + Math.sin(q.at) * 44) })), m); return p ? [{ ...p, r: 16 }] : []; }
-      const q = s.hid && s.lying.find((o) => o.id === s.hid.id); return q ? [{ x: q.x, y: q.y, r: 22, thing: "piece it hides in" }] : [];
+      const q = s.hid && s.lying.find((o) => o.id === s.hid.id); return q ? [{ x: q.x, y: q.y, r: 22, thing: "hiding piece" }] : [];
     },
     text(key, a, f) { return key >= "4" && key <= "6" && f.adv.mode === "spark" && !f.adv.lying.length ? "It has nowhere left to hide. Strike it as it stops for breath!" : null; },
   },

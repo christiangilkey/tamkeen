@@ -9,3 +9,9 @@ c8f444cb	¡El anillo no te tocó, y su trueno vuelve contra él!
 87816e49	Su piel frena el golpe
 d40e83bb	La piedra contra la que choca le cae en el lomo y le rompe la piel.
 4b2e3100	Una piedra contra la que choca le rompe la piel. Mientras está en el suelo, cada golpe cuenta doble.
+42568227	{0} lucha a tu lado y golpea a quien estés combatiendo.
+d34fae5c	{0} lanza piedras con la honda a quien estés combatiendo.
+bc9847f3	{0} hace fallar a los enemigos con un farol brillante y muestra cosas ocultas.
+0af9bea2	¡Remátalo!
+59fbb2f0	¡Falló!
+ea2e915a	Muffles contigo

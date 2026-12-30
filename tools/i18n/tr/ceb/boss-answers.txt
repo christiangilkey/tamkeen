@@ -9,3 +9,9 @@ c8f444cb	Wala ka maigo sa singsing, ug ang iyang dalugdog mibalik kaniya!
 87816e49	Gisalikway sa panit ang igo
 d40e83bb	Ang nagtindog nga bato nga iyang mabanggaan mahulog sa iyang likod ug mobuak sa iyang panit.
 4b2e3100	Ang bato nga iyang mabanggaan mobuak sa iyang panit. Samtang naa siya sa yuta, doble ang matag igo.
+42568227	Si {0} makig-away tapad nimo ug moigo sa imong giaway.
+d34fae5c	Si {0} molabayog bato sa imong giaway.
+bc9847f3	Si {0} mopasipyat sa mga kaaway gamit ang hayag nga lampara, ug mopakita sa mga butang nga natago.
+0af9bea2	Taposa na!
+59fbb2f0	Sipyat!
+ea2e915a	Mga Muffle nga kuyog nimo

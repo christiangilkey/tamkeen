@@ -24,7 +24,7 @@ export const MINI_HINTS = {
       was.mode = s.mode; return q;
     },
     /** Its gold, to be left to it (lit, but no arrow sends anybody there). */
-    use: (a, f) => (f.adv.mode === "full" ? [] : a.things.filter((t) => t.kind === "gold_lump" && t.of === f.id && !t.eaten).slice(0, 1).map((t) => ({ x: t.x, y: t.y, r: 22, thing: "lump of gold", still: true }))),
+    use: (a, f) => (f.adv.mode === "full" ? [] : a.things.filter((t) => t.kind === "gold_lump" && t.of === f.id && !t.eaten).slice(0, 1).map((t) => ({ x: t.x, y: t.y, r: 22, thing: "gold lump", still: true }))),
   },
   dokkaebi: {
     mini: true, name: "Dokkaebi",

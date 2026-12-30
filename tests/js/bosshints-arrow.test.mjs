@@ -36,8 +36,8 @@ test("5: the clock stands still while a card or a window is open", () => {
 
 /** What each fight may point at. Everything else: no arrow and no light, only the line. */
 const THINGS = {
-  tide_leviathan: ["dry sand"], ifrit: ["steam vent"], marid: ["lightning rod"], geode_warden: ["fallen light"], mumbler: ["chain"], static: ["piece it hides in"], word_collector: ["ink well", "pen", "light"], stone_witness: ["writing stone"],
-  nasnas: [], silat: [], blank_page: [], alicanto: ["lump of gold"], dokkaebi: ["his hat"], karkadann: ["standing stone"], bluecap: ["blue lamp"], berberoka: ["bait fish"], kui: [], dahu: [], amphisbaena: [],
+  tide_leviathan: ["dry sand"], ifrit: ["steam vent"], marid: ["lightning rod"], geode_warden: ["fallen light"], mumbler: ["chain"], static: ["hiding piece"], word_collector: ["ink well", "pen", "light"], stone_witness: ["writing stone"],
+  nasnas: [], silat: [], blank_page: [], alicanto: ["gold lump"], dokkaebi: ["his hat"], karkadann: ["standing stone"], bluecap: ["blue lamp"], berberoka: ["bait fish"], kui: [], dahu: [], amphisbaena: [],
 };
 test("the arrow and the light go only to real things; three bosses and three mini bosses have none, and one lump is only lit", () => {
   assert.deepEqual(Object.keys(THINGS).sort(), Object.keys(HINTS).sort()); let seen = 0;

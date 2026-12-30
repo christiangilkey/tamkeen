@@ -770,6 +770,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     heads.set(f.id, { x: x + 24, mid: x, y: top + 2, now });
     if (f.coat) { drips(x, y, size, f, now); foeCoat(x - 19, top - 3, f.coat, now, f, x + 14, top - 3); }
     if (!worn && (f.dizzy || f.confused)) stars(x, top - (LIES[f.kind] ? 14 : 2), now, f.confused && !f.dizzy ? "confused" : "stun", LIES[f.kind] ? 2 : 1); // (a big one's as big as a guardian's: they were lost over it)
+    if (f.dazed && !worn) dazzle(x, top - 2, now); // (its next attack will miss)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, top, 3, 4); }
     const over = worn ? FIN.skull(x, top - 4, f, now, { w: size > 40 ? 32 : 24 }) + 2 : 0; // (prototype adv_finishers)
     const put = over ? FIN.late : (draw) => draw();
@@ -1028,13 +1029,10 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
    * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each
    * centred 3 px down; the ring already turns the other way); dots while they load. `k` scales it by whole pixels (2
    * over a guardian, so it isn't lost over a big head). */
-  /** A dazzled foe's mark (the Lamplighter's wick): a small gold glint blinking over its head. A stand-in drawn by code. */
-  function dazzle(x, y, now) {
-    const on = Math.floor(now / 140) % 3, cx = Math.round(x), cy = Math.round(y);
-    ctx.fillStyle = R64.gold;
-    ctx.fillRect(cx - 1, cy - 1, 2, 2);
-    if (on !== 2) { ctx.fillRect(cx - 4, cy - 1, 2, 2); ctx.fillRect(cx + 2, cy - 1, 2, 2); ctx.fillRect(cx - 1, cy - 4, 2, 2); ctx.fillRect(cx - 1, cy + 2, 2, 2); }
-    if (on === 1) { ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 1, cy - 1, 2, 2); }
+  /** A dazzled foe's mark (the Lamplighter's wick): a gold star blinking over its head. */
+  function dazzle(x, y, now) { // (the game's own star, blinking: since 2026-12-30, nobody saw the few dots)
+    const img = want("icon/star.png"); if (!img || !img.width) return;
+    ctx.save(); ctx.globalAlpha *= 0.7 + 0.3 * Math.sin(now / 130); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, Math.round(x) + 14, Math.round(y) - 20, 32, 32); ctx.restore();
   }
   function stars(x, y, now, kind = "stun", k = 1) {
     const muddled = kind === "confused";

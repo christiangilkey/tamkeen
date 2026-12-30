@@ -9,3 +9,9 @@ c8f444cb	L'anneau t'a manqué, et son tonnerre lui revient dessus !
 87816e49	Sa peau arrête le coup
 d40e83bb	Une pierre dressée qu'il percute lui tombe sur le dos et brise sa peau.
 4b2e3100	Une pierre qu'il percute brise sa peau. Tant qu'il est à terre, chaque coup compte double.
+42568227	{0} se bat à tes côtés et frappe celui que tu combats.
+d34fae5c	{0} lance des pierres sur celui que tu combats.
+bc9847f3	{0} fait rater les ennemis avec une lanterne vive et montre les choses cachées.
+0af9bea2	Achève-le !
+59fbb2f0	Raté !
+ea2e915a	Les Muffles avec toi

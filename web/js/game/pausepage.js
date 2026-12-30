@@ -72,7 +72,7 @@ function hintsPart(hints) {
  * that; `checks`: with the reading checks; `words(modal)`: opens Change words; `ground`: what the ground here does;
  * `hints`: bosshints-ui.js forPause; `dress(el)`: the battle's own stone. Resolves to true to leave.
  */
-export function pausePage({ leave, stay, help, helpFirst = false, checks = false, words = null, ground = "", hints = null, dress }) {
+export function pausePage({ leave, stay, help, helpFirst = false, checks = false, words = null, ground = "", hints = null, crew = null, dress }) {
   return new Promise((resolve) => {
     let go = false;
     const m = openModal({ title: t("Paused"), onClose: () => resolve(go) });
@@ -104,6 +104,7 @@ export function pausePage({ leave, stay, help, helpFirst = false, checks = false
       rows.append(said);
     }
     if (ground) { const p = part(t("The ground here"), ground); main.append(p.el); }
+    if (crew && crew.length) { const p = part(t("Muffles with you"), crew[0]); for (const line of crew.slice(1)) { const q = h(`<p class="pp-about"></p>`); q.textContent = line; p.el.append(q); } main.append(p.el); }
     const share = checks ? checksPart() : null;
     if (share) main.append(share);
     if (hints) main.append(hintsPart(hints));

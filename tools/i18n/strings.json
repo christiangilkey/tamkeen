@@ -23045,18 +23045,18 @@
   "f": "web/js/game/advcrew-ui.js"
  },
  {
-  "id": "463208b5",
-  "k": "{0} walks with you: runs in and hits with a bread paddle.",
+  "id": "42568227",
+  "k": "{0} fights beside you and hits whatever you are fighting.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {
-  "id": "7b1e05bf",
-  "k": "{0} walks with you: slings stones from behind you.",
+  "id": "d34fae5c",
+  "k": "{0} slings stones at whatever you are fighting.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {
-  "id": "64946c1f",
-  "k": "{0} walks with you: a bright lantern makes foes miss and shows hidden things.",
+  "id": "bc9847f3",
+  "k": "{0} makes foes miss with a bright lantern, and shows hidden things.",
   "f": "web/js/game/advcrew-ui.js"
  },
  {
@@ -23103,6 +23103,16 @@
   "id": "7d2eea36",
   "k": "Siraj",
   "f": "web/js/game/advcrew.js"
+ },
+ {
+  "id": "0af9bea2",
+  "k": "Finish it!",
+  "f": "web/js/game/advcrewshow-ui.js"
+ },
+ {
+  "id": "59fbb2f0",
+  "k": "Miss!",
+  "f": "web/js/game/advcrewshow-ui.js"
  },
  {
   "id": "0a858c95",
@@ -42637,6 +42647,11 @@
  {
   "id": "a60cd3ed",
   "k": "The ground here",
+  "f": "web/js/game/pausepage.js"
+ },
+ {
+  "id": "ea2e915a",
+  "k": "Muffles with you",
   "f": "web/js/game/pausepage.js"
  },
  {
