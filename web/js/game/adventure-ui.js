@@ -48,6 +48,7 @@ const LINES = { ...SECRET_LINES, ...SECRET2_LINES, ...LOCK_LINES };
 import * as CHUI from "./advchests-ui.js";
 import * as CWUI from "./advcrew-ui.js";
 import { asksWords, findHead, findWords } from "./cardwords.js";
+import { wayWords } from "./advsigns.js";
 import { ringCue } from "./ringcue.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
@@ -1201,6 +1202,11 @@ function makeHud(a, pictures = () => null, windowNow = () => null) { // (`window
         const long = CHUI.isChestLike(near) ? CHUI.buttonText(near, adv.letters).split(" · ")[0] : ""; // (there is room to say what it opens)
         what.textContent = long || (cut > 0 ? said.slice(0, cut) : said);
         price.textContent = !near.can && near.why === "letters" ? t("{0} more letters needed: beat foes to find more", Math.max(1, near.letters - a.run.letters)) : cut > 0 ? said.slice(cut + 3) : "";
+        const way = near.label && wayWords(near.label); // (a way out: its word and meaning, then the place and its chests; no box over the picture)
+        if (way) {
+          const word = Object.assign(document.createElement("bdi"), { textContent: way.word, className: near.label.ar ? "adv-word ar" : "adv-word" });
+          what.replaceChildren(...(way.word ? [word, way.first ? ` · ${way.first}` : ""] : [way.first])); price.textContent = way.second;
+        }
         btn.replaceChildren(what, ...(price.textContent ? [price] : []));
         if (near.letters && price.textContent) price.prepend(lettersIcon());
       } else if (near.letters) btn.prepend(lettersIcon()); // (the same symbol as in the line: what the number there is for)

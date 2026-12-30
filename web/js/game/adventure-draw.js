@@ -22,7 +22,6 @@ import { ALWAYS, RIMMED } from "./foerim.js";
 import { RIM, rimWatch } from "./darkrim.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
-import { drawSigns } from "./advsigns.js";
 import { canyonDrawer } from "./advcanyon-draw.js";
 import * as HG from "./advheight.js";
 import { stairFile } from "./advhillstairs.js";
@@ -1119,7 +1118,6 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(DRESS.clearFog(adv), now, { me: v.me, shine: adv.shine }); // (the dark, fog banks, a bolt: over the world)
     if (adv && adv.place) placeOver(ctx, v, now, calm, want, twin); // (prototype adv_boss_places: the floor gives, and he is seen below)
-    if (adv && v.me) drawSigns(ctx, v, now, want, v.mapBox || null); // (the ways out: the full sign for the nearest)
     if (!adv || !v.me || v.me.fainted || MAGIC) return; // (prototype magic_shield: the dome is drawn with the creature, livebattle-ui.js domes)
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
     const focusOnly = !adv.shield && adv.focus > 0;
