@@ -180,7 +180,7 @@ test("the finer cards: one and a half times the older ones in every size, so not
 
 test("paused: one sentence, the rest behind How to play; a group raid's names are half as tall while nobody is hit", () => {
   const ui = read("web/js/game/livebattle-ui.js"), css = read("web/css/stone.css");
-  assert.match(ui, /STONE && !help \? walks/); assert.match(ui, /p\.textContent = brief/);
+  assert.match(ui, /STONE && !help \? t\("Walk with/); assert.match(ui, /p\.textContent = brief/);
   assert.match(ui, /classList\.toggle\("calm", performance\.now\(\) - teamHit > 4000\)/);
   const tall = Number(/\.st-mate \{[^}]*height: calc\((\d+) \*/.exec(css)[1]), calm = Number(/\.calm \.st-mate \{[^}]*height: calc\((\d+) \*/.exec(css)[1]);
   assert.equal(calm * 2, tall);
