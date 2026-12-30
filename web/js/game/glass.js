@@ -16,7 +16,7 @@ const rgb = (c) => [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), pa
 const key = (c) => parseInt(c, 16);
 const DEEP = rgb("2e222f"), BLACK = rgb("313638"), LIT = rgb("374e4a"); // the glass: in shadow, plain, and toward the light
 const LANTERN = ["0b5e65", "0b5e65", "0b8a8f", "0b8a8f", "0eaf9b", "0eaf9b", "30e1b9", "30e1b9"].map(rgb); // (what glows on the drawing burns teal)
-const LINE = rgb("2e222f"), RIM = rgb("8ff8e2"), RIM2 = rgb("30e1b9"), RIM3 = rgb("0b8a8f"), SHINE = rgb("ffffff"), SOFT = rgb("9babb2"), CRACK = rgb("0eaf9b");
+const LINE = rgb("2e222f"), RIM = rgb("8ff8e2"), RIM2 = rgb("30e1b9"), RIM3 = rgb("0b8a8f"), RIM4 = rgb("0b5e65"), SHINE = rgb("ffffff"), SOFT = rgb("9babb2"), CRACK = rgb("0eaf9b");
 const IRIS = ["30e1b9", "30e1b9", "8ff8e2"].map(rgb);
 const IS_BODY = new Set(["2e222f", "313638", "374e4a"].map(key)), IS_CRACK = key("0eaf9b"), IS_EYE = new Set(["30e1b9", "8ff8e2"].map(key));
 const at36 = (s, i) => parseInt(s.slice(i, i + 2), 36);
@@ -55,8 +55,8 @@ export function glassPaint(px, map, w, h, info) {
       // the rim, on the side of the light and broken here and there, fixed to the body; the far side a deep teal, so that no leg or
       // tail is lost on dark ground
       const up = here(0, -1) < 0, left = here(-1, 0) < 0, bit = hash(sx >> 2, sy >> 2, 61);
-      if (up || left) set(k, bit < 0.42 ? RIM2 : bit < 0.6 && up ? RIM : RIM3);
-      else set(k, (here(0, 1) < 0 || here(1, 0) < 0) && bit < 0.7 ? rgb("0b5e65") : LINE);
+      if (up || left) set(k, bit < 0.24 ? RIM2 : bit < 0.32 && up ? RIM : bit < 0.75 ? RIM3 : RIM4);
+      else set(k, here(0, 1) < 0 || here(1, 0) < 0 ? RIM4 : LINE);
     } else if (cracks[sy * 64 + sx] && !near) set(k, CRACK);
     else if (r === GLOW && !near) set(k, LANTERN[tone]);
     else {

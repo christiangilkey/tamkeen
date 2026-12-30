@@ -16,6 +16,13 @@ export const asSkin = () => feature("reward_skin") && feature("creatures_new_art
 /** The skin's name: the one place it is written (Chris hasn't settled it; 2026-12-30). */
 export const skinName = () => t("Nightglass");
 
+/** Whether `c` has the skin on: it lies over its colouring. */
+export const inSkin = (c) => asSkin() && !!haloOf(c);
+/** `c` without the skin, for pictures of its other colourings. */
+export const outOfSkin = (c) => (inSkin(c) ? { ...c, halo: "" } : c);
+/** Another colouring is chosen for `c`: the skin comes off, so that it shows. */
+export const skinOff = (c) => { if (inSkin(c)) wearHalo(c, ""); };
+
 /** The place for creature `c`, or null for an egg. `done()`: after a change. */
 export function lettersPlace(c, done = () => {}) {
   if (!feature("run_end") || formOf(c).id === "egg") return null;
