@@ -1022,7 +1022,7 @@ export function advDrawer({ ctx, want, bossFrame, twin = null, foes = null, spot
   /** A dazzled foe's mark (the Lamplighter's wick): a gold star blinking over its head. */
   function dazzle(x, y, now) { // (the game's own star, blinking: since 2026-12-30, nobody saw the few dots)
     const img = want("icon/star.png"); if (!img || !img.width) return;
-    ctx.save(); ctx.globalAlpha *= 0.7 + 0.3 * Math.sin(now / 130); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, Math.round(x) - 8, Math.round(y) - 15, 16, 16); ctx.restore();
+    ctx.save(); ctx.globalAlpha *= 0.7 + 0.3 * Math.sin(now / 130); ctx.imageSmoothingEnabled = false; ctx.drawImage(img, Math.round(x) + 14, Math.round(y) - 20, 32, 32); ctx.restore();
   }
   function stars(x, y, now, kind = "stun", k = 1) {
     const muddled = kind === "confused";
