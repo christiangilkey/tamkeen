@@ -2,6 +2,8 @@
 // the wagon the creature rides. Built from the zones' own pictures; the light is code.
 import { calm as still } from "./daylight-ui.js";
 import { covered } from "./roadfork-run.js";
+import { AREAS } from "./advareas.js";
+import { drawPost } from "./advsigns.js";
 
 const R = Math.round, roll = (a, b) => { let h = Math.imul(a * 374761393 + b * 668265263 + 7, 1274126177); h ^= h >>> 13; return ((Math.imul(h, 1103515245) >>> 8) & 1023) / 1023; };
 /** A soft round of light or fog (made once for each colour, then only drawn). */
@@ -35,7 +37,7 @@ function hour(g, f) {
 }
 /** A way's middle at height `y`. */
 const acrossAt = (way, y) => { for (let i = 1; i < way.length; i++) if (y >= way[i].y) { const a = way[i - 1], b = way[i]; return a.x + (b.x - a.x) * Math.max(0, Math.min(1, (a.y - y) / (a.y - b.y || 1))); } return way[way.length - 1].x; };
-const TONES = { fog: [[104, 72, 150], 0.85], mistmere: [[84, 116, 220], 0.85], ember: [[255, 176, 132], 0.45], pass: [[206, 224, 255], 0.5], willow: [[214, 255, 206], 0.35], shore: [[255, 236, 190], 0.4], wells: [[255, 190, 140], 0.5], storm: [[126, 146, 190], 0.75], grotto: [[126, 132, 224], 0.8],
+const TONES = { fog: [[84, 80, 150], 0.85], mistmere: [[84, 116, 220], 0.85], ember: [[255, 176, 132], 0.45], pass: [[206, 224, 255], 0.5], willow: [[214, 255, 206], 0.35], shore: [[255, 236, 190], 0.4], wells: [[255, 190, 140], 0.5], storm: [[126, 146, 190], 0.75], grotto: [[126, 132, 224], 0.8],
   dungeon: [[96, 130, 150], 0.85], fort: [[220, 150, 120], 0.6], mines: [[150, 110, 90], 0.85], archive: [[150, 120, 170], 0.75], market: [[255, 196, 120], 0.55], steps: [[210, 222, 255], 0.45], sealed: [[140, 130, 170], 0.7] };
 /** What drifts in each zone's air: [how many, colours, px it moves up (minus: falls), size]. */
 const MOTES = { willow: [16, ["#fbff86", "#cddf6c"], 30, 1], shore: [12, ["#ffffff", "#8fd3ff"], 14, 1], wells: [16, ["#fbb954", "#e6904e"], 12, 1], storm: [70, ["#8fd3ff", "#c7dcd0"], -190, 1], grotto: [20, ["#8ff8e2", "#a884f3"], 26, 2],
@@ -60,8 +62,9 @@ export function forkOver(g, adv, v, now, want) {
     if (mo) { const [n, cs, up, z] = mo; for (let k = 0; k < n; k++) { const u = (roll(k, 1) + (t / 5200) * (0.7 + 0.6 * roll(k, 2)) * (Math.abs(up) > 100 ? 3 : 1)) % 1, p = at(way, 0.3 + 0.7 * roll(k, 3)); g.globalAlpha = Math.min(1, u * 5, (1 - u) * 4) * 0.9; g.fillStyle = cs[k % cs.length]; const w = k % 3 ? 1 : z; g.fillRect(R(p.x + (roll(k, 4) - 0.5) * (f.sides.length > 2 ? 90 : 150) + Math.sin(t / 700 + k) * 5), R(p.y + (up > 0 ? 14 : -90) - u * up), w, up < -100 ? 4 : w); } g.globalAlpha = 1; }
     if (kind === "fog") {
       const x0 = f.ways.length > 2 ? way[way.length - 1].x : f.part.x + o * 74, half = f.ways.length > 2 ? 26 : 62; // a wall of fog that rolls over the road: nothing behind it to be seen, its edge loose
-      for (let r = 0; r < 8; r++) for (let k = 0; k < 6; k++) { const q = roll(k, r), y = (f.y0 - 0.6 + r * 0.82) * 16 + Math.sin(t / 1900 + k + r) * 4, x = x0 + ((k + 0.5) / 3 - 1) * half + (q - 0.5) * 16 + Math.sin(t / 3100 + r * 2 + k) * 7, low = r > 5; puff(g, x, y, (f.ways.length > 2 ? 26 : 38) + q * 12, low ? (k % 2 ? "107, 62, 117" : "144, 94, 169") : (k + r) % 3 ? "62, 53, 70" : "107, 62, 117", low ? 0.75 : 1, 0.85); }
-      for (let k = 0; k < 16; k++) { const u = (roll(k, 1) + t / 21000) % 1, p = at(way, 0.55 - u * 0.45); puff(g, p.x + (roll(k, 2) - 0.5) * 70 * (1 - u * 0.5), p.y + 8, 30 - 12 * u, k % 3 ? "107, 62, 117" : "144, 94, 169", Math.min(1, u * 5) * 0.62 * (1 - u), 0.55); } // (tongues of it down the road)
+      for (let k = 0; k < 3; k++) { puff(g, x0 + (k - 1) * half * 0.9, (f.y0 + 0.4) * 16, 84, "50, 51, 83", 1, 0.9); puff(g, x0 + (k - 1) * half * 0.7, (f.y0 + 1.6) * 16, 74, "50, 51, 83", 1, 0.8); }
+      for (let r = 0; r < 8; r++) for (let k = 0; k < 6; k++) { const q = roll(k, r), y = (f.y0 - 0.6 + r * 0.82) * 16 + Math.sin(t / 1900 + k + r) * 4, x = x0 + ((k + 0.5) / 3 - 1) * half + (q - 0.5) * 16 + Math.sin(t / 3100 + r * 2 + k) * 7, low = r > 5; puff(g, x, y, (f.ways.length > 2 ? 26 : 38) + q * 12, low ? (k % 2 ? "72, 74, 119" : "107, 62, 117") : (k + r) % 3 ? "50, 51, 83" : "72, 74, 119", low ? 0.75 : 1, 0.85); }
+      for (let k = 0; k < 16; k++) { const u = (roll(k, 1) + t / 21000) % 1, p = at(way, 0.55 - u * 0.45); puff(g, p.x + (roll(k, 2) - 0.5) * 70 * (1 - u * 0.5), p.y + 8, 30 - 12 * u, k % 3 ? "72, 74, 119" : "144, 94, 169", Math.min(1, u * 5) * 0.62 * (1 - u), 0.55); } // (tongues of it down the road)
       const e = at(way, 0.6); if (Math.floor(t / 2600) % 4 !== 3) for (const dx of [-8, 6]) { g.fillStyle = "#fbff86"; g.fillRect(R(e.x + dx), R(e.y), 3, 2); }
     } else if (kind === "mistmere") {
       if (f.ways.length < 3) moon(g, poolOf(f, i, o), t);
@@ -86,17 +89,12 @@ function moon(g, p, t) {
   g.fillStyle = "#9babb2"; for (const [x, y, w, h] of [[-11, -9, 7, 4], [-9, -10, 3, 6], [4, -3, 8, 5], [6, -4, 4, 7], [-6, 4, 5, 3], [8, -13, 4, 3]]) g.fillRect(R(p.x + x), R(y0 + y), w, h);
   for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(199, 220, 208, ${0.85 - k * 0.11})`; const w = 13 - k * 1.8; g.fillRect(R(p.x - w + Math.sin(t / 500 + k * 2) * 3), R(y0 + r + 3 + k * 4), R(2 * w), k < 3 ? 2 : 1); }
 }
-/** A signpost beside the road, its word on a board (the rest stands on the button below). */
+/** A signpost beside the road with its zone's small picture (advsigns.js; no words over the picture: they stand on the button). A road
+ * under fog and a sealed one have an empty board. */
 function post(g, f, way, i, want) {
-  const im = want("adventure/things/signpost.png"), L = f.labels && f.labels[i], n = f.ways.length, end = way[way.length - 1].x, left = end < f.part.x - 8, midst = n > 2 && Math.abs(end - f.part.x) < 60, p = at(way, midst ? (n > 3 ? 0.5 : 0.62) : 0.3); // (each beside its own road, never over another's board)
-  const x = R(Math.max(f.part.x - 91, Math.min(f.part.x + 91, p.x + (left ? -50 : midst ? 40 : 50)))), y = R(p.y + (midst ? 26 : 40));
-  if (im) { g.save(); g.translate(x, 0); if (left) g.scale(-1, 1); g.drawImage(im, -16, y - 48); g.restore(); }
-  if (!L) return;
-  g.font = L.ar ? "700 15px 'Noto Naskh Arabic', serif" : "11px 'Pixelify Sans', sans-serif"; if (L.font) g.font = L.font;
-  const board = want("adventure/things/word_board_wood.png"), bx = x - 32, by = y - 70; // (the word in dark ink, made smaller until it fits the board's face)
-  if (board) g.drawImage(board, bx, by);
-  let px = L.ar || L.kind === "fog" ? 17 : 13; const face = (n) => { g.font = L.ar ? `700 ${n}px 'Noto Naskh Arabic', serif` : `${n}px 'Pixelify Sans', sans-serif`; }; face(px); while (px > 6 && g.measureText(L.title).width > 54) face(--px);
-  g.fillStyle = "#2e222f"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(L.kind === "fog" ? "?" : L.title, x, by + 14, 56); g.textAlign = "start"; g.textBaseline = "alphabetic";
+  const end = way[way.length - 1].x, left = end < f.part.x - 8, n = f.ways.length, p = at(way, 0.34), r = f.roads && f.roads[i], midst = n > 2 && Math.abs(end - f.part.x) < 60;
+  if (r && r.sealed) return; // (its door says it)
+  drawPost(g, midst ? p.x + (left ? -1 : 1) * 24 : p.x + (left ? -1 : 1) * 38, p.y + (midst ? 10 : 22), { element: r && !r.fogged && !r.portal ? (AREAS[r.area] || {}).element : null }, want);
 }
 // The wagon (PixelLab, 2026-12-29): the creature stands in it, so its back board and lower wheels are drawn once more over the
 // creature. While it turns, the board lies aslant: cut here along its upper rim, a line for each picture [x, y, x, y].

@@ -6,10 +6,10 @@ import { AREA_PROPS, GROUND } from "./advareas.js";
 
 /** The fork, in tiles: its size, where the roads part, and each road's way up ([x, y] points) for one to four roads; `wide`: half
  * a road, by how many there are. A small phone shows 15.7 tiles across and 14.8 down, from about 9 above `eye` to 6 below it. */
-export const FORK = { cols: 26, rows: 30, part: [12.5, 11.2], wagon: [12.5, 14.3], wide: [0, 1.75, 1.6, 1.3, 1], eye: 9.9,
+export const FORK = { cols: 26, rows: 30, part: [12.5, 11.2], wagon: [12.5, 14.3], wide: [0, 1.75, 1.05, 0.9, 0.75], stem: 1.5, eye: 9.9,
   ways: { 1: [[[12.5, 11.2], [12.5, 6], [12.5, -1]]],
-    2: [[[12.5, 11.2], [10.4, 9.6], [8.8, 7.4], [8, 4.4], [7.9, -1]], [[12.5, 11.2], [14.6, 9.6], [16.2, 7.4], [17, 4.4], [17.1, -1]]],
-    3: [[[12.5, 11.2], [9.6, 9.6], [7.6, 7.2], [6.9, 4], [6.8, -1]], [[12.5, 11.2], [12.5, -1]], [[12.5, 11.2], [15.4, 9.6], [17.4, 7.2], [18.1, 4], [18.2, -1]]],
+    2: [[[12.5, 11.2], [10.3, 9.5], [8.7, 7.2], [7.8, 4.2], [7.6, -1]], [[12.5, 11.2], [14.7, 9.5], [16.3, 7.2], [17.2, 4.2], [17.4, -1]]],
+    3: [[[12.5, 11.2], [9.4, 9.8], [7.2, 7.6], [6.6, 4], [6.5, -1]], [[12.5, 11.2], [12.5, -1]], [[12.5, 11.2], [15.6, 9.8], [17.8, 7.6], [18.4, 4], [18.5, -1]]],
     4: [[[12.5, 11.2], [8.6, 9.8], [6.7, 7.4], [6.3, 4], [6.2, -1]], [[12.5, 11.2], [11, 8.6], [10.5, 4], [10.4, -1]], [[12.5, 11.2], [14, 8.6], [14.5, 4], [14.6, -1]], [[12.5, 11.2], [16.4, 9.8], [18.3, 7.4], [18.7, 4], [18.8, -1]]] } };
 /** What a zone gives its side, from the fork's plain grass on: `ground`: three steps of its ground, `road`: its road's, each a little
  * further up; `pools`: [rim, water, x out from the road, y, rx, ry]; `rows`: what stands along the road, near .. far, [id, side]
@@ -53,13 +53,13 @@ export function layFork(map, terrain, x0, y0, sides) {
     const X = x + 0.5, Y = y + 0.5; let side = 0; for (let i = 1; i < ways.length; i++) if (Math.abs(X - wayAt(ways[i], Math.min(Y, FORK.part[1]))) < Math.abs(X - wayAt(ways[side], Math.min(Y, FORK.part[1])))) side = i;
     const S = SIDES[sides[side]], n = (roll(x >> 1, y >> 1) * 0.6 + roll(x, y) * 0.4 - 0.5) * 0.34; let g = S.ground[step(Y, n)];
     for (const [k, name] of sides.entries()) for (const [rim, water, dx, cy, rx, ry] of (ways.length > 2 && k !== side ? null : SIDES[name].pools) || []) { const d = Math.hypot((X - wayAt(ways[k], cy) - outward(k) * dx) / rx, (Y - cy) / ry) + (roll(x, y) - 0.5) * 0.12; if (d < 0.86) g = water; else if (d < 1.2) g = rim; }
-    const d = Math.min(...ways.map((w) => off(X, Y, w)), Y > FORK.part[1] ? Math.abs(X - mid) : 99);
-    if (d < wide) g = Y > FORK.part[1] + 0.5 ? "dirt" : S.road[step(Y, n * 0.7)];
+    const d = Math.min(...ways.map((w) => off(X, Y, w)), 99), low = Y > FORK.part[1] - 0.6 && Math.abs(X - mid) < FORK.stem;
+    if (d < wide || low) g = Y > FORK.part[1] + 0.5 ? "dirt" : S.road[step(Y, n * 0.7)];
     set(x, y, g);
   }
   const add = [], put = (id, x, y) => {
     const own = AREA_PROPS[id], w = own ? own.foot : /willow|twisted|round|^pine$|dead_tall/.test(id) ? 2 : 1; x = Math.round(x - w / 2); y = Math.round(y);
-    if (y > FORK.part[1] - 1 && Math.abs(x + w / 2 - mid) < wide + w / 2) return;
+    if (y > FORK.part[1] - 1 && Math.abs(x + w / 2 - mid) < FORK.stem + w / 2) return;
     if (x < 0 || x + w > cols || y < 0 || y >= rows || Math.min(...ways.map((v) => off(x + w / 2, y + 0.5, v))) < wide + w / 2 - 0.1 || add.some((p) => p.y === y0 + y && p.x < x0 + x + w && p.x + p.w > x0 + x)) return;
     if (Array.from({ length: w }, (_, k) => map.advTiles ? map.advTiles[(y0 + y) * W + x0 + x + k] : "").some((g) => /water|lava/.test(g))) return;
     add.push({ id, ...(own ? { adv: id } : {}), x: x0 + x, y: y0 + y, w, solid: true, flip: roll(x, y) < 0.5 });
@@ -70,7 +70,7 @@ export function layFork(map, terrain, x0, y0, sides) {
     for (const [id, dx, y] of S.lone) put(id, wayAt(ways[i], y) + o * dx, y);
     for (let y = 9.6, k = 0; y > 0; y -= 1.7, k++) { const id = S.rows[Math.min(S.rows.length - 1, k)]; for (const s of [1, -1]) put(id, wayAt(ways[i], y) + o * s * (wide + (s > 0 ? 0.8 : 1) + roll(k, i + s) * 0.6), y + (s < 0 ? 0.6 : 0)); if (k % 2) put(S.rows[(k + 2) % S.rows.length], wayAt(ways[i], y) + o * (wide + 3.6), y + 0.8); } // (rows of trees, each zone's own kind)
   });
-  for (let y = 13, k = 0; y < rows - 1; y += 2.4, k++) for (const s of [1, -1]) if (roll(k, s + 5) < 0.86) put(["tree_round", "bush", "tree", "boulder_mossy", "bush_flower"][(k * 2 + (s > 0 ? 1 : 0)) % 5], mid + s * (wide + 1.5 + roll(k, s) * 2.6), y + (s < 0 ? 0.9 : 0)); // (along the stem, for the wagon to pass)
+  for (let y = 13, k = 0; y < rows - 1; y += 2.4, k++) for (const s of [1, -1]) if (roll(k, s + 5) < 0.86) put(["tree_round", "bush", "tree", "boulder_mossy", "bush_flower"][(k * 2 + (s > 0 ? 1 : 0)) % 5], mid + s * (FORK.stem + 1.7 + roll(k, s) * 2.6), y + (s < 0 ? 0.9 : 0)); // (along the stem, for the wagon to pass)
   map.props = [...map.props, ...add]; if (Array.isArray(map.advProps)) map.advProps = [...map.advProps, ...add];
   const P = ([x, y]) => ({ x: (x0 + x) * 16, y: (y0 + y) * 16 });
   return { x0, y0, sides, pools: sides.map((n) => (SIDES[n].pools || [])[0] || null), ways: ways.map((w) => w.map(P)), wagon: P(FORK.wagon), part: P(FORK.part), eye: P([12.5, FORK.eye]) };
