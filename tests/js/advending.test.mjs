@@ -114,3 +114,14 @@ test("what whirls round him: one clock no move sets back, taking part, fewer on 
   const s2 = W.begin(); W.step(s2, { is: "rush" }, 1, true); W.step(s2, { is: "rush" }, 900, true); assert.equal(s2.turn, 0);
   assert.equal(W.moodOf({ show: { tale: "opens", t: 0.3 } }).is, "gather"); assert.equal(W.moodOf({ act: { kind: "attack", t: 0.1, warnEnd: 0.5 } }).is, "rush");
 });
+
+test("in his last form a trick is soon on offer, and again after each: he can only be stunned once a word went home", () => {
+  for (const [dx, dy] of [[60, 30], [-120, 10], [20, 60]]) {
+    const { a, f } = hall(); a.forms = true; for (const m of a.inst.mine) { m.max = 1e6; m.hp = 1e6; } const m = a.inst.mine[a.inst.me];
+    for (const share of [0.6, 0.3]) { f.hp = f.max * share; for (let k = 0; k < 20 / DT && f.stage < (share > 0.5 ? 1 : 2); k++) AB.step(a, DT); }
+    assert.equal(f.stage, 2); let since = 0, most = 0, first = null, n = 0, had = false;
+    for (let k = 0; k < 60 / DT; k++) { AB.step(a, DT); m.x = f.x + dx; m.y = f.y + dy; const t = !!f.adv.trick; if (t && !had) { n++; first ??= k * DT; } had = t; since = t ? 0 : since + DT; most = Math.max(most, since); }
+    console.log(`last form, you at ${dx},${dy}: first trick after ${first?.toFixed(1)} s, longest without one ${most.toFixed(1)} s, ${n} in a minute`);
+    assert.ok(first != null && first < 8 && most < 8, `${first} ${most}`);
+  }
+});
