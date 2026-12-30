@@ -1725,7 +1725,7 @@ function slideMe(a, m, dx, dy) {
 function hurtMe(a, dmg, { element = "plain", foe = null, move = "foe" } = {}) {
   const m = me(a);
   if (!m || m.fainted || shielded(a) || m.grace > 0 || !(dmg > 0)) return [];
-  a.meAcc = (a.meAcc || 0) + dmg * DANGER.all; // (small amounts each moment add up to whole points)
+  a.meAcc = (a.meAcc || 0) + Math.min(m.max * DANGER.most, dmg) * DANGER.all; // (the most one blow may take holds here too: a Stone-crowned foe threw a fifth of a very hard hit back, up to 55 % of the health) // (small amounts each moment add up to whole points)
   if (a.meAcc < 1) return [];
   const n = Math.floor(a.meAcc);
   a.meAcc -= n;

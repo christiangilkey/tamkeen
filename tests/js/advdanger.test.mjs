@@ -60,6 +60,18 @@ test("everything that hurts the player's creature takes a quarter less than it d
   assert.equal(src.split("harmOf(b, ").length - 1, 4, "a blow from outside, the spikes, an axe, the burning ground");
 });
 
+test("what a Stone-crowned foe throws back keeps to the same limit, however hard the hit was", () => {
+  const thrown = (dmg) => {
+    const a = AB.newArea({ area: "willow", team: fighters(null, wildTeam(rng(4), 1)), cards: 400, ask, rand: rng(5), seed: 977, auto: false, foes: ["inkling"],
+      run: { v: 1, seed: 4, level: 1, area: "willow", seen: ["willow"], cleared: 3, minutes: 0, letters: 0, items: {}, relic: null, cards: 0, beaten: {}, hp: [], loop: 0 } });
+    for (let i = 0; i < 90; i++) AB.step(a, DT);
+    const m = a.inst.mine[a.inst.me], f = a.foes[0], ev = []; m.hp = m.max; m.grace = 0; a.popUntil = 0; a.zones = []; a.foes = [f]; f.elite = "stone"; f.hp = f.max = 1e6;
+    AB.hurtFoe(a, f, dmg, ev); const lost = (m.max - m.hp) / m.max; assert.ok(lost > 0, "it does throw some back"); return lost;
+  };
+  assert.ok(thrown(60) < 0.2);
+  assert.ok(thrown(5000) <= AB.DANGER.most * AB.DANGER.all + 0.01, String(thrown(5000)));
+});
+
 test("a guardian hits a creature that is all alone half as hard again at most; teams and ordinary foes as before", () => {
   for (const cleared of [0, 1, 2, 4]) {
     assert.equal(AB.dangerOf({ cleared }, 1, true), Math.min(1.5, AB.dangerOf({ cleared })), `${cleared} areas done`);
