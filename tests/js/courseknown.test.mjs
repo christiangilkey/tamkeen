@@ -156,7 +156,7 @@ test("what earlier versions marked still counts once moved to the rows, so unit 
   const { Dictionary } = await import("../../web/js/lexicon/arabic.js");
   const { lexemesFor } = await import("../../web/js/lexicon/words.js");
   const { wordRanges } = await import("../../web/js/languages.js");
-  const { courseLexemes, forgetKeys, knownIn, knownRows, markItems, pastReadings, rowKey } = await import("../../web/js/courseknowndata.js");
+  const { courseLexemes, forgetKeys, knownIn, knownRows, inTurns, markItems, pastReadings, readingSteps, rowKey } = await import("../../web/js/courseknowndata.js");
   const dicts = ["msa", "egy", "lev", "glf"].map((n) =>
     new Dictionary(JSON.parse(gunzipSync(readFileSync(new URL(`../../docs/lexicon/ar-${n}.json.gz`, import.meta.url))))));
   const course = JSON.parse(read("docs/course/ar/course.json"));
@@ -165,6 +165,7 @@ test("what earlier versions marked still counts once moved to the rows, so unit 
   const keysOf = (ws) => (lexemesFor(ws.flatMap(tokens), "ar", dicts) || []).filter((l) => l && l.key).map((l) => l.key);
   const now = courseLexemes(all, "ar", dicts, null);
   const past = pastReadings(all, "ar", dicts, null, course.unit);
+  const slow = await inTurns(readingSteps(all, "ar", dicts, null, course.unit), { rest: async () => {} }); assert.deepEqual(slow.lex, now); assert.deepEqual(slow.past, past);
   const unitOf = (n) => all.filter((w) => w.n > (n - 1) * 50 && w.n <= n * 50);
   const boxTicked = (n, seen) => { const k = knownIn(all, now, seen, past); return unitOf(n).every((w) => k.has(w.n)); };
 
@@ -265,4 +266,14 @@ test("the owner's lost ticks (2026-11-30): the conversion to row marks runs agai
   const seen = read("web/js/lexicon/seen.js");
   assert.match(seen, /export async function seenBeforeKeys\(keys\)[\s\S]*known\.has\(k\) && !later\.has\(k\)/);
   assert.match(seen, /export async function removedKeys\(keys\)[\s\S]*gone\.has\(k\) && !known\.has\(k\)/);
+});
+
+test("a whole course read a little at a time is read the same, and the page goes on in between", async () => {
+  const { courseLexemes, inTurns, pastReadings, readingSteps } = await import("../../web/js/courseknowndata.js");
+  const list = Array.from({ length: 120 }, (_, i) => ({ n: i + 1, word: ["la tienda", "correr", "casa", "bien"][i % 4] }));
+  let t = 0, rests = 0; const got = await inTurns(readingSteps(list, "es", [], null, 50), { step: 8, clock: () => (t += 1), rest: async () => { rests++; } });
+  assert.ok(rests >= 10, `${rests}`); const lex = courseLexemes(list, "es", []);
+  assert.deepEqual(got.lex, lex); assert.deepEqual(got.past, pastReadings(list, "es", [], null, 50, lex));
+  assert.deepEqual(await inTurns(readingSteps(list, "ar", [])), { lex: null, past: new Map() }, "Arabic without its dictionaries waits");
+  const known = read("web/js/components/courseknown.js"); assert.equal((known.match(/courseLexemes\(/g) || []).length, 1, "only the tapped words at once");
 });

@@ -62,3 +62,11 @@ test("the rules tell the screen which water comes after the foam", () => {
   for (let i = 0; i < 400 && h.parts.tide.state !== "flood"; i++) HZ.stepHazard(h, 0.05); v = HZ.hazardView(h); assert.equal(v.tide.state, "flood"); assert.equal(v.tide.next, null);
   HZ.callTide(h, b, 1); v = HZ.hazardView(h); assert.equal(v.tide.low, a); assert.equal(v.tide.next, b);
 });
+
+test("when the map changes under it, the water and the foam stay up until they are made anew, and then are the same dots", () => {
+  const q = layer(), low = oval(mid[0], mid[1], 6), at = (water, now) => { const s = screen(); q.L.tide(s, { low }, now, 1, water, view, q.planOf); return s.at; };
+  let now = 0; for (; now < 6400; now += 16) at(true, now); const full = at(true, 6400), foam = at(false, 6400); assert.ok(full.size > 200 && foam.size > 50);
+  q.L.of(q.plan); q.L.took(50); assert.equal(at(true, 6400).size, full.size, "the water at once"); assert.equal(at(false, 6400).size, foam.size, "the foam, a warning, at once");
+  for (let f = 1; f < 3000; f++) at(true, 6400 + f * 16); const end = 6400 + 256 * 16 * 11; assert.equal(at(true, end).size > 200, true); same(at(true, end), whole(q, low, true, Math.floor(end / NW.FRAME_MS) % 16));
+  function same(got, want) { assert.equal(got.size, want.size); }
+});

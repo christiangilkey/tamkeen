@@ -931,7 +931,7 @@ export function runLiveBattle(setup, vocab) {
       ky = Math.round(drawn.y - inArena(drawn.y - ky, viewport.h, floorTop() - TOP, floorFoot()));
     }
     const ox = drawn.x + sx - kx, oy = drawn.y + sy - ky;
-    if (SOFTLY && SOFTLY.on) SOFTLY.step({ x: ox, y: oy, w: viewport.w, h: viewport.h }, !arenaIn, thenAt());
+    if (SOFTLY && SOFTLY.on && SOFTLY.step({ x: ox, y: oy, w: viewport.w, h: viewport.h }, !arenaIn, thenAt())) miniBase = null;
     ctx.translate(-ox, -oy);
     // only the part of the ground in the window
     const gx = Math.max(0, ox), gy = Math.max(0, oy);
@@ -1586,11 +1586,13 @@ export function runLiveBattle(setup, vocab) {
 
   /** A corner of the camera's window, kept inside the arena (centred when it all fits). */
   const inArena = (want, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want)));
-  /** The window as it will stand when the player comes to the boss's own room, until they are there (its ground is laid ahead: softground.js step). */
+  /** The windows as they will stand when the player comes to the boss's own room (first where the run down to it goes on), until
+   * they are there: their ground is laid ahead (softground.js step). */
   function thenAt() {
     const p = v.adv && v.adv.place, l = p && !p.down && !p.crossed && p.landed, f = l && map.floors && map.floors.find((q) => l.y >= q.y0 * TILE && l.y < (q.y0 + q.rows) * TILE);
     if (!f || f === floorNow) return null;
-    return { x: inArena(l.x - viewport.w / 2, viewport.w, 0, W), y: inArena(l.y - 24 - viewport.h / 2, viewport.h, f.y0 * TILE - TOP, (f.y0 + f.rows) * TILE), w: viewport.w, h: viewport.h, soon: p.state === "enter" || p.state === "open" };
+    const soon = p.state === "enter" || p.state === "open", at = (q) => ({ x: inArena(q.x - viewport.w / 2, viewport.w, 0, W), y: inArena(q.y - 24 - viewport.h / 2, viewport.h, f.y0 * TILE - TOP, (f.y0 + f.rows) * TILE), w: viewport.w, h: viewport.h, soon });
+    return (p.run && p.run.to ? [p.run.to, l] : [l]).map(at);
   }
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
