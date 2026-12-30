@@ -90,7 +90,7 @@ test("every scene loop books its next frame before drawing, so one frame's error
   }
   const lb = src("game/livebattle-ui.js"), farm = src("game/farmpage.js");
   assert.match(lb, /try \{ frameNow\(now\); \} catch \(err\) \{ if \(!frameFailed\) \{ frameFailed = true; console\.error\("Battle frame failed:", err\); \} \}/);
-  assert.match(farm, /try \{ drawNow\(now\); \} catch \(err\) \{ if \(!drawFailed\) \{ drawFailed = true; console\.error\("Farm frame failed:", err\); \} \}/);
+  assert.match(farm, /try \{ drawNow\(at\); if \(at < now\) framePrev = 0; \} catch \(err\) \{ if \(!drawFailed\) \{ drawFailed = true; console\.error\("Farm frame failed:", err\); \} \}/);
   assert.doesNotMatch(body(lb, "frameNow"), /requestAnimationFrame\(frame\)/, "booked once a frame, not twice");
   assert.doesNotMatch(body(farm, "drawNow"), /requestAnimationFrame\(draw\)/);
   // a farm whose screen was taken away (a live battle opening over it removes it) stops instead of drawing for ever
