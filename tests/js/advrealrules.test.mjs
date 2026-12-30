@@ -84,6 +84,7 @@ test("every Adventure sim starts its areas through real-rules.mjs, and says so w
       assert.match(c, /\.\.\.(RULES\w*|rules)\b/, `${f}: an area's switches come from real-rules.mjs (${c.slice(0, 60)}...)`);
       assert.doesNotMatch(c, own, `${f}: no switch is set by hand in the call itself (it would hide a released one)`);
     }
+    if (f === "adventure-gap-sim.mjs") { assert.match(src, /startRules\(true,/, `${f} always plays the real rules`); continue; }
     if (f === "tap-hits.mjs") { assert.match(src, /realRules\(/, "the taps table always plays the real rules"); continue; }
     assert.match(src, /startRules\(REAL,/, `${f} has the --real mode`);
     assert.match(src, /"--real"/, `${f} reads --real`);
