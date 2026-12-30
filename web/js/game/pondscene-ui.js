@@ -8,6 +8,7 @@
 import { artReady, loadImage } from "./render.js";
 import { SHEETS, TERRAIN, TILE, drawCorners } from "./battlemap.js";
 import { snowSpot, snowSpotMap } from "./pondsnow.js";
+import { drawPiece } from "./newprops.js";
 import { dressed, newLookAt, pondLook } from "./pondwater.js";
 import { cleanSnow, snowOf } from "./snowmap.js";
 import { snowSprite } from "./theme-ui.js";
@@ -30,6 +31,7 @@ export function makeScene(id, plain, gone = () => false, snow = false) {
   want.add(SHEETS[map.base].fill);
   if (snow) for (const f of [...want]) if (snowOf(f)) want.add(snowOf(f)); // (the snow on what stands there)
   if (LOOK) for (const f of LOOK.files) want.add(f);
+  for (const q of spot.props) if (q.cap) want.add(q.cap);
   if (spot.weather && spot.weather.fog) want.add("glyph/fog_wisps.png");
   for (const file of want) loadImage(file).then((pic) => { if (pic && !gone()) { img[file] = pic; dirty = true; } });
   const moving = spot.props.filter((q) => q.anim || q.lit);
@@ -49,6 +51,7 @@ export function makeScene(id, plain, gone = () => false, snow = false) {
     if (!pic) return;
     const [sx, sy, sw, sh] = q.crop ? [q.crop[0], q.crop[1], q.crop[2] - q.crop[0], q.crop[3] - q.crop[1]] : q.fw ? [q.fw * frame, 0, q.fw, pic.height] : [0, 0, pic.width, pic.height];
     const dx = q.x - Math.floor(sw / 2), dy = q.y - sh;
+    if (q.shade) { drawPiece(g, pic, { shade: q.shade, under: 0 }, q.x, q.y, { flip: q.flip, cap: q.cap && img[q.cap] }); return; } // (an approved rock: newprops.js rockOf)
     if (!q.flip) { g.drawImage(pic, sx, sy, sw, sh, dx, dy, sw, sh); return; }
     g.save(); g.translate(dx + sw, dy); g.scale(-1, 1); g.drawImage(pic, sx, sy, sw, sh, 0, 0, sw, sh); g.restore();
   }
