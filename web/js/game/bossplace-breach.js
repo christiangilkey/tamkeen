@@ -13,7 +13,7 @@ export const SIZE = { w: 124, h: 142, up: 115, down: 27 };
  * there; `deep` into the rock. He walks on `foot` (px). */
 export const CLEFT = { from: 20, to: 28, deep: 7, ragTop: [0, 1, 4], ragLow: [0, 2, 3], foot: 27.25 * T };
 /** Seconds from its opening: he begins to wake, is up, is at the wall and through it, is gone, and the picture is back. */
-export const BREACH = { wake: 0.1, up: 0.9, hit: 1.95, gone: 2.95, ends: 3.45, still: 0.6 };
+export const BREACH = { wake: 0.1, up: 0.9, hit: 1.95, gone: 2.95, ends: 3.45, still: 0.6, lays: 0.7 }; // (`lays`: the ground under the rock is ready so long before, so that nothing else shows for a moment as it breaks)
 
 /** Where he goes through: the court's side wall on the side of `flip`. `court`: map.canyon.court. {side, edge (px, the wall's face)}. */
 export function planBreach(court, flip) { const side = flip ? 1 : -1, x = flip ? court.x0 + court.w : court.x0; return { side, col: flip ? x : x - 1, edge: x * T }; }
@@ -36,9 +36,9 @@ export function strides(b, from, o) {
 /** What the picture keeps to while it plays: him, the wall as it breaks (it shakes), and back to the creature. Null once it is over. */
 export function eye(b, from, o, me) {
   if (o >= BREACH.ends) return null;
-  const mix = (p, q, k) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }), at = strides(b, from, Math.min(o, BREACH.hit)), him = { x: at.x + b.side * 26, y: at.y - 44 }, wall = { x: b.edge + b.side * 14, y: CLEFT.foot - 44 };
+  const mix = (p, q, k) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k }), at = strides(b, from, Math.min(o, BREACH.hit)), him = { x: at.x + b.side * 16, y: at.y - 40 }, wall = { x: b.edge + b.side * 14, y: CLEFT.foot - 44 };
   if (o < BREACH.up) return mix(me, him, ease(o / 0.6));
-  if (o < BREACH.hit) return mix(him, wall, ease((o - BREACH.up) / (BREACH.hit - BREACH.up)));
+  if (o < BREACH.hit) return mix(him, wall, ease((o - BREACH.up) / (BREACH.hit - BREACH.up) * 1.8 - 0.8));
   if (o < BREACH.gone) { const k = clamp01(1 - (o - BREACH.hit) / 0.45) * 5; return { x: wall.x + Math.sin(o * 71) * k, y: wall.y + Math.cos(o * 93) * k }; }
   return mix(wall, me, ease((o - BREACH.gone) / (BREACH.ends - BREACH.gone)));
 }

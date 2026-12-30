@@ -1223,8 +1223,7 @@ const opensIn = (a) => (a.place.breach ? (a.stillPicture ? BR.BREACH.still : BR.
 function breaks(a) {
   const p = a.place, map = a.map, cols = map.cols; if (p.broken) return false;
   p.broken = true;
-  change(a, BR.cleftTiles(p.breach).map(([x, y]) => [y * cols + x, "red_earth"]));
-  const G = map.advTiles || map.tiles; BR.kindsAfter(map.canyon.kind, (i) => G[i] !== "dungeon_wall" && G[i] !== WALL, cols, p.breach);
+  const G = map.advTiles || map.tiles; BR.kindsAfter(map.canyon.kind, (i) => G[i] !== "dungeon_wall" && G[i] !== WALL, cols, p.breach); map.canyon.cut = 1; // (its pictures are made anew)
   return true;
 }
 /** It opens, then it waits. True: the world stands still this step (while it opens). */
@@ -1234,6 +1233,7 @@ function standsOpen(a, h, events, api) {
   p.o += h;
   if (p.row.enter === "ebb" && ebb(a)) events.push(repaint(m));
   const on = !!m && inMouth(z, m) < (z.r ? 1.25 : 1);
+  if (p.breach && !p.laid && (p.o >= BR.BREACH.hit - BR.BREACH.lays || a.stillPicture)) { p.laid = true; change(a, BR.cleftTiles(p.breach).map(([x, y]) => [y * a.map.cols + x, "red_earth"])); events.push(repaint(m)); }
   if (p.breach && (p.o >= BR.BREACH.hit || a.stillPicture) && breaks(a)) events.push({ kind: "place-breach", boss: p.boss, x: p.breach.edge, y: BR.CLEFT.foot }, repaint(m));
   if (!p.ready) {
     if (p.o < opensIn(a) && !(fall && on && p.o >= 0.5)) return true; // (somebody on the spot has the creature back sooner)

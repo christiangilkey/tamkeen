@@ -25,7 +25,7 @@ test("the cleft is bigger than he is, on both sides of the court and on every se
 test("he goes through at his full size, then there is ground; the arrow and the small map know it", () => {
   for (const seed of [5, 6]) {
     const a = wells(seed), b = a.place.breach, cols = a.map.cols, at = ([x, y]) => a.map.advTiles[y * cols + x], tiles = BR.cleftTiles(b); assert.ok(tiles.every((q) => /wall/.test(at(q))));
-    const ev = opened(a), k = ev.findIndex((e) => e.kind === "place-breach"); assert.ok(k >= 0 && ev[k + 1].kind === "terrain-change"); assert.ok(tiles.every((q) => at(q) === "red_earth")); assert.equal(ev.filter((e) => e.kind === "place-breach").length, 1);
+    const ev = opened(a), k = ev.findIndex((e) => e.kind === "place-breach"), g = ev.findIndex((e) => e.kind === "terrain-change"); assert.ok(g >= 0 && k > g && ev[k + 1].kind === "terrain-change", "the ground first, then the rock breaks"); assert.ok(tiles.every((q) => at(q) === "red_earth")); assert.equal(ev.filter((e) => e.kind === "place-breach").length, 1);
     const p = AB.view(a).adv.place; assert.deepEqual(p.arrow, { x: a.place.mouth.x, y: a.place.mouth.y }); assert.equal(Math.sign(p.mouth.x - b.edge), b.side);
     assert.ok(a.ground.findPath, "paths"); const m = me(a), way = a.ground.findPath(a.map, { x: m.x, y: m.y }, { x: p.mouth.x, y: p.mouth.y }, { type: m.type, species: m.species }); assert.ok(way && way.length, "one can walk there");
   }

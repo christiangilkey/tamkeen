@@ -24,8 +24,10 @@ export function cleft(g, p, now, want) {
   for (const [out, y, look] of HEAPS) { const x = R(b.edge - s * out); g.fillStyle = `rgba(${INK}, 0.4)`; g.fillRect(x - 8, R(y) - 2, 17, 4); if (im) g.drawImage(im, look * 16, 0, 16, 16, x - 8, R(y) - 15, 16, 16); else { g.fillStyle = "#9e4539"; g.fillRect(x - 6, R(y) - 10, 12, 10); } }
   for (let k = 0; k < 16; k++) { const x = R(b.edge - s * (roll(k, 1) * 64 - 20)), y = R(Y0 + 12 + roll(k, 2) * (Y1 - Y0 - 18)), z = 2 + R(roll(k, 3) * 2); g.fillStyle = `rgba(${INK}, 0.5)`; g.fillRect(x, y + z - 1, z + 1, 2); g.fillStyle = k % 3 ? "#9e4539" : "#cd683d"; g.fillRect(x, y, z, z - 1); }
   if (still() || (now % 5200) < 1900 && (now % 5200) > 160 && Math.abs((now % 5200) - 1100) > 60) for (const dy of [-7, 7]) { const x = R(end - s * 13 + dy), y = R(CLEFT.foot - 78); g.fillStyle = `rgba(${GOLD}, 0.35)`; g.fillRect(x - 4, y - 3, 9, 7); g.fillStyle = "#fbb954"; g.fillRect(x - 3, y - 1, 7, 3); g.fillStyle = "#fbff86"; g.fillRect(x - 1, y - 1, 3, 3); }
-  if (t) for (let k = 0; k < 14; k++) { const u = (t / 5200 + roll(k, 5)) % 1, x = end - s * u * (wide + 46), y = CLEFT.foot - 8 - roll(k, 6) * 62 - u * 10, z = 2 + R(u * 5); g.fillStyle = `rgba(171, 148, 122, ${0.34 * Math.min(1, u * 4) * (1 - u)})`; g.fillRect(R(x), R(y), z * 2, z); } // (dust drifting out)
+  if (t) for (let k = 0; k < 14; k++) { const u = (t / 5200 + roll(k, 5)) % 1, x = end - s * u * (wide + 46), y = CLEFT.foot - 8 - roll(k, 6) * 62 - u * 10, z = 4 + u * 9; g.fillStyle = `rgba(171, 148, 122, ${0.26 * Math.min(1, u * 4) * (1 - u)})`; g.beginPath(); g.ellipse(R(x), R(y), z * 1.5, z, 0, 0, Math.PI * 2); g.fill(); } // (dust drifting out)
 }
+/** The dark at the cleft's end, over him: he goes into it, and is gone. */
+export function dark(g, b) { for (let k = 0; k < 14; k++) { const a = Math.min(1, ((k + 1) / 11) ** 1.6), x = b.edge + b.side * (CLEFT.deep * T - 56 + k * 4) - (b.side < 0 ? 4 : 0); g.fillStyle = `rgba(${INK}, ${a})`; g.fillRect(x, CLEFT.from * T, 4, (CLEFT.to - CLEFT.from + 1) * T); } }
 /** His footprints from where he stood into the cleft: two feet wide apart, as deep as he is heavy. */
 export function prints(g, b, from, k, now) {
   const wall = strides(b, from, BREACH.hit), L = Math.hypot(wall.x - from.x, wall.y - from.y), n = Math.floor(L / 30);
@@ -33,7 +35,7 @@ export function prints(g, b, from, k, now) {
     const u = i / n; if (u * 0.7 > k) break;
     const x = u <= 1 ? from.x + (wall.x - from.x) * u : wall.x + b.side * (i - n) * 30, y = from.y + (wall.y - from.y) * Math.min(1, u * 1.6) + (i % 2 ? 17 : -11);
     if ((x - b.edge) * b.side > 40) break;
-    g.fillStyle = `rgba(${INK}, 0.5)`; g.beginPath(); g.ellipse(R(x), R(y), 10, 5, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "rgba(253, 203, 176, 0.35)"; g.fillRect(R(x) - 7, R(y) + 5, 14, 1); // (its lit lower rim)
+    g.fillStyle = `rgba(${INK}, 0.5)`; g.beginPath(); g.ellipse(R(x), R(y), 10, 5, 0, 0, Math.PI * 2); g.fill();
   }
 }
 /** As he goes through: a burst of dust over the wall, stones up and out into the court. */

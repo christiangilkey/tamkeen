@@ -21,7 +21,7 @@ import BERBEROKA from "./advmini-berberoka.js";
 import AMPHISBAENA from "./advmini-amphisbaena.js";
 import { LEAVES } from "./bossplaces.js";
 import { BREACH, strides } from "./bossplace-breach.js";
-import { flying, prints, within } from "./bossplace-breach-draw.js";
+import { dark, flying, prints, within } from "./bossplace-breach-draw.js";
 import { block, goRing, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 import { outlineOf } from "./advfloorlight.js";
@@ -234,7 +234,7 @@ export function rigDrawer({ ctx, want }) {
     if (pose !== "statue") shade(x, y, 46, 12);
     paint(rig, RIGS.witness, { lit: on, turn: 0, bowed: false });
     if (pose === "statue") eyes(x, y, Math.round((10 * p.got) / Math.max(1, p.need)), now, calm);
-    ctx.restore(); if (o > BREACH.hit - 0.05) flying(ctx, p.breach, o, now);
+    if (o > BREACH.hit) dark(ctx, p.breach); ctx.restore(); if (o > BREACH.hit - 0.05) flying(ctx, p.breach, o, now);
   }
   const THINGS = {
     sleeping_boss: { layer: "things", draw(g, t, now, w, v) {

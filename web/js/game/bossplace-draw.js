@@ -177,7 +177,7 @@ export function placeGround(g, p, now, want, me, adv = null) {
 /** (prototype walk_in_ways) No sign, no button: the opening itself calls. Light lies out of it over the ground, and sparks drift in. */
 function callsIn(g, z, now) {
   const b = still() ? 0.85 : 0.75 + 0.25 * Math.sin(now / 600), w = z.r || z.hw, x = R(z.x), y = R(z.y), c = g.createRadialGradient(x, y, 3, x, y, w + 34);
-  c.addColorStop(0, rgba(GOLD, 0.55 * b)); c.addColorStop(0.5, rgba(GOLD, 0.24 * b)); c.addColorStop(1, rgba(GOLD, 0));
+  c.addColorStop(0, rgba(GOLD, 0.75 * b)); c.addColorStop(0.5, rgba(GOLD, 0.36 * b)); c.addColorStop(1, rgba(GOLD, 0));
   g.save(); g.translate(0, y * 0.35); g.scale(1, 0.65); g.fillStyle = c; g.fillRect(x - w - 34, y - w - 34, 2 * w + 68, 2 * w + 68); g.restore();
   if (still()) return;
   for (let k = 0; k < 12; k++) { const u = (now / 2100 + k / 12) % 1, a = k * 2.4, d = (1 - u) * (w + 40); g.fillStyle = rgba(k % 3 ? GOLD : SKY, Math.min(1, u * 3, (1 - u) * 5) * 0.95); const n = k % 4 ? 1 : 2; g.fillRect(R(x + Math.cos(a) * d), R(y + Math.sin(a) * d * 0.62), n, n); }
