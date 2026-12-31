@@ -337,6 +337,9 @@ export function brightOf(p) {
 
 // ---------- on the screen ----------
 const little = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+/** For canvases filled dot by dot again and again: they stay in the computer's own memory. On a phone's graphics chip, with
+ * many of them filled every frame (the Tide leviathan's island), some came out empty: the still ground showed there in squares. */
+export const KEPT = { willReadFrequently: true };
 const packed = (c) => (little ? (0xff000000 | ((c & 255) << 16) | (c & 0xff00) | (c >> 16)) >>> 0 : ((c << 8) | 255) >>> 0);
 /** `canvas(w, h)` makes one. `cost`: ms the last few new frames took; `pace`: 1 every frame of the loop, 2 every other, 0
  * still: it steps down by itself where a new frame costs too much (an old phone). */
@@ -349,7 +352,7 @@ export function waterShow({ canvas }) {
   function picture(p, t, table, slot) {
     let h = held.get(p); if (!h) held.set(p, (h = {}));
     h.at = tick; let s = h[slot]; if (s && s.t === t && s.c.width >= p.w && s.c.height >= p.rows) return s.c;
-    if (!s) { s = h[slot] = free.pop() || { c: canvas(p.w, p.h) }; s.t = -1; if (s.c.width < p.w || s.c.height < p.rows) { s.c.width = p.w; s.c.height = p.h; } s.g = s.c.getContext("2d"); }
+    if (!s) { s = h[slot] = free.pop() || { c: canvas(p.w, p.h) }; s.t = -1; if (s.c.width < p.w || s.c.height < p.rows) { s.c.width = p.w; s.c.height = p.h; } s.g = s.c.getContext("2d", KEPT); }
     let im = images.get(p.w); if (!im || im.image.height < p.rows) { const image = new ImageData(p.w, Math.max(p.h, p.rows, im ? im.image.height : 0)); images.set(p.w, (im = { image, words: new Uint32Array(image.data.buffer) })); }
     const N = p.rows * p.w, d = p.data, b = t * N; for (let i = 0; i < N; i++) im.words[i] = table[d[b + i]];
     s.g.putImageData(im.image, 0, 0, 0, 0, p.w, p.rows); s.t = t; self.draws++; return s.c;
