@@ -1,0 +1,3 @@
+e5c30fb0	Non è stato possibile leggere la tua partita salvata
+d4504107	Resta così com'è e non ci viene scritto sopra nulla. Finché non si può leggere, quello che fai nel gioco non viene salvato. Le tue parole e le tue flashcard sono al sicuro.
+e0ad69b5	{0}, conservata su questo dispositivo prima dell'aggiornamento

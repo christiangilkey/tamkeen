@@ -39475,6 +39475,16 @@
   "f": "web/js/game/friends-game.js"
  },
  {
+  "id": "e5c30fb0",
+  "k": "Your saved game couldn't be read",
+  "f": "web/js/game/game.js"
+ },
+ {
+  "id": "d4504107",
+  "k": "It is kept as it is, and nothing is written over it. Until it can be read, what you do in the game isn't saved. Your words and flashcards are safe.",
+  "f": "web/js/game/game.js"
+ },
+ {
   "id": "b8b95595",
   "k": "Flashcards done for today: +{0} XP",
   "f": "web/js/game/game.js"
@@ -42622,6 +42632,11 @@
  {
   "id": "94b65beb",
   "k": "No older copies are left. Google Drive keeps them for about 30 days.",
+  "f": "web/js/game/oldgames-ui.js"
+ },
+ {
+  "id": "e0ad69b5",
+  "k": "{0}, kept on this device before the update",
   "f": "web/js/game/oldgames-ui.js"
  },
  {
