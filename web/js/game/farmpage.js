@@ -362,7 +362,7 @@ export function openFarm({ changed = () => {} } = {}) {
     const lantern = (isNight(hour) || hour >= 18) && buffsOf(game).lantern === dayKey();
     if (lv !== "off") {
       const share = nightShare(hour);
-      lightMap(ctx, { w: SW, h: SH, cam: 0, hour, lights: lantern ? [[pet.x, pet.y - 14, 40, 0.6 * Math.min(1, dark / NIGHT_DARK), undefined, [255, 214, 120]]] : [],
+      lightMap(ctx, { w: SW, h: SH, cam: 0, hour, lights: lantern ? [[Math.round(pet.x), Math.round(pet.y) - 14, 40, 0.6 * Math.min(1, dark / NIGHT_DARK), undefined, [255, 214, 120]]] : [],
         share, rain, now, calm: calm(), lv, leafMode: snowy ? "none" : "strip" });
       if (rain) rainShade(ctx, 0, 0, SW, SH);
       // (no lens fringe or soft top edge: the field's top row and its edges stay sharp)
@@ -371,7 +371,7 @@ export function openFarm({ changed = () => {} } = {}) {
       nightShade(ctx, 0, 0, SW, SH, dark);
       if (rain) rainShade(ctx, 0, 0, SW, SH);
     }
-    if (lantern) glows(ctx, [[pet.x, pet.y - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
+    if (lantern) glows(ctx, [[Math.round(pet.x), Math.round(pet.y) - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
     let ripeN = 0; // (their sparkle takes turns: below)
     for (let i = 0; i < plots.length; i++) if (states[i] && states[i].ripe) ripeN++;
     let twinkling = null;

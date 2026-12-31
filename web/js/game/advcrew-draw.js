@@ -95,6 +95,7 @@ export function crewDrawer({ ctx, want, fresh = false }) {
   function member(o, now, cam) {
     if (!places.has(o.kind)) places.set(o.kind, {});
     const { x, y } = steadyAt(places.get(o.kind), o.x, o.y, cam, o.gait.walking);
+    o.gait.drawn = { x, y }; // (Siraj's light hangs on this very place: advcrewways.js)
     ctx.save();
     if (o.shrink) { ctx.translate(x, y); ctx.scale(o.shrink.k, o.shrink.k); ctx.translate(-x, -y); } // (up a way that narrows into the picture: way-depth.js)
     if (o.dim) ctx.globalAlpha = 0.4; // (on a danger mark: the mark shows through)

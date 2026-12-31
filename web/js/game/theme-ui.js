@@ -166,7 +166,7 @@ export function fightScene(out, { ctx, img, now, k, shadow, view, camX = view[0]
   const { folk, ball, burst } = fightAt(now, still);
   for (const f of folk) {
     if (!fightPlaces.has(f.id)) fightPlaces.set(f.id, {});
-    const on = steadyAt(fightPlaces.get(f.id), f.at.x, f.at.y, { x: camX, y: 0 }, f.pose === "walk"); // (still in the window while that glides)
+    const on = steadyAt(fightPlaces.get(f.id), f.at.x, f.at.y, { x: camX, y: 0, at: { x: view[0], y: 0 } }, f.pose === "walk"); // (still in the window while that glides)
     if (f.pose === "walk") Object.assign(f, on);
     const strip = img(`muffle/${f.id}.png`);
     if (!strip) continue;

@@ -97,7 +97,9 @@ export function biels(a, hint) {
   const c = hint && hint.point && hint.again ? who(a, "biel") : null; if (!c) return;
   hint.by = { x0: c.x + c.face * 8, y0: c.y - 18, x1: hint.point.x, y1: hint.point.y - 10 }; hint.point = null; if (a.crewWays) a.crewWays.marked = a.inst.time;
 }
+/** Where one of them stands in the picture (advcrew-draw.js), in whole pixels: its light trembles no more than it does. */
+const shownAt = (c) => { const d = c.gait && c.gait.drawn; return d && Math.abs(d.x - c.x) < 3 && Math.abs(d.y - c.y) < 3 ? d : { x: Math.round(c.x), y: Math.round(c.y) }; };
 /** What the picture adds: Siraj's light in the dark. */
-export function viewWays(a, v) { const c = who(a, "siraj"), d = c && v.adv.hazard && v.adv.hazard.dark; if (d) v.adv.hazard.dark = { ...d, see: d.see * WAYS.dark, lights: [...(d.lights || []), { x: c.x, y: c.y - 14, r: WAYS.glow }] }; }
+export function viewWays(a, v) { const c = who(a, "siraj"), d = c && v.adv.hazard && v.adv.hazard.dark; if (d) v.adv.hazard.dark = { ...d, see: d.see * WAYS.dark, lights: [...(d.lights || []), { get x() { return shownAt(c).x; }, get y() { return shownAt(c).y - 14; }, r: WAYS.glow }] }; }
 /** ...and at night (livebattle-ui.js lights): [[x, y, r, strength, , colour]]. */
-export const nightLight = (a, share) => { const c = who(a, "siraj"); return c ? [[Math.round(c.x), Math.round(c.y) - 18, WAYS.glow + 28, 0.8 * share, undefined, [255, 226, 160]]] : []; };
+export const nightLight = (a, share) => { const c = who(a, "siraj"); return c ? [[shownAt(c).x, shownAt(c).y - 18, WAYS.glow + 28, 0.8 * share, undefined, [255, 226, 160]]] : []; };

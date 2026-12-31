@@ -287,7 +287,7 @@ test("in a battle the light goes under everything a player reads; the farm and t
   assert.match(lb, /if \(!litNow\) drawMarks\(now\);/, "with the lighting off, as before");
   assert.match(lb, /lens: false/, "no fringe or soft edge over a creature at the edge of the view");
   assert.match(lb, /battleSky\(map, \{ shared: !!NET/, "a ranked battle's sky from its seed");
-  assert.match(lb, /\[v\[sd\]\.x, v\[sd\]\.y - 12, 34, 0\.5 \* share/, "each creature's own soft light at night");
+  assert.match(lb, /\[Math\.round\(v\[sd\]\.x\), Math\.round\(v\[sd\]\.y\) - 12, 34, 0\.5 \* share/, "each creature's own soft light at night");
   assert.match(ui, /const bloomK = full && glow \?/);
   // the farm page: the light under the field's marks
   const lit = farm.indexOf("lightMap(ctx, { w: SW, h: SH");
