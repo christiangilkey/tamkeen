@@ -26,17 +26,29 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libgirepository1.0-dev libcairo2-dev pkg-config
       - run: pip install -r requirements-dev.txt
       - run: pytest -q -o faulthandler_timeout=90  # a test stuck for 90 s prints where it is stuck
+
+  # The JS tests, every file in one of six parts side by side: in one go they no longer fit the time limit (v1.0.0,
+  # 6,500 tests: cut off at 20 minutes with nothing failed).
+  test-js:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --test tests/js/*.test.mjs
+      - run: node --test --test-shard=${{ matrix.part }}/6 tests/js/*.test.mjs
 
   # PyAV without the GPL encoders x264 and x265, for the desktop builds (av-lgpl.yml; cached).
   av:
     uses: ./.github/workflows/av-lgpl.yml
 
   build:
-    needs: [test, av]
+    needs: [test, test-js, av]
     strategy:
       fail-fast: false
       matrix:
@@ -181,14 +193,14 @@ jobs:
           if-no-files-found: error
 
   android:
-    needs: test
+    needs: [test, test-js]
     uses: ./.github/workflows/android.yml
     secrets: inherit
 
   # The iPhone app (unsigned; AltStore signs it on the owner's computer). Every release carries it,
   # so the iPhone never falls behind the other versions again.
   ios:
-    needs: test
+    needs: [test, test-js]
     uses: ./.github/workflows/ios.yml
 
   release:
