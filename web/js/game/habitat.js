@@ -61,12 +61,12 @@ import { lastStreak } from "../review/flame.js";
 import { BEATS, KNOCK, KNOCK_ROUND, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./intro.js";
 import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
-import { BURROW_ART, BURROW_FIXED, DOOR_ART, DOOR_MS, FILES as BURROW_FILES, FIRE as STOVE, RUG_AT, SIZE as BURROW_SIZE, SUN_AT, WATER, caseTrophies, doorStep, knockFrame, mailboxFile, onPiece, settle as freeUp } from "./burrow.js";
+import { BURROW_ART, BURROW_FIXED, CURTAINS, DECOR as BURROW_DECOR, FLOORS, FLOOR_TOP, HANG_AT, TABLE as BURROW_TABLE, DOOR_ART, DOOR_MS, FILES as BURROW_FILES, FIRE as STOVE, RUG_AT, SIZE as BURROW_SIZE, SUN_AT, WATER, caseTrophies, doorStep, knockFrame, mailboxFile, onPiece, settle as freeUp } from "./burrow.js";
 import { VIEW_FILES as BURROW_VIEW, burrowView } from "./burrowview.js";
 import { sunColour } from "./indoorlight.js";
 import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn, useBurrow } from "./room.js";
 import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
-import { after as decorAfter, artWaiting as decorArtWaiting, drawPiece as drawDecorPiece, drawFlat, drawRoom as drawDecorRoom, hearthAt, decorLights, fixedSpot, furnitureOf, mountDecor, pieceHeight, pieceWidth } from "./cottage-ui.js";
+import { after as decorAfter, artWaiting as decorArtWaiting, drawPiece as drawDecorPiece, drawFlat, drawFloor, drawRoom as drawDecorRoom, hearthAt, decorLights, fixedSpot, furnitureOf, mountDecor, ownPieces, pieceHeight, pieceWidth, rugOut } from "./cottage-ui.js";
 import { mountStamps } from "./stamps-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
@@ -700,7 +700,7 @@ export function habitat() {
   // cottage should be on a table": the dresser by the back wall, right of the window; the aquarium on a low table)
   const marketOn = () => feature("market");
   const DRESSER = roomSpot("dresser", { x: 242, y: 92 });
-  const roomDresser = () => (marketOn() ? [{ id: "dresser", x: DRESSER.own.x, y: DRESSER.own.y }, ...(BUR ? [{ id: "table", ...BURROW_FIXED.table }] : [])] : []);
+  const roomDresser = () => (marketOn() ? [{ id: "dresser", x: DRESSER.own.x, y: DRESSER.own.y }, ...(BUR ? [BURROW_TABLE] : [])] : []);
   // (prototype "trophy_shelf", the owner: "a trophy shelf in the cottage that fills up as you get trophies/achievements": the
   // cabinet against the back wall between the hearth and the window, a trophy per badge, a shelf more every four: trophyshelf.js)
   const shelfOn = () => feature("trophy_shelf");
@@ -721,6 +721,7 @@ export function habitat() {
     if (!settled || settled.key !== key) settled = { key, list: freeUp(list, roomWidth, roomHeight) };
     return settled.list;
   };
+  ownPieces(BUR ? { decor: BURROW_DECOR, hang: HANG_AT, curtains: CURTAINS, floors: FLOORS, floorTop: FLOOR_TOP, at: (u) => furniture().find((d) => d.id === u) } : null);
   const blocked = () => (inRoom() ? blockedCells(furniture(), roomWidth)
     : inHall() ? hallBlocked((p) => cellKey(p, HALL_WALK), undefined, championOn())
     : inFarm() ? farmBlocked(...fieldSize(game), (p) => cellKey(p, FARM_WALK), blockedCells([...buildingsOn(game).map((b) => ({ id: b.id, x: b.x, y: b.y })), ...farmStanding().map(([id, at]) => ({ id, x: at.x, y: at.y }))], () => 26, FARM_WALK))
@@ -1781,7 +1782,7 @@ export function habitat() {
     if (doorT > 0) doorT -= dt;
     if (leaving && now >= leaving) { if (inRoom()) goThrough("yard"); else leaving = 0; }
     if (inRoom() && art.room) {
-      if (BUR) { ctx.drawImage(art.room, 0, 0); if (art.rugRound) ctx.drawImage(art.rugRound, ...RUG_AT); drawFlat(ctx, game, ROOM.floorTop); }
+      if (BUR) { ctx.drawImage(art.room, 0, 0); drawFloor(ctx, game); if (art.rugRound && !rugOut(game)) ctx.drawImage(art.rugRound, ...RUG_AT); drawFlat(ctx, game, ROOM.floorTop); }
       else if (!drawDecorRoom(ctx, game)) ctx.drawImage(art.room, 0, 0); // (prototype "cottage_decor": its floor, wall, curtains, rugs, lights)
       if (BUR) roomLights(now, hour);
       else if (art.fire) { // the hearth's fire flickers (room.py FIRE_BOX: 36 x 32 at 28, 52; 4 frames)

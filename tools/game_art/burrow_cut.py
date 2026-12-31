@@ -21,6 +21,8 @@ def main(final):
     lay.update({n: final / "house_family" / f"{n}.png" for n in ("bed", "bookshelf", "aquarium")})
     lay["rug_braided_round"] = house / "rugs" / "rug_braided_round.png"
     lay.update({n: house / "view" / f"{n}.png" for n in ("view_far", "view_near", "view_near_snow", "sky_sun_small", "sky_moon_small", "sky_stars", "rain", "snowfall")})
+    lay.update({f.stem: f for f in sorted((house / "decor").glob("*.png"))})
+    lay.update({f.stem: f for f in sorted((house / "floors").glob("floor_*.png"))})  # (then name them in burrow.js FLOORS)
     OUT.mkdir(parents=True, exist_ok=True)
     for name, f in lay.items():
         Image.open(f).convert("RGBA").save(OUT / f"{name}.png", optimize=True)

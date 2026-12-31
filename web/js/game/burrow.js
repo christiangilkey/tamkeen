@@ -17,10 +17,22 @@ export const BURROW = {
   place: "burrow", // (its lights: indoorlight.js PLACES)
 };
 /** The room's own furniture: where each stands unless it was moved in Decorate. */
-export const BURROW_FIXED = { trophy_shelf: { x: 57, y: 102 }, tank: { x: 294, y: 110 }, dresser: { x: 21, y: 102 }, table: { x: 262, y: 138 } };
+export const BURROW_FIXED = { trophy_shelf: { x: 57, y: 102 }, tank: { x: 294, y: 110 }, dresser: { x: 21, y: 102 } };
+/** A table to fill the room, with nothing to do: it stands here while there is room, and goes when the floor is wanted. */
+export const TABLE = { id: "table", x: 262, y: 138 };
 /** The pieces drawn for this room: their pictures, how wide and how high (the switch off, today's are used). */
 export const BURROW_ART = { "decor/bed": "burrow/bed.png", "decor/bookshelf": "burrow/bookshelf.png" };
 export const SIZE = { trophy_shelf: [32, 77], tank: [51, 62], dresser: [40, 47], table: [46, 34], "decor/bed": [54, 41], "decor/bookshelf": [44, 62] };
+/** The decorating pieces (cottage.js PIECES) as they are drawn for this room: picture, width, height. */
+export const DECOR = Object.fromEntries([["bed_quilt", 45, 39], ["bookshelf_cottage", 28, 42], ["table_farm", 44, 29], ["chair_heart", 23, 36], ["candle_stand", 14, 45], ["fern_pot", 30, 39], ["chandelier", 39, 34], ["rug_runner", 63, 17, "rug_runner_red"]]
+  .map(([id, w, h, file = id]) => [id, { file: `burrow/${file}.png`, w, h }]));
+export const HANG_AT = { x: 72, y: 36 }; // (the one place a light hangs, clear of the window and the door)
+export const CURTAINS = { file: "burrow/curtains_velvet.png", x: 108, y: 12 };
+/** The floors to choose from (Chris, 2026-12-30: "Keep the roof walls and let people pick from different floors"), by the id saved for the
+ * old room: a picture 320 wide, laid over the planks from FLOOR_TOP down. Not drawn yet: until one is named here, the planks show and the
+ * choice stays saved. The walls are the roots: a wall chosen or bought for the old room stays saved and isn't shown. */
+export const FLOORS = {}; // floor_oak: "burrow/floor_oak.png", floor_tile: "burrow/floor_tile.png", floor_flag: "burrow/floor_flag.png"
+export const FLOOR_TOP = 98;
 /** Whether (x, y) is on the piece `id` standing at `at`. */
 export const onPiece = (id, at, x, y) => Math.abs(x - at.x) < SIZE[id][0] / 2 && y < at.y + 3 && y > at.y + 2 - SIZE[id][1];
 /** Where the aquarium's fish swim (in its picture). */
@@ -63,34 +75,41 @@ const FEET = 10;
 const seen = (d) => { const [w, h] = SIZE[d.id]; return { x0: d.x - w / 2, x1: d.x + w / 2, y0: d.y + 2 - h, y1: d.y + 2 - FEET }; };
 const SIGHT = [{ x0: 230, x1: 261, y0: 53, y1: 97 }, { x0: 192, x1: 215, y0: 70, y1: 100 }, { x0: GLASS.x - GLASS.r, x1: GLASS.x + GLASS.r, y0: GLASS.y - GLASS.r, y1: GLASS.y + GLASS.r }];
 
-/** The furniture [{id, x, y, ...}] as it is shown in the burrow. The room's own pieces stand against the wall, at their places. Each
- * other piece is where it was put if that is free floor and hides nothing one taps, else at its own place (`homes`), else at the
- * nearest free spot. Changes nothing it is given. `widthOf(id)`, `heightOf(id)`: a piece's size. */
+const cover = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+
+/** The furniture [{id, x, y, ...}] as it is shown in the burrow. The room's own pieces stand against the wall, at their places. The
+ * others, the biggest first: where each was put, if that is free floor and hides nothing; else at its own place (`homes`); else at the
+ * nearest spot where it hides least (in a full room the smaller thing stands in front, so that both can be tapped). The filling
+ * table goes when its spot is wanted. Changes nothing it is given. `widthOf(id)`, `heightOf(id)`: a piece's size. */
 export function settle(items, widthOf, heightOf = () => 24) {
-  const taken = [], hidden = [...SIGHT], out = new Map(), rest = [];
+  const taken = [], hidden = [...SIGHT], shown = [], out = new Map(), rest = [];
   for (const d of items) {
     const home = Object.hasOwn(BURROW_FIXED, d.id) ? BURROW_FIXED[d.id] : null;
-    if (!home) { rest.push(d); continue; }
+    if (!home) { if (d.id !== TABLE.id) rest.push(d); continue; }
     const at = { ...d, x: home.x, y: home.y };
     out.set(d, at); taken.push(box(at.x, at.y, widthOf(d.id))); hidden.push(seen(at));
   }
-  for (const d of rest) {
-    const w = widthOf(d.id), h = heightOf(d.id), half = w / 2, x0 = Math.ceil(SIDE.x0 + half), x1 = Math.floor(SIDE.x1 - half);
-    const free = (x, y) => {
-      const b = box(x, y, w), all = { x0: x - half, x1: x + half, y0: y + 2 - h, y1: y + 2 };
-      return !CLEAR.some((c) => meets(b, c)) && !taken.some((c) => meets(b, c)) && !hidden.some((c) => meets(all, c));
-    };
-    const x = Math.max(x0, Math.min(x1, d.x)), y = Math.max(BACK, Math.min(FRONT, d.y)), own = BURROW.homes[d.id];
-    let at = { x, y };
-    if (!free(x, y)) {
-      let best = own && free(own.x, own.y) ? { ...own, far: -1 } : null;
-      if (!best) for (let q = BACK; q <= FRONT; q++) for (let p = x0; p <= x1; p += 2) {
-        const far = (p - x) ** 2 + ((q - y) * 1.5) ** 2;
-        if ((!best || far < best.far) && free(p, q)) best = { x: p, y: q, far };
+  const area = (d) => widthOf(d.id) * heightOf(d.id);
+  const whole = (x, y, w, h) => ({ x0: x - w / 2, x1: x + w / 2, y0: y + 2 - h, y1: y + 2 });
+  const free = (x, y, w, h) => { const b = box(x, y, w), all = whole(x, y, w, h); return !CLEAR.some((c) => meets(b, c)) && !taken.some((c) => meets(b, c)) && !hidden.some((c) => meets(all, c)); };
+  const piled = (x, y, w, h) => { const all = whole(x, y, w, h); let n = 0; for (const o of shown) { const c = cover(all, o.all); if (c) n += y > o.y ? c : c * 4; } return n; };
+  for (const d of rest.sort((a, b) => area(b) - area(a))) {
+    const w = widthOf(d.id), h = heightOf(d.id), x0 = Math.ceil(SIDE.x0 + w / 2), x1 = Math.floor(SIDE.x1 - w / 2);
+    const x = Math.max(x0, Math.min(x1, d.x)), y = Math.max(BACK, Math.min(FRONT, d.y)), good = (p) => p && free(p.x, p.y, w, h) && !piled(p.x, p.y, w, h);
+    let at = good({ x, y }) ? { x, y } : good(BURROW.homes[d.id]) ? BURROW.homes[d.id] : null;
+    if (!at) {
+      let best = null;
+      for (let q = BACK; q <= FRONT; q += 2) for (let p = x0; p <= x1; p += 3) {
+        const far = Math.hypot(p - x, (q - y) * 1.5);
+        if ((best && far >= best.far) || !free(p, q, w, h)) continue;
+        const all = far + piled(p, q, w, h) * 4;
+        if (!best || all < best.far) best = { x: p, y: q, far: all };
       }
-      if (best) at = { x: best.x, y: best.y }; // (a room full to the last corner: it stays on the floor where it was)
+      at = best || { x, y }; // (a room full to the last corner: it stays on the floor where it was)
     }
-    taken.push(box(at.x, at.y, w)); out.set(d, { ...d, ...at });
+    taken.push(box(at.x, at.y, w)); shown.push({ y: at.y, all: whole(at.x, at.y, w, h) }); out.set(d, { ...d, x: at.x, y: at.y });
   }
-  return items.map((d) => out.get(d));
+  const table = items.find((d) => d.id === TABLE.id), [tw, th] = SIZE.table;
+  if (table && free(TABLE.x, TABLE.y, tw, th) && !piled(TABLE.x, TABLE.y, tw, th)) out.set(table, { ...table, ...TABLE });
+  return items.filter((d) => out.has(d)).map((d) => out.get(d));
 }

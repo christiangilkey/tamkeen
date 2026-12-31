@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BURROW, BURROW_ART, BURROW_FIXED, DOOR_ART, FILES, FIRE, SIZE, caseTrophies, doorStep, knockFrame, mailboxFile, onPiece, settle } from "../../web/js/game/burrow.js";
+import { BURROW, BURROW_ART, BURROW_FIXED, DOOR_ART, FILES, DECOR, FIRE, FLOORS, SIZE, TABLE, caseTrophies, doorStep, knockFrame, mailboxFile, onPiece, settle } from "../../web/js/game/burrow.js";
 import { INDOOR, ROOM, blockedCells, cellKey, findPath, roomLayout, tapIn, useBurrow } from "../../web/js/game/room.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
@@ -23,10 +23,10 @@ test("an old furnished cottage: every piece is shown on free floor, clear of the
   try {
     const decor = INDOOR.slice(0, 7).map((id) => ({ id: `decor/${id}` }));
     const spots = { "decor/bed": { x: 34, y: 94 }, "decor/bookshelf": { x: 290, y: 95 }, "decor/radio": { x: 280, y: 96 }, "decor/nest": { x: 280, y: 100 }, "decor/toy_ball": { x: 160, y: 138 } };
-    const items = [...roomLayout(decor, spots), { id: "dresser", x: 242, y: 92 }, { id: "tank", x: 184, y: 93 }, { id: "trophy_shelf", ...BURROW_FIXED.trophy_shelf }, { id: "table", ...BURROW_FIXED.table }];
+    const items = [...roomLayout(decor, spots), { id: "dresser", x: 242, y: 92 }, { id: "tank", x: 184, y: 93 }, { id: "trophy_shelf", ...BURROW_FIXED.trophy_shelf }, TABLE];
     const before = JSON.stringify([items, spots]), out = settle(items, width);
     assert.equal(JSON.stringify([items, spots]), before);
-    assert.deepEqual(out.map((d) => d.id), items.map((d) => d.id), "none lost, same order");
+    assert.deepEqual(out.map((d) => d.id), items.map((d) => d.id).filter((id) => id !== "table" || out.some((d) => d.id === id)), "none of the player's lost, same order");
     out.forEach((a, i) => {
       assert.ok(box(a).x0 >= 0 && box(a).x1 <= 320 && a.y >= 100 && a.y <= 141, a.id);
       assert.ok(!meets(box(a), { x0: 224, x1: 268, y0: 98, y1: 116 }), `${a.id} before the door`);
@@ -45,6 +45,14 @@ test("its own pieces and the usual spots don't stand in each other", () => {
   for (const [id, at] of Object.entries(BURROW.homes)) { const d = out.find((o) => o.id === id); assert.deepEqual([d.x, d.y], [at.x, at.y], id); }
   const lone = (s) => settle([...fixed(), { id: "decor/radio", ...s }], () => 24).at(-1); // (each alone with the room's own pieces)
   BURROW.slots.forEach((s, i) => assert.deepEqual([lone(s).x, lone(s).y], [s.x, s.y], `spot ${i}`));
+});
+
+test("what a player has out stands apart, and the filling table goes before anything is piled up", () => {
+  const ids = ["bed_quilt", "bookshelf_cottage", "chair_heart", "candle_stand"], w = (id) => (DECOR[id] ? DECOR[id].w : width(id)), h = (id) => (DECOR[id] ? DECOR[id].h : SIZE[id] ? SIZE[id][1] : 20);
+  const out = settle([...fixed(), TABLE, ...ids.map((id) => ({ id, x: 60, y: 110 }))], w, h), rect = (d) => ({ x0: d.x - w(d.id) / 2, x1: d.x + w(d.id) / 2, y0: d.y + 2 - h(d.id), y1: d.y + 2 }), mine = out.filter((d) => ids.includes(d.id) || d.id === "table");
+  mine.forEach((a, i) => mine.slice(i + 1).forEach((b) => assert.ok(!meets(rect(a), rect(b)), `${a.id} and ${b.id}`)));
+  assert.ok(settle([...fixed(), TABLE], w, h).some((d) => d.id === "table"));
+  for (const id of Object.keys(FLOORS)) assert.match(id, /^floor_(oak|tile|flag)$/);
 });
 
 test("the door opens and shuts frame by frame, and only shakes while someone knocks", () => {
@@ -67,7 +75,7 @@ test("nothing covers what is tapped: the door, and most of every piece", () => {
 
 test("every picture it asks for is there, with the size the code cuts it by", () => {
   const size = (f) => { const b = readFileSync(new URL(`../../web/game-art/burrow/${f}.png`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
-  for (const f of [...Object.values(FILES), ...Object.values(BURROW_ART), ...[0, 1].flatMap((a) => [0, 1].map((b) => mailboxFile(a, b)))]) assert.ok(size(f.slice(7, -4)), f);
+  for (const f of [...Object.values(FILES), ...Object.values(BURROW_ART), ...Object.values(DECOR).map((d) => d.file), ...Object.values(FLOORS), ...[0, 1].flatMap((a) => [0, 1].map((b) => mailboxFile(a, b)))]) assert.ok(size(f.slice(7, -4)), f);
   for (const [f, id] of [["trophy_case", "trophy_shelf"], ["aquarium", "tank"], ["dresser", "dresser"], ["table", "table"], ["bed", "decor/bed"], ["bookshelf", "decor/bookshelf"]]) assert.deepEqual(size(f), SIZE[id], f);
   assert.deepEqual(size("stove_fire"), [FIRE.w * FIRE.n, FIRE.w]);
   assert.deepEqual(size("shell"), [320, 144]); assert.deepEqual(size("door_open"), [64 * (DOOR_ART.open + 1), 64]); assert.deepEqual(size("door_knock"), [64 * DOOR_ART.knock, 64]);

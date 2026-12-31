@@ -32,6 +32,7 @@ export const KINDS = {
 // in its back wall and shut but for the moment the creature goes out, the hall's is in the front wall below the view,
 // so a patch of sun from either made no sense (the owner, 2026-11-30: "The light being let in from the door in the
 // cottage doesn't make any sense"). What a door lets in is in the room's own light (`open`).
+const WARM = { rgb: [255, 150, 62], soft: 0.62, wide: 1.25 }; // (the burrow's small lights: on its dark red wood a paler one left a grey rim)
 export const PLACES = {
   // the cottage (room.js: 320 x 144; the hearth's fire is room.py FIRE_BOX, 36 x 32 at 28, 52)
   room: {
@@ -48,8 +49,8 @@ export const PLACES = {
     open: 0.5,
     lights: [
       { kind: "fire", x: 201, y: 85, gy: 106 },
-      { kind: "lamp", x: 58, y: 38 }, { kind: "lamp", x: 101, y: 37 }, { kind: "lamp", x: 227, y: 44 },
-      ...[[27, 81], [63, 84], [121, 85], [252, 36], [268, 57], [262, 97], [302, 89]].map(([x, y]) => ({ kind: "candle", x, y })),
+      { kind: "lamp", x: 101, y: 37, ...WARM }, { kind: "lamp", x: 227, y: 44, ...WARM },
+      ...[[58, 37], [27, 81], [63, 84], [121, 85], [252, 36], [268, 57], [262, 97], [302, 89]].map(([x, y]) => ({ kind: "candle", x, y, ...WARM })),
     ],
     windows: [], // (its patch of sun is a drawn one: habitat.js, sunColour)
   },
@@ -107,7 +108,7 @@ export function placeLights(place, { now = 0, share = 0, style = STYLE, calm = f
   const k = 0.55 + 0.45 * clamp(share); // (a fire by day still glows, but the room's own light outshines it)
   return list.map((l, i) => {
     const K = KINDS[l.kind], f = l.kind === "fire" || l.kind === "candle" ? flicker(now, i + 1, style, calm) : 1;
-    return [l.x, l.y, Math.round(K.r * (0.97 + 0.03 * f) * 10) / 10, K.a * k * f, l.gy, K.rgb];
+    return [l.x, l.y, Math.round(K.r * (l.wide || 1) * (0.97 + 0.03 * f) * 10) / 10, K.a * (l.soft || 1) * k * f, l.gy, l.rgb || K.rgb];
   });
 }
 
