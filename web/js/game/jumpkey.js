@@ -2,6 +2,9 @@
 // button the mouse or a finger pressed last. Only a button reached with the Tab key keeps Space as its press, for whoever
 // plays by the keyboard's focus, and a text box, where it types.
 
+/** Is somebody writing there? Then a key is a letter, never one of the game's (J, K, U, I are moves, WASD walks). */
+export const typingIn = (el) => !!(el && el.closest && el.closest("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]), textarea, select, [contenteditable]:not([contenteditable=false])"));
+
 /** Listen on `win` for Space, on the battle's screen `wrap` for its clicks.
  *    busy()        something else owns Space now: a card is open or on its way, a shot is being aimed, a dialog is up
  *    off()         no jumps at all just now (the battle is over, a card or a dialog is up)
