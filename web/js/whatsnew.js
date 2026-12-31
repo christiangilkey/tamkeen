@@ -761,6 +761,9 @@ const ALL_ANNOUNCED_TO = "0.99.5";
 /** Is `version` one the app announces? */
 export const isMajor = (version) => MAJOR.has(String(version)) || compareVersions(version, ALL_ANNOUNCED_TO) <= 0;
 
+/** The newest version the app announces. */
+export const newestMajor = () => [...WHATS_NEW.keys()].filter(isMajor).sort(compareVersions).pop();
+
 /** Did a major release come out after `last`, up to `current`? (Someone who skipped it still hears of it.) */
 export const majorSince = (last, current) => isMajor(current)
   || [...WHATS_NEW.keys(), ...MAJOR].some((v) => isMajor(v) && compareVersions(v, last) > 0 && compareVersions(v, current) <= 0);

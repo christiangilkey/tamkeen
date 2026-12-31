@@ -1,0 +1,4 @@
+979503a0 12 ka boss, gitukod og usab nga sistema sa away ug usa ka bungtod sa bag-ong mga texture.
+1a0509aa Tan-awa ang bag-o
+2d5a40af Bag-o sa Tamkeen {0}
+ba453f0e Bag-o usab

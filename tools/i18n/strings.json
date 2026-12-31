@@ -5070,6 +5070,11 @@
   "f": "web/js/components/cardpic.js"
  },
  {
+  "id": "2d5a40af",
+  "k": "What's new in Tamkeen {0}",
+  "f": "web/js/components/changelog.js"
+ },
+ {
   "id": "164b3d48",
   "k": "Changelog",
   "f": "web/js/components/changelog.js"
@@ -47185,6 +47190,31 @@
   "f": "web/js/nfmedia.js"
  },
  {
+  "id": "979503a0",
+  "k": "12 bosses, a rebuilt combat system and a mountain of new textures.",
+  "f": "web/js/notescard.js"
+ },
+ {
+  "id": "4d8dc5fe",
+  "k": "What's new",
+  "f": "web/js/notescard.js"
+ },
+ {
+  "id": "02a6891f",
+  "k": "Updated to version {0}",
+  "f": "web/js/notescard.js"
+ },
+ {
+  "id": "1a0509aa",
+  "k": "See what's new",
+  "f": "web/js/notescard.js"
+ },
+ {
+  "id": "ba453f0e",
+  "k": "Also new",
+  "f": "web/js/notescard.js"
+ },
+ {
   "id": "ade94960",
   "k": "Text reading isn't downloaded on this device yet.",
   "f": "web/js/ocr.js"
@@ -57113,16 +57143,6 @@
   "id": "3ab0d731",
   "k": "Updating…",
   "f": "web/js/updatenotice.js"
- },
- {
-  "id": "4d8dc5fe",
-  "k": "What's new",
-  "f": "web/js/versionbanner.js"
- },
- {
-  "id": "02a6891f",
-  "k": "Updated to version {0}",
-  "f": "web/js/versionbanner.js"
  },
  {
   "id": "07779a67",

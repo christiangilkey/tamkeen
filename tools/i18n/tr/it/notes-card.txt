@@ -1,0 +1,4 @@
+979503a0 12 boss, un sistema di combattimento rifatto e una montagna di nuove texture.
+1a0509aa Guarda le novità
+2d5a40af Novità di Tamkeen {0}
+ba453f0e Altre novità

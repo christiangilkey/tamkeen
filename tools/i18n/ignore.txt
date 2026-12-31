@@ -1362,3 +1362,8 @@ b823e9c2  # It hurts nobody: he puts his jars down (a code list, never shown)
 8fe462ca  # It drums three times a bar with a warning of its own: a warning across (a code list, never shown)
 3b1ee92e  # not JSON (an inner error, never shown)
 c5413089  # opacity .45s (a style in loreload.js, never shown)
+# What's new as a card (notescard.js): selectors, easings and the app's name.
+07594ab4  # a, button, input, ... (a CSS selector)
+08a0d1e0  # Tamkeen {0}
+fd8a7d97  # cubic-bezier(.2, .9, .3, 1)
+0f2adc24  # translate(0, 0) scale(1)
