@@ -18,20 +18,6 @@ const isArt = (url) => /^(game-art|icons|fonts)\//.test(url.pathname.slice(SCOPE
 const ART = "__ART__";
 const ART_MARK = "x-tamkeen-art"; // (the header the fingerprint is kept in, on the kept copy)
 const KEEP_AT_ONCE = 4; // pictures fetched at a time when the page asks for all of them to be kept ("keep-art")
-// The pictures of fights and Adventure are four fifths of them all (18 of 22 MB, 2026-12-31). On Wi-Fi they are kept ahead like
-// the rest, after it. On mobile data, or where the browser doesn't say (iPhones), they are fetched when a fight or an area
-// shows them (the fetch below keeps each), and LATER_A_DAY of the others are added each day, so that in the end all of it
-// still works offline. Who asked the browser to save data gets only what is shown.
-const LATER = ["battle", "adventure", "boss"]; // (in this order)
-const LATER_A_DAY = 3e6; // bytes
-const laterRank = (rel) => LATER.indexOf((/^game-art[/](\w+)[/]/.exec(rel) || [])[1]);
-/** How freely art may be fetched ahead now: "all", "some" (LATER_A_DAY) or "none". Asked before each picture: Wi-Fi comes and goes. */
-function ahead() {
-  const c = self.navigator && self.navigator.connection;
-  if (!c) return "some";
-  if (c.saveData) return "none";
-  return (c.type && !/^(wifi|ethernet)$/.test(c.type)) || /(2|3)g$/.test(String(c.effectiveType || "")) ? "some" : "all";
-}
 const listed = (url) => (ART && typeof ART === "object" ? ART[url.pathname.slice(SCOPE.length)] || "" : "");
 // The page's own code, styles and words (js/, css/, i18n/), each with its fingerprint too (the list below, artlist.mjs
 // codeList). Checking each with the server on every visit (below, "no-cache") was right for freshness but slow: about
@@ -85,18 +71,15 @@ async function keptArt(key, want, store = KEEP_ART) {
   await cache.put(key, clean.clone());
   return clean;
 }
-/** Fetch each [rel, fingerprint] of `todo` a few at a time and keep it in `store`; how many couldn't be kept. `may()`: false
- * stops it there; `got(bytes)`: told of each picture that came. */
-async function fetchAndKeep(todo, store, may = () => true, got = async () => {}) {
+/** Fetch each [rel, fingerprint] of `todo` a few at a time and keep it in `store`; how many couldn't be kept. */
+async function fetchAndKeep(todo, store) {
   const base = location.origin + SCOPE;
   let missed = 0;
   const one = async () => {
     for (let job = todo.shift(); job; job = todo.shift()) {
-      if (!may()) { missed += todo.length + 1; todo.length = 0; return; }
       try {
         const res = await network(new Request(base + job[0]));
         if (!res.ok) { missed++; continue; }
-        await got(Number(res.headers.get("content-length")) || (await res.clone().arrayBuffer()).byteLength);
         await keepArt(base + job[0], res, job[1], store);
         if (store !== KEEP_ART && !(await keptArt(base + job[0], job[1], store))) missed++; // (not this build's bytes yet)
       } catch { missed++; /* next time */ }
@@ -128,8 +111,7 @@ async function keepAllCode() {
   if (!(await fetchAndKeep(todo, KEEP_CODE))) await (await caches.open(CACHE)).put(done, new Response("1"));
 }
 /** Every picture of this build kept (the page asks once the game is showing: web/js/game/habitat.js): those not kept
- * yet, or changed, fetched a few at a time, those of fights and Adventure last and as freely as ahead() says; copies of
- * pictures this build no longer has let go. */
+ * yet, or changed, fetched a few at a time; copies of pictures this build no longer has let go. */
 async function keepAllArt() {
   if (!ART || typeof ART !== "object") return;
   const cache = await caches.open(KEEP_ART);
@@ -137,18 +119,7 @@ async function keepAllArt() {
   // (asked each time the game shows: once this build's pictures are all kept, it is noted in this build's own cache, so
   // the ~1,500 look-ups aren't made again on the worker's one thread while the page's files wait on it)
   const done = base + "__all-art-kept__";
-  const first = base + "__first-art-kept__"; // (all but the fights' and Adventure's)
-  const today = new Date().toISOString().slice(0, 10), dayKey = base + "__later-art-today__";
-  let spent = 0, firstKept = false;
-  try {
-    const mine = await caches.open(CACHE);
-    if (await mine.match(done)) return;
-    firstKept = !!(await mine.match(first));
-    const day = await cache.match(dayKey), was = day ? await day.json() : null;
-    if (was && was.day === today) spent = was.bytes;
-  } catch { /* look */ }
-  const may = () => { const how = ahead(); return how === "all" || (how === "some" && spent < LATER_A_DAY); };
-  if (firstKept && !may()) return; // (nothing to do today: the look-ups below aren't made for it)
+  try { if (await (await caches.open(CACHE)).match(done)) return; } catch { /* look */ }
   for (const req of await cache.keys()) {
     const rel = new URL(req.url).pathname.slice(SCOPE.length);
     if (/^(game-art|icons|fonts)\//.test(rel) && !ART[rel]) await cache.delete(req);
@@ -158,16 +129,7 @@ async function keepAllArt() {
     const kept = await cache.match(base + rel);
     if (!kept || kept.headers.get(ART_MARK) !== want) todo.push([rel, want]);
   }
-  const mark = async (key) => (await caches.open(CACHE)).put(key, new Response("1"));
-  const now = todo.filter(([rel]) => laterRank(rel) < 0), later = todo.filter(([rel]) => laterRank(rel) >= 0).sort((a, b) => laterRank(a[0]) - laterRank(b[0]));
-  const missed = await fetchAndKeep(now, KEEP_ART);
-  if (!missed) await mark(first);
-  const left = await fetchAndKeep(later, KEEP_ART, may, async (bytes) => {
-    if (ahead() === "all") return; // (only what came over mobile data counts)
-    spent += bytes;
-    await cache.put(dayKey, new Response(JSON.stringify({ day: today, bytes: spent })));
-  });
-  if (!missed && !left) await mark(done);
+  if (!(await fetchAndKeep(todo, KEEP_ART))) await (await caches.open(CACHE)).put(done, new Response("1"));
 }
 let keeping = null;
 self.addEventListener("message", (e) => {
