@@ -21,7 +21,7 @@ export function walkOf(v) {
 }
 export async function measure(root, { fps = 60, v = 95, seconds = 20, kinds = ["till", "siraj"] } = {}) {
   const CW = await import(pathToFileURL(join(root, "web/js/game/advcrew.js"))), D = await import(pathToFileURL(join(root, "web/js/game/advcrew-draw.js")));
-  const m = { x: 600, y: 500, type: "ember" }, a = { inst: { time: 0 }, run: { crew: kinds, crewHome: [] }, things: [], zones: [], foes: [], calm: true, engaged: null, rand: Math.random, stillFor: 0 };
+  const m = { x: 600, y: 500, type: "ember" }, a = { inst: { time: 0 }, run: { crew: kinds, crewHome: [] }, things: [], drops: [], zones: [], foes: [], calm: true, engaged: null, rand: Math.random, stillFor: 0 };
   const api = { me: () => m, stand: () => true, level: () => true, blocked: () => false, shielded: () => false, focused: () => false, hurt() {}, rooted: () => false };
   CW.begin(a, 1, api);
   // the picture shown, read off the drawing itself
