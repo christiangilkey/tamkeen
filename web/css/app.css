@@ -1883,7 +1883,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-map canvas, .lb-map-icon canvas { height: auto; image-rendering: pixelated; }
 .lb-map { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8); background: color-mix(in srgb, var(--game-black) 60%, transparent); pointer-events: none; }
 .lb-map canvas { flex: none; outline: 2px solid var(--game-black); background: var(--game-night-2); }
-.lb-map-name { position: absolute; transform: translateX(-50%); padding: 2px var(--s-8); background: var(--game-night-2); color: var(--game-on); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); line-height: 18px; white-space: nowrap; }
+.lb-map-name { position: absolute; transform: translateX(-50%); padding: 0 var(--s-8); background: var(--game-night-2); color: var(--game-on); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); line-height: 22px; white-space: nowrap; }
 .lb-map-name[hidden] { display: none; }
 .lb-map-foot { pointer-events: auto; order: 2; display: flex; justify-content: center; gap: var(--s-16); }
 .lb-map-hide { opacity: .8; text-decoration: underline; text-underline-offset: 4px; }

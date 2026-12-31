@@ -33,6 +33,7 @@ export const AREA_SWITCHES = {
   finish: "adv_finishers", combos: "adv_combos", moveUps: "adv_move_ups", cardMoments: "adv_card_moments",
   foesNew: "adv_foes_new", bossesNew: "adv_bosses_new", minibosses: "adv_minibosses", keys: "adv_minibosses", crew: "adv_crew", looks: "adv_looks", levelArt: "adv_level_art", bossIdeas: "adv_boss_ideas", showings: "boss_hints", drawn: "adv_boss_art", fairWarn: "adv_fair_warnings", echoes: "adv_echo_bat", places: "adv_boss_places",
   hillStairs: "hill_stairs", iceStairs: "ice_stairs", lavaStairs: "lava_stairs", wagon: "road_fork", tideWalk: "tide_walk", walkIn: "walk_in_ways", sign: "way_arrow", grand: "grand_ways", lost: "hidden_foes",
+  mumblerHall: "mumbler_hall", testigoHall: "testigo_hall", lampHall: "lamp_hall", geodeHall: "geode_hall", staticHall: "static_hall", nasnasHall: "nasnas_hall", silatHall: "silat_hall", // (the boss rooms whose wall is the way out)
 };
 /** The published branch: what the players' app is built from. */
 export const PUBLISHED = "origin/main";
