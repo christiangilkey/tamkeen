@@ -185,11 +185,11 @@ export async function openNotes(version, lines = whatsNew(null, version)) {
 /** One short burst of teal light as the page opens; then it is gone. */
 function sparkle(on) {
   const el = h(`<div class="nc-spark" aria-hidden="true"></div>`);
+  on.append(el); setTimeout(() => el.remove(), 1200); // (in the page first: what isn't there yet doesn't move)
   for (let i = 0; i < 18; i++) {
     const s = document.createElement("i"), a = (i / 18) * Math.PI * 2, far = 60 + (i * 37) % 90;
     el.append(s);
     s.animate?.([{ transform: "translate(0, 0) scale(1)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: `translate(${Math.cos(a) * far * 1.6}px, ${Math.sin(a) * far}px) scale(.5)`, opacity: 0 }],
       { duration: 650 + (i % 5) * 60, delay: 120, easing: "ease-out", fill: "both" });
   }
-  on.append(el); setTimeout(() => el.remove(), 1200);
 }
