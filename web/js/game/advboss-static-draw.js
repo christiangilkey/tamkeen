@@ -90,7 +90,7 @@ const covers = (x, y, v) => hides({ x, y }, 72, 104, v.me, (v.zones || []).filte
 /** `base`: today's `junk` row, for while a picture is missing. */
 export function staticDress({ ctx, want, base }) {
   const ART = artPlayer({ ctx, want }), live = new Map(), file = (n) => `${DIR}${n}.png`, tints = new Map(), noises = new Map();
-  let asked = false, ok = false, V = null, comp = null, line2 = null;
+  let asked = false, ok = false, V = null, comp = null, line2 = null, edge = null, core = null;
   const askAll = () => { if (!asked) { asked = true; for (const n of BOSS_ART.static.files) want(file(n)); } };
   const ready = () => { askAll(); return ok || (ok = BOSS_ART.static.files.every((n) => want(file(n)))); };
   const memo = (f) => {
@@ -101,6 +101,7 @@ export function staticDress({ ctx, want, base }) {
   const cut = (n, i, w, h, x, y, j = 0, g = ctx, lit = false) => { const img = want(file(n)); if (img) g.drawImage(lit ? litOf(img, LIT) : img, i * w, j * h, w, h, R(x), R(y), w, h); };
   const shadow = (x, y, w) => { ctx.fillStyle = "rgba(20, 10, 38, .4)"; ctx.beginPath(); ctx.ellipse(R(x), R(y) - 1, w, w / 4, 0, 0, TURN); ctx.fill(); };
   const lamp = (x, y, r = 88, k = 0.6) => { if (V && V.adv && V.adv.shine) V.adv.shine.push({ x, y, r, k }); };
+  const strong = (a, draw) => { ctx.save(); ctx.globalAlpha = Math.min(1, ctx.globalAlpha * a); draw(); ctx.restore(); };
   const see = (a, draw) => { if (a > 0.02) { ctx.save(); ctx.globalAlpha *= Math.min(1, a); draw(); ctx.restore(); } };
   function ring(x, y, r, col, size = 1, squash = 0.8) { const n = Math.max(8, Math.ceil(r * 6.4)); ctx.fillStyle = col; for (let q = 0; q < n; q++) { const a = (q / n) * TURN; ctx.fillRect(R(x + Math.cos(a) * r - size / 2), R(y + Math.sin(a) * r * squash - size / 2), size, size); } }
   const line = (pts, col, size) => { ctx.fillStyle = col; for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let q = 0; q <= n; q++) ctx.fillRect(R(x0 + ((x1 - x0) * q) / n - size / 2), R(y0 + ((y1 - y0) * q) / n - size / 2), size, size); } };
@@ -140,7 +141,7 @@ export function staticDress({ ctx, want, base }) {
     return { ...p, m, on, busy, u, since, move, gap, wide: move === "junk_horn" && (busy ? u > 0.45 : since < 0.6), lit: lightAt(now - m.hitAt) };
   }
   /** Him put together (frame, eyes, the things on their hooks), his place at (x, y). `off`: things that are on their way, not on him. */
-  function giant(p, x, y, now, { off = new Set(), rim = 0.45, spits = false } = {}) {
+  function giant(p, x, y, now, { off = new Set(), rim = 0.45, spits = false, thin = 1 } = {}) { // (`thin`: how see-through he is drawn just now; his outline stays whole)
     if (!comp) { comp = document.createElement("canvas"); comp.width = 256; comp.height = 176; line2 = document.createElement("canvas"); line2.width = 256; line2.height = 176; }
     const g = comp.getContext("2d"), k = HOOKS[p.strip][p.i], calm = wantsCalm(), ox = 64, oy = 48; g.clearRect(0, 0, 256, 176);
     cut(p.strip, p.i, CELL, CELL, ox, oy, 0, g, p.lit && p.m.side == null);
@@ -157,7 +158,13 @@ export function staticDress({ ctx, want, base }) {
     l.globalCompositeOperation = "source-in"; l.fillStyle = PALE; l.fillRect(0, 0, 256, 176); l.globalCompositeOperation = "destination-out"; l.drawImage(comp, 0, 0); l.globalCompositeOperation = "source-over";
     // he leans: every few rows a dot further, the higher the more
     const X = R(x) - 128, Y = R(y) - oy - AT[1], step = Math.abs(p.m.lean) < 0.5 ? 176 : Math.max(4, Math.floor(100 / Math.abs(p.m.lean)));
-    for (const [img, al] of [[line2, rim], [comp, 1]]) see(al, () => { for (let y0 = 0; y0 < 176; y0 += step) { const n = Math.min(step, 176 - y0), d = step === 176 ? 0 : R((p.m.lean * (oy + AT[1] - y0 - n / 2)) / 100); ctx.drawImage(img, 0, y0, 256, n, X + d, Y + y0, 256, n); } });
+    const parts = [[line2, thin < 1 ? Math.min(1, rim + (1 - thin)) / thin : rim], [comp, 1]];
+    if (thin < 1) { // (his own dark edge once more over his body: else he melts into a brown floor)
+      if (!edge) { [edge, core] = [0, 0].map(() => Object.assign(document.createElement("canvas"), { width: 256, height: 176 })); }
+      const c = core.getContext("2d"), e = edge.getContext("2d"); c.globalCompositeOperation = "copy"; c.drawImage(comp, 0, 0); c.globalCompositeOperation = "destination-in"; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(comp, a, b);
+      e.globalCompositeOperation = "copy"; e.drawImage(comp, 0, 0); e.globalCompositeOperation = "destination-out"; e.drawImage(core, 0, 0); parts.push([edge, 1 / thin]);
+    }
+    for (const [img, al] of parts) strong(al, () => { for (let y0 = 0; y0 < 176; y0 += step) { const n = Math.min(step, 176 - y0), d = step === 176 ? 0 : R((p.m.lean * (oy + AT[1] - y0 - n / 2)) / 100); ctx.drawImage(img, 0, y0, 256, n, X + d, Y + y0, 256, n); } });
   }
   const heap = (x, y, i = 0) => cut("fall", i, FALL.w, CELL, x - FALL.at[0], y - FALL.at[1]);
   /** He gets up out of the heap: `t` s from when he wakes. */
@@ -264,7 +271,7 @@ export function staticDress({ ctx, want, base }) {
         if (fr.kind === "slumps") { slumps(fr, x, y); return; }
         if (fr.kind === "drops" || fr.kind === "falls") { const i = fr.kind === "falls" ? fr.i : Math.max(0, 11 - (fr.from || 0) - Math.min(11, Math.floor((calm ? 1 : clamp((f.leaveT || 0) * 1.4)) * 12))); shadow(x, y, 20 + i); heap(x, y, i); if (fr.kind === "falls" && s.junk === "falls" && i < 2) eyes(x - 22, y - 12, 5, 1); return; }
         const off = new Set(); if (thrown(m) != null) off.add("door"); if (rolls(m) != null) off.add("barrel");
-        shadow(x, y, 34); giant(fr.p, x, y, now, { off, spits: fr.p.move === "spark_spits" && fr.p.busy && fr.p.u > 0.15 });
+        shadow(x, y, 34); giant(fr.p, x, y, now, { off, thin: m.see, spits: fr.p.move === "spark_spits" && fr.p.busy && fr.p.u > 0.15 });
       });
       return fr.kind === "slumps" ? 72 : fr.kind === "whole" ? (fr.p.on.has("horn") ? 124 : 112) : fr.kind === "comes" && fr.t > COME.up ? 116 : 60;
     },

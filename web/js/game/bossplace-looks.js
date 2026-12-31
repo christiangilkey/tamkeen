@@ -45,7 +45,13 @@ export const LOOK_ART = {
   bell: { file: "adventure/things/tide_bell.png", w: 96, h: 112, n: 4, foot: [48, 108], ms: 220 }, // (middle, left, middle, right)
   half: { file: "adventure/things/marsh_arch_half.png", w: 128, h: 112, n: 1, foot: [64, 107] },
   arch: { file: "adventure/things/marsh_arch.png", w: 128, h: 112, n: 1, foot: [64, 107] }, // (the same place as the half)
-  cleft: { file: "adventure/things/geode_cleft.png", w: 128, h: 96, n: 1, foot: [62, 74] }, // (prototype geode_hall: out of the hillside)
+  hill: { file: "adventure/things/geode_hill.png", w: 256, h: 176, n: 1, foot: [116, 124] }, // (prototype geode_hall: out of the hillside)
+  ruin: { file: "adventure/things/yard_ruin.png", w: 256, h: 176, n: 1, foot: [126, 105] }, // (prototype static_hall)
+  outcrop: { file: "adventure/things/court_outcrop.png", w: 256, h: 176, n: 1, foot: [111, 115] }, // (prototype testigo_hall)
+  river_drain: { file: "adventure/things/river_drain.png", w: 256, h: 176, n: 1, foot: [108, 104] }, // (prototype mumbler_hall)
+  river_drain_water: { file: "adventure/things/river_drain_water.png", w: 256, h: 176, n: 1, foot: [108, 104] },
+  willow_gate: { file: "adventure/things/willow_gate.png", w: 256, h: 176, n: 1, foot: [126, 112] }, // (prototype silat_hall)
+  ice_cleft: { file: "adventure/things/pass_cleft.png", w: 256, h: 176, n: 1, foot: [107, 143] }, // (prototype ice_stairs)
   water_gate: { file: "adventure/things/marsh_gate.png", w: 160, h: 128, n: 1, foot: [81, 120] }, // (prototype nasnas_hall: the same arch from its other side, planks through it)
   crater: { file: "adventure/things/crater.png", w: 128, h: 96, n: 1, foot: [64, 95] },
   stair: { file: "adventure/things/whisper_stair.png", w: 128, h: 96, n: 1, foot: [64, 95] },
@@ -437,14 +443,38 @@ function raft(g, x, y, now, want, a = 1) {
   g.restore();
 }
 /** What one came out of, on the road, by PLACES road.from. */
+/** The trickle's way out of the drain, from its foot: [x, y, how far along]. */
+const TRICKLE = [[2, -6, 0], [-3, -1, 0.15], [-3, 10, 0.3], [-10, 20, 0.6], [-15, 38, 1.01]];
+/** An outside drawn whole, and the light deep in its mouth (`at`: its middle from the foot, half its width and height; `hot`, `cool`: r, g, b), which
+ * comes and goes slowly. Light only. */
+function whole(name, [dx, dy, rx, ry], hot, cool) {
+  return (g, t, now, want) => {
+    const x = R(t.x) + dx, y = R(t.y) + dy; if (!pic(g, name, R(t.x), R(t.y), now, want)) return;
+    const k = still() ? 0.5 : 0.5 + 0.3 * Math.sin(now / 900) + 0.2 * Math.sin(now / 370);
+    g.save(); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TURN); g.clip();
+    const h = g.createRadialGradient(x, y, 1, x, y, Math.max(rx, ry)); h.addColorStop(0, `rgba(${hot}, .5)`); h.addColorStop(0.5, `rgba(${cool}, .22)`); h.addColorStop(1, `rgba(${cool}, 0)`);
+    g.globalAlpha *= 0.25 + 0.75 * k; g.fillStyle = h; g.fillRect(x - rx, y - ry, rx * 2, ry * 2); g.restore();
+  };
+}
 export const FROMS = {
   /** The hole in the ice, from above. */
   snow_hole(g, t) { const x = R(t.x), y = R(t.y); for (const [rx, ry, dy, c] of [[31, 13, 0, "#9babb2"], [30, 12, -1, "#ffffff"], [26, 9, 0, "#8fd3ff"], [25, 8, 1, "#323353"], [20, 5, 2, INK]]) { g.fillStyle = c; for (let q = -ry; q <= ry; q++) { const w = R(rx * Math.sqrt(1 - (q / (ry + 0.5)) ** 2) + Math.sin(q * 1.9 + rx) * 1.5); g.fillRect(x - w, y + q + dy, w * 2, 1); } } },
   court_door(g, t, now, want) { oldDoor(g, t.x, R(t.y) + 8, true, want); },
   lamp(g, t, now, want) { const x = R(t.x), y = R(t.y) + 8; pic(g, "lamp", x, y, now, want, 0); if (!still()) for (let i = 0; i < 3; i++) { const k = (now / 2600 + i / 3) % 1; puff(g, x + SPOUT.x + Math.sin(k * 5 + i) * 5, y + SPOUT.y - 6 - k * 34, 3 + k * 6, SMOKEHI, 0.4 * (1 - k)); } },
   arch(g, t, now, want) { const x = R(t.x), y = R(t.y); pic(g, "arch", x, y, now, want); wisps(g, x, y + 3, now, 3, 40, 8, 0.2); },
-  /** The cleft in the hillside, crystals in its stone. */
-  cleft(g, t, now, want) { pic(g, "cleft", R(t.x), R(t.y), now, want); },
+  /** One drawing each: the crystal hillside, the wall behind Static's yard, the carved door in the red rock, the cleft in the ice, the willows' ring of roots. */
+  hill: whole("hill", [0, -17, 18, 20], "234, 173, 237", "77, 155, 230"),
+  ruin: whole("ruin", [6, -19, 18, 26], "251, 185, 84", "230, 144, 78"),
+  outcrop: whole("outcrop", [4, -12, 9, 30], "251, 185, 84", "205, 104, 61"),
+  ice_cleft: whole("ice_cleft", [5, -34, 15, 40], "143, 211, 255", "77, 155, 230"),
+  willow_gate: whole("willow_gate", [-3, -38, 32, 34], "251, 185, 84", "212, 172, 106"),
+  /** The drain over the river: what still trickles out of it is clear, a few lights run down it. */
+  river_drain(g, t, now, want) {
+    const x = R(t.x), y = R(t.y); if (!pic(g, "river_drain", x, y, now, want)) return; pic(g, "river_drain_water", x, y, now, want);
+    if (still()) return; g.save(); g.fillStyle = "#ffffff";
+    for (let i = 0; i < 7; i++) { const k = (now / 2600 + i / 7) % 1, at = TRICKLE.findLastIndex((q) => q[2] <= k), [ax, ay, ak] = TRICKLE[at], [bx, by, bk] = TRICKLE[at + 1], u = (k - ak) / (bk - ak); g.globalAlpha = 0.75 * (1 - k); g.fillRect(x + R(ax + (bx - ax) * u + ((i * 5) % 7) - 3), y + R(ay + (by - ay) * u), at === 1 ? 1 : 2, at === 1 ? 3 : 1); }
+    g.restore();
+  },
   /** The arch out on the causeway: morning light and the marsh's fog in its opening, so that one doesn't look through at more marsh. */
   gate_arch(g, t, now, want) {
     const x = R(t.x), y = R(t.y), fog = want("adventure/fx/mist.png"), s = still() ? 0 : now / 3200;
@@ -452,7 +482,7 @@ export const FROMS = {
     const h = g.createLinearGradient(0, y - 96, 0, y - 20); h.addColorStop(0, "rgba(253, 203, 176, .95)"); h.addColorStop(0.6, "rgba(255, 244, 210, .95)"); h.addColorStop(1, "rgba(199, 220, 208, .8)"); g.fillStyle = h; g.fillRect(x - 26, y - 97, 52, 78);
     if (fog) for (let i = 0; i < 6; i++) { g.globalAlpha = 0.75; g.drawImage(fog, x - 32 + R(16 * Math.sin(s + i * 1.9)), y - 100 + i * 13); }
     g.restore();
-    if (!pic(g, "water_gate", x, y, now, want)) FROMS.arch(g, t, now, want); wisps(g, x, y - 2, now, 4, 46, 10, 0.22);
+    if (!pic(g, "water_gate", x, y, now, want)) FROMS.arch(g, t, now, want);
   },
   crater(g, t, now, want) { const x = R(t.x), y = R(t.y) + 10; const own = want(LOOK_ART.crater.file); if (own) g.drawImage(cooled(own), x - 64, y - 95); else cone(g, x, y, false); if (!still()) for (let i = 0; i < 3; i++) { const q = (now / 3600 + i / 3) % 1; soft(g, x + Math.sin(q * 4 + i) * 8, y - 66 - q * 40, 7 + q * 12, FOGLO, 0.4 * (1 - q) * Math.min(1, q * 6)); } },
   /** STAND-IN: the drain's mouth in its stone front, the sluice's bars half up. */
