@@ -1,0 +1,4 @@
+# (What's new in 1.0.0: its first three lines, 2026-12-30)
+79ce9f1e Isang tunay at buong pangunahing laro na may 12 natatanging boss na iba-iba ang mekanika, 8 mini boss, at sangkaterbang bagong kalaban.
+424c1d56 Ganap na binuong muli ang sistema ng labanan. (May ginagawa pang mga nakakatuwang feature para dito)
+d9b2e652 Bundok ng mga bagong texture. (Marami pang ginagawa at ilalabas sa lalong madaling panahon)

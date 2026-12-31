@@ -209,7 +209,7 @@ export function decorLights(game, now, still = false) {
     const p = shownAt(at), k = pieceById(baseId(p.u)), tall = sizeOf(k.id).h;
     if (!k.light || p.u === heldU()) continue;
     const hang = k.kind === "hang", fy = hang ? (roots ? p.y - tall + 14 : HANG_Y - 12) : p.y - tall + 4, f = flicker(now, p.x, STYLE, still);
-    out.push([p.x, fy, hang ? 52 : 30, (hang ? 0.75 : 0.55) * f, hang ? undefined : p.y - 1, roots ? [255, 160, 74] : [255, 196, 116]]);
+    out.push([p.x, fy, hang ? 52 : 30, (hang ? 0.75 : 0.55) * f, hang ? undefined : p.y - 1, roots ? [255, 162, 90] : [255, 196, 116]]);
   }
   return out;
 }

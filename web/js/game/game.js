@@ -41,11 +41,33 @@ export function comboNow() {
   return { alive: comboAlive(), next: game ? times(wordMultiplier(game, combo.count + 1)) : "" };
 }
 
+let unread = false; // the saved game is there but can't be read: nothing is stored until a readable copy has come
+/** The saved game, ready to play, or null when it can't be read (never a new game in its place). */
+export function openSaved(saved) {
+  try {
+    if (!isGame(saved)) return null;
+    if (!(Array.isArray(saved.roster) ? saved.roster : [saved.creature]).some((c) => c && Number.isFinite(c.seed))) return null;
+    return normalize(JSON.parse(JSON.stringify(saved)));
+  } catch { return null; }
+}
+/** Said once: the game is kept as it is, and where an older copy can be found. */
+function sayUnread() {
+  if (typeof document === "undefined") return;
+  setTimeout(async () => {
+    const { confirmBox } = await import("../components/modal.js");
+    if (await confirmBox(t("Your saved game couldn't be read"),
+      t("It is kept as it is, and nothing is written over it. Until it can be read, what you do in the game isn't saved. Your words and flashcards are safe."),
+      { ok: t("Find an older game") })) (await import("./oldgames-ui.js")).openOldGames();
+  }, 1500);
+}
+
 export function getGame() {
   listenForAnki();
   if (!game) {
     const saved = app.status && app.status.settings && app.status.settings.game_state;
-    game = saved ? normalize(JSON.parse(JSON.stringify(saved))) : newState();
+    game = saved ? openSaved(saved) : newState();
+    // A save that can't be read is never written over: this visit's game is a new one that isn't stored, and it says so.
+    if (!game) { game = newState(); unread = true; sayUnread(); }
     rollDay(game);
   }
   return game;
@@ -57,10 +79,13 @@ gameRecord(() => getGame().review); // (has anything been answered yet? lexicon/
  * the other hasn't, the two are combined and saved (merge.js). In place, so screens holding the state see it.
  * Never "saved last wins": a copy that was behind wiped out the garden and the gyms beaten (fixed after v0.68.0). */
 function adopt(remote) {
-  if (!game || !remote) return;
-  const { keep, state } = resolve(game, remote);
+  if (!game || !remote || (unread && !(Number(remote.xp) > 0))) return; // (nor does an egg nobody played take the place of one that can't be read)
+  // (what was played while the save couldn't be read is a new game's: the readable copy that has come replaces it)
+  const { keep, state } = unread ? { keep: "theirs", state: remote } : resolve(game, remote);
   if (keep === "mine") return;
-  const next = normalize(JSON.parse(JSON.stringify(state)));
+  const next = openSaved(state);
+  if (!next) return; // (a copy that can't be read never replaces the game)
+  unread = false;
   for (const k of Object.keys(game)) delete game[k];
   Object.assign(game, next);
   rollDay(game);
@@ -78,7 +103,9 @@ export function restoreGame(old) {
   // it), so taking the newer copy would bring nothing back (the owner's farm, 2026-11-30). combine keeps what is
   // further along in each part (the farm by its fence, upgrades and Cropdex) and counts nothing twice.
   const state = (Number(g.xp) || 0) > 0 ? combine(g, old) : old;
-  const next = normalize(JSON.parse(JSON.stringify(state)));
+  const next = openSaved(unread ? old : state);
+  if (!next) return { changed: false };
+  unread = false; // (a readable copy again)
   rollDay(next);
   if (sameGame(next, JSON.parse(JSON.stringify(g)))) return { changed: false }; // (it brought nothing new)
   for (const k of Object.keys(g)) delete g[k];
@@ -100,6 +127,7 @@ try {
 function store() {
   clearTimeout(saveTimer);
   saveTimer = 0;
+  if (unread) return;
   saveSettings({ game_state: game })
     // The desktop server merges what it is sent with what it already has (app/sync/gamemerge.py): take its answer.
     .then((s) => { if (s && s.game_state) adopt(s.game_state); })
@@ -109,6 +137,7 @@ function store() {
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden && saveTimer) store(); });
 
 export function saveGame() {
+  if (unread) return;
   game.updated_at = Date.now() / 1000;
   stamp(game, deviceId()); // (what changed since the last save is this device's, and its count of saves moves on)
   try { if (tabs) tabs.postMessage(JSON.parse(JSON.stringify(game))); } catch { /* the other tabs catch up when shown */ }

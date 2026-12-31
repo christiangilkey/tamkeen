@@ -1,0 +1,4 @@
+# (What's new in 1.0.0: its first three lines, 2026-12-30)
+79ce9f1e Un juego principal de verdad y completo, con 12 jefes únicos, todos con mecánicas distintas, 8 minijefes y montones de enemigos nuevos.
+424c1d56 Sistema de combate rehecho por completo. (Estamos preparando más funciones divertidas para él)
+d9b2e652 Una montaña de texturas nuevas. (Estamos preparando muchas más, que saldrán pronto)

@@ -1,0 +1,57 @@
+/* "What's new" after an update: the small card at the edge and the notes as a page (web/js/notescard.js; prototype
+   notes_card). Loaded only when one of the two shows. */
+
+/* the living picture: the boss's own place, drifting slowly, and the boss breathing in it. --z: screen px per art px */
+.nc-scene { --z: 1; position: relative; overflow: hidden; background: var(--surface-2); }
+.nc-place { position: absolute; inset: 0 -4%; background: center top / calc(530px * var(--z)) auto repeat-x; image-rendering: pixelated; animation: nc-drift 16s ease-in-out infinite alternate; }
+.nc-boss { position: absolute; left: calc(50% - 64px * var(--z)); bottom: 6%; width: calc(128px * var(--z)); height: calc(128px * var(--z));
+  background: 0 0 / 800% 100% no-repeat; image-rendering: pixelated; animation: nc-breathe 1.2s steps(8, jump-none) infinite; }
+@keyframes nc-drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+@keyframes nc-breathe { from { background-position: 0 0; } to { background-position: 100% 0; } }
+
+.nc-card { position: fixed; z-index: 60; display: grid; grid-template-columns: 120px minmax(0, 1fr); width: min(376px, calc(100vw - 2 * var(--s-12)));
+  overflow: hidden; border-radius: var(--r-l); corner-shape: squircle; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* (a place of its own between the page and the tabs) */
+.nc-card.own { position: relative; flex: none; z-index: 1; width: auto; max-width: 420px; margin: var(--s-12); margin-inline-start: auto; }
+.nc-lid { position: fixed; z-index: 60; inset-inline: 0; }
+.nc-words { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-8); min-width: 0; padding: var(--s-12); }
+.nc-name { padding-inline-end: var(--s-32); font-family: var(--fun-font); font-size: var(--fs-26); line-height: 1; }
+.nc-line { margin: 0; color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-head); overflow-wrap: anywhere; }
+.nc-see { min-height: 40px; margin-top: auto; white-space: normal; }
+.nc-x { position: absolute; top: 0; inset-inline-end: 0; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0;
+  border: 0; background: transparent; color: var(--ink-2); }
+
+/* the notes as a page */
+.modal-back.nc-back { display: block; padding: 0; overflow: hidden; background: var(--paper); }
+.modal-back.nc-back .modal-box { width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; border-radius: 0; background: var(--paper); box-shadow: none; }
+.nc-back .modal-head { position: absolute; z-index: 2; top: env(safe-area-inset-top); inset-inline-end: 0; padding: var(--s-12); }
+.nc-back .modal-head button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-s); corner-shape: squircle; background: var(--surface); color: var(--ink); }
+.nc-back .modal-body { flex: 1; padding: 0 0 var(--s-48); outline: none; }
+.nc-top { position: relative; }
+.nc-top .nc-scene { --z: 2; height: 288px; }
+@media (min-width: 960px) { .nc-top .nc-scene { --z: 3; height: 416px; } }
+.nc-title { max-width: 720px; margin: 0 auto; padding: var(--s-24) var(--s-24) 0; }
+.nc-title p { margin: 0; color: var(--teal); font-size: var(--fs-16); font-weight: 600; }
+.nc-title h2 { margin: 0; font-family: var(--fun-font); font-size: var(--fs-48); line-height: 1; }
+.nc-big, .nc-rest { max-width: 720px; margin: 0 auto; padding: var(--s-24) var(--s-24) 0; list-style: none; }
+.nc-big li { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: var(--s-24); }
+.nc-big li + li { margin-top: var(--s-32); }
+.nc-big img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-s); corner-shape: squircle; image-rendering: pixelated; }
+.nc-big p { margin: 0; font-size: var(--fs-20); font-weight: 600; line-height: var(--lh-head); overflow-wrap: anywhere; }
+.nc-big small { display: block; margin-top: var(--s-8); color: var(--ink-2); font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); }
+.nc-back h3 { max-width: 720px; margin: var(--s-48) auto 0; padding: 0 var(--s-24); font-size: var(--fs-20); }
+.nc-rest { padding-top: var(--s-8); }
+.nc-rest li { padding: var(--s-12) 0; border-bottom: 1px solid var(--line); }
+.nc-rest li:last-child { border-bottom: 0; }
+.nc-rest p { margin: 0; font-size: var(--fs-16); line-height: var(--lh-text); overflow-wrap: anywhere; }
+@media (max-width: 599px) {
+  .nc-card.own { max-width: none; margin-inline-start: var(--s-12); }
+  .nc-name { font-size: var(--fs-20); }
+  .nc-big li { grid-template-columns: minmax(0, 1fr); gap: var(--s-12); }
+  .nc-title, .nc-big, .nc-rest { padding-inline: var(--s-16); }
+  .nc-back h3 { padding-inline: var(--s-16); }
+}
+.nc-spark { position: absolute; z-index: 1; left: 50%; top: 45%; pointer-events: none; }
+.nc-spark i { position: absolute; width: 8px; height: 8px; background: var(--teal); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .nc-place, .nc-boss { animation: none; } }

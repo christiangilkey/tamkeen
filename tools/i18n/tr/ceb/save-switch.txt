@@ -1,0 +1,3 @@
+e5c30fb0	Dili mabasa ang imong na-save nga dula
+d4504107	Gitipigan kini sama sa kaniadto, ug walay gisulat sa ibabaw niini. Hangtod nga mabasa kini, dili ma-save ang imong gibuhat sa dula. Luwas ang imong mga pulong ug mga flashcard.
+e0ad69b5	{0}, gitipigan niining device sa wala pa ang update

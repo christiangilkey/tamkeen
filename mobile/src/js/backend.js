@@ -2,7 +2,7 @@
 // shared screens make (library, player, vocab, search) from on-phone storage.
 // Ids are the global uids, so links work the same everywhere.
 
-import { audio, kv, lib, now, saveLibrary, transcripts } from "./store.js";
+import { GAME_BEFORE, audio, kv, lib, now, saveLibrary, transcripts } from "./store.js";
 import { fetchTranscript, requestSync, syncNow, syncState } from "./sync.js";
 import { listItems, takeItems } from "./listening.js";
 import { episodeUid, feedUid, findSpans, grammarNotes, newUid, normalize, normalizeUrl } from "./shared-logic.js";
@@ -571,8 +571,10 @@ const routes = [
   // ----- older copies of the creature game, from Google Drive's older versions (Settings → Find an older game) -----
   ["GET", /^\/sync\/game-versions$/, async () => {
     const [{ drive }, { listVersions }] = await Promise.all([import("./drive.js"), import("./oldgames-drive.js")]);
-    return listVersions(drive, !!settings.signed_in);
+    const before = await kv.get(GAME_BEFORE).catch(() => null), here = before ? { at: before.at } : null; // (kept on this device: store.js)
+    try { return { ...(await listVersions(drive, !!settings.signed_in)), here }; } catch (e) { if (here) return { signed_in: true, versions: [], here, error: e.message }; throw e; }
   }],
+  ["GET", /^\/sync\/game-versions\/here$/, async () => ({ id: "here", game: ((await kv.get(GAME_BEFORE)) || {}).game || null })],
   ["GET", /^\/sync\/game-versions\/([\w.~%-]+)$/, async (m) => {
     const [{ drive, gunzipJson }, { loadVersion }] = await Promise.all([import("./drive.js"), import("./oldgames-drive.js")]);
     return loadVersion(drive, gunzipJson, decodeURIComponent(m[1]));

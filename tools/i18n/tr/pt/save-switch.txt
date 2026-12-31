@@ -1,0 +1,3 @@
+e5c30fb0	Não foi possível ler o seu jogo salvo
+d4504107	Ele fica como está, e nada é gravado por cima. Até que possa ser lido, o que você fizer no jogo não será salvo. As suas palavras e os seus cartões estão seguros.
+e0ad69b5	{0}, guardado neste aparelho antes da atualização

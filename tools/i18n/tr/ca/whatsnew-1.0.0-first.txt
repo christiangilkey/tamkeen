@@ -1,0 +1,4 @@
+# (What's new in 1.0.0: its first three lines, 2026-12-30)
+79ce9f1e Un joc principal complet de debò, amb 12 caps únics, tots amb mecàniques diferents, 8 minicaps i un munt d'enemics nous.
+424c1d56 Sistema de combat refet del tot. (Hi estem afegint més funcions divertides)
+d9b2e652 Una muntanya de textures noves. (N'estem fent moltes més, que sortiran aviat)

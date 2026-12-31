@@ -32,6 +32,16 @@ export function changelogHtml(md) {
   return out.join("");
 }
 
+/** The newest announced version's own page, a button on top (prototype notes_card: notescard.js). */
+async function newest(box) {
+  const [{ feature }, { newestMajor }, { t }] = await Promise.all([import("../prototype.js"), import("../whatsnew.js"), import("../i18n.js")]);
+  if (!feature("notes_card")) return;
+  const b = document.createElement("button"), v = newestMajor();
+  b.type = "button"; b.className = "changelog-new"; b.textContent = t("What's new in Tamkeen {0}", v);
+  b.onclick = () => { box.close(); import("../notescard.js").then((m) => m.openNotes(v)); };
+  box.body.prepend(b);
+}
+
 /** Open the changelog in a box over the page. */
 export async function openChangelog() {
   const { openModal } = await import("./modal.js"); // (loaded here: the drawing above is tested on its own)
@@ -43,6 +53,7 @@ export async function openChangelog() {
     const r = await fetch("changelog.md", { cache: "no-cache" });
     if (!r.ok) throw new Error(String(r.status));
     box.body.innerHTML = changelogHtml(await r.text());
+    await newest(box);
   } catch {
     box.body.textContent = "Couldn't open the changelog.";
   }
