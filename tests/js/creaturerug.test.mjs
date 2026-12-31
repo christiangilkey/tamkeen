@@ -35,7 +35,8 @@ test("a prototype, off for everyone until the owner says so; with it off the thr
   const { PROTOTYPES } = await import("../../web/js/prototype.js");
   assert.ok(PROTOTYPES.creature_rug);
   assert.match(habitat, /const rugOn = \(\) => feature\("creature_rug"\) && roomOn\(\);/);
-  assert.match(habitat, /if \(rugOn\(\)\) \{ openRug\(byKey\); return; \}\n\s*acts\.classList\.remove\("rug"\);\n\s*acts\.replaceChildren\(\);\n\s*for \(const a of actionsFor/);
+assert.match(habitat, /if \(rugOn\(\)\) \{\n\s*try \{ openRug\(byKey\); return; \}\n[^\n]*\n\s*\}\n\s*openBoxes\(byKey\);/);
+  assert.match(habitat, /function openBoxes\(byKey\) \{\n\s*acts\.classList\.remove\("rug", "waiting"\);\n\s*acts\.replaceChildren\(\);\n\s*for \(const a of actionsFor/);
 });
 
 test("the rug comes to the creature: anywhere on the field, both ways round, whatever the words need", () => {
@@ -140,7 +141,9 @@ test("open in 200 ms, away in 150 ms; at once with reduce motion; nothing before
   assert.equal(openness({ ...rug, opened: null }, 1000), 0); assert.equal(openness({ ...rug, opened: null }, 1000, true), 0);
   const going = { ...rug, closing: 2000 };
   assert.equal(openness(going, 2000), 1); assert.ok(openness(going, 2149) >= 0.7); assert.equal(openness(going, 2150), 0); assert.equal(openness(going, 2000, true), 0);
-  assert.match(habitat, /rug\.files\.every\(/);
+  assert.match(habitat, /stand\.every\(\(s\) => s === "ready"\)/);
+  assert.match(habitat, /stand\.includes\("missing"\) \|\| now - rug\.asked > 1500\) \{[^\n]*openBoxes\(key\); return; \}/, "a picture that doesn't come: the boxes, never words on no rug");
+  assert.match(habitat, /acts\.classList\.add\("rug", "waiting"\);/, "unseen from before they are laid");
   assert.match(read("web/css/app.css"), /\.hab-acts\.waiting \.hab-thing \{ opacity: 0; \}/, "nor any word");
 });
 
@@ -158,3 +161,25 @@ test("real buttons with the words, reached by keys, a controller and a screen re
   assert.match(pad, /\|\| rv : rugOut\(\) \|\| document;/, "the highlight stays among its things");
 });
 
+test("every floor there is, at every width of the words and size of creature: always a place, all of it in the window", async () => {
+  const { ROOM } = await import("../../web/js/game/room.js"), { BURROW } = await import("../../web/js/game/burrow.js");
+  const H = 144, floors = { burrow: BURROW, room: ROOM };
+  assert.equal(BURROW.floorTop, 98); // (45 deep: less than the rug is elsewhere)
+  for (const [name, R] of Object.entries(floors)) for (const h of [48, 56]) for (const word of [12, 16, 17, 30, 34, 40]) for (const wide of [50, 58, 66, 72, 90]) for (const body of [40, 62, 62 * 4 / 3, 110]) for (const count of [2, 3]) for (const rtl of [false, true])
+    for (const y of [R.walk.y0, 120, R.walk.y1]) for (let x = R.walk.x0; x <= R.walk.x1; x += 24) {
+      const top = R.floorTop + 1, p = placeRug({ at: { x, y }, body, count, wide, words: () => word, h, rtl, field: { x: 0, w: W }, floor: { y: top, h: H - top }, cam: 0, W });
+      const why = JSON.stringify({ name, h, word, wide, body, count, rtl, x, y }), r = p.rect, end = r.y + wordEnd(r.h, p.word, p.foot);
+      assert.ok(r.x >= 0 && r.x + r.w <= W && r.y >= 0 && r.y + r.h <= H && end <= H, `in the window: ${why} ${JSON.stringify(r)}`);
+      if (word <= 30) assert.ok(r.y >= top, `on the floor, not up the wall: ${why}`);
+      assert.equal(p.things.length, count); assert.equal(p.cam, 0);
+      for (const g of p.things) { const b = tapBox(g, p.word); assert.ok(b.x >= 0 && b.x + b.w <= W && b.y >= 0 && b.y + b.h <= H, `each button too: ${why}`); assert.ok(g.y - 42 >= 0, why); }
+    }
+});
+
+test("whatever it is asked, it gives a place and never throws", () => {
+  for (const h of [0, 5, 20, 44, 45, 60]) for (const at of [{ x: 160, y: 120 }, { x: -50, y: 900 }, { x: NaN, y: undefined }]) for (const w of [200, 320]) {
+    const p = placeRug({ at, field: { x: 0, w }, floor: { y: 144 - h, h }, cam: 0, W: w });
+    assert.ok([p.rect.x, p.rect.y, p.rect.w, p.rect.h, p.cam, p.mid, ...p.things.map((g) => g.x)].every(Number.isFinite), JSON.stringify([h, at, w, p]));
+    assert.ok(p.rect.y >= 0 && p.rect.y + p.rect.h <= 144 && p.rect.x + p.rect.w <= w, JSON.stringify([h, at, w, p.rect]));
+  }
+});
