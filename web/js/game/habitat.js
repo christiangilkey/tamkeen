@@ -98,6 +98,7 @@ import { ROOF_SNOW, cleanSnow, roofSnow, snowMap, snowOf } from "./snowmap.js";
 import { snowfall, themeNow } from "./theme.js";
 import { SNOWMAN, XMAS_TREE, fightScene, paneLights, paneScene, snowFlakes, snowScene, snowSprite, treeLights, treeScene, treeUp, villagerHat } from "./theme-ui.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
+import { steadyEdge } from "./steadywindow.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 import { markNewSeen, newBadgeHtml } from "../newbadge.js";
 import { HOME, clearHome, fenceOver, landOf, newLand, smoke } from "./landlook.js"; // (prototype new_ground)
@@ -240,7 +241,8 @@ export function habitat() {
   // Outside, the window is a camera on a field longer than it (yard.js: the yard and the village), following the creature.
   let camX = 0, camReady = false, camCut = false; // (camCut: with reduce motion it jumps back from the creature's rug)
   const cameraAt = (x) => (inHall() || inCave() || inOverlook() ? 0 : inTrail() ? trailCamera(x) : inCove() ? coveCamera(x) : inFarm() ? farmCamera(x) : cameraFor(x, boatOn()));
-  const cam = () => (outside() && !inHall() ? Math.round(camX) : 0); // (the hall is one window wide)
+  const camEdge = {}; let camAt = 0; // (the window as drawn, in step with the creature: steadywindow.js)
+  const cam = () => (outside() && !inHall() ? camAt : 0); // (the hall is one window wide)
   const creaturePoint = () => (isEgg() ? toScreen(W / 2, feetNow() - 18) : toScreen(pet.x, feetNow() - beastHeight(describe(game.creature)) / 2));
   /** "+12" rising from a tile that has no number of its own (glow lands on the Garden tile). */
   function plusOn(target, text) {
@@ -1092,7 +1094,7 @@ export function habitat() {
       out.push({ y: f.y, draw: () => {
         const k = creatureScale();
         ctx.save();
-        const at = steadyAt(f.seen, f.x, f.y, { x: outside() && !inHall() ? camX : 0, y: 0 }, walks); // (still in the window while that glides)
+        const at = steadyAt(f.seen, f.x, f.y, { x: outside() && !inHall() ? camX : 0, y: 0, at: { x: cam(), y: 0 } }, walks); // (still in the window while that glides)
         ctx.translate(at.x, at.y);
         ctx.scale(k * pose.dir * (f.act || f.walk ? 1 : f.dir), k);
         if (art.shadow_m && !sit) ctx.drawImage(art.shadow_m, -Math.round(art.shadow_m.width / 2), -Math.floor(art.shadow_m.height / 2));
@@ -1752,6 +1754,7 @@ export function habitat() {
       const out = rug && !rug.closing, want = out ? rug.cam : cameraAt(pet.x); // (while the creature's rug is out: to where all of it is seen)
       camX = camReady && !(out ? calm() : camCut) ? camX + (want - camX) * Math.min(1, dt * (out ? 9 : 5)) : want;
       if (!out) camCut = false;
+      camAt = Math.round(Math.max(cameraAt(-1e6), Math.min(cameraAt(1e6), steadyEdge(camEdge, pet.x, camX, !out && !isEgg()))));
       camReady = true;
     } else camReady = false;
     frameGate.begin(view, now);
@@ -2025,9 +2028,9 @@ export function habitat() {
     if (dark && onRug.length) for (const it of onRug) it.draw(); // (its things once more over the night: as bright as by day)
     if (fogOn()) { const fp = fogPlace(view); const fs = fp ? fogHere(fp) : 0; if (fs > 0) fogScene(ctx, { img: yimg, place: fp, strength: fs, now }); } // (last: over the night and the lights)
     if (lanternNight()) { // (Lantern soup: the glow around it; no Muffle comes over by itself, the owner, 2026-11-29: "remove it")
-      const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);
+      const g2 = ctx.createRadialGradient(Math.round(pet.x), feet - 10, 2, Math.round(pet.x), feet - 10, 34);
       g2.addColorStop(0, "rgba(255, 214, 120, 0.45)"); g2.addColorStop(1, "rgba(255, 214, 120, 0)");
-      ctx.fillStyle = g2; ctx.fillRect(pet.x - 34, feet - 44, 68, 68);
+      ctx.fillStyle = g2; ctx.fillRect(Math.round(pet.x) - 34, feet - 44, 68, 68);
     }
     if (!oneStreak && ring.done && art.ready && ringShown >= 0.999 && Math.floor(now / 2400) % 3 === 0) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, cx, feet + 2);
     // (the ring's "4 / 10 min" is a chip in the bar below the window, beside the level: nothing in the scene under

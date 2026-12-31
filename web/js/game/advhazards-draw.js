@@ -350,7 +350,7 @@ export function hazardDrawer({ ctx, want }) {
     g.fillRect(0, 0, cw, ch);
     g.setTransform(m);
     g.globalCompositeOperation = "destination-out";
-    const hole = (x, y, r) => { const gr = g.createRadialGradient(x, y, r * 0.55, x, y, r); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+    const hole = (px, py, r) => { const x = Math.round(px), y = Math.round(py), gr = g.createRadialGradient(x, y, r * 0.55, x, y, r); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
     if (me) hole(me.x, me.y, dark.see);
     for (const l of dark.lights || []) hole(l.x, l.y, l.r);
     for (const l of shine || []) { g.globalAlpha = l.k; hole(l.x, l.y, l.r); g.globalAlpha = 1; }

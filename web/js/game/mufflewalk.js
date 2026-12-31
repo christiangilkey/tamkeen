@@ -61,13 +61,14 @@ export function gaitShown(g, frames = 0, breath = 0, now = 0) {
 /** Its place on the screen, in whole pixels of the ground's own grid. Both it and the window glide by parts of a pixel, and rounded
  * each by itself they fall out of step: it trembled a pixel to and fro. Walking, it keeps its place in the window until it is really
  * more than half a pixel off it; standing, it is fixed to the ground. `p`: where it was drawn last ({sx, sy}, kept by the caller);
- * `cam`: the window's corner, unrounded. */
+ * `cam`: the window's corner, unrounded, and `at`: that corner as drawn (steadywindow.js; none: `cam` rounded). */
 export function steadyAt(p, x, y, cam, walking) {
   if (!cam || !walking) { p.sx = null; return { x: Math.round(x), y: Math.round(y) }; }
+  const at = cam.at || { x: Math.round(cam.x), y: Math.round(cam.y) };
   const wx = x - cam.x, wy = y - cam.y, keep = (was, now) => (was === null || was === undefined || Math.abs(now - was) > 0.8 ? Math.round(now) : was);
-  if (p.sx === null || p.sx === undefined) { p.sx = Math.round(x) - Math.round(cam.x); p.sy = Math.round(y) - Math.round(cam.y); }
+  if (p.sx === null || p.sx === undefined) { p.sx = Math.round(x) - at.x; p.sy = Math.round(y) - at.y; }
   p.sx = keep(p.sx, wx); p.sy = keep(p.sy, wy);
-  return { x: p.sx + Math.round(cam.x), y: p.sy + Math.round(cam.y) };
+  return { x: p.sx + at.x, y: p.sy + at.y };
 }
 
 /** Px a second of a Muffle strolling about the village or the cove (it was 9: its feet trod on the spot), and how softly it sets off

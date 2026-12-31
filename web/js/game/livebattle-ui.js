@@ -53,6 +53,7 @@ import { SHADE, groundLum, nightLum, rimWatch } from "./darkrim.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
+import { steadyEdge } from "./steadywindow.js";
 import { airDrawer } from "./advair-draw.js";
 import { leanTo } from "./advboss-page.js";
 import { RING_EXTRA, attackPath, innerArrows } from "./hurtshape.js";
@@ -945,7 +946,7 @@ export function runLiveBattle(setup, vocab) {
     const sx = shake > 0 ? Math.round((Math.random() - 0.5) * 3) : 0;
     const sy = shake > 0 ? Math.round((Math.random() - 0.5) * 2) : 0;
     shake = Math.max(0, shake - dt);
-    drawn = { x: Math.round(cam.x), y: Math.round(cam.y) };
+    drawn = windowNow();
     if (kx || ky) { // (never past the map's own edge)
       kx = Math.round(drawn.x - inArena(drawn.x - kx, viewport.w, 0, W));
       ky = Math.round(drawn.y - inArena(drawn.y - ky, viewport.h, floorTop() - TOP, floorFoot()));
@@ -1001,7 +1002,7 @@ export function runLiveBattle(setup, vocab) {
     if (OWN_FX && ADV) crests(now);
     if (BELOW && v.adv) v.adv.shine = v.adv.glows ? [...shineNow(), ...v.adv.glows] : shineNow(); // (`glows`: what the ground itself lights, bossplace-stair-draw.js)
     if (FORG) FORG.under(v, zoneView(), dimGround());
-    if (ADVDRAW && ADVDRAW.marks) { if (v.adv) { v.adv.viewTop = drawn.y; v.adv.cam = cam; } ADVDRAW.marks(v, now); }
+    if (ADVDRAW && ADVDRAW.marks) { if (v.adv) { v.adv.viewTop = drawn.y; v.adv.cam = { x: cam.x, y: cam.y, at: drawn }; } ADVDRAW.marks(v, now); }
     if ((FOE_ART_ON || BOSS_ART_ON) && ADVDRAW && v.adv) { v.adv.darkBoss = darkHereNow(); v.adv.darkHere = CLEAR && CLEAR.on ? null : v.adv.darkBoss; } // (clearview.js puts its line on the foes itself, never on a boss: those still ask how dark it is)
     if (!litNow) drawMarks(now);
 
@@ -1258,7 +1259,7 @@ export function runLiveBattle(setup, vocab) {
     // (indoors every lamp is lit and the glow is at its strongest: softer and smaller there, so the room isn't blown out)
     const kk = sky.indoor ? 0.45 : k, rr = sky.indoor ? 0.8 : 1;
     const lamps = kk > 0 ? ARENA_LIGHTS.map(([x, y, r, a, gy, rgb]) => [x, y, r * rr, a * kk, gy, rgb]) : [];
-    const own = share > 0.05 ? ["me", "foe"].filter((sd) => !v[sd].fainted).map((sd) => [v[sd].x, v[sd].y - 12, 34, 0.5 * share, undefined, [255, 240, 220]]) : [];
+    const own = share > 0.05 ? ["me", "foe"].filter((sd) => !v[sd].fainted).map((sd) => [Math.round(v[sd].x), Math.round(v[sd].y) - 12, 34, 0.5 * share, undefined, [255, 240, 220]]) : [];
     // a raid trick's lit lanterns, and the Marid's bottle as it seals, light the ground round them like the torches (raid_variants)
     const glow = Math.max(kk, share), bt = v.raid && v.raid.bottle;
     const props = RAID && glow > 0.05 ? (v.stones || []).flatMap((st) => st.kind === "lanterns" && st.lit ? [[st.x, st.y - 22, 46, 0.9 * glow, undefined, [255, 214, 140]]]
@@ -1643,6 +1644,12 @@ export function runLiveBattle(setup, vocab) {
 
   /** A corner of the camera's window, kept inside the arena (centred when it all fits). */
   const inArena = (want, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want)));
+  /** The window as drawn this frame, in whole pixels, in step with the player's creature (steadywindow.js: neither it nor its light trembles). */
+  const edgeX = {}, edgeY = {};
+  function windowNow() {
+    const c = v.me, x = steadyEdge(edgeX, c.x, cam.x, !!cam.mine), y = steadyEdge(edgeY, c.y, cam.y, !!cam.mine);
+    return { x: Math.round(inArena(x, viewport.w, 0, W)), y: Math.round(inArena(y, viewport.h, floorTop() - TOP, floorFoot())) };
+  }
   /** Is this fight on the leviathan's island? */
   function onIsle() { const p = v.adv && v.adv.place; return !!(p && p.room && p.room.id === "isle"); }
   /** The island, or the ice staircase as it rises (only then: the walk up has the view of the fight again). */
@@ -1674,6 +1681,7 @@ export function runLiveBattle(setup, vocab) {
   function moveCamera(dt) {
     if (ADV && tallScene() !== isleSeen) { isleSeen = !isleSeen; fit(); }
     const me = (v.adv && v.adv.ending && v.adv.ending.eye) || (v.adv && v.adv.home && v.adv.home.eye) || (v.adv && v.adv.fork && v.adv.fork.eye) || (v.adv && v.adv.place && v.adv.place.eye) || (v.adv && v.adv.formEye) || isleEye() || (MD ? MD.eye(v.me) : v.me); // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
+    cam.mine = Math.abs(me.x - v.me.x) < 1 && Math.abs(me.y - v.me.y) < 1; // (the window follows the creature itself, not a boss or a picture)
     if (map.floors) { // (Adventure's floors: the creature on another floor now: the window is put there at once, and the minimap shows that floor)
       const f = map.floors.find((x) => v.me.y >= x.y0 * TILE && v.me.y < (x.y0 + x.rows) * TILE) || floorNow;
       if (f !== floorNow) { floorNow = f; cam.ready = false; cam.at = null; cam.vx = 0; cam.vy = 0; miniBase = null; mini.height = f.rows * MINI; }
@@ -1965,7 +1973,7 @@ export function runLiveBattle(setup, vocab) {
   function shroud() {
     const me = v.me, r = MOODS.shrouded.sight;
     if (!me) return;
-    const g = ctx.createRadialGradient(me.x, me.y - 10, r * 0.55, me.x, me.y - 10, r);
+    const x = Math.round(me.x), y = Math.round(me.y) - 10, g = ctx.createRadialGradient(x, y, r * 0.55, x, y, r);
     g.addColorStop(0, "rgba(10, 6, 18, 0)");
     g.addColorStop(1, "rgba(10, 6, 18, .84)");
     ctx.fillStyle = g;

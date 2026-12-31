@@ -109,7 +109,7 @@ test("the snowball fight's children: a shuffle of a few px turns nobody round", 
 
 test("the snowball children keep still in the window while it glides: no pixel to and fro", async () => {
   const src = readFileSync(new URL("../../web/js/game/theme-ui.js", import.meta.url), "utf8");
-  assert.match(src, /steadyAt\(fightPlaces\.get\(f\.id\), f\.at\.x, f\.at\.y, \{ x: camX, y: 0 \}, f\.pose === "walk"\)/);
+  assert.match(src, /steadyAt\(fightPlaces\.get\(f\.id\), f\.at\.x, f\.at\.y, \{ x: camX, y: 0, at: \{ x: view\[0\], y: 0 \} \}, f\.pose === "walk"\)/);
   let shakes = 0; const p = {}; let last = null, was = null;
   for (let i = 0; i < 1800; i++) {
     const ms = i * 16.7, cam = 400 + 60 * Math.sin(ms / 900), f = fightAt(ms).folk[0], q = steadyAt(p, f.at.x, f.at.y, { x: cam, y: 0 }, f.pose === "walk"), x = (f.pose === "walk" ? q.x : f.x) - Math.round(cam);
