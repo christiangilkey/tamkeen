@@ -1,8 +1,11 @@
 // The way to the boss, drawn (wayarrow.js has its rules): each zone's own mark, a small picture of its way in (the bell in Lantern bay,
-// the willow, the volcano), on both maps at all times and, now and then, at the edge of the screen with one small arrow (Chris,
+// the willow, the volcano), on both maps at all times and, after a while, at the edge of the screen with one small arrow (Chris,
 // 2026-12-30, of the horned head before it: "too big. And like that isn't related to anything. It's kinda like too clean").
 // Brought down from the ways' own drawings, in the 68 colours. Pixels stay whole: the arrow has two pictures and quarter turns.
-const DIRS = 8, EDGE = 17, APART = 46, SEEN = 0.8, SMALL = 9;
+const DIRS = 8, EDGE = 19, APART = 46, SEEN = 0.9, SMALL = 9;
+// (behind the mark a dark, see-through round with a teal rim that breathes: High pass's white cleft was lost on its snow)
+const ROUND = { r: 15, dark: "#2e222f", rim: "#30e1b9", see: 0.75 };
+function round(ctx, x, y, r) { for (let j = -r; j < r; j++) { const w = Math.round(Math.sqrt(r * r - (j + 0.5) * (j + 0.5))); ctx.fillRect(x - w, y + j, w * 2, 1); } }
 export const MARKS = { file: "adventure/things/way_marks.png", order: ["fort", "archive", "dungeon", "storm", "pass", "mines", "willow", "ember", "mistmere", "grotto", "shore", "wells", "market", "steps"], big: 24, small: 16, out: "icon/star.png" };
 /** Which of the eight ways, held till one has turned well past it. */
 export function turnTo(ang, was) {
@@ -28,10 +31,13 @@ export function drawWay(ctx, want, s, at, win, { now = 0, calm = false, box = nu
   const sheet = want(MARKS.file), star = s.out ? want(MARKS.out) : null; if (!sheet || (s.out && !star)) return null;
   const wx = s.way.x - win.x, wy = s.way.y - win.y; if (wx > -20 && wx < win.w + 20 && wy > 0 && wy < win.h + 50) { held.k = null; return null; } // (it can be seen: it speaks for itself)
   const k = (held.k = turnTo(Math.atan2(s.to.y - at.y, s.to.x - at.x), held.k)), p = edgeAt((k * Math.PI * 2) / DIRS, win, { box, others }), dx = Math.sign(Math.round(Math.cos((k * Math.PI) / 4) * 2)), dy = Math.sign(Math.round(Math.sin((k * Math.PI) / 4) * 2)), bob = calm ? 0 : Math.floor(now / 420) % 2;
-  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = SEEN;
-  const mx = Math.round(p.x - dx * 4), my = Math.round(p.y - dy * 4), far = s.out ? 9 : 13;
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  const mx = Math.round(p.x - dx * 4), my = Math.round(p.y - dy * 4), far = 16;
+  const rim = calm ? 0.8 : 0.75 + 0.2 * Math.sin(now / 480);
+  ctx.globalAlpha = rim; ctx.fillStyle = ROUND.rim; round(ctx, mx, my, ROUND.r);
+  ctx.globalAlpha = ROUND.see; ctx.fillStyle = ROUND.dark; round(ctx, mx, my, ROUND.r - 1); ctx.globalAlpha = SEEN;
   if (s.out) ctx.drawImage(star, mx - 8, my - 8, 16, 16); else put(ctx, sheet, s.mark, mx, my, MARKS.big);
-  const slant = k % 2; ctx.translate(mx + dx * (slant ? far - 1 : far) + dx * bob, my + dy * (slant ? far - 1 : far) + dy * bob); ctx.rotate((Math.floor(k / 2) * Math.PI) / 2); ctx.drawImage(sheet, 14 * MARKS.big, slant ? 12 : 0, SMALL, SMALL, -4, -4, SMALL, SMALL);
+  const slant = k % 2; ctx.translate(mx + dx * (slant ? far - 3 : far) + dx * bob, my + dy * (slant ? far - 3 : far) + dy * bob); ctx.rotate((Math.floor(k / 2) * Math.PI) / 2); ctx.drawImage(sheet, 14 * MARKS.big, slant ? 12 : 0, SMALL, SMALL, -4, -4, SMALL, SMALL);
   ctx.restore(); return p;
 }
 /** s between two pulses on the map, and how long one takes. */

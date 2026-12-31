@@ -59,6 +59,7 @@ import { crewLines, crewShow } from "./advcrewshow-ui.js";
 import { nightLight } from "./advcrewways.js";
 import { asksWords, findHead, findWords } from "./cardwords.js";
 import { wayWords } from "./advsigns.js";
+import * as WA from "./wayarrow.js";
 import { ringCue } from "./ringcue.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
@@ -493,6 +494,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       input: (bb, cmd) => { if (a.quietUntil && cmd && cmd.attack) AB.endQuiet(a); AB.input(a, cmd); },
       fire: () => { AB.input(a, { fire: true }); return []; },
     },
+    watch: (secs, held) => { if (a) WA.watch(a, secs, held); }, // (prototype way_arrow: its clock is a real one)
     view: () => { const v = AB.view(a); if (a.quietUntil - a.inst.time > AB.POP_S && a.popUntil === a.quietUntil) v.adv.shield = true; if (hints) hints.view(v); if (hud) hud.paint(v); return v; },
     // (prototype adv_light: the look this area wears decides its light and weather, advlight.js; off, the screen's own rule)
     look: () => look,

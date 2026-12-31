@@ -1497,7 +1497,7 @@ export function runLiveBattle(setup, vocab) {
 
   /** The rival out of the window: an arrow at the window's edge pointing to it, with its element. */
   function drawRivalPointer(now) {
-    const to = v.adv && v.adv.place && v.adv.place.arrow; if (to === "none") return; // (prototypes tide_walk, walk_in_ways: to the open way, or nothing while it opens)
+    const to = v.adv && v.adv.place && v.adv.place.arrow; if (to === "none" || (to && v.adv.sign && !v.adv.sign.out)) return; // (prototype way_arrow: the way in has its own mark, never this bare arrowhead) (prototypes tide_walk, walk_in_ways: to the open way, or nothing while it opens)
     const f = to ? { x: to.x, y: to.y + 20, way: true } : (v.adv && v.adv.guarded && v.adv.guarded.foe) || v.foe; // (beside a watched cage: its nearest guard)
     if (!f || (f.fainted && !f.act) || f.waiting || onIsle()) return; // (on the leviathan's island isleMark says where it is)
     const px = f.x - drawn.x, py = f.y - 20 - drawn.y;
@@ -4478,6 +4478,7 @@ export function runLiveBattle(setup, vocab) {
     lastTs = now;
     readWindows(now);
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    if (NET && NET.watch && last) NET.watch((now - last) / 1000, pausedBy > 0); // (real time, also while a window or a card stands the world still: wayarrow.js)
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
     if (!arenaIn) arenaIn = (artReady(arenaFiles) && groundFiles && artReady(groundFiles) && (!CLEAR || CLEAR.failed || CLEAR.whole({ x: drawn.x, y: drawn.y, w: viewport.w, h: viewport.h })) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || longEnough(now);
