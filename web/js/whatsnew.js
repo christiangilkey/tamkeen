@@ -761,6 +761,9 @@ const ALL_ANNOUNCED_TO = "0.99.5";
 /** Is `version` one the app announces? */
 export const isMajor = (version) => MAJOR.has(String(version)) || compareVersions(version, ALL_ANNOUNCED_TO) <= 0;
 
+/** One version's own lines. */
+export const linesOf = (version) => [...(WHATS_NEW.get(version) || [])];
+
 /** The newest version the app announces. */
 export const newestMajor = () => [...WHATS_NEW.keys()].filter(isMajor).sort(compareVersions).pop();
 

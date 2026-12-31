@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { newestMajor, whatsNew } from "../../web/js/whatsnew.js";
+import { linesOf, newestMajor, whatsNew } from "../../web/js/whatsnew.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const js = read("web/js/notescard.js"), css = read("web/css/notescard.css");
@@ -17,7 +17,9 @@ test("behind its switch, and only for a major release: today's bar stays without
 test("it comes at a calm moment, once, and goes by itself", () => {
   assert.match(js, /export const STAY_MS = 12000;/);
   assert.match(js, /busyReason\(doc\)/, "no card, fight, popup, typing or playing (webupdate.js BUSY)");
-  assert.match(js, /\.vc-full, \.lvh-dot\.on/, "nor a call");
+  assert.match(js, /querySelector\("\.vc-full, /, "nor a call");
+  assert.match(js, /calm\(\) && quiet\(\) \? showCard/, "nor while something is being touched: the page's lower edge moves when it comes");
+  assert.match(js, /if \(left <= 0 && quiet\(\)\) go\(\);/, "nor does it go under a finger");
   assert.match(js, /if \(!card\) return;\n\s*clearInterval\(timer\);\n\s*try \{ store\.removeItem\(WAITS\);/, "seen once, forgotten");
   const main = new RegExp(/const MAIN = \/(.+)\/;/.exec(js)[1]);
   for (const h of ["", "#/", "#/library", "#/vocab", "#/friends"]) assert.ok(main.test(h), h);
@@ -38,6 +40,7 @@ test("less movement: it stands still", () => {
 
 test("1.0.0's first three lines are Chris's, whole, and their pictures stand beside them", () => {
   assert.equal(newestMajor(), "1.0.0");
+  assert.deepEqual(linesOf("1.0.0"), whatsNew("0.99.11", "1.0.0"), "opened from the Changelog: this version's lines only");
   const l = whatsNew("0.99.11", "1.0.0");
   assert.equal(l[0], "A fully built true main game with 12 unique bosses all with different mechanics, 8 mini bosses, and tons of new enemies.");
   assert.equal(l[1], "Completely rebuilt combat system. (Some more fun features with this being worked on)");

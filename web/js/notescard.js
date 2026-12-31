@@ -13,11 +13,12 @@ import { h } from "./app.js";
 import { icon } from "./icons.js";
 import { t } from "./i18n.js";
 import { busyReason } from "./webupdate.js";
-import { whatsNew } from "./whatsnew.js";
+import { linesOf, whatsNew } from "./whatsnew.js";
 
 const WAITS = "tamkeenNotesCard"; // (the version before the update, kept until the card has been seen)
 export const STAY_MS = 12000;     // it goes by itself after this long (not while touched or pointed at)
-const LOOK_MS = 1200;             // how often a calm moment is looked for
+const LOOK_MS = 600;              // how often a calm moment is looked for
+const QUIET_MS = 2000;            // the card comes, and goes by itself, only when nothing was touched for this long
 const MAIN = /^#?\/?(library|vocab|friends)?$/; // Games, Content, Vocab, Friends
 const PRESSED = "a, button, input, textarea, select, label, summary, [role=button], [role=tab], [role=link], [tabindex]:not([tabindex='-1'])";
 
@@ -29,11 +30,18 @@ const SCENE = "scene", BOSS = "boss"; // (the ground of the Ifrit's ring in Embe
 const art = (name) => new URL(`../game-art/notes/${name}.webp`, import.meta.url).href;
 const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// The last touch, key or scroll: the page's lower edge moves when the card comes or goes, and no tap may land on something else for it.
+let touched = 0;
+const TOUCHES = ["pointerdown", "pointermove", "pointerup", "touchmove", "wheel", "keydown", "scroll"];
+const touch = () => { touched = performance.now(); };
+const listen = (on) => { for (const k of TOUCHES) document[on ? "addEventListener" : "removeEventListener"](k, touch, { capture: true, passive: true }); };
+const quiet = () => performance.now() - touched >= QUIET_MS;
+
 /** Is this a moment for the card? A main page, in front, nothing under way: no card, fight, call, popup, typing, playing. */
 export function calm(doc = document, hash = location.hash) {
   if (!MAIN.test(hash) || doc.visibilityState === "hidden" || doc.fullscreenElement || busyReason(doc)) return false;
-  if (doc.querySelector(".vc-full, .lvh-dot.on, .version-banner, .toast")) return false;
-  for (const e of doc.querySelectorAll("[role=dialog], [role=menu]")) if (e.getClientRects().length) return false;
+  if (doc.querySelector(".vc-full, .version-banner, .toast")) return false;
+  for (const e of doc.querySelectorAll("[role=dialog], [role=menu], .lvh-status")) if (e.getClientRects().length) return false;
   const a = doc.activeElement;
   return !(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable));
 }
@@ -63,13 +71,14 @@ export function offerNotes(version, last, { store = globalThis.localStorage } = 
   try { if (last) store.setItem(WAITS, last); last = store.getItem(WAITS); } catch { return; }
   if (!last) return;
   let calmFor = 0, tries = 0, busy = false;
+  touch(); listen(true);
   const timer = setInterval(async () => {
-    calmFor = calm() ? calmFor + 1 : 0;
+    calmFor = calm() && quiet() ? calmFor + 1 : 0;
     if (calmFor < 2 || busy) return;
     busy = true;
     const [, a, b] = await Promise.all([styles(), ready(SCENE), ready(BOSS)]);
     // (offline, something began meanwhile, or a computer's page with no free spot: later; after a while it takes its own place there too)
-    const card = a && b && calm() ? showCard(version, whatsNew(last, version), { own: innerWidth < 600 || ++tries > 12 }) : null;
+    const card = a && b && calm() && quiet() ? showCard(version, whatsNew(last, version), { own: innerWidth < 600 || ++tries > 24 }) : null;
     busy = false;
     if (!card) return;
     clearInterval(timer);
@@ -94,11 +103,12 @@ export function showCard(version, lines, { own = innerWidth < 600 } = {}) {
   document.querySelector(".nc-card")?.remove();
   const el = h(`<section class="nc-card"><div class="nc-words"><strong class="nc-name" translate="no"></strong><p class="nc-line" role="status"></p>
     <button type="button" class="primary nc-see"></button></div><button type="button" class="nc-x">${icon("close", 20)}</button></section>`);
-  const $ = (s) => el.querySelector(s), look = LOOKS[version];
+  const $ = (s) => el.querySelector(s), look = LOOKS[version], said = look ? t(look.line) : t("Updated to version {0}", version);
+  $(".nc-line").textContent = said; // (its size is measured with it)
   el.setAttribute("aria-label", t("What's new"));
   el.prepend(scene());
   $(".nc-name").textContent = `Tamkeen ${version}`;
-  $(".nc-line").textContent = look ? t(look.line) : t("Updated to version {0}", version);
+  setTimeout(() => { $(".nc-line").textContent = said; }, 60); // (put in once it is there: then a screen reader says it)
   $(".nc-see").textContent = t("See what's new");
   $(".nc-x").setAttribute("aria-label", t("Close"));
   el.style.visibility = "hidden";
@@ -117,20 +127,38 @@ export function showCard(version, lines, { own = innerWidth < 600 } = {}) {
   }
   if (!spot) { el.remove(); return null; }
   if (!own) { el.style.left = `${spot.left}px`; el.style.top = `${spot.y}px`; }
-  el.style.visibility = "";
+  el.style.visibility = ""; listen(true);
   const side = own ? (rtl ? -1 : 1) : spot.left > innerWidth - spot.left - w ? 1 : -1;
   if (!still() && el.animate) el.animate([{ transform: `translateX(${side * (w + gap * 2)}px)` }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.2, .9, .3, 1)" });
 
+  el.inert = true; setTimeout(() => { el.inert = false; }, 400); // (a tap already on its way presses nothing on it)
   let left = STAY_MS, held = false, gone = false;
   const watch = setInterval(() => {
     if (!calm() && !el.contains(document.activeElement)) { go(); return; } // (something began: out of the way at once)
     if (!held && !el.contains(document.activeElement)) left -= 250;
-    if (left <= 0) go();
+    if (left <= 0 && quiet()) go();
   }, 250);
   function go(dir = side) {
     if (gone) return; gone = true; clearInterval(watch); document.removeEventListener("keydown", key);
-    if (still() || !el.animate) { el.remove(); return; }
-    el.animate([{}, { transform: `translateX(${dir * (w + gap * 2)}px)`, opacity: 0 }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = () => el.remove();
+    if (still() || !el.animate) { leave(); return; }
+    el.animate([{}, { transform: `translateX(${dir * (w + gap * 2)}px)`, opacity: 0 }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = leave;
+  }
+  /** Gone, and nothing on the page moves: scrolled to its end, it keeps the room under it until one scrolls up; and for a
+   * moment nothing can be pressed where the card was, so a second tap on its x doesn't open what lies there now. */
+  function leave() {
+    listen(false);
+    if (!own) { el.remove(); return; }
+    const top = view.scrollTop, r = el.getBoundingClientRect(), lid = document.createElement("div");
+    const at = { top: view.getBoundingClientRect().bottom, bottom: r.bottom + gap };
+    el.remove();
+    const short = top - (view.scrollHeight - view.clientHeight);
+    if (short > 0) {
+      const room = document.createElement("div"); room.className = "nc-room"; room.style.height = `${Math.ceil(short)}px`; view.append(room); view.scrollTop = top;
+      const fit = () => { const need = view.scrollTop - (view.scrollHeight - room.offsetHeight - view.clientHeight); if (need <= 0 || !room.isConnected) { room.remove(); view.removeEventListener("scroll", fit); } };
+      view.addEventListener("scroll", fit, { passive: true });
+    }
+    lid.className = "nc-lid"; lid.style.top = `${at.top}px`; lid.style.height = `${at.bottom - at.top}px`;
+    document.body.append(lid); setTimeout(() => lid.remove(), 450);
   }
   const key = (e) => { if (e.key === "Escape" && el.contains(document.activeElement)) { e.preventDefault(); go(); } };
   document.addEventListener("keydown", key);
@@ -148,10 +176,10 @@ export function showCard(version, lines, { own = innerWidth < 600 } = {}) {
 }
 
 /** The whole notes as a page over the app. `lines`: what is new (none given: this version's own). */
-export async function openNotes(version, lines = whatsNew(null, version)) {
+export async function openNotes(version, lines = linesOf(version)) {
   const [{ openModal }] = await Promise.all([import("./components/modal.js"), styles()]);
   const before = document.activeElement, look = LOOKS[version] || { pics: [] };
-  const box = openModal({ cls: "nc-back", onClose: () => { if (before && before.isConnected) before.focus?.({ preventScroll: true }); } });
+  const box = openModal({ cls: "nc-back", onClose: () => { (before && before.isConnected && before !== document.body && !before.closest(".nc-card") ? before : document.getElementById("view"))?.focus({ preventScroll: true }); } });
   const page = box.el.querySelector(".modal-box"), head = page.querySelector(".modal-head h2"), x = page.querySelector("[data-close]");
   page.setAttribute("aria-label", t("What's new in Tamkeen {0}", version));
   x.innerHTML = icon("close", 24); x.title = x.ariaLabel = t("Close");

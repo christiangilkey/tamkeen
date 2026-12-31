@@ -25,7 +25,7 @@ export function versionBanner(version, { store = globalThis.localStorage } = {})
     store.setItem(KEY, version);
   } catch { return null; } // storage off: no way to tell what is new
   const card = feature("notes_card") ? (from) => { import("./notescard.js").then((m) => m.offerNotes(version, from, { store })).catch(() => {}); } : null;
-  if (card && last === version) card(null); // (the small card still waits for a calm moment: notescard.js)
+  if (card && last && (last === version || !majorSince(last, version)) && store.getItem("tamkeenNotesCard")) card(null); // (the small card still waits for a calm moment: notescard.js)
   if (!last || last === version || !majorSince(last, version)) return null;
   if (card) { card(last); return null; }
   return showVersionBanner(version, whatsNew(last, version));
