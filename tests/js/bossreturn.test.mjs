@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { AB, RS, A, AREAS, ON, TEAM, make, newStart } from "./helpers-advresume.mjs";
 import { walkIn } from "./helpers-places.mjs";
 import * as PL from "../../web/js/game/bossplaces.js";
+import { HALL_LOOK } from "../../web/js/game/bossplace-stair.js";
 import * as SD from "../../web/js/game/advsealed.js";
 import { FOES, GUARDIANS } from "../../web/js/game/advfoes.js";
 import { MINIBOSSES } from "../../web/js/game/advminiboss.js";
@@ -126,6 +127,7 @@ test("what the Battle screen says of it", () => {
 });
 
 // ---------- stepping in ----------
+const hallLook = (a) => (a.place.arena.hall ? HALL_LOOK : 0); // (with the wall that is the way out in his room, the entrance shows it, shut, before the fight)
 const dist0 = (a) => Math.round(Math.hypot(me(a).x - way(a).x, me(a).y - way(a).y));
 const OLD = { ...ON, walkIn: false, tideWalk: false }; // (with the button at the opening, and the shore's old way down: walked into without it, walkinways.test.mjs and tidewalk.test.mjs)
 const open = (area, seed, from, how = OLD) => { const a = make(newStart(area, seed), how).a; if (!a.place) return null; wake(a, from); for (let k = 0; k < 200 && !a.place.ready; k++) AB.step(a, DT); follow(a); return a; };
@@ -147,7 +149,7 @@ test("the hole takes who stands over it: whoever stays on the cracks falls, whoe
   Object.assign(me(b), { x: z.x + 40, y: z.y }); run(b, 5); assert.equal(b.place.state, "open");
   Object.assign(me(b), { x: z.x + z.r + 3, y: z.y }); run(b, 1); assert.equal(b.place.state, "open", "at its edge is not in it");
   Object.assign(me(b), { x: z.x + z.r - 4, y: z.y }); run(b, 2 * DT); assert.equal(b.place.state, "enter");
-  run(b, 3); assert.equal(b.place.state, "arena");
+  run(b, 3 + hallLook(b)); assert.equal(b.place.state, "arena");
 });
 test("in by the stick, by a tap on the opening and by the button; a tap elsewhere goes round it", () => {
   for (const area of STEP_IN) for (const seed of [2, 5, 9]) {
@@ -161,7 +163,7 @@ test("in by the stick, by a tap on the opening and by the button; a tap elsewher
         if (by.startsWith("stick")) AB.input(a, { move: { x: (z.x - me(a).x) / d, y: (z.y - me(a).y) / d } }); else if (by.startsWith("tap")) { if (k === 0) AB.input(a, { goTo: { x: z.x, y: z.y } }); } else if (PL.openNow(a)) { const near = AB.nearThing(a); assert.ok(near && near.kind === "enter", `${area} ${seed}: a button beside it, ${JSON.stringify([near, me(a).x - z.x, me(a).y - z.y, a.place.broke, a.place.ready, dist0(a)])}`); AB.usePlaceThing(a, near.thing); }
         AB.step(a, DT);
       }
-      assert.equal(a.place.state, "enter", `${area} ${seed}: in by ${by}`); AB.input(a, { move: null }); run(a, 3.2); assert.equal(a.place.state, "arena", `${area} ${by}`);
+      assert.equal(a.place.state, "enter", `${area} ${seed}: in by ${by}`); AB.input(a, { move: null }); run(a, 3.2 + hallLook(a)); assert.equal(a.place.state, "arena", `${area} ${by}`);
     }
   }
   let round = 0;
