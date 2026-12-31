@@ -15,6 +15,7 @@ import re
 import time
 from typing import Any
 
+from .. import db
 from . import oauth
 from .drive import DriveError, GoogleDrive
 
@@ -58,16 +59,24 @@ def _open() -> GoogleDrive:
 
 
 def list_for_page() -> dict[str, Any]:
+    kept = db.game_before()  # (this computer's own copy from before v1.0.0)
+    here = {"here": {"at": kept["at"]}} if kept else {}
     if not oauth.signed_in():
-        return {"signed_in": False, "versions": []}
+        return {"signed_in": False, "versions": [], **here}
     drive = _open()
     try:
-        return {"signed_in": True, "versions": versions(drive)}
+        return {"signed_in": True, "versions": versions(drive), **here}
+    except DriveError:
+        if not here:
+            raise
+        return {"signed_in": True, "versions": [], **here}
     finally:
         drive.close()
 
 
 def get_for_page(rev: str) -> dict[str, Any]:
+    if rev == "here":
+        return {"id": rev, "game": (db.game_before() or {}).get("game")}
     if not oauth.signed_in():
         raise DriveError("Sign in with Google in Settings first: the older copies are in your Google Drive.")
     drive = _open()

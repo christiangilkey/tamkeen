@@ -221,6 +221,8 @@ const WEARABLES = {
 // (Its new look, prototype "creatures_new_art", may have lost its wings.)
 export const canWear = (beastId, it) => !(it && it.slot === "back" && BEASTS.some((b) => b.id === beastId && (newLook(b.id) || b).wings))
   && !(it && it.slot === "shirt" && noShirt(beastId)); // (and no shirt on one with no place for it: Amabie)
+/** Has kind `beastId` wings only in its new look? What it wore on its back before then stays saved (rules.normalize). */
+export const grewWings = (beastId) => !!(newLook(beastId) || {}).wings && !BEASTS.some((b) => b.id === beastId && b.wings);
 /** Can an egg wear item `it`? A hat and anything on the back (the owner: "because that's funny"). */
 export const eggCanWear = (it) => !!it && (it.slot === "hat" || it.slot === "back");
 export const ITEMS = Object.entries(WEARABLES).flatMap(([slot, list]) =>
