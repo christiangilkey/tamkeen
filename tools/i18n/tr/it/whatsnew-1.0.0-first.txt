@@ -1,0 +1,4 @@
+# (What's new in 1.0.0: its first three lines, 2026-12-30)
+79ce9f1e Un vero gioco principale completo, con 12 boss unici, tutti con meccaniche diverse, 8 mini boss e tantissimi nuovi nemici.
+424c1d56 Sistema di combattimento rifatto da zero. (Altre funzioni divertenti sono in lavorazione)
+d9b2e652 Una montagna di nuove texture. (Molte altre sono in lavorazione e usciranno presto)

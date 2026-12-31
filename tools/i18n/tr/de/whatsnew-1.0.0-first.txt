@@ -1,0 +1,4 @@
+# (What's new in 1.0.0: its first three lines, 2026-12-30)
+79ce9f1e Ein echtes, fertig gebautes Hauptspiel mit 12 einzigartigen Bossen, alle mit eigener Mechanik, 8 Minibossen und jeder Menge neuer Gegner.
+424c1d56 Komplett neu gebautes Kampfsystem. (Weitere unterhaltsame Funktionen dafür sind in Arbeit)
+d9b2e652 Ein Berg neuer Texturen. (Viele weitere sind in Arbeit und erscheinen bald)

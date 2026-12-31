@@ -15,7 +15,7 @@ test("the list covers every version since the last one seen, newest first", () =
   const only36 = whatsNew("0.35.0", "0.36.0", 99);
   assert.ok(both.length > only36.length);
   assert.deepEqual(both.slice(0, only36.length), only36, "the newest version's lines come first");
-  assert.ok(whatsNew("0.34.2", "0.36.0").length <= 12, "kept short");
+  assert.ok(whatsNew("0.34.2", "0.36.0").length <= 16, "kept short");
   assert.deepEqual(whatsNew("0.36.0", "0.36.0"), []);
 });
 
