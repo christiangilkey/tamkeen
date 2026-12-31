@@ -22,7 +22,7 @@ import { sheet } from "./info.js";
 import { art, grid, progressText, tile } from "./screenparts.js";
 import { marketStall } from "./market.js";
 import { feature } from "../prototype.js";
-import { inSkin, lettersPlace, outOfSkin, skinOff } from "./halo-ui.js";
+import { inSkin, lettersPlace, outOfSkin, skinOff, skinOption, skinPut } from "./halo-ui.js";
 import { BACKS, backsOn, hasBack, wearBack, wornBack } from "./cardbacks.js";
 import { loadCards, part } from "./cardart.js";
 import { barnKey, barnList } from "./farm.js";
@@ -128,26 +128,27 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
     body.append(items);
     if (isEggNow(c)) body.append(note("Eggs wear a hat and something on the back. Everything else waits until it hatches."));
 
-    // its colourings (a juvenile's: rules.reshape)
-    if (formOf(c).id === "juvenile") {
+    // its colourings (a juvenile's: rules.reshape; the skin for beating the Word Collector at any age: halo-ui.js)
+    const skin = skinOption(c), young = formOf(c).id === "juvenile";
+    if (young || skin) {
       const look = h(`<div class="df-head"><span class="df-label"></span></div>`);
       look.querySelector(".df-label").textContent = t("Colouring");
       body.append(look);
       const row = h(`<div class="df-colours"></div>`);
       const index = game.roster.indexOf(c);
       // (a Collector's skin won and not chosen yet: open to a tap, which takes it, rules.reshape)
-      for (const o of [{ id: null, name: "Usual", open: true }, ...variantOptions(game, c).map((x) => (x.choose ? { ...x, open: true } : x))]) {
-        const now = (c.variant || null) === o.id && !inSkin(c);
+      for (const o of [{ id: null, name: "Usual", open: true }, ...(young ? variantOptions(game, c).map((x) => (x.choose ? { ...x, open: true } : x)) : []), ...(skin ? [skin] : [])]) {
+        const now = o.skin ? o.on : !inSkin(c) && (!young || (c.variant || null) === o.id);
         const b = h(`<button type="button" class="df-colour${now ? " picked" : ""}${o.open ? "" : " locked"}"><span class="df-colour-pic"></span><span class="df-colour-word"></span></button>`);
-        b.querySelector(".df-colour-pic").append(portrait({ ...outOfSkin(c), show: null, variant: o.id }, 56));
+        b.querySelector(".df-colour-pic").append(portrait(o.look || { ...outOfSkin(c), ...(young ? { show: null, variant: o.id } : {}) }, 56));
         if (!o.open) b.querySelector(".df-colour-pic").append(h(`<span class="df-lock">${icon("lock")}</span>`));
         b.querySelector(".df-colour-word").textContent = t(o.name);
         b.setAttribute("aria-pressed", now ? "true" : "false");
         b.onclick = () => {
           if (!o.open) { lockedColouring(c, o); return; } // (how to earn it, in a popup of this sheet's own look)
           if (now) return; // (one it has: a tap puts it on, as before; no popup in the way)
-          skinOff(c);
-          reshape(game, index, { variant: o.id });
+          if (o.skin) skinPut(c);
+          else { skinOff(c); if (young) reshape(game, index, { variant: o.id }); }
           saveGame(); sfx("tick"); changed(); paint();
         };
         row.append(b);
@@ -155,7 +156,7 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
       body.append(row);
     }
 
-    // the freed letters, won by beating the Word Collector with this creature (halo.js)
+    // the freed letters, won by beating the Word Collector with this creature (halo.js; null while the reward is the skin)
     const letters = lettersPlace(c, () => { changed(); paint(); });
     if (letters) body.append(letters);
 
@@ -238,12 +239,12 @@ function popup(title, pic, fill) {
  * `how`; rules.variantOptions), with how far it has got for one earned by a feat ("143 / 200 words"), and the thing
  * to wear that comes with it. Nothing here is bought: a colouring is only ever earned. */
 export function lockedColouring(c, o) {
-  popup(t(o.name), portrait({ ...outOfSkin(c), show: null, variant: o.id }, 144), (body) => {
+  popup(t(o.name), portrait(o.look || { ...outOfSkin(c), show: null, variant: o.id }, 144), (body) => {
     const head = h(`<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>`);
     head.querySelector(".df-label").textContent = t("How to unlock it");
     head.querySelector(".df-sub").innerHTML = `${icon("lock")} <span></span>`;
     head.querySelector(".df-sub span").textContent = t("Not earned yet");
-    body.append(head, Object.assign(h(`<p class="df-note"></p>`), { textContent: `${t(o.why)}.` }));
+    body.append(head, Object.assign(h(`<p class="df-note"></p>`), { textContent: o.line ? o.line : `${t(o.why)}.` }));
     if (o.progress) {
       const [n, goal] = o.progress;
       const bar = h(`<div class="df-progress"><div class="df-bar"><i></i></div><span class="df-sub" translate="no"></span></div>`);
