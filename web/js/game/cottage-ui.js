@@ -181,7 +181,7 @@ export function furnitureOf(game) {
     .map((p) => ({ id: p.u, x: p.x, y: p.y, f: p.f }));
 }
 /** A piece's width (for habitat.js's walking round it), or 0 when `id` is not a piece. */
-let roots = null; // a room with its own drawings of the pieces (the burrow): { decor: {id: {file, w, h}}, hang: {x, y}, curtains, floors, floorTop, at(u): where a piece is shown }
+let roots = null; // a room with its own drawings of the pieces (the burrow): { decor: {id: {file, w, h}}, hang: {x, y}, curtains, floors, at(u): where a piece is shown }
 export const ownPieces = (o) => { roots = o; };
 const sizeOf = (id) => (roots && roots.decor[id]) || pieceById(id);
 const rootImg = (file) => oldImg(file.replace(".png", ""));
@@ -192,7 +192,7 @@ export const rugOut = (game) => decorOn() && cottageOf(game).pieces.some((p) => 
 /** The floor chosen, over the room's own planks (once it is drawn for this room). */
 export function drawFloor(ctx, game) {
   const file = roots && decorOn() && roots.floors[cottageOf(game).floor], im = file && rootImg(file);
-  if (im) ctx.drawImage(im, 0, roots.floorTop);
+  if (im) ctx.drawImage(im, 0, 0);
 }
 export const pieceWidth = (id) => (isCottage(id) && pieceById(baseId(id)) ? sizeOf(baseId(id)).w : 0);
 export const pieceHeight = (id) => (isCottage(id) && pieceById(baseId(id)) ? sizeOf(baseId(id)).h : 0);

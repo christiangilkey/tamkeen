@@ -29,10 +29,9 @@ export const DECOR = Object.fromEntries([["bed_quilt", 45, 39], ["bookshelf_cott
 export const HANG_AT = { x: 72, y: 36 }; // (the one place a light hangs, clear of the window and the door)
 export const CURTAINS = { file: "burrow/curtains_velvet.png", x: 108, y: 12 };
 /** The floors to choose from (Chris, 2026-12-30: "Keep the roof walls and let people pick from different floors"), by the id saved for the
- * old room: a picture 320 wide, laid over the planks from FLOOR_TOP down. Not drawn yet: until one is named here, the planks show and the
- * choice stays saved. The walls are the roots: a wall chosen or bought for the old room stays saved and isn't shown. */
-export const FLOORS = {}; // floor_oak: "burrow/floor_oak.png", floor_tile: "burrow/floor_tile.png", floor_flag: "burrow/floor_flag.png"
-export const FLOOR_TOP = 98;
+ * old room: each a picture of the whole room, see-through but for the floor, laid over the planks (which are the standard). The walls are
+ * the roots: a wall chosen or bought for the old room stays saved and isn't shown. */
+export const FLOORS = { floor_oak: "burrow/floor_oak.png", floor_tile: "burrow/floor_clay.png", floor_flag: "burrow/floor_flag.png" };
 /** Whether (x, y) is on the piece `id` standing at `at`. */
 export const onPiece = (id, at, x, y) => Math.abs(x - at.x) < SIZE[id][0] / 2 && y < at.y + 3 && y > at.y + 2 - SIZE[id][1];
 /** Where the aquarium's fish swim (in its picture). */

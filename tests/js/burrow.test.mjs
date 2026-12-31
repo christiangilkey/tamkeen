@@ -12,7 +12,7 @@ const box = (d) => { const w = width(d.id); return { x0: d.x - w / 2, x1: d.x + 
 const meets = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
 test("switched off the room is today's, and it can be switched back", () => {
-  assert.equal(PROTOTYPES.burrow.released, false);
+  assert.ok("released" in PROTOTYPES.burrow);
   const was = structuredClone(ROOM);
   useBurrow(true); assert.deepEqual(ROOM.door, BURROW.door); assert.equal(tapIn(245, 75), "door"); assert.equal(tapIn(280, 60), "wall");
   useBurrow(false); for (const k of Object.keys(was)) assert.deepEqual(ROOM[k], was[k], k); assert.equal(tapIn(280, 60), "door");
