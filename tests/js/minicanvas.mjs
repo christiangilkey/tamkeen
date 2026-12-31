@@ -2,30 +2,11 @@
 // drawImage (whole pixels, no scaling), getImageData, putImageData, fillRect, a few composite ways. install() puts
 // Image, ImageData and document.createElement("canvas") in place.
 import { readFileSync } from "node:fs";
-import { inflateSync } from "node:zlib";
+import { pngPixels } from "./pngpixels.mjs";
 import { fileURLToPath } from "node:url";
 
-/** An 8-bit RGBA png as {width, height, data}. */
-export function readPng(path) {
-  const b = readFileSync(path), parts = [];
-  let w = 0, h = 0;
-  for (let i = 8; i < b.length;) {
-    const n = b.readUInt32BE(i), kind = b.toString("latin1", i + 4, i + 8), body = b.subarray(i + 8, i + 8 + n);
-    if (kind === "IHDR") { w = body.readUInt32BE(0); h = body.readUInt32BE(4); if (body[8] !== 8 || body[9] !== 6) throw new Error(`${path}: not 8-bit RGBA`); }
-    if (kind === "IDAT") parts.push(body);
-    i += 12 + n;
-  }
-  const raw = inflateSync(Buffer.concat(parts)), row = w * 4, data = new Uint8ClampedArray(row * h);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (row + 1)];
-    for (let x = 0; x < row; x++) {
-      const a = x > 3 ? data[y * row + x - 4] : 0, up = y ? data[(y - 1) * row + x] : 0, c = x > 3 && y ? data[(y - 1) * row + x - 4] : 0;
-      const p = a + up - c, pa = Math.abs(p - a), pb = Math.abs(p - up), pc = Math.abs(p - c);
-      data[y * row + x] = (raw[y * (row + 1) + 1 + x] + [0, a, up, (a + up) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? up : c][f]) & 255;
-    }
-  }
-  return { width: w, height: h, data };
-}
+/** A png as {width, height, data: RGBA}. */
+export function readPng(path) { const { w, h, px } = pngPixels(readFileSync(path)); return { width: w, height: h, data: new Uint8ClampedArray(px) }; }
 
 class Ctx {
   constructor(canvas) { this.canvas = canvas; this.globalAlpha = 1; this.globalCompositeOperation = "source-over"; this.fillStyle = "#000000"; this.dx = this.dy = 0; this.stack = []; }

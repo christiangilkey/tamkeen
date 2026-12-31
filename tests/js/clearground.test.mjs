@@ -5,7 +5,7 @@ import { ON } from "./fixtures/before-new-year.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { inflateSync } from "node:zlib";
+import { pngPixels } from "./pngpixels.mjs";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as battlemap from "../../web/js/game/battlemap.js";
 import * as CV from "../../web/js/game/clearview.js";
@@ -20,15 +20,8 @@ import { rng } from "../../web/js/game/genome.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const src = (f) => readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8"), art = (f) => new URL(`../../web/game-art/${f}`, import.meta.url);
-/** A PNG's pixels (8 bits a channel, no interlace: all the game's). */
-function png(url) {
-  const b = readFileSync(url); let at = 8, w = 0, h = 0, type = 0, pal = null, tr = null; const parts = [];
-  while (at < b.length) { const n = b.readUInt32BE(at), t = b.toString("latin1", at + 4, at + 8), d = b.subarray(at + 8, at + 8 + n); if (t === "IHDR") { w = d.readUInt32BE(0); h = d.readUInt32BE(4); type = d[9]; assert.equal(d[8], 8); } else if (t === "PLTE") pal = d; else if (t === "tRNS") tr = d; else if (t === "IDAT") parts.push(d); at += 12 + n; }
-  const bpp = { 0: 1, 2: 3, 3: 1, 6: 4 }[type], raw = inflateSync(Buffer.concat(parts)), S = w * bpp, px = Buffer.alloc(S * h), out = new Uint8ClampedArray(w * h * 4);
-  for (let y = 0; y < h; y++) { const f = raw[y * (S + 1)]; for (let x = 0; x < S; x++) { const a = x >= bpp ? px[y * S + x - bpp] : 0, u = y ? px[(y - 1) * S + x] : 0, c = x >= bpp && y ? px[(y - 1) * S + x - bpp] : 0, p = a + u - c, pa = Math.abs(p - a), pb = Math.abs(p - u), pc = Math.abs(p - c); px[y * S + x] = raw[y * (S + 1) + 1 + x] + [0, a, u, (a + u) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? u : c][f]; } }
-  for (let i = 0; i < w * h; i++) { const q = i * bpp; if (type === 3) out.set([pal[px[q] * 3], pal[px[q] * 3 + 1], pal[px[q] * 3 + 2], tr && px[q] < tr.length ? tr[px[q]] : 255], i * 4); else out.set([px[q], px[q + 1], px[q + 2], type === 6 ? px[q + 3] : 255], i * 4); }
-  return { width: w, height: h, data: out };
-}
+/** A PNG's pixels. */
+function png(url) { const { w, h, px } = pngPixels(readFileSync(url)); return { width: w, height: h, data: new Uint8ClampedArray(px) }; }
 const MOSS = [84, 126, 100], SOIL = [76, 62, 36], CAVE = [40, 36, 52], SNOW = [230, 236, 240], DAY = [1, 1, 1], RAIN = CV.shownLight({ hour: 11, rain: true });
 
 test("behind the hidden switch: off, the rain, the wait and the lines are what they were", () => {
