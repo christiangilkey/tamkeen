@@ -58,12 +58,15 @@ import { feature, waiting } from "../prototype.js";
 import { flagsOf } from "./advlore.js";
 import { fireHtml, setFire } from "../review/fire.js";
 import { lastStreak } from "../review/flame.js";
-import { BEATS, KNOCK, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./intro.js";
+import { BEATS, KNOCK, KNOCK_ROUND, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./intro.js";
 import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
-import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
+import { BURROW_ART, BURROW_FIXED, CURTAINS, DECOR as BURROW_DECOR, FLOORS, HANG_AT, TABLE as BURROW_TABLE, DOOR_ART, DOOR_MS, FILES as BURROW_FILES, FIRE as STOVE, RUG_AT, SIZE as BURROW_SIZE, SUN_AT, WATER, caseTrophies, doorStep, knockFrame, mailboxFile, onPiece, settle as freeUp } from "./burrow.js";
+import { VIEW_FILES as BURROW_VIEW, burrowView } from "./burrowview.js";
+import { sunColour } from "./indoorlight.js";
+import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn, useBurrow } from "./room.js";
 import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
-import { after as decorAfter, artWaiting as decorArtWaiting, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, decorLights, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
+import { after as decorAfter, artWaiting as decorArtWaiting, drawPiece as drawDecorPiece, drawFlat, drawFloor, drawRoom as drawDecorRoom, hearthAt, decorLights, fixedSpot, furnitureOf, mountDecor, ownPieces, pieceHeight, pieceWidth, rugOut } from "./cottage-ui.js";
 import { mountStamps } from "./stamps-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
@@ -506,8 +509,12 @@ export function habitat() {
   files.room = "room/room.png"; files.door = "room/door.png"; files.doorOpen = "room/door_open.png"; files.fire = "room/fire.png";
   // the room's own sky, seen through its window and doorway: a plain sun and moon and white clouds (the owner: "normal
   // clouds and sun", not the old neon ones, which the other scenes keep)
+  // (prototype "burrow": the room under the roots, burrow.js; its places take the old room's in room.js ROOM)
+  const BUR = feature("burrow");
+  useBurrow(BUR);
+  if (BUR) { delete files.door; delete files.doorOpen; Object.assign(files, BURROW_FILES, BURROW_VIEW); hearthAt(201, 85); } else hearthAt(46, 74);
   for (const k of ["sun", "moon", "cloud_1", "cloud_2"]) files[`room_${k}`] = `room/sky_${k}.png`;
-  Object.assign(files, VIEW_FILES); // the view through the window and doorway (roomview.js; the owner, 2026-11-30)
+  if (!BUR) Object.assign(files, VIEW_FILES); // the view through the window and doorway (roomview.js; the owner, 2026-11-30)
   files.mailbox = "room/mailbox.png"; files.mailboxFlag = "room/mailbox_flag.png"; // (slice 4) // (prototype "habitat_room")
   // (each asked for again after a failed load, as render.artCache does, until it comes: a blip never leaves a hole)
   let fixedIn = false, warmed = false; // (all of `files` in; the other places' pictures asked for ahead)
@@ -681,25 +688,41 @@ export function habitat() {
   // Carrying a decoration (slice 2, home.js): {id, to, held, auto}: what it is fetching or holding, where it goes.
   let carry = null;
   // Using things (slice 4): the aquarium stands in the room once a fish is caught; the mailbox by the cottage's path.
-  const TANK_IN = fixedSpot(game, "tank", { x: 184, y: 93 }); // (moved in Decorate: prototype "cottage_decor")
+  /** One of the room's own pieces: today's spot (or moved in Decorate); in the burrow, where it is shown (settle). */
+  const roomSpot = (id, def) => {
+    const own = fixedSpot(game, id, BUR ? BURROW_FIXED[id] : def), shown = () => furniture().find((d) => d.id === id) || own;
+    return BUR ? { own, get x() { return shown().x; }, get y() { return shown().y; } } : { own, get x() { return own.x; }, get y() { return own.y; } };
+  };
+  const TANK_IN = roomSpot("tank", { x: 184, y: 93 }); // (moved in Decorate: prototype "cottage_decor")
   const MAILBOX = { x: 92, y: 76 };
-  const roomTank = () => (fishingOf(game).caught > 0 ? [{ id: "tank", x: TANK_IN.x, y: TANK_IN.y }] : []);
+  const roomTank = () => (fishingOf(game).caught > 0 ? [{ id: "tank", x: TANK_IN.own.x, y: TANK_IN.own.y }] : []);
   // (prototype "market", the owner: "my things should be moved to the cottage in a dresser", and "the fish in the
   // cottage should be on a table": the dresser by the back wall, right of the window; the aquarium on a low table)
   const marketOn = () => feature("market");
-  const DRESSER = fixedSpot(game, "dresser", { x: 242, y: 92 });
-  const roomDresser = () => (marketOn() ? [{ id: "dresser", x: DRESSER.x, y: DRESSER.y }] : []);
+  const DRESSER = roomSpot("dresser", { x: 242, y: 92 });
+  const roomDresser = () => (marketOn() ? [{ id: "dresser", x: DRESSER.own.x, y: DRESSER.own.y }, ...(BUR ? [BURROW_TABLE] : [])] : []);
   // (prototype "trophy_shelf", the owner: "a trophy shelf in the cottage that fills up as you get trophies/achievements": the
   // cabinet against the back wall between the hearth and the window, a trophy per badge, a shelf more every four: trophyshelf.js)
   const shelfOn = () => feature("trophy_shelf");
   const SHELF_MID = SHELF.x0 + Math.floor(SHELF.w / 2);
-  const SHELF_AT = fixedSpot(game, "trophy_shelf", { x: SHELF_MID, y: SHELF.foot }); // (where it stands; moved in Decorate)
-  const roomShelf = () => (shelfOn() ? [{ id: "trophy_shelf", x: SHELF_AT.x, y: SHELF_AT.y }] : []);
+  const SHELF_AT = roomSpot("trophy_shelf", { x: SHELF_MID, y: SHELF.foot }); // (where it stands; moved in Decorate)
+  const roomShelf = () => (shelfOn() ? [{ id: "trophy_shelf", x: SHELF_AT.own.x, y: SHELF_AT.own.y }] : []);
   /** How far up the aquarium stands: on its table with the Market, else on the floor. */
-  const tankLift = () => (marketOn() && art.table ? art.table.height - 2 : 0);
+  const tankLift = () => (!BUR && marketOn() && art.table ? art.table.height - 2 : 0);
   let rolling = null; // the ball, kicked: {id, from, to, t}
-  const furniture = () => [...roomLayout(game.decor, homeOf(game).spots, shelfOn()).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser(), ...roomShelf(), ...furnitureOf(game)];
-  const blocked = () => (inRoom() ? blockedCells(furniture(), (id) => pieceWidth(id) || (decorArt[id] && decorArt[id].width) || 32)
+  const roomWidth = (id) => (BUR && BURROW_SIZE[id] ? BURROW_SIZE[id][0] : 0) || pieceWidth(id) || (decorArt[id] && decorArt[id].width) || 32;
+  const roomHeight = (id) => (BURROW_SIZE[id] ? BURROW_SIZE[id][1] : 0) || pieceHeight(id) || (decorArt[id] && decorArt[id].height) || 24;
+  let settled = null; // (the burrow: worked out again only when something moved)
+  const placed = () => [...roomLayout(game.decor, homeOf(game).spots, shelfOn()).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser(), ...roomShelf(), ...furnitureOf(game)];
+  const furniture = () => {
+    const list = placed();
+    if (!BUR) return list;
+    const key = list.map((d) => `${d.id},${d.x},${d.y},${d.f || 0},${roomWidth(d.id)},${roomHeight(d.id)}`).join(";");
+    if (!settled || settled.key !== key) settled = { key, list: freeUp(list, roomWidth, roomHeight) };
+    return settled.list;
+  };
+  ownPieces(BUR ? { decor: BURROW_DECOR, hang: HANG_AT, curtains: CURTAINS, floors: FLOORS, at: (u) => furniture().find((d) => d.id === u) } : null);
+  const blocked = () => (inRoom() ? blockedCells(furniture(), roomWidth)
     : inHall() ? hallBlocked((p) => cellKey(p, HALL_WALK), undefined, championOn())
     : inFarm() ? farmBlocked(...fieldSize(game), (p) => cellKey(p, FARM_WALK), blockedCells([...buildingsOn(game).map((b) => ({ id: b.id, x: b.x, y: b.y })), ...farmStanding().map(([id, at]) => ({ id, x: at.x, y: at.y }))], () => 26, FARM_WALK))
     : inTrail() ? trailBlocked((p) => cellKey(p, TRAIL_WALK)) : inCave() ? caveBlocked((p) => cellKey(p, CAVE_WALK), shownMinis())
@@ -733,7 +756,14 @@ export function habitat() {
     if (pet.path.length) pet.wait = 0; // (its rest is over: a creature lying down while it rested got up and lay back down
     // in the same frame, every frame, and never set off: roomWalk's getting up against tick's lying back down)
   }
+  /** Out of the room by a tap on its door: straight out; in the burrow the door opens first, in its drawn frames. */
+  let doorAt = 0, leaving = 0;
+  function leaveRoom() {
+    if (!BUR || calm()) { goThrough("yard"); return; }
+    if (!leaving && !hatchFirst()) { leaving = performance.now() + DOOR_MS; pet.path = []; pet.after = null; }
+  }
   function goThrough(to) {
+    leaving = 0; doorAt = to === "room" ? DOOR_ART.open : 0; // (in from outside: it falls shut behind it)
     if (to !== "room" && hatchFirst()) return; // (prototype first_egg: outside waits for the first creature)
     closeActs(true);
     if (intro) intro.skip(); // (sent somewhere else mid-scene: the scene ends)
@@ -763,7 +793,7 @@ export function habitat() {
     else if (to === "cove") { pet.x = COVE_IN.x; pet.y = COVE_IN.y; walkTo(COVE_DOWN); } // (down the path south into the cove)
     else if (to === "yard" && from === "cove") { pet.x = SOUTH_BOTTOM.x; pet.y = SOUTH_BOTTOM.y; walkTo({ x: SOUTH_BOTTOM.x, y: SOUTH_BOTTOM.y - 30 }); } // (back up it)
     else if (to === "yard") { pet.x = YARD_DOOR_SPOT.x; pet.y = YARD_DOOR_SPOT.y; walkTo({ x: YARD_DOOR_SPOT.x + 40, y: YARD_DOOR_SPOT.y + 30 }); }
-    else { pet.x = ROOM.doorSpot.x; pet.y = ROOM.doorSpot.y; walkTo({ x: ROOM.doorSpot.x - 50, y: 116 }); }
+    else { pet.x = ROOM.doorSpot.x; pet.y = ROOM.doorSpot.y; walkTo({ x: ROOM.doorSpot.x - 50, y: BUR ? 122 : 116 }); }
     if (knockScene) startIntro();
     else if (from === "room" && to === "yard" && knockOn() && isEgg() && markScene(game, KNOCK)) saveGame(); // (an egg carried out: it has been outside, so no knock once it hatches)
   }
@@ -1159,8 +1189,8 @@ export function habitat() {
     }
     // the mailbox: its flag up when a friend's gift has come (tap it: the creature fetches it)
     const mail = things.some((it) => it.kind === "gift");
-    const boxFile = mail ? "room/mailbox_flag.png" : "room/mailbox.png", plainBox = mail ? art.mailboxFlag : art.mailbox;
-    const box = snowOut() ? snowSprite(boxFile, plainBox, yget) : plainBox;
+    const boxFile = BUR ? mailboxFile(mail, snowy()) : mail ? "room/mailbox_flag.png" : "room/mailbox.png", plainBox = mail ? art.mailboxFlag : art.mailbox;
+    const box = BUR ? yget(boxFile) : snowOut() ? snowSprite(boxFile, plainBox, yget) : plainBox;
     if (box && inYard()) out.push({ y: MAILBOX.y, draw: () => {
       ctx.drawImage(box, MAILBOX.x - Math.floor(box.width / 2), MAILBOX.y - box.height + 2);
       if (mail && art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, MAILBOX.x + 6, MAILBOX.y - 22);
@@ -1670,6 +1700,25 @@ export function habitat() {
     return ringCache;
   }
 
+  /** The burrow's stove fire, the light it throws on the floor and the day's patch under the window (drawn pieces, laid on thinly;
+   * under the furniture and the creature). */
+  let sunCanvas = null;
+  function roomLights(now, hour) {
+    const f = calm() ? 0 : Math.floor(now / STOVE.ms) % STOVE.n, share = nightShare(hour), was = ctx.globalAlpha;
+    if (art.fire) ctx.drawImage(art.fire, f * STOVE.w, 0, STOVE.w, STOVE.w, STOVE.x, STOVE.y, STOVE.w, STOVE.w);
+    if (art.lightFire) { ctx.globalAlpha = was * (0.3 + 0.35 * share) * STOVE.glow[f]; ctx.drawImage(art.lightFire, ...STOVE.light); }
+    const sun = art.lightWindow && !rainy() ? sunColour(hour, share) : null;
+    if (sun) { // (the patch in the light of the hour: pale at noon, golden late, a faint blue at night)
+      const key = sun.rgb.join(), im = art.lightWindow;
+      if (!sunCanvas || sunCanvas.key !== key) {
+        const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d");
+        g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = `rgb(${key})`; g.fillRect(0, 0, c.width, c.height); sunCanvas = { key, c };
+      }
+      ctx.globalAlpha = was * Math.min(1, sun.a * 1.3); ctx.drawImage(sunCanvas.c, ...SUN_AT);
+    }
+    ctx.globalAlpha = was;
+  }
+
   function tick(dt, now) {
     const look = refreshLook();
     const hour = hourOf(); // (daylight.js: the village's clock, shared with the farm page and the pond)
@@ -1715,7 +1764,8 @@ export function habitat() {
     else drawHills(hour);
     if (inCave()) caveWall(ctx, yimg, glyphHere().tablets); // (its back wall, the tablets lit by their words)
     const arc = (hour >= 6 && hour < 20 ? (hour - 6) / 14 : ((hour + 4) % 24) / 10);
-    if (inRoom()) { // through the window (x 116-198) and the doorway: the sun by day, the moon by night, clouds by day
+    if (BUR && inRoom()) burrowView(ctx, art, { hour, now, night, arc, rain: rainy(), snow: snowy(), fall: snowy() ? snowfall() : 0, lean: (pet.x - W / 2) / (W / 2), door: doorAt > 0 || !art.doorOpening, calm: calm() });
+    else if (inRoom()) { // through the window (x 116-198) and the doorway: the sun by day, the moon by night, clouds by day
       const orb = night ? art.room_moon : art.room_sun;
       if (orb) ctx.drawImage(orb, Math.round(118 + arc * 60), Math.round(40 - Math.sin(arc * Math.PI) * 16)); // (it crosses the window)
       if (!night) {
@@ -1724,31 +1774,40 @@ export function habitat() {
       }
     }
     // (in the room only the far view shows, through the window and the doorway, then the room over it)
-    if (inRoom() && !drawView(ctx, art, snowy())) drawHillsFront(); // (the old hills stand in until the view has loaded)
-    if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now, { splash: false }); // (not indoors: only seen through the window; outside it falls over everything, below)
-    if (inRoom() && snowy()) snowFlakes(ctx, 0, 0, W, H, now, { amount: snowfall(), dark: nightShare(hour) }); // (and the snow)
+    if (!BUR && inRoom() && !drawView(ctx, art, snowy())) drawHillsFront(); // (the old hills stand in until the view has loaded)
+    if (art.rain && rainy() && !outside() && !(BUR && inRoom())) rainDrops(ctx, art.rain, 0, 0, W, H, now, { splash: false }); // (not indoors: only seen through the window; outside it falls over everything, below)
+    if (!BUR && inRoom() && snowy()) snowFlakes(ctx, 0, 0, W, H, now, { amount: snowfall(), dark: nightShare(hour) }); // (and the snow)
     if (dark && !outside() && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below; lit inside: below)
-    if (inRoom() && dark) viewLights(ctx, art, dark);
+    if (!BUR && inRoom() && dark) viewLights(ctx, art, dark);
     if (doorT > 0) doorT -= dt;
+    if (leaving && now >= leaving) { if (inRoom()) goThrough("yard"); else leaving = 0; }
     if (inRoom() && art.room) {
-      if (!drawDecorRoom(ctx, game)) ctx.drawImage(art.room, 0, 0); // (prototype "cottage_decor": its floor, wall, curtains, rugs, lights)
-      if (art.fire) { // the hearth's fire flickers (room.py FIRE_BOX: 36 x 32 at 28, 52; 4 frames)
+      if (BUR) { ctx.drawImage(art.room, 0, 0); drawFloor(ctx, game); if (art.rugRound && !rugOut(game)) ctx.drawImage(art.rugRound, ...RUG_AT); drawFlat(ctx, game, ROOM.floorTop); }
+      else if (!drawDecorRoom(ctx, game)) ctx.drawImage(art.room, 0, 0); // (prototype "cottage_decor": its floor, wall, curtains, rugs, lights)
+      if (BUR) roomLights(now, hour);
+      else if (art.fire) { // the hearth's fire flickers (room.py FIRE_BOX: 36 x 32 at 28, 52; 4 frames)
         const fw = art.fire.width / 4, ff = Math.floor(now / 140) % 4;
         ctx.drawImage(art.fire, ff * fw, 0, fw, art.fire.height, 28, 52, fw, art.fire.height);
       }
-      const open = doorT > 0 || (pet.after === "out" && Math.hypot(pet.x - ROOM.doorSpot.x, pet.y - ROOM.doorSpot.y) < 26);
+      const open = doorT > 0 || leaving > 0 || (pet.after === "out" && Math.hypot(pet.x - ROOM.doorSpot.x, pet.y - ROOM.doorSpot.y) < 26);
       const leaf = open ? art.doorOpen : art.door;
       // (prototype "door_knock": until it has been outside, a Muffle knocks: the leaf rattles, marks fly off it, a soft knock)
       const kl = !open && knocking() ? knockLook(now - knockT0) : null;
+      if (BUR) { // its door, always one of the drawn frames
+        doorAt = doorStep(doorAt, open, dt, calm());
+        const shut = doorAt < 0.5, strip = shut && art.doorKnock ? art.doorKnock : art.doorOpening, D = DOOR_ART;
+        const f = shut ? (knocking() && !calm() ? knockFrame(now - knockT0, KNOCK_ROUND) : D.knock - 1) : Math.round(doorAt);
+        if (strip) ctx.drawImage(strip, (strip === art.doorOpening && shut ? 0 : f) * D.w, 0, D.w, D.w, D.x, D.y, D.w, D.w);
+      }
       if (leaf) ctx.drawImage(leaf, ROOM.door.x0 + (kl ? kl.dx : 0), ROOM.door.y0);
       if (kl) {
-        drawKnock(ctx, yimg("intro/knock.png"), kl, ROOM.door);
+        if (!BUR) drawKnock(ctx, yimg("intro/knock.png"), kl, ROOM.door); // (the burrow's door shakes in its own drawn frames)
         const n = kl.round * 3 + kl.knock;
         if (kl.start && kl.round < KNOCK_SOUNDS && n !== knockSounded && !appAway()) { knockSounded = n; sfx("knock"); }
       }
       if (dark && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
       // (lit inside: the window's sun on the floor, before the furniture and the creature stand on it)
-      else floorLight(ctx, { place: "room", hour, share: nightShare(hour), lv: indoorLv(now) });
+      else floorLight(ctx, { place: ROOM.place || "room", hour, share: nightShare(hour), lv: indoorLv(now) });
     }
 
     ctx.save();
@@ -1769,6 +1828,15 @@ export function habitat() {
       if (d.id === "trophy_shelf") { // the trophy cabinet: the cornice on as many shelves as it needs, a trophy per badge
         const c = art.trophyCase, sh = shelfOf(game);
         if (!c) return;
+        if (BUR) { // (its case is one drawing: the latest eight stand in it, all of them are in the badge case)
+          const x0 = Math.round(d.x - c.width / 2), y0 = d.y - c.height + 2;
+          ctx.drawImage(c, x0, y0);
+          caseTrophies(sh.trophies).forEach((tr, k) => {
+            if (art.trophies) ctx.drawImage(art.trophies, tr.frame * TROPHY.w, 0, TROPHY.w, TROPHY.h, x0 + tr.x, y0 + tr.y, TROPHY.w, TROPHY.h);
+            if (tr.fresh && art.sparkle && Math.floor(now / 700 + k) % 3 === 0) drawSheet(ctx, art.sparkle, FX_FRAMES.sparkle, sparkle, x0 + tr.x + 3, y0 + tr.y + 2);
+          });
+          return;
+        }
         ctx.save(); ctx.translate(d.x - SHELF_MID, d.y - SHELF.foot); // (moved in Decorate: prototype "cottage_decor")
         ctx.drawImage(c, 0, 0, SHELF.w, SHELF.cornice, sh.x, sh.y, SHELF.w, SHELF.cornice);
         ctx.drawImage(c, 0, sh.src, SHELF.w, c.height - sh.src, sh.x, sh.y + SHELF.cornice, SHELF.w, c.height - sh.src);
@@ -1780,20 +1848,21 @@ export function habitat() {
         ctx.restore();
         return;
       }
+      if (d.id === "table") { if (art.table) ctx.drawImage(art.table, Math.round(d.x - art.table.width / 2), d.y - art.table.height + 2); return; }
       if (d.id === "tank") { // the aquarium, its fish swimming (very small)
         if (!art.tank) return;
         const lift = tankLift(); // (on its table: prototype "market")
         if (lift) ctx.drawImage(art.table, Math.round(d.x - art.table.width / 2), d.y - art.table.height + 2);
-        const tx = d.x - art.tank.width / 2, ty = d.y - lift - art.tank.height + 2;
+        const tx = Math.round(d.x - art.tank.width / 2), ty = d.y - lift - art.tank.height + 2;
         ctx.drawImage(art.tank, tx, ty);
-        drawTinyFish(ctx, fishingOf(game).tank, TIERS.map((tier) => tier.colour), tx + 8, ty + 8, 20, 7, now);
+        drawTinyFish(ctx, fishingOf(game).tank, TIERS.map((tier) => tier.colour), tx + (BUR ? WATER[0] : 8), ty + (BUR ? WATER[1] : 8), BUR ? WATER[2] : 20, BUR ? WATER[3] : 7, now);
         return;
       }
       if (rolling && rolling.id === d.id) { // the ball, rolling and bouncing to where it was kicked
         const k = Math.min(1, rolling.t), e = 1 - (1 - k) ** 2;
         d = { ...d, x: rolling.from.x + (rolling.to.x - rolling.from.x) * e, y: rolling.from.y + (rolling.to.y - rolling.from.y) * e - Math.abs(Math.sin(k * Math.PI * 2)) * 6 * (1 - k) };
       }
-      const img = (decorArt[d.id] = yget(`${d.id}.png`));
+      const img = (decorArt[d.id] = yget((BUR && BURROW_ART[d.id]) || `${d.id}.png`));
       if (img) ctx.drawImage(img, Math.round(d.x - img.width / 2), Math.round(d.y - img.height + 2));
     };
     for (const d of pieces) if (d.y <= feet && under(d)) drawPiece(d);
@@ -1932,7 +2001,7 @@ export function habitat() {
     if (dark && rugOpen) for (const g of rug.things) lights.push([g.x, g.y - 8, 52, 0.55 * rugOpen * Math.min(1, dark * 2), rug.rect.y + rug.rect.h, [255, 232, 196]]); // (the rug is easy to see at night, the village round it dark)
     if (lv !== "off") {
       lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv, leafMode: snowing ? "none" : "strip" }); // (no leaves in winter to cast shadows)
-    } else if (ilv !== "off") indoorLight(ctx, { place: inRoom() ? "room" : "hall", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv: ilv, champion: inHall() && championOn(),
+    } else if (ilv !== "off") indoorLight(ctx, { place: inRoom() ? ROOM.place || "room" : "hall", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv: ilv, champion: inHall() && championOn(),
       extra: inRoom() ? decorLights(game, now, calm()) : [] }); // (prototype "cottage_decor": the candles and the chandelier put up)
     else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
     if (outside() && !inHall() && !inCave() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
@@ -2698,20 +2767,20 @@ export function habitat() {
       return;
     }
     // The room (prototype "habitat_room"): a tap on the floor walks it there, on the door takes it out; on it, a pet.
-    if (inRoom() && !pressed && tapIn(x, y) === "door") { sfx("tick"); goThrough("yard"); return; } // (even with the creature in front of it)
+    if (inRoom() && !pressed && tapIn(x, y) === "door") { sfx("tick"); leaveRoom(); return; } // (even with the creature in front of it)
     if (inRoom() && !pressed && !onCreature(x, y)) {
       // the trophy cabinet (prototype "trophy_shelf"): it walks over to it, and the badge case opens
-      if (roomShelf().length && onShelf(game, x - (SHELF_AT.x - SHELF_MID), y - (SHELF_AT.y - SHELF.foot))) {
+      if (roomShelf().length && (BUR ? onPiece("trophy_shelf", SHELF_AT, x, y) : onShelf(game, x - (SHELF_AT.x - SHELF_MID), y - (SHELF_AT.y - SHELF.foot)))) {
         if (isEgg()) go("badges"); else walkTo({ x: SHELF_AT.x, y: ROOM.walk.y0 + (SHELF_AT.y - SHELF.foot) }, "use:shelf");
         return;
       }
       // the aquarium: it walks over and watches the fish, then your basket opens
-      if (roomTank().length && Math.abs(x - TANK_IN.x) < 18 && y < TANK_IN.y + 3 && y > TANK_IN.y - 30 - tankLift()) {
+      if (roomTank().length && (BUR ? onPiece("tank", TANK_IN, x, y) : Math.abs(x - TANK_IN.x) < 18 && y < TANK_IN.y + 3 && y > TANK_IN.y - 30 - tankLift())) {
         if (isEgg()) go("basket"); else walkTo({ x: TANK_IN.x, y: TANK_IN.y + 8 }, "use:tank");
         return;
       }
       // the dresser (prototype "market"): it walks over, and My things opens
-      if (roomDresser().length && Math.abs(x - DRESSER.x) < 14 && y < DRESSER.y + 3 && y > DRESSER.y - 30) {
+      if (roomDresser().length && (BUR ? onPiece("dresser", DRESSER, x, y) : Math.abs(x - DRESSER.x) < 14 && y < DRESSER.y + 3 && y > DRESSER.y - 30)) {
         if (isEgg()) { if (dressFeedOn()) dressSheet(); else go("mine"); } else walkTo({ x: DRESSER.x, y: DRESSER.y + 8 }, "use:dresser");
         return;
       }
@@ -2747,7 +2816,7 @@ export function habitat() {
       sayWord();
       showAbout();
     }
-    else if (outside() && Math.abs(x - MAILBOX.x) < 10 && y > MAILBOX.y - 26 && y < MAILBOX.y + 4) { // the mailbox
+    else if (outside() && Math.abs(x - MAILBOX.x) < 10 && y > MAILBOX.y - (BUR ? 45 : 26) && y < MAILBOX.y + 4) { // the mailbox
       if (isEgg()) useThing("mail"); else walkTo({ x: MAILBOX.x + 12, y: MAILBOX.y + 6 }, "use:mail");
     }
     else if (inYard() && trophyOn() && trophyAt(x, y)) { // the trophy fish's post: it walks over and the card opens

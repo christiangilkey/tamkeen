@@ -10,6 +10,7 @@
 // The art is web/game-art/room/ (tools/game_art/room.py); the numbers below are the same as there.
 
 import { HABITAT } from "./data.js";
+import { BURROW } from "./burrow.js";
 
 const [W] = HABITAT.size;
 export const ROOM = {
@@ -21,6 +22,9 @@ export const ROOM = {
   backScale: 0.84,                      // how big the creature is drawn at the back of the floor (1 at the front)
   egg: { x: W / 2, y: 126 },            // where an egg sits
 };
+const PLAIN = { ...ROOM, slots: null, homes: null, place: "room" };
+/** The room's places: the burrow's while it is on (prototype "burrow", burrow.js), else today's. habitat.js, as it opens. */
+export const useBurrow = (on) => { Object.assign(ROOM, PLAIN, on ? BURROW : null); };
 /** Outside, where the house's door stands (by the left edge of today's outdoor scene, the village to come). */
 export const YARD_DOOR = { x: 25, w: 38, h: 64 };
 
@@ -57,11 +61,11 @@ const SHELF_SLOT = { x: 130, y: 95 };
  */
 export function roomLayout(decor, spots = {}, shelf = false) {
   const inside = (Array.isArray(decor) ? decor : []).filter((d) => d && isIndoor(d.id));
-  const slots = shelf ? [SHELF_SLOT, ...SLOTS.slice(1)] : SLOTS;
+  const slots = ROOM.slots ? ROOM.slots : shelf ? [SHELF_SLOT, ...SLOTS.slice(1)] : SLOTS;
   return inside.slice(0, slots.length).map((d, i) => {
     // where the creature put it down (home.js), kept on the floor; or its own spot
     const s = spots && spots[d.id];
-    const at = s && Number.isFinite(s.x) && Number.isFinite(s.y) ? clampToFloor(s) : slots[i];
+    const at = s && Number.isFinite(s.x) && Number.isFinite(s.y) ? clampToFloor(s) : (ROOM.homes && ROOM.homes[d.id]) || slots[i];
     return { id: d.id, x: at.x, y: at.y };
   });
 }
