@@ -6,6 +6,7 @@ here; the wood is turned from red to brown and the mushrooms' caps red. Run it a
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "game-art" / "burrow"
@@ -14,7 +15,73 @@ OUT = Path(__file__).resolve().parents[2] / "web" / "game-art" / "burrow"
 # Chris, 2026-12-30: "I feel like the cottage looks too red." The artist's room is mostly two reds; here they become two browns of the same
 # 68 colours, in the room, its door and the wooden furniture that stands in it. The edges in orange and the lamps keep their glow.
 BROWN = {(0x6E, 0x27, 0x27): (0x4C, 0x3E, 0x24), (0x9E, 0x45, 0x39): (0x85, 0x53, 0x41)}
-WOOD = {"shell", "door_open", "door_knock", "dresser", "trophy_case", "table", "table_farm", "bookshelf_cottage", "candle_stand"}
+WOOD = {"dresser", "trophy_case", "table", "table_farm", "bookshelf_cottage", "candle_stand"}
+
+
+RED, PLUM = (0x6E, 0x27, 0x27), (0x45, 0x29, 0x3F)
+FLOOR = 96  # the first row of the shell's floor: its grain lies flat
+
+
+def small_off(mask, least):
+    """`mask` without its clusters of fewer than `least` pixels."""
+    seen, out = np.zeros_like(mask), mask.copy()
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if seen[y0, x0]:
+            continue
+        seen[y0, x0], group = True, [(y0, x0)]
+        for y, x in group:
+            for j, i in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= j < mask.shape[0] and 0 <= i < mask.shape[1] and mask[j, i] and not seen[j, i]:
+                    seen[j, i] = True
+                    group.append((j, i))
+        if len(group) < least:
+            for y, x in group:
+                out[y, x] = False
+    return out
+
+
+def blur(a, n):
+    k = np.exp(-(np.arange(-3 * n, 3 * n + 1) ** 2) / (2 * n * n))
+    k /= k.sum()
+    for axis in (0, 1):
+        a = np.apply_along_axis(lambda v: np.convolve(np.pad(v, 3 * n, mode="edge"), k, "valid"), axis, a)
+    return a
+
+
+def grain(room):
+    """Where the broad flat shadows turn plum. The dark brown alone looks olive green there (Chris was promised a warm brown), so streaks
+    of the room's own plum lie in it, and a few of its lighter wood, so that it stays brown, along the roots and planks: noise smeared along the direction the drawing has at each place."""
+    a = np.asarray(room.convert("RGBA")).astype(float)
+    light = blur(a[..., :3].mean(axis=2), 1)
+    gy, gx = np.gradient(light)
+    turn = 0.5 * np.arctan2(2 * blur(gx * gy, 4), blur(gx * gx, 4) - blur(gy * gy, 4)) + np.pi / 2
+    turn[FLOOR:] = 0
+    noise = np.random.default_rng(7).random(light.shape)
+    h, w = light.shape
+    Y, X = np.mgrid[0:h, 0:w].astype(float)
+    total = noise.copy()
+    for way in (1, -1):
+        y, x, dy, dx = Y.copy(), X.copy(), way * np.sin(turn), way * np.cos(turn)
+        for _ in range(7):
+            y, x = np.clip(y + dy, 0, h - 1), np.clip(x + dx, 0, w - 1)
+            j, i = y.round().astype(int), x.round().astype(int)
+            ny, nx = np.sin(turn[j, i]), np.cos(turn[j, i])
+            same = np.where(ny * dy + nx * dx < 0, -1, 1)
+            dy, dx = ny * same, nx * same
+            total += noise[j, i]
+    total -= blur(total, 3)  # (evenly spread: no broad patch of either colour)
+    return small_off(total > np.quantile(total, 0.6), 5), small_off(total < np.quantile(total, 0.13), 5)
+
+
+def with_grain(im, was, streaks):
+    """Lay the streaks into `im` (already brown), only where `was`, the artist's picture, is broadly in the dark red."""
+    red = (np.asarray(was)[..., :3] == RED).all(axis=2) & (np.asarray(was)[..., 3] > 0)
+    pad = np.pad(red, 1, mode="edge").astype(int)
+    near = sum(pad[1 + j:pad.shape[0] - 1 + j, 1 + i:pad.shape[1] - 1 + i] for j in (-1, 0, 1) for i in (-1, 0, 1))
+    out = np.asarray(im).copy()
+    for streak, colour in zip(streaks, (PLUM, BROWN[0x9E, 0x45, 0x39])):
+        out[small_off(red & (near >= 6) & streak, 3), :3] = colour
+    return Image.fromarray(out).copy()
 
 
 def brown(im):
@@ -82,6 +149,18 @@ def same_mushrooms(strip, shell):
     return strip
 
 
+def brown_door(strip, shell, streaks):
+    """The door's frames, turned brown lying in the room, with the room's streaks: no join shows between a frame and the wall."""
+    x, y, w = DOOR
+    out = Image.new("RGBA", strip.size)
+    for at in range(0, strip.width, w):
+        room = shell.copy()
+        room.alpha_composite(strip.crop((at, 0, at + w, strip.height)), (x, y))
+        done = with_grain(brown(room.copy()), room, streaks).crop((x, y, x + w, y + strip.height))
+        out.paste(done, (at, 0), strip.crop((at, 0, at + w, strip.height)).getchannel("A"))
+    return out
+
+
 def main(final):
     final = Path(final)
     house = final / "house"
@@ -95,13 +174,17 @@ def main(final):
     lay.update({f.stem: f for f in sorted((house / "decor").glob("*.png"))})
     lay.update({f.stem: f for f in sorted((house / "floors").glob("floor_*.png"))})
     OUT.mkdir(parents=True, exist_ok=True)
-    shell = red_caps(brown(Image.open(lay["shell"]).convert("RGBA")))
+    drawn = Image.open(lay["shell"]).convert("RGBA")
+    shut = drawn.copy()
+    shut.alpha_composite(Image.open(lay["door_knock"]).convert("RGBA").crop((0, 0, DOOR[2], DOOR[2])), DOOR[:2])
+    streaks = grain(shut)
+    shell = red_caps(with_grain(brown(drawn.copy()), drawn, streaks))
     for name, f in lay.items():
         im = shell if name == "shell" else Image.open(f).convert("RGBA")
-        if name in WOOD and name != "shell":
-            im = brown(im)
         if name.startswith("door_"):
-            im = same_mushrooms(im, shell)
+            im = same_mushrooms(brown_door(im, drawn, streaks), shell)
+        elif name in WOOD:
+            im = brown(im)
         im.save(OUT / f"{name}.png", optimize=True)
 
 
