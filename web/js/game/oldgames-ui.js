@@ -83,14 +83,15 @@ export async function openOldGames() {
 
   let res;
   try { res = await api("/sync/game-versions"); } catch (e) { say(e.message || t("Google Drive isn't answering. Try again in a moment."), true); return; }
-  if (!res.signed_in) { say(t("Sign in with Google in Settings first: the older copies are in your Google Drive.")); return; }
-  const versions = perDay(res.versions);
+  const here = res.here ? { id: "here", at: res.here.at, here: true } : null; // (the copy kept on this device before v1.0.0)
+  if (!here && !res.signed_in) { say(t("Sign in with Google in Settings first: the older copies are in your Google Drive.")); return; }
+  const versions = [...(here ? [here] : []), ...perDay(res.versions)];
   if (!versions.length) { say(t("No older copies are left. Google Drive keeps them for about 30 days.")); return; }
   list.textContent = "";
   const rows = versions.map((v) => {
     const row = h(`<div class="og-row"><div class="og-when" translate="no"></div><div class="og-facts small muted"></div>
       <span class="og-more" hidden></span><button type="button" class="og-pick" disabled></button></div>`);
-    row.querySelector(".og-when").textContent = dateText(v.at);
+    row.querySelector(".og-when").textContent = v.here ? t("{0}, kept on this device before the update", dateText(v.at)) : dateText(v.at);
     row.querySelector(".og-facts").textContent = "…";
     row.querySelector(".og-more").textContent = t("More than now");
     const btn = row.querySelector(".og-pick");

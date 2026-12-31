@@ -5,6 +5,7 @@
 
 import { stampKeys } from "./aikeys.js";
 import { forgetUnknownSttModels } from "./stt.js";
+import { isGame } from "./game/merge.js";
 
 const DB_NAME = "aps";
 const DB_VERSION = 1;
@@ -186,8 +187,20 @@ export const DEFAULTS = {
 };
 export const settings = { ...DEFAULTS };
 
+// The game as it was before this version first wrote anything, kept once on this device ({at, game}; tens of KB; Chris,
+// 2026-12-30: "the people playing won't lose their creatures when we switch over"). "Find an older game" offers it.
+// A game that can't be read is kept as it is under the second name. Safe to delete some releases after v1.0.0.
+export const GAME_BEFORE = "game_before_v1", GAME_UNREAD = "game_unread";
+async function keepGameBefore(game) {
+  if (!game) return;
+  const key = isGame(game) ? GAME_BEFORE : GAME_UNREAD;
+  try { if (!(await kv.get(key))) await kv.set(key, { at: Date.now() / 1000, game }); } catch (e) { console.warn("No copy of the game was kept", e); }
+}
+
 export async function loadSettings() {
-  Object.assign(settings, DEFAULTS, (await kv.get("settings")) || {});
+  const saved = (await kv.get("settings")) || {};
+  await keepGameBefore(saved.game_state); // (before the first write below)
+  Object.assign(settings, DEFAULTS, saved);
   // A phone set up before the app taught other languages was learning Arabic.
   if (settings.welcome_seen && !settings.study_language) settings.study_language = "ar";
   // "Dictionary first" became the default (2026-10-20). This copy keeps every setting, defaults included,
