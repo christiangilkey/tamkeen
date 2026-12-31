@@ -58,7 +58,7 @@ test("a colouring not earned yet opens a popup in the sheet's own look with how 
   assert.match(ui, /if \(!o\.open\) \{ lockedColouring\(c, o\); return; \}/);
   assert.match(ui, /reshape\(game, index, \{ variant: o\.id \}\);/, "an earned one: one tap, as before");
   assert.match(ui, /const \{ body, close \} = sheet\(title, "nav_wardrobe", \{ over: true \}\);/, "over the Dress up sheet, the same panel");
-  assert.match(ui, /portrait\(\{ \.\.\.c, show: null, variant: o\.id \}, 144\)/, "it on this creature, big");
+  assert.match(ui, /portrait\(\{ \.\.\.outOfSkin\(c\), show: null, variant: o\.id \}, 144\)/, "it on this creature, big (out of a skin, which would hide the colouring)");
   assert.ok(ui.includes("textContent: `${t(o.why)}.`"), "the game's own rule (data.VARIANTS how, through rules.variantOptions)");
   assert.match(ui, /bar\.querySelector\("span"\)\.textContent = progressText\(o\);/, "how far it has got, for a feat");
   assert.match(ui, /const prize = prizeOf\(o\.id\);/, "and the thing to wear that comes with it");

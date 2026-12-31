@@ -89,7 +89,7 @@ test("a run saved on a shore with its sea to the north keeps that shore and yest
     const start = newStart("shore", seed), w = make(start, before, { roads: ROADS }), a = w.a; assert.ok(north(a), `${seed}: a north shore`);
     if (armed) { ring(a); run(a, 2.5); assert.equal(a.place.state, "open"); } else player(seed, { tough: true, rich: true })(a, 25);
     const chest = a.things.find((t) => t.kind === "satchel"); if (chest) chest.open = true;
-    const how = Object.keys(before).filter((k) => before[k] === true), saved = A.cleanRun(JSON.parse(JSON.stringify(RS.midRun(a, w.base, { start, how, team: ["1", "2", "3"] })))), at = { x: me(a).x, y: me(a).y };
+    const how = Object.keys(before).filter((k) => before[k] === true), saved = A.cleanRun(JSON.parse(JSON.stringify(RS.midRun(a, w.base, { start, how, team: ["1", "2", "3"] })))), up = me(a).air && me(a).air.jump && me(a).air.from, at = up ? { x: up.x, y: up.y } : { x: me(a).x, y: me(a).y }; // (saved in the middle of a jump: put back where it took off)
     const runs = JSON.parse(JSON.stringify(saved)), K = keeper({ run: runs, team: ["1", "2", "3"], game: () => ({ advRun: runs }), saveGame: () => {} });
     const b = K.make({ area: "shore", team: TEAM, cards: 300, seed: A.areaSeed(saved), level: saved.level, roads: ROADS, ...ON }); // (today's app: every switch on)
     assert.ok(K.resumed !== false); assert.ok(!b.tideWalk && !b.place.walks && north(b), `${seed}: the same shore`);
