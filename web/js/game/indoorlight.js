@@ -51,7 +51,7 @@ export const PLACES = {
       { kind: "lamp", x: 58, y: 38 }, { kind: "lamp", x: 101, y: 37 }, { kind: "lamp", x: 227, y: 44 },
       ...[[27, 81], [63, 84], [121, 85], [252, 36], [268, 57], [262, 97], [302, 89]].map(([x, y]) => ({ kind: "candle", x, y })),
     ],
-    windows: [{ x0: 144, y0: 36, x1: 181, y1: 71, floorLine: 98, panes: [[148, 38, 160, 50], [165, 38, 177, 50], [146, 55, 160, 67], [165, 55, 179, 67]] }],
+    windows: [], // (its patch of sun is a drawn one: habitat.js, sunColour)
   },
   // the championship hall (hall.js: 20 x 9 tiles of 16; braziers 16 x 32 standing on their foot tile, the fire at the top)
   hall: {
@@ -139,6 +139,9 @@ export function windowLight(place, hour, share, style = STYLE) {
   }
   return out;
 }
+
+/** The sun through a window at `hour`, for a patch that is drawn (the burrow's): { rgb, a } as windowLight's, or null. */
+export function sunColour(hour, share, style = STYLE) { const p = windowLight("room", hour, share, style)[0]; return p ? { rgb: p.rgb, a: p.a } : null; }
 
 /** The tavern's window by the time of day (the art chat's panes, 39 x 43 laid at 139, 35 over room.png, whose own panes
  * show the night): which look shows at `hour` and how much, [{ look, a }], the next one fading in over the last. */

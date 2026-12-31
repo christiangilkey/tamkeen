@@ -2,11 +2,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BURROW, BURROW_FIXED, DOOR_ART, doorStep, knockFrame, settle } from "../../web/js/game/burrow.js";
+import { BURROW, BURROW_ART, BURROW_FIXED, DOOR_ART, FILES, FIRE, SIZE, caseTrophies, doorStep, knockFrame, mailboxFile, onPiece, settle } from "../../web/js/game/burrow.js";
 import { INDOOR, ROOM, blockedCells, cellKey, findPath, roomLayout, tapIn, useBurrow } from "../../web/js/game/room.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
-const width = (id) => ({ dresser: 26, trophy_shelf: 31, tank: 34, "decor/bed": 48 })[id] || 32;
+const width = (id) => (SIZE[id] ? SIZE[id][0] : 32);
 const fixed = () => Object.entries(BURROW_FIXED).map(([id, at]) => ({ id, ...at }));
 const box = (d) => { const w = width(d.id); return { x0: d.x - w / 2, x1: d.x + w / 2, y0: d.y - Math.max(6, Math.round(w / 3)), y1: d.y }; };
 const meets = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
@@ -23,12 +23,12 @@ test("an old furnished cottage: every piece is shown on free floor, clear of the
   try {
     const decor = INDOOR.slice(0, 7).map((id) => ({ id: `decor/${id}` }));
     const spots = { "decor/bed": { x: 34, y: 94 }, "decor/bookshelf": { x: 290, y: 95 }, "decor/radio": { x: 280, y: 96 }, "decor/nest": { x: 280, y: 100 }, "decor/toy_ball": { x: 160, y: 138 } };
-    const items = [...roomLayout(decor, spots), { id: "dresser", x: 242, y: 92 }, { id: "tank", x: 118, y: 101 }, { id: "trophy_shelf", ...BURROW_FIXED.trophy_shelf }];
+    const items = [...roomLayout(decor, spots), { id: "dresser", x: 242, y: 92 }, { id: "tank", x: 184, y: 93 }, { id: "trophy_shelf", ...BURROW_FIXED.trophy_shelf }, { id: "table", ...BURROW_FIXED.table }];
     const before = JSON.stringify([items, spots]), out = settle(items, width);
     assert.equal(JSON.stringify([items, spots]), before);
     assert.deepEqual(out.map((d) => d.id), items.map((d) => d.id), "none lost, same order");
     out.forEach((a, i) => {
-      assert.ok(box(a).x0 >= 0 && box(a).x1 <= 320 && a.y >= 100 && a.y <= 138, a.id);
+      assert.ok(box(a).x0 >= 0 && box(a).x1 <= 320 && a.y >= 100 && a.y <= 141, a.id);
       assert.ok(!meets(box(a), { x0: 224, x1: 268, y0: 98, y1: 116 }), `${a.id} before the door`);
       out.slice(i + 1).forEach((b) => assert.ok(!meets(box(a), box(b)), `${a.id} and ${b.id}`));
     });
@@ -40,9 +40,11 @@ test("an old furnished cottage: every piece is shown on free floor, clear of the
 });
 
 test("its own pieces and the usual spots don't stand in each other", () => {
-  const out = settle([...fixed(), ...BURROW.slots.map((s, i) => ({ id: i ? `decor/${i}` : "decor/bed", ...s }))], width);
+  const out = settle([...fixed(), ...Object.entries(BURROW.homes).map(([id, at]) => ({ id, ...at })), ...BURROW.slots.map((s, i) => ({ id: `decor/${i}`, ...s }))], width);
   for (const d of fixed()) assert.deepEqual(out.find((o) => o.id === d.id), d);
-  BURROW.slots.forEach((s, i) => assert.deepEqual([out[i + 3].x, out[i + 3].y], [s.x, s.y], `spot ${i}`));
+  for (const [id, at] of Object.entries(BURROW.homes)) { const d = out.find((o) => o.id === id); assert.deepEqual([d.x, d.y], [at.x, at.y], id); }
+  const lone = (s) => settle([...fixed(), { id: "decor/radio", ...s }], () => 24).at(-1); // (each alone with the room's own pieces)
+  BURROW.slots.forEach((s, i) => assert.deepEqual([lone(s).x, lone(s).y], [s.x, s.y], `spot ${i}`));
 });
 
 test("the door opens and shuts frame by frame, and only shakes while someone knocks", () => {
@@ -54,7 +56,27 @@ test("the door opens and shuts frame by frame, and only shakes while someone kno
   assert.equal(knockFrame(0, 3600), 0); assert.equal(knockFrame(3000, 3600), 7); assert.equal(knockFrame(3610, 3600), 0);
 });
 
+test("nothing covers what is tapped: the door, and most of every piece", () => {
+  const all = [...fixed(), ...Object.entries(BURROW.homes).map(([id, at]) => ({ id, ...at }))], rect = (d) => ({ x0: d.x - SIZE[d.id][0] / 2, x1: d.x + SIZE[d.id][0] / 2, y0: d.y + 2 - SIZE[d.id][1], y1: d.y + 2 });
+  const over = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  const door = { x0: 230, x1: 261, y0: 53, y1: 97 }, glass = { x0: 118, x1: 187, y0: 17, y1: 86 }, stove = { x0: 192, x1: 215, y0: 70, y1: 100 };
+  for (const d of all) { for (const f of [door, glass, stove]) assert.equal(over(rect(d), f), 0, d.id); for (const e of all) if (e.y > d.y) assert.ok(over(rect(d), rect(e)) < 0.08 * SIZE[d.id][0] * SIZE[d.id][1], `${e.id} over ${d.id}`); }
+  assert.ok(onPiece("dresser", BURROW_FIXED.dresser, 21, 80)); assert.ok(!onPiece("dresser", BURROW_FIXED.dresser, 80, 80));
+  const got = caseTrophies(Array.from({ length: 11 }, (_, i) => ({ id: i }))); assert.deepEqual(got.map((x) => x.id), [3, 4, 5, 6, 7, 8, 9, 10]); assert.equal(got[0].y, 56);
+});
+
 test("every picture it asks for is there, with the size the code cuts it by", () => {
   const size = (f) => { const b = readFileSync(new URL(`../../web/game-art/burrow/${f}.png`, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  for (const f of [...Object.values(FILES), ...Object.values(BURROW_ART), ...[0, 1].flatMap((a) => [0, 1].map((b) => mailboxFile(a, b)))]) assert.ok(size(f.slice(7, -4)), f);
+  for (const [f, id] of [["trophy_case", "trophy_shelf"], ["aquarium", "tank"], ["dresser", "dresser"], ["table", "table"], ["bed", "decor/bed"], ["bookshelf", "decor/bookshelf"]]) assert.deepEqual(size(f), SIZE[id], f);
+  assert.deepEqual(size("stove_fire"), [FIRE.w * FIRE.n, FIRE.w]);
   assert.deepEqual(size("shell"), [320, 144]); assert.deepEqual(size("door_open"), [64 * (DOOR_ART.open + 1), 64]); assert.deepEqual(size("door_knock"), [64 * DOOR_ART.knock, 64]);
+});
+
+test("the window: the sun keeps left of the bar and under the crown, the rain falls a whole tile round, the sky changes smoothly", async () => {
+  const V = await import("../../web/js/game/burrowview.js");
+  for (let a = 0; a <= 1; a += 0.05) { const [x, y] = V.orbAt(a); assert.ok(x >= 126 && x + 12 <= 152 && y >= 34 && y <= 54, `${a}: ${x},${y}`); }
+  for (const kind of ["rain", "snow"]) for (let t = 0; t < 9000; t += 37) for (const v of V.fallAt(t, kind)) assert.ok(Number.isInteger(v) && v >= 0 && v < 48);
+  for (let h = 0; h < 24; h += 0.05) { const p = V.skyAt(h), q = V.skyAt(h + 0.05); p.forEach((c, i) => c.forEach((v, n) => assert.ok(Math.abs(v - q[i][n]) < 14, `${h}`))); }
+  for (const f of Object.values(V.VIEW_FILES)) readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url));
 });

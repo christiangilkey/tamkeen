@@ -22,7 +22,7 @@ export const ROOM = {
   backScale: 0.84,                      // how big the creature is drawn at the back of the floor (1 at the front)
   egg: { x: W / 2, y: 126 },            // where an egg sits
 };
-const PLAIN = { ...ROOM, slots: null, place: "room" };
+const PLAIN = { ...ROOM, slots: null, homes: null, place: "room" };
 /** The room's places: the burrow's while it is on (prototype "burrow", burrow.js), else today's. habitat.js, as it opens. */
 export const useBurrow = (on) => { Object.assign(ROOM, PLAIN, on ? BURROW : null); };
 /** Outside, where the house's door stands (by the left edge of today's outdoor scene, the village to come). */
@@ -65,7 +65,7 @@ export function roomLayout(decor, spots = {}, shelf = false) {
   return inside.slice(0, slots.length).map((d, i) => {
     // where the creature put it down (home.js), kept on the floor; or its own spot
     const s = spots && spots[d.id];
-    const at = s && Number.isFinite(s.x) && Number.isFinite(s.y) ? clampToFloor(s) : slots[i];
+    const at = s && Number.isFinite(s.x) && Number.isFinite(s.y) ? clampToFloor(s) : (ROOM.homes && ROOM.homes[d.id]) || slots[i];
     return { id: d.id, x: at.x, y: at.y };
   });
 }

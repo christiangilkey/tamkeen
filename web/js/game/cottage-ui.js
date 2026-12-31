@@ -174,6 +174,7 @@ export function furnitureOf(game) {
 }
 /** A piece's width (for habitat.js's walking round it), or 0 when `id` is not a piece. */
 export const pieceWidth = (id) => (isCottage(id) && pieceById(baseId(id)) ? pieceById(baseId(id)).w : 0);
+export const pieceHeight = (id) => (isCottage(id) && pieceById(baseId(id)) ? pieceById(baseId(id)).h : 0);
 /** Draw a floor piece (habitat.js drawPiece, in depth order with the creature). */
 export function drawPiece(ctx, d) { drawAt(ctx, baseId(d.id), d.x, d.y, d.f); }
 
