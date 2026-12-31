@@ -28,13 +28,12 @@ test("all 18 kinds have a whole entry, short enough to read on a phone", () => {
   assert.equal(new Set(Object.values(LEGENDS).flatMap((e) => [e.legend, e.mine])).size, 36, "no text twice");
 });
 
-test("nothing still worshipped is in the texts, and what is real or ours is said so", () => {
+test("nothing still worshipped is in the texts, and no pointless remarks", () => {
   const all = Object.values(LEGENDS).map((e) => `${e.legend} ${e.mine}`).join(" ");
   assert.ok(!/\b(gods?|goddess|saints?|prophets?|holy|Martha|Bathala|Chang'?e|Xolotl|Kabir|Buddha|devil)\b/i.test(all));
-  assert.match(LEGENDS.axolotl.legend, /^This one is real\./);
-  assert.match(LEGENDS.fawn.legend, /real thing/);
-  assert.match(LEGENDS.firefly.legend, /fireflies are real/);
-  assert.match(LEGENDS.jellyfish.mine, /our idea/);
+  // (Chris, 2026-12-31: "it says, and fireflies are real. I don't think that's really necessary")
+  assert.ok(!/\b(is|are) real\b|real thing|our idea|made up|old (story|stories) tell/i.test(all), "no remarks that spoil the story");
+  assert.ok(!/\b(a|an|the) (cadejo|cuélebre|matagot|selkie|axolotl|huma)\b/.test(all), "the names have a capital letter");
 });
 
 test("hidden, and off unless the new names are on too", () => {
