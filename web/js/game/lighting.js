@@ -204,6 +204,21 @@ export function gradeAt(hour, k0 = GRADE) {
     sun: g.sun,
   };
 }
+/** The light shafts in a view `VW` art pixels wide whose left edge is at `cam`: columns standing in the world, all leaning
+ * the same way (`lean`, toward the sun). `bx`: where one meets the ground, `tx`: its top, both on the screen; `wid`, `a`:
+ * its width and strength. A shaft keeps its place over the ground from top to bottom. (Its top used to lean out from the
+ * middle of the view: walking left or right it slid over the ground by a seventh of every step, in little jumps, and the
+ * light looked as if it shook; up and down it didn't.) Every shaft any part of which is in the view is in the list, so
+ * none comes or goes at the picture's edge. */
+export function beamsAt(cam, VW, lean, sway = 0) {
+  const span = 130, hash = (k, n) => { const x = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); }, out = [];
+  for (let k = Math.floor((cam - 80) / span) - 1; k <= Math.floor((cam + VW + lean) / span) + 1; k++) {
+    const bx = k * span + hash(k, 3) * 70 - cam + sway;
+    out.push({ k, bx, tx: bx - lean, wid: 10 + hash(k, 1) * 24, a: 0.12 + hash(k, 2) * 0.12 });
+  }
+  return out;
+}
+
 /** A rainy day's light: a little greyer and cooler. */
 export const rainyGrade = (g) => ({ ...g, amb: [g.amb[0] * 0.8, g.amb[1] * 0.86, g.amb[2] * 0.98] });
 /** How much of the day it is, 0 at night to 1 at noon (`share`: daylight.js nightShare): the daytime-only effects. */

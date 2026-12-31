@@ -62,3 +62,29 @@ test("ground, light, veil and creature all go by the same window and the creatur
   assert.match(src("farmpage.js"), /\[\[Math\.round\(pet\.x\), Math\.round\(pet\.y\) - 14, 40,/);
   assert.match(src("advcrew-draw.js"), /o\.gait\.drawn = \{ x, y \}/);
 });
+
+test("the light shafts stand on the ground: walking left or right none slides over it, top or foot", async () => {
+  const { beamsAt } = await import("../../web/js/game/lighting.js");
+  for (const VW of [180, 200, 240, 320, 480]) for (const lean of [40, 90, 150]) for (const step of [1, -1]) {
+    const at = new Map(); let before = null;
+    for (let i = 0, cam = 300; i < 400; i++, cam += step) {
+      const now = new Map(beamsAt(cam, VW, lean).map((b) => [b.k, b]));
+      for (const [k, b] of now) { // its top and its foot over the ground: the same all the way
+        const g = [b.tx + cam, b.bx + cam]; if (!at.has(k)) at.set(k, g);
+        assert.ok(Math.abs(g[0] - at.get(k)[0]) < 1e-6 && Math.abs(g[1] - at.get(k)[1]) < 1e-6, `shaft ${k} slid at ${cam}`);
+      }
+      // none comes or goes while any of it (the sway's 2 px too) is in the picture
+      const seen = (b) => Math.max(b.tx + b.wid, b.bx + b.wid * 1.1) + 2 > 0 && Math.min(b.tx, b.bx - b.wid * 0.1) - 2 < VW;
+      if (before) { for (const [k, b] of now) if (!before.has(k)) assert.ok(!seen(b), `${k} popped in`); for (const [k, b] of before) if (!now.has(k)) assert.ok(!seen(b), `${k} popped out`); }
+      before = now;
+    }
+    assert.ok(at.size > 3);
+  }
+});
+
+test("the finish draws the shafts where beamsAt puts them, and its dust in step with the ground", () => {
+  const s = readFileSync(new URL("../../web/js/game/lighting-ui.js", import.meta.url), "utf8");
+  assert.match(s, /of beamsAt\(cam, VW, lean, sway\)/);
+  assert.match(s, /t \* 4 - cam;/);
+  assert.doesNotMatch(s, /bx - VW \/ 2/, "no tilt with the view");
+});
