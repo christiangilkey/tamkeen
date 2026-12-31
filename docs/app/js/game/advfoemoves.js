@@ -26,6 +26,8 @@
 //          {id, power, element, at, time}) hazard (the area's, advhazards.js) hz (advhazards.js itself)
 // The engine keeps the rules: every attack warns first, nothing lands through the shield, at most 8 foes awake.
 // No screen code, and nothing imported from advbattle.js.
+// The second set of foes (advfoes2.js) and the new bosses (advboss-moves.js) keep their own moves and behaviours, added
+// to these tables at the bottom.
 //
 // Every move here belongs to a foe, a guardian or the Word Collector, never to a creature: they live in this table,
 // never in data.js MOVES, so no creature can learn, buy, be gifted, merge into or arrive holding one (raid.js keeps
@@ -34,6 +36,20 @@
 // and there is always a way out. A move: `power` (as a raid boss move's), `zone`, `warn` (s), `then` (slow, stun,
 // burn), `after`, and a line saying how to dodge it (`text`).
 
+
+import { FOES2_AFTER, FOES2_BEATEN, FOES2_HURT, FOES2_MOVES, FOES2_ROLES, FOES2_TICK } from "./advfoes2.js";
+import { MINI_AFTER, MINI_BEATEN, MINI_HURT, MINI_MOVES, MINI_ROLES, MINI_TICK } from "./advminiboss.js";
+import { FIRE_AFTER, FIRE_GONE, FIRE_HURT, FIRE_MOVES, FIRE_ROLES, FIRE_TICK } from "./advboss-ifrit.js";
+import { GEODE_AFTER, GEODE_HURT, GEODE_MOVES, GEODE_ROLES, GEODE_TICK } from "./advboss-geode.js";
+import { HALVES_AFTER, HALVES_HURT, HALVES_MOVES, HALVES_ROLES, HALVES_TICK } from "./advboss-nasnas.js";
+import { HEAR_AFTER, HEAR_HURT, HEAR_MOVES, HEAR_ROLES, HEAR_TICK } from "./advboss-mumbler.js";
+import { JUNK_HURT, JUNK_MOVES, JUNK_ROLES, JUNK_TICK } from "./advboss-static.js";
+import { TALE_AFTER, TALE_HURT, TALE_MOVES, TALE_ROLES, TALE_TICK } from "./advboss-collector.js";
+import { STORM_AFTER, STORM_HURT, STORM_MOVES, STORM_ROLES, STORM_TICK } from "./advboss-marid.js";
+import { PAGE_AFTER, PAGE_HURT, PAGE_MOVES, PAGE_ROLES, PAGE_TICK } from "./advboss-page.js";
+import { TIDE_AFTER, TIDE_HURT, TIDE_MOVES, TIDE_ROLES, TIDE_TICK } from "./advboss-tide.js";
+import { SILAT_AFTER, SILAT_HURT, SILAT_MOVES, SILAT_ROLES, SILAT_TICK } from "./advboss-silat.js";
+import { BOSS_AFTER, BOSS_FOE_MOVES, BOSS_HURT, BOSS_ROLES, BOSS_TICK } from "./advboss-moves.js";
 
 const fm = (id, name, element, power, zone, opts = {}) => ({ id, name, element, power, zone, warn: 1, then: null, after: null, foeOnly: true, ...opts });
 
@@ -80,7 +96,7 @@ export const FOE_MOVES = [
   fm("static_zap", "Static Zap", "spark", 14, { kind: "circle", r: 14, at: "front" }, { warn: 0.5, then: "stun", text: "A crackle of static." }),
   fm("spark_ball", "Spark Ball", "spark", 30, { kind: "orb", r: 14, speed: 55, life: 3.5 }, { warn: 1, text: "Sparks over its head, then a slow ball follows you; it can't be shot down. Outrun it." }),
   fm("headbutt", "Headbutt", "spark", 22, { kind: "circle", r: 18, at: "front" }, { warn: 0.7, push: 20, text: "It lowers its horns and butts." }),
-  fm("thunder_ring", "Thunder Ring", "spark", 34, { kind: "ring", r0: 20, r1: 170, gap: 34 }, { warn: 1, text: "It rears up, then a ring of lightning rolls outward with one gap. Run through the gap." }),
+  fm("thunder_ring", "Thunder Ring", "spark", 34, { kind: "ring", r0: 20, r1: 170, gap: 34 }, { warn: 1, text: "It rears up, then a ring of lightning rolls outward. Jump over it, or stay far away." }),
   fm("rook_peck", "Rook Peck", "spark", 14, { kind: "circle", r: 14, at: "front" }, { warn: 0.5, text: "A peck from above." }),
   fm("bell_strike", "Bell Strike", "spark", 26, { kind: "circle", r: 22, at: "target" }, { warn: 0.9, repeat: { n: 3, gap: 0.55 }, text: "It clangs; three lightning marks drop one by one on where you are. Keep moving." }),
 
@@ -102,7 +118,7 @@ export const FOE_MOVES = [
 
   // ---- the Sunken dungeon: why the crypt is flooded ----
   fm("helm_bash", "Helm Bash", "stone", 22, { kind: "circle", r: 18, at: "front" }, { warn: 0.7, text: "A blow of an empty gauntlet." }),
-  fm("chain_sweep", "Chain Sweep", "stone", 34, { kind: "ring", r0: 8, r1: 86, gap: 44 }, { warn: 1, text: "It winds up, then sweeps its chain round in a circle with a gap. Step into the gap." }),
+  fm("chain_sweep", "Chain Sweep", "stone", 34, { kind: "ring", r0: 8, r1: 86, gap: 44 }, { warn: 1, text: "It winds up, then sweeps its chain round. One side stays open: stand there, or jump it." }),
   fm("rat_nip", "Rat Nip", "dusk", 10, { kind: "circle", r: 12, at: "front" }, { warn: 0.4, text: "A quick nip." }),
   fm("rat_lunge", "Rat Lunge", "dusk", 16, { kind: "line", w: 12, len: 70 }, { warn: 0.35, after: "dash", text: "A short, quick lunge. Keep them in front of you." }),
   fm("stone_claw", "Stone Claw", "stone", 22, { kind: "circle", r: 18, at: "front" }, { warn: 0.7, text: "A swipe of stone claws." }),
@@ -138,14 +154,14 @@ export const FOE_MOVES = [
   fm("tidal_slam", "Tidal Slam", "tide", 48, { kind: "circle", r: 44, at: "target" }, { warn: 1.2, push: 40, text: "It rears and brings its weight down where you stand. Get out from under it." }),
   fm("undertow", "Undertow", "tide", 40, { kind: "line", w: 34, len: 280 }, { warn: 1.2, then: "slow", text: "A surge of sea water rushes along a wide line. Leave the line." }),
   fm("spray_volley", "Spray Volley", "tide", 30, { kind: "circles", n: 5, r: 20 }, { warn: 1.2, text: "It blows spray high; it rains down in circles round you. Move off the circles." }),
-  fm("whirlpool", "Whirlpool", "tide", 60, { kind: "ring", r0: 40, r1: 220, gap: 40 }, { warn: 1.6, then: "slow", text: "The sand turns to sea and a ring of water rolls out. Run through the gap." }),
+  fm("whirlpool", "Whirlpool", "tide", 60, { kind: "ring", r0: 40, r1: 220, gap: 40 }, { warn: 1.6, then: "slow", text: "The sand turns to sea and a ring of water rolls out. Jump over it." }),
   // The Geode warden (Crystal grotto): a beetle grown so old its geode became a hill
   fm("crystal_rain", "Crystal Rain", "stone", 34, { kind: "circles", n: 6, r: 20 }, { warn: 1.3, text: "Crystals fall from the roof all round. Find a gap." }),
   fm("geode_slam", "Geode Slam", "stone", 52, { kind: "circle", r: 42, at: "target" }, { warn: 1.3, then: "stun", text: "It rolls up and crashes down on your spot. Get out from under the circle." }),
   fm("shard_spray", "Shard Spray", "stone", 40, { kind: "cone", deg: 50, r: 180 }, { warn: 1, text: "A spray of shards in front of it. Step out of the cone." }),
   fm("crystal_ring", "Crystal Ring", "stone", 64, { kind: "ring", r0: 50, r1: 210, gap: 0 }, { warn: 1.6, dark: true, text: "The crystals go dark and a ring of spikes rolls out. Stay close to the warden, inside the ring." }),
   // The Mumbler (Sunken dungeon): the crypt's echo of every word said in it, mumbled wrong
-  fm("mumble_wave", "Mumble Wave", "dusk", 38, { kind: "ring", r0: 24, r1: 160, gap: 30 }, { warn: 1.1, text: "A ring of mumbled words rolls out. Step through its gap." }),
+  fm("mumble_wave", "Mumble Wave", "dusk", 38, { kind: "ring", r0: 24, r1: 160, gap: 30 }, { warn: 1.1, text: "A ring of mumbled words rolls out. Jump over it, or stay far away." }),
   fm("dripping_words", "Dripping Words", "tide", 30, { kind: "circles", n: 5, r: 22 }, { warn: 1.2, then: "slow", text: "Words drip from the crypt's roof in circles round you. Move off them." }),
   fm("chain_of_words", "Chain of Words", "dusk", 42, { kind: "cone", deg: 120, r: 150 }, { warn: 1.2, text: "A chain of words swings round in front of it. Get behind it." }),
   fm("drown_out", "Drown Out", "tide", 66, { kind: "safe", r: 44 }, { warn: 2.4, text: "Water fills the crypt except one dry spot. Get into the dry spot." }),
@@ -167,6 +183,8 @@ export const FOE_MOVES = [
   fm("call_makings", "Call the Makings", "dusk", 0, { kind: "circle", r: 60, at: "self" }, { warn: 1.2, after: "summon", summon: ["inkling", "page_wisp", "wax_seal"], n: 2, text: "He scatters letters, and two of his makings stand up out of them." }),
   fm("set_jars", "Set the Jars", "dusk", 0, { kind: "circle", r: 90, at: "self" }, { warn: 1.2, after: "jars", jars: 4, text: "He sets out his jars; while one stands he hardly feels a thing. Break the jars." }),
   fm("the_collection", "The Collection", "dusk", 80, { kind: "safe", r: 46 }, { warn: 2.6, text: "Every jar opens at once and the fog fills the hall but one clear spot. Get into the clear spot." }),
+
+  ...FOES2_MOVES, ...BOSS_FOE_MOVES, ...MINI_MOVES, ...SILAT_MOVES, ...TIDE_MOVES, ...PAGE_MOVES, ...FIRE_MOVES, ...STORM_MOVES, ...GEODE_MOVES, ...HALVES_MOVES, ...HEAR_MOVES, ...JUNK_MOVES, ...TALE_MOVES, // (prototypes adv_foes_new, adv_bosses_new, adv_minibosses, adv_boss_ideas)
 ];
 
 
@@ -387,7 +405,7 @@ export const CHOOSE = {
   /** It echoes you only when you've just used a move (within 3 s), else it clips. */
   echo_bat(ctx) { const lm = ctx.api.lastMove; return lm && ctx.api.time - lm.time < 3 ? ctx.sig : ctx.plain; },
   /** Every guardian: the moves of the phase it is in (its row's `phases`, by health share); entering a phase it makes
-   * the phase's `open` move first and says its `say` line. */
+   * the phase's `open` move first and says its `say` line. Never the same one twice running. */
   guardian(ctx) {
     const { f, info, api } = ctx;
     const phases = info.phases || [];
@@ -401,9 +419,10 @@ export const CHOOSE = {
       s.phase = k;
       f.stage = k; // (on the foe itself, for the drawing: the Word Collector's look changes with his act, adv_collector_look)
       if (p.say) api.event({ kind: "say", text: p.say, x: f.x, y: f.y });
-      if (p.open) return p.open;
+      if (p.open) return (s.last = p.open);
     }
-    return p.moves[Math.floor(api.rand() * p.moves.length)];
+    const list = p.moves.filter((id) => id !== s.last); // (never the same attack twice running, as the raids' bosses: raid.js nextBossMove)
+    return (s.last = list[Math.floor(api.rand() * list.length)] || p.moves[0]);
   },
 };
 
@@ -568,3 +587,12 @@ export const ELITES = {
     hurt(ctx) { if (ctx.f.mark === "faded") ctx.dmg *= 0.5; } },
 };
 export const ELITE_IDS = Object.keys(ELITES);
+
+// ---------- the second set of foes and the new bosses (prototypes adv_foes_new, adv_bosses_new) ----------
+Object.assign(ROLES, FOES2_ROLES, BOSS_ROLES, MINI_ROLES, SILAT_ROLES, TIDE_ROLES, PAGE_ROLES, FIRE_ROLES, STORM_ROLES, GEODE_ROLES, HALVES_ROLES, HEAR_ROLES, JUNK_ROLES, TALE_ROLES);
+Object.assign(AFTER, FOES2_AFTER, BOSS_AFTER, MINI_AFTER, SILAT_AFTER, TIDE_AFTER, PAGE_AFTER, FIRE_AFTER, STORM_AFTER, GEODE_AFTER, HALVES_AFTER, HEAR_AFTER, TALE_AFTER);
+Object.assign(TICK, FOES2_TICK, BOSS_TICK, MINI_TICK, SILAT_TICK, TIDE_TICK, PAGE_TICK, FIRE_TICK, STORM_TICK, GEODE_TICK, HALVES_TICK, HEAR_TICK, JUNK_TICK, TALE_TICK);
+/** What goes with a boss as it is beaten. */
+export const GONE = { ...FIRE_GONE };
+Object.assign(HURT, FOES2_HURT, BOSS_HURT, MINI_HURT, SILAT_HURT, TIDE_HURT, PAGE_HURT, FIRE_HURT, STORM_HURT, GEODE_HURT, HALVES_HURT, HEAR_HURT, JUNK_HURT, TALE_HURT);
+Object.assign(BEATEN, FOES2_BEATEN, MINI_BEATEN);

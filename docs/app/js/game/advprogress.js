@@ -8,15 +8,16 @@
 // over the arena; adventure-ui.js asks it every frame.
 //
 // Every thing in a run that takes real cards goes through the one seal (advbattle.js openSeal), so this covers them
-// all: a satchel, a cloaked chest, a big chest and a Muffle cart (10 cards each), a sealed vault (15), a word shrine
-// (3), the Waystone (10) and the sealed door (3), and the one-card things (a word stone, a lantern, a letter capsule,
+// all: a satchel, a cloaked chest, a big chest and a Muffle cart, a sealed vault, a word shrine, the Waystone and the
+// sealed door (each its own count: advchests.js priceOf, adventure.js), and the one-card things (a word stone, a lantern, a letter capsule,
 // the Fog altar, a cracked jar, a secret's prize). The count is of cards answered, never of cards remembered: the
-// seal fills the same for either answer (adventure.js sealAnswer; the owner's rule, 2026-12-18).
+// seal fills the same for either answer (adventure.js sealAnswer; the owner's rule, 2026-12-18). An attack is
+// never here: it is one card, a finishing blow too (advcombat.js).
 import { t } from "../i18n.js";
 
 /** How long the pop-up stays after the last card (its "done" line), ms; the cards close 700 ms after it (adventure-ui.js). */
 export const DONE_MS = 1500;
-/** Up to this many cards each one is a pip; more, and one bar fills instead (nothing in a run asks so many today). */
+/** Up to this many cards each one is a pip; more, and one bar fills instead. */
 export const PIPS_MAX = 20;
 /** Up to this many pips are drawn large (the battle screen's own pip, twice its size); more are drawn at its own size. */
 export const PIPS_BIG = 10;
@@ -28,14 +29,17 @@ export const PIPS_BIG = 10;
  *   done   this visit's last card is answered (the thing opens; the cards close a moment later)
  *   group  a puzzle's stones or lanterns: got and need count the ones lit, one card each
  * The Waystone and the sealed door keep the cards answered on an earlier visit (advbattle.js closeSeal), so theirs is
- * the whole count, not this visit's; a chest left early starts again.
+ * the whole count, not this visit's. So does a chest (the owner, 2026-12-23: "Should a chest remember the cards you've
+ * already answered if you walk away from it early? ... Yes"): its seal opens with the cards already in it, so the
+ * pop-up comes up with those pips filled and the rest to go. That memory is the area's: it lasts while this visit to
+ * the area does, and a run carried on later starts its area afresh, chests and all (a run is saved between areas).
  */
 export function taskOf(a) {
-  const s = a && a.seal;
+  const s = a && a.seal; // (never an attack: each is one card, a finishing blow too; those left stand at the foe's bar, cardmarks.js)
   if (!s) return null;
   const things = a.things || [];
   const th = things.find((x) => x.id === s.thing) || null;
-  const kind = s.kind === "sealed_door" ? "sealed" : String(s.kind || "satchel");
+  const kind = th && th.way ? "way" : s.kind === "sealed_door" ? "sealed" : String(s.kind || "satchel"); // ("way": a boss's own way in, prototype adv_boss_places)
   let got = Math.max(0, Math.floor(s.got) || 0), need = Math.max(1, Math.floor(s.need) || 1), group = false;
   const done = got >= need;
   if (th && (th.kind === "waystone" || th.kind === "sealed_door") && th.need > 0) {
@@ -46,13 +50,14 @@ export function taskOf(a) {
     if (all.length > 1) { group = true; need = all.length; got = all.filter((x) => x.lit).length; }
   }
   got = Math.min(need, got);
-  return { id: s.thing, kind, got, need, left: need - got, done, group };
+  return { id: s.thing, kind, got, need, left: need - got, done, group, ...(kind === "way" && a.place ? { words: a.place.row.way } : {}) };
 }
 
 /** What is being done, in the run's own words (as the buttons name it: advchests-ui.js buttonText). */
 export function titleOf(task) {
   switch (task.kind) {
     case "waystone": return t("Waking the Waystone");
+    case "way": return t(task.words.title);
     case "sealed": return t("Breaking the seals");
     case "big": return t("Opening the big chest");
     case "vault": return t("Breaking the vault's word seal");
@@ -64,18 +69,21 @@ export function titleOf(task) {
     case "capsule": return t("Opening the letter capsule");
     case "altar": return t("Answering at the Fog altar");
     case "cracked_jar": return t("Opening the cracked jar");
+    case "stall": return t("Paying at the stall");
+    case "crew_cage": case "crew_buried": return t("Giving a Muffle its words back"); // (prototype adv_crew)
     default: return t("Opening the satchel");
   }
 }
-/** How far along: the cards still to answer ("3 more cards"); a puzzle's stones or lanterns, how many are lit. */
+/** How far along: the cards answered of those it takes ("3 of 13"); a puzzle's stones or lanterns, how many are lit. */
 export function countOf(task) {
   if (task.group) return t("{0} of {1} lit", task.got, task.need);
-  return task.left === 1 ? t("1 more card") : t("{0} more cards", task.left);
+  return t("{0} of {1}", task.got, task.need);
 }
 /** The line as the last card is answered. */
 export function doneOf(task) {
   switch (task.kind) {
     case "waystone": return t("The Waystone is awake.");
+    case "way": return t(task.words.open);
     case "sealed": return t("The seals break.");
     case "big": return t("The big chest opens.");
     case "vault": return t("The vault's word seal breaks.");
@@ -85,12 +93,14 @@ export function doneOf(task) {
     case "stone": return t("The word stone lights up.");
     case "lantern": return t("The lantern is lit.");
     case "capsule": return t("The capsule pops open.");
+    case "stall": return t("Sold!");
     case "altar": return t("The Fog altar answers.");
     case "cracked_jar": return t("The cracked jar opens.");
+    case "crew_cage": case "crew_buried": return t("The words are back.");
     default: return t("The satchel opens.");
   }
 }
-/** The count's words with its number apart ("3" in "3 more cards", wherever the language puts it), so the number can
+/** The count's words with its number apart ("3" in "3 of 13", wherever the language puts it), so the number can
  * be shown large: [before, number, after]; no number in it: [the words, "", ""]. */
 export function numberIn(text) {
   const m = /\d+/.exec(String(text));

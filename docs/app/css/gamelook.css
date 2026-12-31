@@ -107,9 +107,15 @@
 .px-game .nm-mic[data-state="rec"] .nm-ico::after { inset: 2px; border-radius: 0; border-color: currentColor; animation: rec-pulse 1.2s steps(2, jump-none) infinite; }
 .px-game .nm-line[data-state="rec"] .nm-dot { border-radius: 0; animation: rec-pulse 1.2s steps(2, jump-none) infinite; }
 
-/* ---------- the arena's own buttons: Step away, the jump, the relic's, a chest's ---------- */
-.px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away) { border-radius: 0; clip-path: var(--px-step); }
-.px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away):focus-visible { outline-offset: -4px; }
+/* ---------- the arena's own buttons: Step away, Cancel, Attack anyway, the jump (its square and its bar), the relic's, a chest's ---------- */
+.px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away, .card-cancel) { border-radius: 0; clip-path: var(--px-step); }
+.px-game .live-wrap :is(.adv-act, .adv-relic, .adv-jump, .adv-away, .card-cancel):focus-visible { outline-offset: -4px; }
+/* (the jump has the popups' main button's lower edge) */
+.px-game .live-wrap .adv-jump { border-bottom: 5px solid color-mix(in srgb, var(--game-black) 32%, var(--teal)); }
+.px-game .live-wrap .adv-jump.wait { border-bottom-color: color-mix(in srgb, var(--game-black) 45%, transparent); }
+
+/* ---------- a match's four answers, in the card's place (app.css .lb-choice, prototype battle_same) ---------- */
+.px-game .lb-choice :is(.lbq-opt, .lbq-turn) { border-radius: 0; clip-path: var(--px-step); }
 
 /* ---------- the card in the game (review.css .rv-docked): its settings, its question, its tools ---------- */
 .px-game .rv-docked .rv-settings { padding: var(--s-4) var(--s-8); }

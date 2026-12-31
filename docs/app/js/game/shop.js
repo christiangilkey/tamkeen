@@ -27,6 +27,7 @@ import { openCurrency, openEarned, openEvolution } from "./info.js";
 import { basketPanel, fishdexPanel, fishingHelp, fishingPanel } from "./fishscreen.js";
 import { marketPanel, marketStall } from "./market.js";
 import { feature } from "../prototype.js";
+import { hatchFirst } from "./firstegg-ui.js";
 import {
   KIND, POCKETS, isOn, lockedShelf, pillsOf, pocketBlocks, pocketCounts, pocketOf, screenOf, sectionOf, shelves, wearing,
 } from "./sections.js";
@@ -45,6 +46,7 @@ let pocket = "wear"; // the bag's pocket last open (for as long as the app is op
  * puts a number on the switch ({friends: n}: gifts and challenges waiting), `opts.focus` = "gyms" scrolls to the gyms.
  */
 export function openShop(tab, changed = () => {}, opts = {}) {
+  if (hatchFirst()) return () => {}; // (prototype first_egg: the games wait for the first creature)
   const game = getGame();
   const counts = { ...(opts.counts || {}) };
   let focus = opts.focus || null;
@@ -225,6 +227,7 @@ function itemToBuy(game, it, changed, repaint) {
     text: it.slot === "decor" ? "For looks only. It goes out in the habitat straight away."
       : wearProblem(game.creature, it) === "wings" ? "For looks only. Your creature has wings of its own, so it can't wear things on its back. It goes in your bag for another creature."
       : wearProblem(game.creature, it) === "egg" ? "For looks only. Eggs only wear hats and things on the back, so it goes in your bag until your egg hatches."
+      : wearProblem(game.creature, it) === "shirt" ? "For looks only. Your creature has no place for a shirt. It goes in your bag for another creature."
       : "For looks only. It goes on straight away.",
     note: needCoins(game, it.price),
     buttons: [
@@ -366,6 +369,7 @@ function itemInBag(game, it, changed, repaint) {
       title: it.name, ...itemPic(game, it),
       facts: [fact("Kind", KIND[it.slot]), fact("Now", decor ? (on ? "Out in the habitat" : "Put away") : on ? "Wearing" : "In your bag")],
       note: cant === "wings" ? "Your creature has wings of its own, so it can't wear things on its back. Another of your creatures can."
+        : cant === "shirt" ? "Your creature has no place for a shirt. Another of your creatures can wear it."
         : cant === "egg" ? "Eggs only wear hats and things on the back. Your creature can wear this once it hatches." : "",
       buttons: [
         { word: "Give", pic: icon("gift"), run: () => { d.close(); gift("item", it.id, () => { changed(); repaint(); }); } },

@@ -251,6 +251,7 @@ export async function render(view) {
         <button type="button" class="vi-tool" id="bulk-send">${icon("send", 20)}<span>Send</span></button>
         <button type="button" class="vi-tool vi-tool-danger" id="bulk-delete">${icon("trash", 20)}<span>Delete</span></button>
       </div>
+      ${feature("vocab_fill_missing") ? `<button type="button" class="vsb-fill" id="bulk-fill" title="Fill in what's missing on the ticked cards">${icon("sparkle", 20)}<span>Fill in what's missing</span></button>` : ""}
     </div>
     <div class="vocab-list" id="list"></div>
     </div>
@@ -594,6 +595,7 @@ export async function render(view) {
     // (pressed when every ticked word is important already: a tap then takes the mark off them all)
     $("#bulk-important").setAttribute("aria-pressed", String(picked.length > 0 && picked.every((v) => v.important)));
     $("#bulk-remove").disabled = !picked.some((v) => v.folders.length);
+    if ($("#bulk-fill")) $("#bulk-fill").disabled = !picked.length;  // (prototype vocab_fill_missing)
   }
 
   // ----- items -----
@@ -1089,6 +1091,15 @@ export async function render(view) {
   $("#bulk-remove").onclick = (e) => folderMenu(...below(e), pickedItems(), "remove");
   $("#bulk-send").onclick = (e) => sendMenu(...below(e), pickedItems());
   $("#bulk-delete").onclick = () => removeWords(pickedItems());
+  // "Fill in what's missing" on the ticked cards (prototype vocab_fill_missing; the owner, 2026-12-23: "there should be a
+  // button in vocab to generate all the missing elements of selected cards that are missing things"): a sheet says what
+  // they lack and what filling it would use, then fills only the empty parts (review/fillmissingview.js).
+  if ($("#bulk-fill")) $("#bulk-fill").onclick = async () => {
+    const words = pickedItems();
+    if (!words.length) return;
+    const { openFillMissing } = await import("../review/fillmissingview.js");
+    openFillMissing(words, { onChange: () => { if (page.isConnected) renderAll(); } });  // (the Vocab page itself: `view` outlives it)
+  };
   // Important for every ticked word (or, when they all are, for none of them): first in reviews and new words.
   $("#bulk-important").onclick = async () => {
     const words = pickedItems();
@@ -1236,6 +1247,14 @@ export async function render(view) {
     toast(n ? t("Adding pictures to {0} cards, a few seconds apart. Settings → Card voices shows how it's going.", n)
       : t("Every card shown already has a picture (or none was found for it)."));
   }
+  // Grammar facts filled in elsewhere (a new card's, a run's): this list's copy of the card gets them too.
+  const onGrammar = (e) => { const v = all.find((x) => x.id === e.detail.id); if (v) v.grammar = e.detail.grammar; };
+  window.addEventListener("tk-card-grammar", onGrammar);
+  async function fillGrammar() {
+    const { openGrammarSheet } = await import("../components/grammarsheet.js");
+    const words = st.q ? await api("/vocab") : all;  // (every card, not only those the search box shows)
+    openGrammarSheet({ all: () => words, folders, folder: hasFolder(st.folder) ? firstFolder(st.folder) : "", changed: () => load() });
+  }
   // The ⋯ menu: the things used now and then.
   $("#more").onclick = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -1247,6 +1266,8 @@ export async function render(view) {
       { label: "Export CSV", icon: icon("page", 16), run: () => download(exportUrl("csv"), "tamkeen-vocab.csv") },
       { label: "Export for Anki", icon: icon("send", 16), run: exportAnki },
       // Pictures for the cards shown (a folder, or all): picturebatch.js, a few seconds apart (prototype card_pictures_openverse)
+      // Grammar facts for the cards without any (prototype grammar_notes): components/grammarsheet.js
+      ...(feature("grammar_notes") ? [{ label: "Fill in grammar notes", icon: icon("book", 16), run: fillGrammar }] : []),
       ...(openverseOn() ? [{ label: "Add pictures", icon: icon("image", 16), run: addShownPictures }] : []),
       ...(ankiSyncHere() ? [ // (no Anki sync on the iPhone or in the web app: only the export)
         { label: ankiSettingsLabel(), icon: icon("settings", 16), run: () => { location.hash = ANKI_SETTINGS; } },  // Settings, at its Anki part
@@ -1257,6 +1278,8 @@ export async function render(view) {
   await load();
   // Cards that waited for the picture sites to come back get their pictures now (picturebatch.js, prototype card_pictures_openverse)
   if (openverseOn()) import("../picturebatch.js").then((m) => m.resumeWaiting()).catch(() => {});
+  // Filling in grammar notes goes on where the app was closed (grammarfill.js, prototype grammar_notes)
+  if (feature("grammar_notes")) import("../grammarfill.js").then((m) => m.resumeRun()).catch(() => {});
 
   firstVisitTour("vocab", page, [
     { target: "#review", title: "Review",
@@ -1279,5 +1302,5 @@ export async function render(view) {
       text: "Tap a word to open it: hear it, put any part of it right, make a mnemonic, or find it an example sentence." },
     { target: "#more", title: "More", text: "Add words, scan words from a photo, export your words for Anki or as a spreadsheet, and Anki's settings." },
   ]);
-  return () => { closeOpen(); stopSnippet(); stopDevice(); reviewRoom.disconnect(); goal.close(); longgoal.close(); calendar.close(); if (strip) strip.close(); closeTip(); };
+  return () => { window.removeEventListener("tk-card-grammar", onGrammar); closeOpen(); stopSnippet(); stopDevice(); reviewRoom.disconnect(); goal.close(); longgoal.close(); calendar.close(); if (strip) strip.close(); closeTip(); };
 }

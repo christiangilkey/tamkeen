@@ -36,6 +36,8 @@
 // a save keeps it either way, so turning prototype mode off and on loses nothing.
 // Every number is a starting point, tuned by simulation (tools/game_sim/adventure-sim.mjs --run).
 
+import { lamp } from "./lampwords.js";
+import { said } from "./waywords.js";
 import { feature } from "../prototype.js"; // (items behind a prototype: inPlay)
 
 // ---------- tiers ----------
@@ -89,6 +91,10 @@ export const ITEMS = [
     "The Collector's own ink. It marks whatever it touches as owned."),
   it("trail_map", "common", "Trail map", "add", 1, "The map shows satchels and the Waystone", "and the foes, from 2 copies",
     "Drawn by Lou, long ago, before he stopped walking."),
+  it("lead_sinker", "common", "Lead sinker", "add", 0.25, "One attack hits 25% harder", "+25% a copy",
+    "Off a net at the pier. Whatever it's tied to, lands.", { proto: "adv_move_ups", up: { dmg: true }, icon: "pebble_charm" }),
+  it("coiled_spring", "common", "Coiled spring", "mult", 0.75, "One attack is ready again 25% sooner", "its wait × 0.75 a copy",
+    "Out of the fort's old clock. It can't wait either.", { proto: "adv_move_ups", up: { cd: true }, icon: "cooling_leaf" }),
   it("kettle", "common", "Kettle", "add", 0.08, "Heal 8% after each foe you beat", "+8% a copy",
     "Tuck's old travel kettle. It still whistles the first notes of a song."),
 
@@ -125,6 +131,12 @@ export const ITEMS = [
   // powerful item"; no tier between, so an Uncommon rolled half as often as the others, `weight` 0.5, rollItem)
   it("bright_button", "uncommon", "Bright button", "less", 0.05, "Beaten foes sometimes drop an item", LESS,
     "Off Bo's herald coat. Magpies follow it anywhere.", { weight: 0.5 }),
+  // (prototype adv_move_ups, the owner 2026-12-23: "certain items can affect moves". Each sits on one attack, the player's
+  // pick: advmoveup.js reads `up`, and lists the ones designed but not made)
+  it("lamp_oil", "uncommon", "Lamp oil", "add", 1, "One attack leaves oil on the foe. Fire sets it off", "",
+    "The last of the lamplighter's can. It has waited a long time for a flame.", { proto: "adv_move_ups", also: "adv_combos", up: { coat: "oil" }, icon: "tinder_pouch" }),
+  it("fish_hook", "uncommon", "Fish hook", "add", 40, "One attack pulls the foes close by in towards the one it hits", "reaches farther each copy",
+    "Bent from a letter J. It was never much good for fish.", { proto: "adv_move_ups", up: { pull: true, r: 100 }, icon: "thorn_vest" }),
   it("static_coil", "uncommon", "Static coil", "add", 0.35, "Your hits jump to a second foe close by for 35%", "+35% a copy",
     "A spring from the fort's signal horn. It still crackles."),
   // (prototype adv_status, the owner 2026-12-13: "also add stun effect", and Confused "Both". The stun is the engine's
@@ -148,8 +160,12 @@ export const ITEMS = [
     "Woven from seed fluff the fog never managed to weigh down.", { proto: "adv_jump", side: true, more: 0.25, icon: "lucky_feather" }),
   it("thunder_clog", "uncommon", "Thunder clog", "add", 40, "Landing from a second jump shoves nearby foes back a step and breaks rocks and crates. No damage", "a wider shove a copy",
     "One wooden shoe from the storm tower's stairs. Nobody ever found the other.", { proto: "adv_jump", side: true, more: 10, icon: "root_boots" }),
-  it("lamplighters_wick", "uncommon", "Lamplighter's wick", "add", 4, "Each landing leaves a light for 4 s; foes in it walk 20% slower", "+1 s a copy",
+  it("lamplighters_wick", "uncommon", "Lamplighter's wick", "add", 4, "Each landing leaves a light for 4 s; a foe standing in it misses its next attack", "+1 s a copy",
     "The lamplighter walked the village every dusk. The wick still wants to.", { proto: "adv_jump", side: true, more: 1, icon: "wanderers_lantern" }),
+
+  // (prototype adv_shops: `shop`, sold at the shuttered stall and found nowhere else, advshop.js. It finds, it never fights.)
+  it("jamshids_cup", "uncommon", "Jamshid's cup", "add", 1, "Things you can use give themselves away from twice as far, and secrets nearby show on the small map", "",
+    "The old king of the Persian tales looked into his cup and saw the whole world. This one manages about a mile.", { proto: "adv_shops", shop: true, icon: "glass_lantern" }),
 
   // Legendary (8)
   // (prototype adv_high_ground: the two that come with the hills. Found beside a satchel's own item, as the jump's.)
@@ -165,7 +181,7 @@ export const ITEMS = [
     "The watchmen's captain wore it on the tallest tower.", { more: 1 }),
   it("leviathan_scale", "legendary", "Leviathan scale", "add", 0.4, "+40% health; hits smaller than 5% of your health do nothing", "+40% health a copy",
     "One scale of the bay's old guardian. It is warm, like a hand."),
-  it("scholars_quill", "legendary", "Scholar's quill", "add", 0.02, "Every real card you answer this run: +2% to all stats (up to 30 cards)", "+2% a card a copy",
+  it("scholars_quill", "legendary", "Scholar's quill", "add", 0.02, "Every flashcard you answer this run: +2% to all stats (up to 30 cards)", "+2% a card a copy",
     "The pen the Collector wrote his first list with. It prefers you."),
   it("twin_shadow", "legendary", "Twin shadow", "add", 0.6, "Each move also fires a shadow copy at 60%", "+30% a copy",
     "A Nasnas's missing half is out there. Is this it?", { more: 0.3 }),
@@ -181,8 +197,8 @@ export const ITEMS = [
     "It calls your name in her voice. Don't answer.", { guardian: "silat" }),
   it("ifrit_cinder", "guardian", "Ifrit cinder", "add", 1, "Held moves leave a patch of fire", "a hotter patch a copy",
     "A crumb of the first flame. It wants to go home to the tower.", { guardian: "ifrit" }),
-  it("marid_stopper", "guardian", "Marid stopper", "add", 0.6, "Held hits stun the foe briefly", "+0.3 s a copy",
-    "The bottle's stopper. The storm inside is listening.", { guardian: "marid" }),
+  it("marid_stopper", "guardian", lamp("Marid stopper", "Lid of the Marid's lamp"), "add", 0.6, "Held hits stun the foe briefly", "+0.3 s a copy",
+    lamp("The bottle's stopper. The storm inside is listening.", "The storm inside is still listening."), { guardian: "marid" }),
   it("half_shadow", "guardian", "Half shadow", "add", 1.5, "After a dodge, foes lose sight of you for 1.5 s", "+0.75 s a copy",
     "Half of something, looking for its other half.", { guardian: "nasnas" }),
   it("leviathan_wake", "guardian", "Leviathan wake", "add", 1, "A creature stepping in sends a wave that pushes foes away", "a wider wave a copy",
@@ -223,7 +239,8 @@ export const ITEM_IDS = ITEMS.map((i) => i.id);
 const FORCED = new Map();
 export const forceProto = (id, on) => { if (on == null) FORCED.delete(id); else FORCED.set(id, !!on); };
 /** Whether item `i` is in play: an item behind a prototype (`proto`) only while it is on. */
-export const inPlay = (i) => !!i && (!i.proto || (FORCED.has(i.proto) ? FORCED.get(i.proto) : feature(i.proto)));
+const on = (p) => !p || (FORCED.has(p) ? FORCED.get(p) : feature(p));
+export const inPlay = (i) => !!i && on(i.proto) && on(i.also); // (`also`: a second prototype it needs, the Lamp oil's chain effects)
 /** The items of a tier now in play (the pools, the Item book's pages). */
 export const itemsOfTier = (tier) => ITEMS.filter((i) => i.tier === tier && inPlay(i));
 /** The Echo that replaces `id`, if any. */
@@ -287,6 +304,8 @@ export function addItem(items, id) {
   items[take] = copiesOf(items, take) + 1;
   return take;
 }
+/** Jamshid's cup held: things show their tells from twice as far (advworldtells.js; prototype adv_shops). */
+export const farSight = (items) => has(items, "jamshids_cup");
 /** Every copy in `items`, counted. */
 export const itemCount = (items) => Object.values(items || {}).reduce((s, n) => s + (Math.floor(Number(n)) || 0), 0);
 
@@ -305,7 +324,7 @@ export const CHESTS = {
  * button 0.5); `skip` ids are left out when it can. With every weight 1 it picks as it always has (the same item for the
  * same draw). */
 export function rollItem(rand = Math.random, tier = "common", skip = []) {
-  const own = itemsOfTier(tier).filter((i) => !i.side); // (a `side` item is found beside a chest's own, never as it: rollSide)
+  const own = itemsOfTier(tier).filter((i) => !i.side && !i.shop); // (a `side` item is found beside a chest's own, never as it: rollSide)
   let pool = own.filter((i) => !skip.includes(i.id));
   if (!pool.length) pool = own;
   const w = (i) => (i.weight == null ? 1 : i.weight);
@@ -475,8 +494,10 @@ export const floatSeconds = (items) => amount(items, "wisp_bottle");
 /** The Wayfarer's whistle's dash, px. */
 export const DASH_LEN = 80;
 /** A landing's fx (not the turn back from a gap too wide): the Lamplighter's wick leaves a light; the Thunder clog,
- * landing from a second jump or a later one, shoves the foes near. `n`: which jump of this time in the air. */
-export const LIGHT = { r: 38, slow: 0.8, most: 6 };
+ * landing from a second jump or a later one, shoves the foes near. `n`: which jump of this time in the air.
+ * The light (the owner, 2026-12-23): a foe standing in it is dazzled and misses its next attack, once a foe a light and
+ * never a guardian; `rest`: the seconds after that miss before any light dazzles the same foe again. */
+export const LIGHT = { r: 38, most: 6, rest: 6 };
 export const SHOVE_PX = 20;
 export function onLand(items, { n = 1, back = false, dash = false } = {}) {
   if (back) return [];
@@ -618,7 +639,7 @@ export function cardOf(id, { cards = false } = {}) {
   const tier = item.tier ? TIERS[item.tier] : null;
   // (a "less" item's line shows what 1, 2 and 3 copies give, worked out from its own number, so tuning keeps it true)
   const perArgs = item.stack === "less" ? [1, 2, 3].map((k) => String(Math.round(100 * (1 - 1 / (1 + item.n * k))))) : [];
-  return { id, name: item.name, text: item.text, per: item.per || "", perArgs, price: item.price || "", lore: item.lore, tier: item.tier || "relic",
+  return { id, name: item.name, text: said(item.text), per: item.per || "", perArgs, price: item.price || "", lore: item.lore, tier: item.tier || "relic",
            tierName: tier ? tier.name : "Relic", colour: tier ? tier.colour : "#30e1b9", partner: item.partner ? itemById(item.partner).name : "" };
 }
 

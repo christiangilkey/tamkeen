@@ -9,9 +9,15 @@
  * guardian-<id>: beat that guardian once; collector-1/3/10: beat the Word Collector that many times; market, lark,
  * steps: found the Quiet Market, talked to Lark there, found the Lost Steps; the rest are the villagers' arcs (7.3). */
 export const AREA_IDS = ["shore", "willow", "ember", "storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive"];
-export const GUARDIAN_IDS = ["tide_leviathan", "silat", "ifrit", "marid", "geode_warden", "nasnas", "mumbler", "static", "blank_page"]; // (advfoes.js GUARDIANS[area].boss)
+export const GUARDIAN_IDS = ["tide_leviathan", "silat", "ifrit", "marid", "geode_warden", "nasnas", "mumbler", "static", "blank_page", "stone_witness"]; // (advfoes.js GUARDIANS: each one's `boss`)
+/** Whom there are hints about (bosshints.js): them, the Word Collector and the mini bosses (advminiboss.js). */
+export const HINT_IDS = [...GUARDIAN_IDS, "word_collector", "alicanto", "dokkaebi", "kui", "dahu", "karkadann", "bluecap", "berberoka", "amphisbaena"];
 export const FLAGS = [
   ...AREA_IDS.map((a) => `seen-${a}`), ...AREA_IDS.map((a) => `clear-${a}`), ...GUARDIAN_IDS.map((g) => `guardian-${g}`),
+  ...GUARDIAN_IDS.map((g) => `met-${g}`), // (shown this guardian's trick once in words, prototype adv_boss_ideas; from then on the player finds it out)
+  "ending-seen", // (the run's ending has been watched: a Skip button from its start, prototype last_ending)
+  ...GUARDIAN_IDS.map((g) => `place-${g}`), // (the way into this guardian's own place has been seen whole, prototype adv_boss_places: it can be skipped from then on)
+  ...HINT_IDS.flatMap((g) => ["before", "start", "1", "2", "3", "turn", "4", "5", "6", "found", "lost", "lost2", "won"].map((k) => `hint-${g}-${k}`)), // (the hints heard about this guardian, prototype boss_hints: bosshints.js KEYS)
   "collector-1", "collector-3", "collector-10", "market", "lark", "steps",
   "lou-map", "names", "first-flame", "big-bell", "name-jar",
 ];
@@ -53,6 +59,8 @@ export const AREA_LINES = {
   archive: "Mind the shelves. Everything here is kept.",
   market: "Lanterns in the fog. Someone is singing.",
   steps: "The road beyond the Overlook. Wisps sit on every step.",
+  wells: "The city they came looking for.",
+  pass: "The road the fog came down.",
 };
 export const areaLine = (area) => AREA_LINES[area] || "";
 
@@ -140,6 +148,8 @@ export function flagsFor(event, id = "") {
     case "enter": return AREA_IDS.includes(id) ? [`seen-${id}`] : id === "market" ? ["market"] : id === "steps" ? ["steps"] : [];
     case "waystone": return AREA_IDS.includes(id) ? [`clear-${id}`] : [];
     case "guardian": return GUARDIAN_IDS.includes(id) ? [`guardian-${id}`] : [];
+    case "place": return GUARDIAN_IDS.includes(id) ? [`place-${id}`] : [];
+    case "met": return GUARDIAN_IDS.includes(id) ? [`met-${id}`] : [];
     case "collector": { const w = Math.floor(Number(id) || 0); return ["collector-1", "collector-3", "collector-10"].filter((f) => w >= Number(f.split("-")[1])); }
     case "lark": return ["lark"];
     default: return [];

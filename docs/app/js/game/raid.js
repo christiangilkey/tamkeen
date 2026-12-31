@@ -19,6 +19,7 @@ import { BOSSES, MOVES, TYPES } from "./data.js";
 import { battleWords, dayNumber, weekNumber } from "./rules.js";
 import { cardScale } from "./livebattle.js";
 import { versionsOf } from "./raidvariants.js";
+import { lamp } from "./lampwords.js";
 
 export const RAID_MIN = 2;          // players needed to start
 export const RAID_MAX = 8;          // players at most (at 8 it starts by itself; the owner: "up to 8", larger maps only)
@@ -154,27 +155,27 @@ export const BOSS_ART = { frame: 96, anims: { idle: 4, attack: 6, hit: 2, faint:
 const bm = (id, name, element, power, zone, extra = {}) => ({ id, name, element, power, zone, boss: true, ...extra });
 export const BOSS_MOVES = [
   // The Forgetting: the Word Collector's purple fog, full of muddled stolen words
-  bm("babble_wave", "Babble Wave", "dusk", 40, { kind: "ring", r0: 24, r1: 150, gap: 28 }, { text: "A ring of muddled words rolls out from The Forgetting. Step through its gap or stay far away." }),
+  bm("babble_wave", "Babble Wave", "dusk", 40, { kind: "ring", r0: 24, r1: 150, gap: 28 }, { text: "A ring of muddled words rolls out from The Forgetting. One side stays open: stand there, or stay far away." }),
   bm("garble_rain", "Garble Rain", "dusk", 34, { kind: "circles", n: 5, r: 22 }, { text: "Garbled letters rain down in circles round everyone. Move off the circles." }),
   bm("fog_bank", "Fog Bank", "dusk", 30, { kind: "circles", n: 4, r: 34 }, { then: "slow", text: "Banks of purple fog that slow whoever is in them." }),
   bm("oblivion", "Oblivion", "dusk", 80, { kind: "safe", r: 44 }, { warn: 2.5, text: "The fog fills the whole arena except one clear spot. Get into the clear spot." }),
   // The Marid (مارد): the mightiest of the jinn, sealed in a bottle by the Word Collector; the bottle cracked and it
   // rose out with the stolen words crackling round it (picture 47; the Word Jar's moves, the lid slam as a stopper slam)
-  bm("crackle", "Crackle", "spark", 45, { kind: "circles", n: 7, r: 18, spread: true }, { text: "Lightning from the cracked bottle strikes all over the arena. Find a gap." }),
+  bm("crackle", "Crackle", "spark", 45, { kind: "circles", n: 7, r: 18, spread: true }, { text: lamp("Lightning from the cracked bottle strikes all over the arena. Find a gap.", "Lightning from the lamp strikes all over the arena. Find a gap.") }),
   bm("spilled_words", "Spilled Words", "spark", 50, { kind: "line", w: 26, len: 300 }, { text: "A stream of loose letters pours out in a line at one player. Leave the line." }),
-  bm("stopper_slam", "Stopper Slam", "spark", 60, { kind: "circle", r: 40, at: "target" }, { then: "stun", text: "It hurls the bottle's stopper down on one player's spot. Get out from under the circle." }),
-  bm("bottled_storm", "Bottled Storm", "spark", 75, { kind: "ring", r0: 60, r1: 200, gap: 0 }, { warn: 1.5, dark: true, text: "The lights go out and a ring of sparks rolls out. Stay close to the Marid, inside the ring." }),
+  bm("stopper_slam", lamp("Stopper Slam", "Lid Slam"), "spark", 60, { kind: "circle", r: 40, at: "target" }, { then: "stun", text: lamp("It hurls the bottle's stopper down on one player's spot. Get out from under the circle.", "It hurls the lid of its lamp down on one player's spot. Get out from under the circle.") }),
+  bm("bottled_storm", lamp("Bottled Storm", "Storm of the Lamp"), "spark", 75, { kind: "ring", r0: 60, r1: 200, gap: 0 }, { warn: 1.5, dark: true, text: "The lights go out and a ring of sparks rolls out. Stay close to the Marid, inside the ring." }),
   // The Ifrit (عفريت): a jinn of smoke and fire with ram's horns, holding the lantern tower's swallowed flame (picture 47;
   // the Snuffer's moves)
   bm("smoke_breath", "Smoke Breath", "ember", 45, { kind: "cone", deg: 40, r: 160 }, { text: "A cone of thick smoke in front of it. Step out of the cone." }),
   bm("ember_spit", "Ember Spit", "ember", 35, { kind: "circle", r: 16, at: "each" }, { homing: true, text: "A glowing ember chases each player. Keep moving." }),
   bm("ash_fall", "Ash Fall", "ember", 40, { kind: "circles", n: 5, r: 22 }, { text: "Ash rains down in circles round everyone. Move off the circles." }),
-  bm("flare", "Flare", "ember", 70, { kind: "ring", r0: 24, r1: 160, gap: 28 }, { warn: 1.3, text: "The stolen lantern flame bursts out as a ring of fire. Step through its gap." }),
+  bm("flare", "Flare", "ember", 70, { kind: "ring", r0: 24, r1: 160, gap: 28 }, { warn: 1.3, text: "The stolen lantern flame bursts out as a ring of fire. One side stays open: stand there." }),
   // The Si'lat (سعلاة): a shape-changing jinn of the thickets that calls travellers by name in a borrowed voice
   bm("thorn_lash", "Thorn Lash", "grove", 45, { kind: "cone", deg: 50, r: 140 }, { text: "Thorny vines lash out in front of it. Step out of the fan." }),
   bm("bramble_snare", "Bramble Snare", "grove", 30, { kind: "circles", n: 4, r: 30 }, { then: "slow", text: "Brambles spring up round everyone and slow whoever is caught in them." }),
   bm("borrowed_voice", "Borrowed Voice", "grove", 55, { kind: "circle", r: 42, at: "target" }, { blink: true, text: "It calls one player by name in a friend's voice, vanishes, and appears on their spot. Move off the circle." }),
-  bm("thicket_ring", "Thicket Ring", "grove", 70, { kind: "ring", r0: 24, r1: 170, gap: 28 }, { warn: 1.3, text: "The thicket closes in round it as a ring. Step through its gap." }),
+  bm("thicket_ring", "Thicket Ring", "grove", 70, { kind: "ring", r0: 24, r1: 170, gap: 28 }, { warn: 1.3, text: "The thicket closes in round it as a ring. One side stays open: stand there." }),
   // The Nasnas (نسناس): half a person, hopping on one leg; its missing half is a wisp of the Word Collector's fog
   bm("hop_crash", "Hop Crash", "dusk", 55, { kind: "circle", r: 38, at: "target" }, { text: "It hops high and crashes down on one player's spot. Move off the circle." }),
   bm("half_shadow", "Half Shadow", "dusk", 45, { kind: "cone", deg: 35, r: 170 }, { text: "Its fog half lashes out in a narrow fan. Step out of the fan." }),
@@ -194,7 +195,7 @@ export const BOSS_MOVES = [
   bm("forgotten_mandala", "Forgotten Mandala", "dusk", 44, { kind: "petals", n: 5, r: 72, pr: 20, heart: 22 }, { pattern: true, text: "A fog flower blooms round you, five petals and a heart, then turns. Stand between the petals." }),
   bm("storm_stripes", "Storm Stripes", "spark", 45, { kind: "stripes", w: 28, period: 76, angle: "diag" }, { pattern: true, text: "Lightning strikes in stripes across the arena, then the stripes in between. Step across." }),
   bm("spilled_spiral", "Spilled Spiral", "spark", 45, { kind: "spiral", arms: 3, w: 22, pitch: 34 }, { pattern: true, text: "Three arms of glowing letters spiral out round you, then turn. Stand between the arms." }),
-  bm("bottle_grid", "Bottle Grid", "spark", 42, { kind: "grid", w: 14, period: 64 }, { pattern: true, text: "Bolts strike a grid of lines, then the grid shifts. Stand inside a square." }),
+  bm("bottle_grid", lamp("Bottle Grid", "Lightning Grid"), "spark", 42, { kind: "grid", w: 14, period: 64 }, { pattern: true, text: "Bolts strike a grid of lines, then the grid shifts. Stand inside a square." }),
   bm("fire_lanes", "Fire Lanes", "ember", 45, { kind: "stripes", w: 28, period: 76, angle: 0 }, { pattern: true, text: "Lanes of fire burn across the arena, then the lanes in between. Step across." }),
   bm("ember_cross", "Ember Cross", "ember", 45, { kind: "cross", arms: 4, w: 30 }, { pattern: true, text: "A cross of flame bursts out round you, then it turns. Stand between the arms." }),
   bm("lantern_rings", "Lantern Rings", "ember", 44, { kind: "bands", n: 3, w: 24, apart: 72, r0: 0 }, { pattern: true, text: "Rings of fire burn round you, then the rings in between. Stand between the rings." }),
@@ -214,7 +215,7 @@ export const BOSS_MOVES = [
   bm("echo_fog", "Echo Fog", "dusk", 30, { kind: "circle", r: 28, at: "each", steps: 2, every: 1.5 }, { raid: "forgetting", text: "Fog lands on everyone, then again where each of you stepped. Keep moving." }),
   bm("closing_fog", "Closing Fog", "dusk", 30, { kind: "safe", r: 100, stay: 3 }, { raid: "forgetting", warn: 2.2, text: "The fog closes in from every side and stays a moment. Get into the clear middle and stay there." }),
   bm("chain_lightning", "Chain Lightning", "spark", 50, { kind: "chain", r: 70 }, { raid: "marid", text: "Lightning jumps between players who stand close together. Spread out." }),
-  bm("bottle_undertow", "Bottle Undertow", "spark", 45, { kind: "ring", r0: 230, r1: 30, gap: 34 }, { raid: "marid", text: "The storm draws back into the bottle in a closing ring. Step through its gap." }),
+  bm("bottle_undertow", lamp("Bottle Undertow", "Pull of the Lamp"), "spark", 45, { kind: "ring", r0: 230, r1: 30, gap: 34 }, { raid: "marid", text: lamp("The storm draws back into the bottle in a closing ring. One side stays open: stand there.", "The storm draws back into the lamp in a closing ring. Step through its gap.") }),
   bm("lantern_wall", "Lantern Wall", "ember", 30, { kind: "line", w: 18, len: 420, across: true, stay: 4 }, { raid: "ifrit", text: "A wall of fire across the arena that burns for a while. Step off it and don't walk through." }),
   bm("flame_pillars", "Flame Pillars", "ember", 40, { kind: "circles", n: 6, r: 18, spread: true, stay: 2.5 }, { raid: "ifrit", text: "Pillars of fire burst up all over and keep burning a moment. Find a gap and keep clear." }),
   bm("root_net", "Root Net", "grove", 36, { kind: "circles", n: 6, r: 22, stay: 3 }, { raid: "silat", then: "slow", text: "Roots burst up round everyone and stay a moment. Don't step into them." }),
@@ -307,6 +308,8 @@ export const lookOf = (id) => MOVE_LOOK[id] || BOSS_LOOK[moveBoss(id)] || BOSS_L
  * creature the move hits, `mark` is tiled over its warning, `land` plays where it lands. A part not listed isn't
  * asked for (the colours stand in). raid.test.mjs checks each file is there with this many frames. */
 export const BOSS_FX = {
+  // (new strips, side-session notes raid-attacks-art-brief.md: also fly 4, front 6, stay 6, and `ramp: true` for one
+  // drawn in the brief's six colours, which raid_fx then shows in the boss's element: raidfx-draw.js OWN)
   // the Marid (hand-drawn in Aseprite, game/art-src/boss/fx/)
   crackle: { mark: 4, hit: 8, land: 8 }, spilled_words: { mark: 4, hit: 8 }, stopper_slam: { mark: 4, hit: 8, land: 8 }, bottled_storm: { mark: 4, hit: 8 },
   storm_stripes: { mark: 4, hit: 8 }, spilled_spiral: { mark: 4, hit: 8 }, bottle_grid: { mark: 4, hit: 8 },

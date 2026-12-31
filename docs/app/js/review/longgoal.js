@@ -145,6 +145,9 @@ export function progress(goal, amounts, today) {
   };
 }
 
+/** How many days' worth of the goal's own steady pace it is behind (whole; under half a day counts as none). `p`: progress. */
+export const daysBehind = (goal, p) => Math.round(p.behind / (goal.target / (goal.end - goal.start + 1)));
+
 /**
  * What the check-in line says, as a kind (review/longgoalview.js words it). In order: reached; ended;
  * not started; today's part done; a fresh week after falling behind; ahead; on track (at or past the bar's

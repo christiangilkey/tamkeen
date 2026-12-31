@@ -10,6 +10,8 @@
 //   fog_altar.png      4 frames of 32x32: idle, pulse, pulse (its idle breathes), spent
 // Until a picture loads, a small stand-in shape.
 import { iconOf } from "./advitems.js";
+import { RUNES, drawRune } from "./newprops.js";
+import { calm } from "./daylight-ui.js";
 
 const ART = {
   big: { file: "big_chest", w: 32, h: 24, n: 5 },
@@ -58,9 +60,9 @@ export function frameOf(t, now) {
 
 function chest(g, t, now, want) {
   const a = ART[t.kind], x = Math.round(t.x), y = Math.round(t.y);
-  const img = want(`adventure/things/${a.file}.png`);
-  const fi = frameOf(t, now);
-  if (img) g.drawImage(img, fi * a.w, 0, a.w, a.h, x - a.w / 2, y - a.h + 2, a.w, a.h);
+  const fi = frameOf(t, now), rune = t.kind === "stone" && drawRune(g, want, RUNES.word, { key: `w${t.id}`, lit: !!t.lit, cell: fi, x, foot: y, now, still: calm() }); // (prototype new_ground)
+  const img = !rune && want(`adventure/things/${a.file}.png`);
+  if (rune) { /* drawn */ } else if (img) g.drawImage(img, fi * a.w, 0, a.w, a.h, x - a.w / 2, y - a.h + 2, a.w, a.h);
   else if (t.kind !== "cloaked" || t.found) {
     g.fillStyle = "#2e222f"; g.fillRect(x - a.w / 2 + 2, y - a.h + 4, a.w - 4, a.h - 4);
     g.fillStyle = t.open ? "#694f62" : t.kind === "vault" ? "#9babb2" : t.kind === "cart" ? "#9e4539" : "#966c6c";

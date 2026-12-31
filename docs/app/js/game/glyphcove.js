@@ -19,6 +19,7 @@
 
 import { TILE } from "./battlemap.js";
 import { HABITAT } from "./data.js";
+import { feature } from "../prototype.js";
 
 const [W, H] = HABITAT.size;
 
@@ -94,6 +95,31 @@ export const COVE_PIECES = [
   // (the lantern string over the square between its two lamp posts, idea K: lit at dusk)
   { id: "lantern_string", x: 208, y: 97, w: 108, h: 15, frames: 2, glows: [[16, 7], [31, 10], [46, 11], [61, 11], [76, 10], [91, 7]], block: 0, life: true, over: true },
 ];
+// ---------- the new houses and the new layout (prototype "new_ground"; the owner, 2026-12-29: "Add the new stands", "ensure that the
+// straw house goes behind the adventure gate", "the striped stand should probably go on the other side of the cobblestone, so ... people
+// can walk to the front of it. And maybe we should put something there in its place") ----------
+/** Pieces as they are with it: `art` (game-art path, a whole winter picture `_snow` beside it), size, foot, windows. The round house a
+ * little east of the gate and beyond it; the fish stand at the square's far edge, its counter to the stones; the washing on the
+ * grass across the garden from the balcony house. */
+const REDONE = {
+  tiny_hut: { art: "village/tiny_hut", w: 45, h: 40, glows: [[14, 25]] },
+  round_house: { art: "village/round_house", x: 123, y: 141, w: 48, h: 51, glows: [[9, 35.5], [36, 35.5]], block: 12 },
+  fish_stall: { art: "village/fish_stall", x: 150, y: 66, w: 46, h: 41, glows: [[40.5, 18.5, 26, 0.85]], block: 9,
+    keeper: { art: "muffle/herald.png", x: 25, y: 18, box: [8, 14, 35, 24] } }, // (the seller behind the counter: the middle of the face, and the opening it shows through)
+  laundry: { x: 311, y: 138 },
+};
+const REDONE_PIECES = COVE_PIECES.map((p) => (REDONE[p.id] ? { ...p, ...REDONE[p.id] } : p));
+/** The props that change with it: the barrel off the stand's place; where the stand was, a bench beside a flower bed, facing the
+ * square, with the crate and sacks close by. */
+const MOVED = { "barrel,9,3": { x: 9, y: 7 }, "crate,10,8": { x: 9, y: 8 }, "sacks,11,8": { x: 10, y: 8 } };
+const ADDED = [{ id: "bench", x: 10, y: 7, w: 2 }];
+/** The flower bed before that bench, one of the grass's own (its middle and foot, cove px); under snow it isn't there. */
+export const BED = { art: "battle/things/small_pink_39.png", x: 184, y: 143 };
+/** Whether the village stands in its new form. */
+export const redone = () => feature("new_ground");
+/** The hand-drawn pieces as they stand now. */
+export const covePieces = () => (redone() ? REDONE_PIECES : COVE_PIECES);
+
 /** The lighthouse on its rocks in the bay (game-art/cove/lighthouse.png, 2 frames: dark, lit), its lamp and the
  * keeper's window (px in the cove), and where a tap finds it. */
 export const LIGHTHOUSE = { x: 604, y: 144, w: 72, h: 120, lamp: { x: 583, y: 38 }, window: { x: 616, y: 106 }, rect: [568, 24, 602, 140] };
@@ -104,8 +130,8 @@ export const LIGHTHOUSE = { x: 604, y: 144, w: 72, h: 120, lamp: { x: 583, y: 38
  * picture's top row). */
 export const CHIMNEYS = [["tall_house", 35], ["cottage", 8], ["long_house", 16], ["long_house", 43], ["hill_house", 34], ["tiny_hut", 22], ["balcony_house", 41], ["stilt_house", 33]];
 /** Where each chimney's smoke starts (cove px), and its house's foot (the smoke is drawn just after the house). */
-export const chimneyTops = () => CHIMNEYS.map(([id, dx]) => {
-  const p = COVE_PIECES.find((q) => q.id === id);
+export const chimneyTops = () => CHIMNEYS.map(([id, was]) => {
+  const p = covePieces().find((q) => q.id === id), dx = id === "tiny_hut" && redone() ? 35 : was; // (the new hut's chimney is on its right)
   return p && { x: Math.round(p.x - p.w / 2) + dx, y: p.y - p.h, foot: p.y };
 }).filter(Boolean);
 /** The beach's edge, where the waves wash up and draw back: the sand meets the shallows at x (cove px), from y0 to y1;
@@ -163,25 +189,27 @@ function groundUnder(tiles, cols) {
 let made = null;
 /** The cove as a battle map (battlemap.drawCorners draws its ground, as glyphcave.js trailMap). */
 export function coveMap(gate = false) {
-  if (made && made.gate === !!gate) return made;
+  const fresh = redone();
+  if (made && made.gate === !!gate && made.fresh === fresh) return made;
   const cols = COVE_COLS;
   const tiles = [];
   for (const row of COVE) for (const ch of row) tiles.push(COVE_LETTERS[ch] || "grass");
   if (gate) for (const [x, y] of GATE.path) tiles[y * cols + x] = "dirt"; // (prototype "adventure": the path on down to the gate)
+  if (fresh) tiles[7 * cols + 9] = "grass"; // (the short lane to the stand's old place)
   const propTiles = tiles.map(() => null);
-  const props = COVE_PROPS.map((p) => ({ ...p, w: p.w || 1 }));
+  const props = (fresh ? [...COVE_PROPS.map((p) => ({ ...p, ...MOVED[`${p.id},${p.x},${p.y}`] })), ...ADDED] : COVE_PROPS).map((p) => ({ ...p, w: p.w || 1 }));
   for (const p of props) for (let k = 0; k < p.w; k++) propTiles[p.y * cols + p.x + k] = p.id;
   made = {
     seed: "cove", seedNum: 20261129, theme: "village", cols, rows: COVE.length, width: cols * TILE, height: H, base: "grass",
     light: "day", tiles, propTiles, under: groundUnder(tiles, cols), props: props.sort((a, b) => a.y - b.y || a.x - b.x),
-    decals: COVE_DECALS, ornaments: [], hazards: [], secrets: [], roofs: [], gate: !!gate,
+    decals: COVE_DECALS, ornaments: [], hazards: [], secrets: [], roofs: [], gate: !!gate, fresh,
   };
   return made;
 }
 
 const COVE_WALKABLE = new Set(["grass", "dirt", "flowers", "tall_grass", "sand", "bridge", "cobbles"]); // (no water: the bridge crosses the stream)
 /** Whether a point is under a piece's foot (its picture's bottom `block` px, less 3 px each side). */
-const underPiece = (x, y, life = false) => COVE_PIECES.some((p) => p.block && (!p.life || life) && x >= p.x - p.w / 2 + 3 && x <= p.x + p.w / 2 - 3 && y >= p.y - p.block && y <= p.y);
+const underPiece = (x, y, life = false) => covePieces().some((p) => p.block && (!p.life || life) && x >= p.x - p.w / 2 + 3 && x <= p.x + p.w / 2 - 3 && y >= p.y - p.block && y <= p.y);
 /** Whether a point is under the gate's wall or its post (their bottom 6 px). */
 const underGate = (x, y) => y >= H - 6 && (GATE.wall.some(([c]) => x >= c * TILE && x < (c + 1) * TILE) || Math.abs(x - GATE.post.x) <= 6);
 /** The grid squares (room.js cells over COVE_WALK) the creature can't walk on: the water, the props' feet, the houses';
@@ -199,10 +227,12 @@ export function coveBlocked(cellKeyOf, extra = new Set(), gate = false, life = f
 }
 /** Where the creature stands to look at the fish stall (at its front left corner: the crate and sacks lie in front of it). */
 export const STALL_FRONT = { x: 150, y: 128 };
+/** Where that is now: with the new layout on the stones before its counter. */
+export const stallFront = () => (redone() ? { x: 150, y: 76 } : STALL_FRONT);
 /** What a tap in the cove means: "up" (back to the village: the top of the path), "lighthouse", "gate" (with the gate,
  * prototype "adventure": its leaves, post or sign), "stall" (with `life`, prototype "cove_life": the fish stall), or "ground". */
 export function tapCove(x, y, gate = false, life = false) {
-  const st = life && COVE_PIECES.find((p) => p.id === "fish_stall");
+  const st = life && covePieces().find((p) => p.id === "fish_stall");
   if (st && Math.abs(x - st.x) <= st.w / 2 && y >= st.y - st.h && y <= st.y + 2) return { kind: "stall" }; // (prototype "cove_life")
   if (x >= 2 * TILE && x <= 5 * TILE && y <= 22) return { kind: "up" };
   if (gate && ((x >= GATE.x0 && x <= GATE.x1 && y >= H - 30) || (Math.abs(x - GATE.post.x) <= 8 && y >= H - 32) || (Math.abs(x - GATE.sign.x) <= 8 && y >= GATE.sign.foot - 30 && y <= GATE.sign.foot))) return { kind: "gate" };

@@ -41,11 +41,33 @@ export function comboNow() {
   return { alive: comboAlive(), next: game ? times(wordMultiplier(game, combo.count + 1)) : "" };
 }
 
+let unread = false; // the saved game is there but can't be read: nothing is stored until a readable copy has come
+/** The saved game, ready to play, or null when it can't be read (never a new game in its place). */
+export function openSaved(saved) {
+  try {
+    if (!isGame(saved)) return null;
+    if (!(Array.isArray(saved.roster) ? saved.roster : [saved.creature]).some((c) => c && Number.isFinite(c.seed))) return null;
+    return normalize(JSON.parse(JSON.stringify(saved)));
+  } catch { return null; }
+}
+/** Said once: the game is kept as it is, and where an older copy can be found. */
+function sayUnread() {
+  if (typeof document === "undefined") return;
+  setTimeout(async () => {
+    const { confirmBox } = await import("../components/modal.js");
+    if (await confirmBox(t("Your saved game couldn't be read"),
+      t("It is kept as it is, and nothing is written over it. Until it can be read, what you do in the game isn't saved. Your words and flashcards are safe."),
+      { ok: t("Find an older game") })) (await import("./oldgames-ui.js")).openOldGames();
+  }, 1500);
+}
+
 export function getGame() {
   listenForAnki();
   if (!game) {
     const saved = app.status && app.status.settings && app.status.settings.game_state;
-    game = saved ? normalize(JSON.parse(JSON.stringify(saved))) : newState();
+    game = saved ? openSaved(saved) : newState();
+    // A save that can't be read is never written over: this visit's game is a new one that isn't stored, and it says so.
+    if (!game) { game = newState(); unread = true; sayUnread(); }
     rollDay(game);
   }
   return game;
@@ -57,10 +79,13 @@ gameRecord(() => getGame().review); // (has anything been answered yet? lexicon/
  * the other hasn't, the two are combined and saved (merge.js). In place, so screens holding the state see it.
  * Never "saved last wins": a copy that was behind wiped out the garden and the gyms beaten (fixed after v0.68.0). */
 function adopt(remote) {
-  if (!game || !remote) return;
-  const { keep, state } = resolve(game, remote);
+  if (!game || !remote || (unread && !(Number(remote.xp) > 0))) return; // (nor does an egg nobody played take the place of one that can't be read)
+  // (what was played while the save couldn't be read is a new game's: the readable copy that has come replaces it)
+  const { keep, state } = unread ? { keep: "theirs", state: remote } : resolve(game, remote);
   if (keep === "mine") return;
-  const next = normalize(JSON.parse(JSON.stringify(state)));
+  const next = openSaved(state);
+  if (!next) return; // (a copy that can't be read never replaces the game)
+  unread = false;
   for (const k of Object.keys(game)) delete game[k];
   Object.assign(game, next);
   rollDay(game);
@@ -78,7 +103,9 @@ export function restoreGame(old) {
   // it), so taking the newer copy would bring nothing back (the owner's farm, 2026-11-30). combine keeps what is
   // further along in each part (the farm by its fence, upgrades and Cropdex) and counts nothing twice.
   const state = (Number(g.xp) || 0) > 0 ? combine(g, old) : old;
-  const next = normalize(JSON.parse(JSON.stringify(state)));
+  const next = openSaved(unread ? old : state);
+  if (!next) return { changed: false };
+  unread = false; // (a readable copy again)
   rollDay(next);
   if (sameGame(next, JSON.parse(JSON.stringify(g)))) return { changed: false }; // (it brought nothing new)
   for (const k of Object.keys(g)) delete g[k];
@@ -100,6 +127,7 @@ try {
 function store() {
   clearTimeout(saveTimer);
   saveTimer = 0;
+  if (unread) return;
   saveSettings({ game_state: game })
     // The desktop server merges what it is sent with what it already has (app/sync/gamemerge.py): take its answer.
     .then((s) => { if (s && s.game_state) adopt(s.game_state); })
@@ -109,6 +137,7 @@ function store() {
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden && saveTimer) store(); });
 
 export function saveGame() {
+  if (unread) return;
   game.updated_at = Date.now() / 1000;
   stamp(game, deviceId()); // (what changed since the last save is this device's, and its count of saves moves on)
   try { if (tabs) tabs.postMessage(JSON.parse(JSON.stringify(game))); } catch { /* the other tabs catch up when shown */ }
@@ -336,7 +365,7 @@ export function trackStudy(mode, active, source = null, dli = mode) {
   const timer = setInterval(() => {
     if (appAway() || !active()) return; // (asked afresh, game/away.js: a phone stuck on "hidden" counted no study time)
     if (dli) noteStudy(dli, 5);
-    if (paid) reward({ type: "study", seconds: 5, mode });
+    if (paid) reward({ type: "study", seconds: 5, mode, ...(dli === null ? { cards: true } : {}) }); // (`cards`: time on flashcards)
   }, 5000);
   return () => clearInterval(timer);
 }
@@ -405,6 +434,9 @@ export function sfx(kind) {
   else if (kind === "jackpot") [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.09, 0.28, "square", 0.05));
   else if (kind === "surprise") { tone(392, 0, 0.12, "sawtooth", 0.04); tone(784, 0.12, 0.25, "triangle"); }
   else if (kind === "tick") tone(1500, 0, 0.03, "square", 0.02);
+  else if (kind === "charged") { tone(392, 0, 0.06, "triangle", 0.05); tone(784, 0.05, 0.16, "triangle", 0.05); } // (a held attack is full)
+  else if (kind === "roar") { slide(130, 62, 0, 0.55, "sawtooth", 0.05); slide(196, 88, 0.05, 0.5, "square", 0.02); } // (a stunned boss gets up: advstun.js)
+  else if (kind === "jumpnow") { tone(784, 0, 0.06, "square", 0.035); tone(1175, 0.07, 0.1, "square", 0.035); } // (a ring is nearly there: ringcue.js)
   else if (kind === "pet") { tone(700, 0, 0.08); tone(940, 0.07, 0.12); }
   else if (kind === "plant") { tone(196, 0, 0.09, "triangle"); tone(523, 0.1, 0.12, "sine", 0.05); } // (the farm: a seed in, a sprout up)
   else if (kind === "water") [1175, 988, 880, 784, 698].forEach((f, i) => tone(f, i * 0.07, 0.09, "sine", 0.035)); // (the can poured)
@@ -414,10 +446,13 @@ export function sfx(kind) {
   else if (kind === "lute") [392, 440, 523, 587, 523, 440, 392, 330, 392, 523].forEach((f, i) => { tone(f, i * 0.22, 0.34, "triangle", 0.05); tone(f / 2, i * 0.22, 0.2, "sine", 0.025); }); // (the Muffles' musician's tune when tapped: Songs Return, glyphrewards.js)
   // (prototype "breakable_props": something an attack broke, by what it was made of; short, quiet, made of tones like the rest)
   else if (kind === "break_stone") { [140, 98, 120, 74].forEach((f, i) => tone(f, i * 0.035, 0.09, "square", 0.035)); tone(60, 0, 0.18, "triangle", 0.07); } // (a crunch, a thud)
+  else if (kind === "lava_thud") { tone(82, 0, 0.13, "triangle", 0.09); tone(49, 0.01, 0.2, "triangle", 0.08); } // (prototype lava_stairs: a step of basalt comes up)
+  else if (kind === "ice_thud") { tone(98, 0, 0.1, "triangle", 0.08); tone(65, 0.01, 0.14, "triangle", 0.07); tone(1760, 0.02, 0.05, "sine", 0.012); } // (prototype ice_stairs: a step of ice comes up)
   else if (kind === "break_wood") { tone(1760, 0, 0.025, "square", 0.03); tone(233, 0.02, 0.12, "triangle", 0.07); tone(156, 0.09, 0.16, "triangle", 0.05); } // (a crack, a hollow knock, it falls)
   else if (kind === "break_plant") { [2349, 1976, 2637, 2093].forEach((f, i) => tone(f, i * 0.03, 0.04, "sawtooth", 0.012)); tone(196, 0, 0.08, "triangle", 0.045); } // (a rustle)
   else if (kind === "break_crystal") { [2093, 2637, 3136, 2349].forEach((f, i) => tone(f, i * 0.05, 0.22, "sine", 0.04)); tone(1047, 0, 0.06, "square", 0.02); } // (a chime, shattering)
   // (prototype "cove_life": Lantern Cove's sounds, glyphcove-ui.js coveSounds; quiet, and only with game sound on)
+  else if (kind === "tide_bell") { tone(147, 0, 2.2, "sine", 0.09); tone(220, 0, 1.6, "sine", 0.04); tone(349, 0, 1.1, "sine", 0.025); tone(587, 0, 0.5, "triangle", 0.015); } // (prototype tide_walk: a big old bell, slow)
   else if (kind === "cove_wave") hush(2.6, 0.022, 700); // (a wave washing in)
   else if (kind === "cove_gull") { slide(1900, 1250, 0, 0.16, "triangle", 0.018); slide(2050, 1350, 0.2, 0.22, "triangle", 0.015); } // (the gull on the rack)
   else if (kind === "cove_creak") slide(190, 150, 0, 0.28, "sawtooth", 0.008); // (the waterwheel)

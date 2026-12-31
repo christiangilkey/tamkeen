@@ -26,10 +26,10 @@ import { SATCHEL_LETTERS, SATCHEL_CARDS } from "./adventure.js";
 export const CHEST_KINDS = {
   satchel: { letters: 1, cards: SATCHEL_CARDS, odds: "satchel" },
   cloaked: { letters: 1, cards: SATCHEL_CARDS, odds: "satchel" },
-  big: { letters: 2, cards: SATCHEL_CARDS, odds: "big" }, // (10 cards, as every lettered chest: the owner, 2026-12-13; was 2)
-  vault: { letters: 0, cards: 15, odds: "vault", tier: 2 }, // (still the dearest, over a chest's 10; was 8)
+  big: { letters: 2, cards: SATCHEL_CARDS, odds: "big" }, // (twice the letters is what sets it apart)
+  vault: { letters: 0, cards: SATCHEL_CARDS, odds: "vault", tier: 2 }, // (was 15)
   cart: { letters: 1, cards: SATCHEL_CARDS, choices: 3, offer: (t) => (t.cart === "big" ? "cart_big" : "cart") }, // (letters × 2 for a big cart)
-  shrine: { letters: 0, cards: 3, choices: 3, offer: () => "shrine" },
+  shrine: { letters: 0, cards: 1, choices: 3, offer: () => "shrine" },
   // (`loot: false`: a puzzle's stone or lantern, lit by 1 real card: no letters, no item; its puzzle (advsecrets.js,
   // word_stones and lantern_chain) opens once every one in its `group` is lit)
   stone: { letters: 0, cards: 1, loot: false },
@@ -88,10 +88,12 @@ export function chestsFor(a) {
     if (a.rand() >= CHEST_CHANCE[kind]) continue;
     out.push(kind === "cart" ? { kind, cart: a.rand() < CART_BIG ? "big" : "small" } : kind === "cloaked" ? { kind, found: false } : { kind });
   }
+  if (a.run && a.run.fogged) out.push({ kind: "big" }); // (prototype road_fork: the fogged road's one more)
   return out;
 }
 
-/** What chest `t` costs at fog `fog` with the run's price multiplier `mult` (advitems costMult): {letters, cards}. */
+/** What chest `t` costs at fog `fog` with the run's price multiplier `mult` (advitems costMult): {letters, cards}.
+ * Everything found asks one card, whichever answer (Chris, 2026-12-29): the letters set the dear ones apart. */
 export function priceOf(t, fog, mult = 1) {
   const k = CHEST_KINDS[t.kind] || CHEST_KINDS.satchel;
   if (t.free) return { letters: 0, cards: 1 };

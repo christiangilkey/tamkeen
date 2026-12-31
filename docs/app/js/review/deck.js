@@ -242,7 +242,18 @@ export function prompt(v) {
   return { meaning, sentence: pieces };
 }
 
-export const reviewable = (v) => Boolean(v && !v.deleted && prompt(v));
+/** Whether a word can be asked at all (prompt). Kept for each word until its text, meaning or translation changes: the
+ * cards of a fight open anew for every attack, and working it out for a list of 2,500 words took 60 ms each time at a phone's
+ * speed, twice (2026-12-29). */
+const askable = new Map(); // uid -> [text, meaning, translation, the answer]
+export function reviewable(v) {
+  if (!v || v.deleted) return false;
+  const id = uidOf(v), had = id && askable.get(id);
+  if (had && had[0] === v.text && had[1] === v.meaning && had[2] === v.translation) return had[3];
+  const yes = Boolean(prompt(v));
+  if (id) { if (askable.size > 50000) askable.clear(); askable.set(id, [v.text, v.meaning, v.translation, yes]); }
+  return yes;
+}
 
 /** Every word's state now: Map of uid -> state (see fsrs.js `answer`), only for words answered. */
 export function states(log) {
@@ -278,6 +289,18 @@ export function plan(words, cards, today, newPerDay = NEW_PER_DAY) {
   for (const c of cards.values()) if (c.first === today) startedToday++;
   const allowance = Math.max(0, newPerDay - startedToday);
   return { due, fresh: unseen.slice(0, allowance), waiting: unseen.length, startedToday };
+}
+
+/** The day's cards for a first egg (prototype first_egg: `need`, game/firstegg.js cardsLeft): the first `need` there are, and how
+ * many new words that takes past the day's allowance (`extra`), so the number the box on Games promises is always there. */
+export function eggCards(words, log, need, { today, perDay = NEW_PER_DAY } = {}) {
+  const cards = states(log);
+  const p = plan(words, cards, today, perDay);
+  const extra = Math.max(0, Math.min(p.waiting - p.fresh.length, need - p.due.length - p.fresh.length));
+  // (`over`: the words already started today may be past the allowance: what must be added for `extra` to come)
+  const over = extra ? Math.max(0, p.startedToday - perDay) : 0;
+  const all = extra ? plan(words, cards, today, perDay + over + extra) : p;
+  return { cards: [...all.due, ...all.fresh].slice(0, need), extra: extra + over };
 }
 
 /** One session's order: the due words with the new ones spread evenly among them; important ones first. */

@@ -10,6 +10,8 @@
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TERRAIN } from "./battlemap.js";
 import { SPOTS, spotArt } from "./pondscenes.js";
 import { BOAT_ART } from "./boat.js";
+import { nowFor, quietFiles } from "./newprops.js";
+import { snowOf } from "./snowmap.js";
 
 /** The pond's own pictures (fishing-ui.js), drawn over every spot. */
 export const POND_ART = ["fish/dock.png", "fish/bobber.png", "fx/emote_exclaim.png", "fx/emote_sweat.png", "fx/emote_love.png",
@@ -27,9 +29,10 @@ export function placesArt() {
   const out = new Set();
   for (const s of Object.values(SHEETS)) for (const f of sheetFiles(s)) out.add(f);
   for (const t of Object.values(TERRAIN)) if (t.art) for (const f of sheetFiles({ ...t.art, anim: t.anim })) out.add(f);
-  for (const table of [PROPS, DECALS, ORNAMENTS, ROOF_EXTRAS]) for (const p of Object.values(table)) if (p && p.art) out.add(p.art);
+  for (const [id, p] of Object.entries(PROPS)) if (p && p.art) { const now = quietFiles(id); if (now.length) for (const f of now) out.add(f); if (!now.length || snowOf(p.art)) out.add(p.art); } // (prototype new_ground: the new picture, not today's)
+  for (const table of [DECALS, ORNAMENTS, ROOF_EXTRAS]) for (const p of Object.values(table)) if (p && p.art) out.add(p.art);
   for (const r of Object.values(ROOFS)) for (const f of [r.sheet, r.image]) if (f) out.add(f);
-  for (const spot of Object.values(SPOTS)) for (const f of spotArt(spot)) out.add(f);
+  for (const spot of Object.values(SPOTS)) for (const f of spotArt(spot).flatMap(nowFor)) out.add(f);
   for (const f of POND_ART) out.add(f);
   return [...out];
 }

@@ -21,13 +21,14 @@ import { icon } from "./render.js";
 import { art } from "./screenparts.js";
 import { sheet } from "./info.js";
 import { itemById } from "./data.js";
+import { DECORATE_HIDDEN } from "./cottage.js";
 import { equip, fits } from "./rules.js";
 import { onGame, saveGame } from "./game.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const SHOWN_KEY = "tamkeen.stamps.shown"; // (this device: the day the card last opened by itself)
 /** Another box open over the page (as gamepad.js counts them): the card doesn't open by itself over it. */
-const BUSY = [".game-sheet-wrap", ".st-reveal", ".lex-offer-back", ".lex-offer", ".modal-back", ".fix-back", ".tour", "dialog[open]",
+const BUSY = [".game-sheet-wrap", ".fe.hatching", ".st-reveal", ".lex-offer-back", ".lex-offer", ".modal-back", ".fix-back", ".tour", "dialog[open]",
   ".sel-sheet-back", ".battle-wrap", '[role="dialog"]:not(.rv):not(.word-bubble)', '[role="alertdialog"]'].join(", ");
 const SEEN_KEY = "tamkeen.stamps.seen";   // (this device: the latest time it has seen, for stamps.js's clock guard)
 /** The latest time this device has seen (kept on the device, never synced: stamps.js blocked). */
@@ -37,7 +38,7 @@ function noteSeen() { try { localStorage.setItem(SEEN_KEY, String(noteTime(seenH
 const card = (game) => cardAt(game, new Date(), seenHere());
 const on = () => gameOn() && feature("daily_stamps");
 const calm = () => typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const cottageOn = () => feature("cottage_decor");
+const cottageOn = () => feature("cottage_decor") && !DECORATE_HIDDEN;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // ---------- pictures ----------

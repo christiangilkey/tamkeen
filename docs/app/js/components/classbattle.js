@@ -92,12 +92,12 @@ export function classBattles(el, { classId, words = [], client, me, teacher = fa
   function paintPicks(box) {
     box.hidden = false;
     const chips = box.querySelector(".cbt-chips");
-    import("../game/beasts.js").then(({ BEASTS }) => {
+    Promise.all([import("../game/beasts.js"), import("../game/beastnames.js")]).then(([{ BEASTS }, { kindNameSaid }]) => { // (prototype "creature_names_new")
       const paint = () => {
         chips.innerHTML = "";
         for (const id of STARTERS) {
           const b = h(`<button type="button" class="cbt-chip"></button>`);
-          b.textContent = t((BEASTS.find((x) => x.id === id) || { name: id }).name);
+          b.textContent = BEASTS.some((x) => x.id === id) ? kindNameSaid(id) : t(id);
           b.setAttribute("aria-pressed", picks.includes(id) ? "true" : "false");
           b.onclick = () => {
             if (picks.includes(id)) { if (picks.length > 1) picks = picks.filter((x) => x !== id); } else picks = [...picks, id].slice(-GUEST_PICKS);

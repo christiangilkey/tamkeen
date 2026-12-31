@@ -2,6 +2,7 @@
 // habitat.js: the falling snow, and the snowman by the cottage. The snow lying on the ground is the map itself
 // (snowmap.js). Every picture is hand-drawn in Aseprite (game/art-src/festival/); the code only places them.
 
+import { steadyAt } from "./mufflewalk.js";
 import { calm } from "./daylight-ui.js";
 import { POSE } from "./muffles.js";
 import { snowOf } from "./snowmap.js";
@@ -98,12 +99,13 @@ export function snowSprite(file, base, get) {
 export const PANES = [19, 67, 83, 531, 579, 595].map((x) => ({ x, y: 58 }));
 const PANE_FOOT = 64; // (the row their walls stand on)
 /** The panes' warm light (`out`: as snowScene's), as far up as the night is (`share`, 0 to 1). */
-export function paneScene(out, { ctx, share }) {
+export function paneScene(out, { ctx, share, only = null }) {
   if (!(share > 0)) return;
   out.push({ y: PANE_FOOT - 0.5, draw: () => {
     ctx.save();
     ctx.globalAlpha *= Math.min(1, share * 1.5);
     for (const p of PANES) {
+      if (only && !only(p)) continue;
       ctx.fillStyle = "#ffcf74"; ctx.fillRect(p.x, p.y, 6, 6);
       ctx.fillStyle = "#fff0b8"; ctx.fillRect(p.x + 1, p.y + 1, 3, 3);
       ctx.fillStyle = "#e8963c"; ctx.fillRect(p.x, p.y + 5, 6, 1);
@@ -128,10 +130,20 @@ export const treeFrame = (now, still) => (still ? 1 : 1 + (Math.floor(now / TWIN
 /** The tree (`out`: as snowScene's). */
 export function treeScene(out, { ctx, img, now }) {
   const pic = img(TREE), T = XMAS_TREE;
-  if (pic) out.push({ y: T.y, draw: () => ctx.drawImage(pic, treeFrame(now, calm()) * T.w, 0, T.w, T.h, T.x - T.w / 2, T.y - T.h + 1, T.w, T.h) });
+  if (pic) out.push({ y: T.y, draw: () => {
+    ctx.save(); ctx.fillStyle = "rgba(46, 34, 47, .28)"; // (its shadow on the snow, under its presents)
+    ctx.fillRect(T.x - 16, T.y - 2, 32, 3); ctx.fillRect(T.x - 13, T.y - 3, 26, 5); ctx.restore();
+    ctx.drawImage(pic, treeFrame(now, calm()) * T.w, 0, T.w, T.h, T.x - T.w / 2, T.y - T.h - 1, T.w, T.h);
+  } });
 }
-/** Its lights for the night (habitat.js nightLights): the star, and the bulbs' glow over the snow round it. */
-export const treeLights = () => [[XMAS_TREE.x, XMAS_TREE.y - 75, 12, 0.45], [XMAS_TREE.x, XMAS_TREE.y - 36, 32, 0.36, XMAS_TREE.y]];
+/** The bulbs lit in each frame: where they are in the picture, and their colour. */
+const RED = [255, 120, 120], GOLD = [255, 214, 130], BLUE = [130, 205, 255];
+export const BULBS = { 1: [[17, 21, RED], [12, 34, GOLD], [17, 48, GOLD], [17, 63, RED]], 2: [[30, 21, BLUE], [35, 36, RED], [6, 61, BLUE], [39, 65, BLUE]] };
+/** Its lights for the night (habitat.js nightLights): the star, the glow over the snow round it, and each bulb lit now. */
+export const treeLights = (now = 0, still = false) => {
+  const T = XMAS_TREE, x0 = T.x - T.w / 2, y0 = T.y - T.h - 1;
+  return [[T.x, y0 + 4, 13, 0.6], [T.x, T.y - 36, 32, 0.3, T.y], ...BULBS[treeFrame(now, still)].map(([x, y, c]) => [x0 + x, y0 + y, 7, 0.8, undefined, c])];
+};
 
 /** The villagers in a Santa hat on the Christmas days (festival/muffle_santa_hat.png: a hat for each of the 17 frames of a
  * villager's strip, muffles.js POSE, laid over that frame). Some, not all: the bare-hooded, full-size ones. Never over a
@@ -142,20 +154,23 @@ const VILLAGER_HAT = "festival/muffle_santa_hat.png";
 export const villagerHat = (id, theme, img) => (theme && theme.christmas && HATTED.has(id) && PIECES.has(VILLAGER_HAT) ? img(VILLAGER_HAT) : null);
 
 /** The snowball fight on the open snow below the tavern (snowfight.js), once its ball is drawn (festival/snowball.png: the
- * ball, then its burst's frames, square, side by side). `k`: the Muffles' size here; `shadow`: the one under them;
+ * ball, then its burst's frames, square, side by side). `camX`: the window's left edge, unrounded; `k`: the Muffles' size here; `shadow`: the one under them;
  * `view`: the scene's left and right edge (nothing is drawn while the fight is out of sight). */
 const BALL = "festival/snowball.png";
-export function fightScene(out, { ctx, img, now, k, shadow, view }) {
+const fightPlaces = new Map(); // id -> where it was drawn last (mufflewalk.js steadyAt)
+export function fightScene(out, { ctx, img, now, k, shadow, view, camX = view[0] }) {
   if (!PIECES.has(BALL) || view[1] < 500 || view[0] > 680) return;
   const pic = img(BALL);
   if (!pic) return;
   const s = pic.height, bursts = Math.max(1, Math.floor(pic.width / s) - 1), still = calm();
   const { folk, ball, burst } = fightAt(now, still);
   for (const f of folk) {
+    if (!fightPlaces.has(f.id)) fightPlaces.set(f.id, {});
+    const on = steadyAt(fightPlaces.get(f.id), f.at.x, f.at.y, { x: camX, y: 0, at: { x: view[0], y: 0 } }, f.pose === "walk"); // (still in the window while that glides)
+    if (f.pose === "walk") Object.assign(f, on);
     const strip = img(`muffle/${f.id}.png`);
     if (!strip) continue;
-    const step = Math.floor(now / 170) % 2;
-    const frame = f.pose === "walk" ? POSE.sideWalk[step] : f.pose === "windup" ? POSE.dance[1] : f.pose === "laugh" ? POSE.dance[0] : f.pose === "side" ? POSE.side : POSE.front;
+    const frame = f.pose === "walk" ? [POSE.sideWalk[0], POSE.side, POSE.sideWalk[1], POSE.side][Math.floor(f.gone / 4) % 4] : f.pose === "windup" ? POSE.dance[1] : f.pose === "laugh" ? POSE.dance[0] : f.pose === "side" ? POSE.side : POSE.front;
     out.push({ y: f.y, draw: () => {
       ctx.save();
       ctx.translate(f.x, f.y);

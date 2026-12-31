@@ -24,48 +24,48 @@ export const FAMILIES = {
   claw: { look: "three quick slash streaks, pale, fading fast", where: "just in front of the foe, or on you (a blink-slash)",
     moves: ["tail_whip", "stone_claw", "shovel_swipe", "straw_swat", "wing_clip", "double_slash"] },
   thud: { look: "a heavy landing: a ring of dust and a few pebbles kicked up", where: "in front of the foe, or where it lands on you",
-    moves: ["jar_bump", "seal_bump", "headbutt", "grub_bump", "shelf_slam", "gargoyle_slam", "hop_crash", "plant_banner"] },
+    moves: ["jar_bump", "seal_bump", "headbutt", "grub_bump", "shelf_slam", "gargoyle_slam", "hop_crash", "marid_throw", "junk_door", "junk_barrel", "nas_leap", "nas_claw", "plant_banner", "witness_stamp", "witness_sweep", "witness_disc", "witness_disc_back", "golem_fist", "golem_drop", "chip_hop", "alicanto_dash", "alicanto_beat", "dokkaebi_slam", "dokkaebi_grab", "kui_hop", "dahu_charge", "amphisbaena_lunge", "amphisbaena_coil", "amphisbaena_hoop", "berberoka_slap", "berberoka_flood", "bluecap_tub", "karkadann_charge", "karkadann_stamp"] },
   clang: { look: "metal on metal: a white-gold star and sparks flying off", where: "in front of the foe, and along a crossbow bolt's line",
-    moves: ["helm_bash", "shield_bash", "chain_sweep", "bolt"] },
+    moves: ["helm_bash", "junk_shove", "shield_bash", "chain_sweep", "bolt"] },
   ink: { look: "a splash of black-blue ink with drops and a glossy rim", where: "where it lands on you, and all along ink lines and waves",
-    moves: ["blot_hop", "nib_jab", "inkline", "ink_wave", "quill_storm", "ink_tide", "maw_spit"] },
+    moves: ["coll_leap", "coll_bolt", "blot_hop", "nib_jab", "inkline", "ink_wave", "quill_storm", "ink_tide", "maw_spit"] },
   paper: { look: "torn paper scraps and paper darts fluttering out", where: "along the darts' fan and over a folded-page cone",
     moves: ["paper_cuts", "page_fold", "margin_lines"] },
   blank: { look: "a white flash that wipes the colour out, eraser crumbs drifting", where: "where you stand (Blank Page's erasing)",
-    moves: ["erase", "blank_out"] },
+    moves: ["erase", "blank_out", "page_rub", "page_half"] },
   dust: { look: "a puff of pale grey moth dust with a few glints", where: "where you stand", moves: ["dust_flick", "hush_dust"] },
   wax: { look: "a splat of hot red wax, a seal's ring pressed in it", where: "where you stand", moves: ["stamp", "drip_splat"] },
   glass: { look: "a jar shattering: glass shards and a burst of trapped light", where: "where a jar lands, and along a jar's light beam",
     moves: ["jar_light", "jar_toss", "set_jars", "the_collection"] },
   splash: { look: "a splash of sea water: a crown of drops and foam", where: "where it lands, along water jets, round water rings",
     moves: ["jelly_sting", "tide_pulse", "tongue_flick", "lily_leap", "barnacle_lob", "tidal_slam", "undertow", "spray_volley",
-      "whirlpool", "drown_out"] },
+      "whirlpool", "lev_leap", "drown_out", "kui_bellow"] },
   spores: { look: "a soft green puff of spores, little motes floating up", where: "where you stand, and round a Puffcap's moss ring",
     moves: ["spore_puff", "moss_ring"] },
   thorns: { look: "thorny brambles stabbing up out of the ground, a few leaves", where: "along a thorn roll and the Si'lat's lashes",
-    moves: ["bramble_jab", "thorn_roll", "thorn_lash", "bramble_snare", "thicket_ring"] },
+    moves: ["bramble_jab", "thorn_roll", "thorn_lash", "bramble_snare", "thicket_ring", "silat_line", "silat_rush", "silat_near", "silat_leap", "silat_thorns"] },
   fire: { look: "a burst of orange flame and embers", where: "where a fireball or lava lands, round a ring of fire",
-    moves: ["cinder_spit", "tick_pop", "lava_lob", "vent_burst", "ember_spit", "flare"] },
+    moves: ["cinder_spit", "tick_pop", "lava_lob", "vent_burst", "ember_spit", "flare", "fire_cinders", "fire_leap"] },
   smoke: { look: "rolling dark smoke with falling ash flakes", where: "over the Ifrit's smoke cone and ash circles",
     moves: ["smoke_breath", "ash_fall"] },
   static: { look: "yellow electric zigzags crackling over the ground", where: "on the ground where it strikes, along feedback lines",
-    moves: ["static_zap", "spark_ball", "spark_chain", "static_burst", "feedback_line", "white_noise", "spilled_words", "bottled_storm"] },
+    moves: ["static_zap", "spark_ball", "spark_chain", "static_burst", "feedback_line", "white_noise", "spilled_words", "bottled_storm", "marid_bolt", "spark_spits", "spark_pop", "junk_horn"] },
   lightning: { look: "a bolt striking down from the sky, a bright flash at its foot", where: "where each lightning mark lands",
-    moves: ["bell_strike", "thunder_ring", "crackle", "stopper_slam"] },
+    moves: ["bell_strike", "thunder_ring", "crackle", "stopper_slam", "kui_ring", "kui_rain", "marid_call"] },
   gust: { look: "white wind streaks and a couple of feathers", where: "along a dive's line and in front of beating wings",
     moves: ["gull_dive", "wing_buffet"] },
   sound: { look: "curved sound waves rippling out, a little shake to them", where: "over a shriek's or an alarm's cone, and where an echo lands",
     moves: ["shriek", "echo", "alarm_cone"] },
   crystal: { look: "violet-blue crystal shards bursting, a sparkle on each", where: "where crystals fall or burst, round crystal rings",
-    moves: ["crystal_spike", "crystal_shard", "geode_roll", "crystal_rain", "geode_slam", "shard_spray", "crystal_ring"] },
+    moves: ["crystal_spike", "crystal_shard", "geode_roll", "crystal_rain", "geode_slam", "shard_spray", "crystal_ring", "geode_sprout"] },
   rocks: { look: "rocks crashing down and breaking into rubble and dust", where: "where each rock or bomb lands, round a falling roof",
-    moves: ["rock_bombs", "roof_fall", "ore_drop"] },
+    moves: ["rock_bombs", "roof_fall", "ore_drop", "witness_rocks", "witness_crack", "golem_throw", "alicanto_spit", "dokkaebi_stones", "dahu_stones", "amphisbaena_spit", "berberoka_mud", "bluecap_picks", "bluecap_fall", "karkadann_rake"] },
   moon: { look: "a pale silver-lilac glow bursting, moth-wing scales drifting", where: "at each of the moth's orbs, and the wisp's touch",
     moves: ["twin_orbs", "wisp_touch"] },
   fog: { look: "grey-violet fog curling open, a wisp's two eyes in it", where: "over the Nasnas's fans and rings, and its chasing wisp",
-    moves: ["half_shadow", "wisp_chase", "split_fog", "borrowed_voice"] },
+    moves: ["half_shadow", "wisp_chase", "split_fog", "borrowed_voice", "nas_drops", "geode_dark"] },
   letters: { look: "loose letters scattering and spinning out, a little ink", where: "where words drip and round word rings and chains",
-    moves: ["mumble_wave", "chain_of_words", "dripping_words", "call_makings"] },
+    moves: ["mumble_wave", "mumbler_slam", "mumbler_rush", "mumbler_ring", "chain_of_words", "dripping_words", "call_makings", "coll_dark", "coll_storm", "coll_claws"] },
 };
 /** The families whose shot flies after the creature (an orb), and so also have a <family>_fly.png. */
 export const FLY = new Set(["fire", "static", "crystal", "fog"]);
@@ -73,6 +73,11 @@ const OF = {};
 for (const [fam, f] of Object.entries(FAMILIES)) for (const m of f.moves) OF[m] = fam;
 /** A move's family, or null (a creature's move, or one not sorted yet). */
 export const familyOf = (move) => OF[move] || null;
+/** Moves whose landing is drawn by advboss-draw.js itself (the parts-built foes): never the old dusk burst on top. */
+export const drawsOwn = (move) => /^(witness|golem|chip|alicanto|dokkaebi|kui|dahu|karkadann|bluecap|berberoka|amphisbaena)_/.test(move || "");
+/** Moves whose warning is drawn there too, the usual one left out: the Kui's ring comes three times a bar, and a warning
+ * over the whole screen each time would hide the fight. */
+export const warnsOwn = (move) => move === "kui_ring";
 /** A family strip's file (part: "land", "hit" or "fly"). */
 export const fxFile = (family, part) => `adventure/foefx/${family}_${part}.png`;
 /** How each part plays (the screen's FX_INFO rows): ms per frame and the anchor, a share of the frame's size. */
@@ -109,7 +114,7 @@ export function fxSpots(z) {
           const a = (z.gapAt || 0) + Math.PI / n + (i * 2 * Math.PI) / n;
           const off = Math.abs(Math.atan2(Math.sin(a - (z.gapAt || 0)), Math.cos(a - (z.gapAt || 0))));
           if (gap && off < gap) continue;
-          add(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r, delay);
+          add(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r, (delay * (z.roll || 0.8)) / 0.8);
         }
       }
       break;

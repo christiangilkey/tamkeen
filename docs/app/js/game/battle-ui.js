@@ -17,7 +17,8 @@ import { sortFolders } from "../review/vocabedit.js";
 import { NONE, livePicks, pickList, picksName } from "../review/folderpicks.js";
 import { openModal } from "../components/modal.js";
 import { steady } from "../components/steady.js";
-import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, TYPES, beastById, liveNow, powerNow, said } from "./data.js";
+import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, liveNow, powerNow, said } from "./data.js";
+import { kindName, kindOrName } from "./beastnames.js";
 import { describe, stageOf } from "./genome.js";
 import { t } from "../i18n.js";
 import {
@@ -28,20 +29,26 @@ import { WORD_MODES, fighters, friendTeam, placeInParty, rentalPool, setParty, w
 import { cardScale } from "./livebattle.js";
 import { CHALLENGE_MIN, challengeWords, folderWords } from "./challenge.js";
 import { LIMITS, cleanName, cleanProfile } from "./remote.js";
-import { FRAME, animatePortrait, composeCreature, icon } from "./render.js";
+import { FRAME, animatePortrait, composeCreature, eggFile, icon } from "./render.js";
 import { startWords } from "../review/startwords.js";
 import { feature } from "../prototype.js";
+import { said as onward } from "./waywords.js";
+import { loadImage } from "./render.js";
+import { hatchFirst } from "./firstegg-ui.js";
 import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame } from "./game.js";
 import { answerSwitch } from "./answersay.js";
 import { runLiveBattle } from "./livebattle-ui.js";
 import { startAdventure, savedRun } from "./adventure-ui.js";
+import { newRunBox, whereOf } from "./advresume-ui.js";
 import { sheet as helpSheet } from "./info.js";
 import { feedFirst, hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { isHungry } from "./idle.js";
 import { elementBadge } from "./movesui.js";
 import { ROLES, moveTag } from "./movepick.js";
 import { gymsBlock, leaderPortrait } from "./gyms-ui.js";
+import { wildMeet } from "./movemeet.js";
+import { giftWaiting } from "./movegift-ui.js";
 import { rankedBlock, startRankedBattle } from "./ranked-ui.js";
 import { block, details, fact, fmt, row, switcher, tile } from "./screenparts.js";
 import { battleGate, nextGym, rentalLeft, teamOf, teamSlots, toggleRental, wildSetup, wordChoice } from "./battlescreen.js";
@@ -72,14 +79,16 @@ export const moveHelp = (m) => {
   return `${t(LIVE_STYLE_TEXT[m.style] || MOVE_STYLES[m.style].text)} ${t(LIVE_FORMS[form].name)}: ${t(LIVE_FORMS[form].text)}`;
 };
 
-/** A small picture of a creature (a canvas element). */
+/** A small picture of a creature (a canvas element), or of its egg until it has hatched: half as wide again as a creature's square
+ * would show it, for an egg is small (EGG_BOX: the part of the square that is shown, from its foot up). */
+const EGG_BOX = 64;
 export function portrait(genome, size = 72) {
-  const c = h(`<canvas class="portrait" width="${FRAME}" height="${FRAME}" style="width:${size}px;height:${size}px"></canvas>`);
-  const look = describe(genome);
+  const look = describe(genome), box = look.stage === "egg" ? EGG_BOX : FRAME;
+  const c = h(`<canvas class="portrait" width="${box}" height="${box}" style="width:${size}px;height:${size}px"></canvas>`);
   composeCreature(look, { eyes: "open", mouth: "smile" }).then((frame) => {
     const ctx = c.getContext("2d");
     ctx.imageSmoothingEnabled = false;
-    if (frame) ctx.drawImage(frame, 0, 0);
+    if (frame) ctx.drawImage(frame, (box - FRAME) / 2, box - FRAME);
     animatePortrait(c, frame, look); // (a colouring earned by a feat moves: its particles, ripple or shine)
   });
   return c;
@@ -211,7 +220,9 @@ export async function wordChoiceLine(game = getGame()) {
  * practice round starts on them: reviewplay.js); without a `play` (the Words tile on Home) Play only closes the box,
  * back on the game's Home. */
 export function openWordChoice({ changed = () => {}, play = null, closed = null } = {}) { // (closed: once it's gone, Adventure's words between areas)
+  if (hatchFirst()) return;
   const game = getGame();
+  if (feature("practice_cards") && !play) return import("./changewords.js").then((c) => c.openChangeWords({ picked: changed, closed: closed || undefined, extra: answerSwitch(game, saveGame) })); // (the games ask flashcards)
   const rows = feature("word_play");
   const scene = feature("game_menus"); // (the creature out in the arena, and one Play: gamemenus.js)
   const m = openModal({ title: t("Game words"), cls: scene ? "gs-game gm-back gm-words" : rows ? "wp-back" : "bt-words-back", onClose: closed || undefined });
@@ -547,14 +558,16 @@ function kindsBlock(game, show) {
     b.append(r);
   };
   if (feature("adventure")) {
-    add("adventure", `<span class="bt-kind-art bt-kind-waystone"></span>`, "Adventure",
-      savedRun() ? t("Carry on from the last Waystone") : t("A run through the fog"));
+    add("adventure", `<span class="bt-kind-art ${feature("adv_boss_places") ? "bt-kind-road" : "bt-kind-waystone"}"></span>`, "Adventure",
+      feature("adv_resume") && savedRun() ? t("Continue run · {0}", whereOf(savedRun()).area) : savedRun() ? t(onward("Carry on from the last Waystone")) : t("A run through the fog"));
+    const road = b.querySelector(".bt-kind-road"); if (road) loadImage("adventure/things/signpost.png").then((img) => { if (img) road.append(img.cloneNode()); }); // (prototype adv_boss_places: a signpost, no Waystone)
   }
   add("quick", portrait(wildTeam(Math.random, 1)[0], 48), "Quick battles", t("A wild encounter or a rental duel"));
   const { beaten } = gymProgress(game);
   const next = nextGym(game);
   add("champions", leaderPortrait(LEADERS[next >= 0 ? next : LEADERS.length - 1], 48), "Champions",
-    next < 0 ? t("All ten beaten") : beaten ? t("{0} of {1} beaten · next, {2}", fmt(beaten), fmt(GYM_COUNT), LEADERS[next].name) : t("Ten to beat, one after another"));
+    giftWaiting(game) ? t("A free attack is waiting") // (prototype "move_meet": the pick for a first win, movegift-ui.js)
+    : next < 0 ? t("All ten beaten") : beaten ? t("{0} of {1} beaten · next, {2}", fmt(beaten), fmt(GYM_COUNT), LEADERS[next].name) : t("Ten to beat, one after another"));
   if (feature("raid_live")) {
     const boss = raidBossOfDay(new Date());
     const pic = h(`<span class="bt-kind-art bt-kind-boss"></span>`);
@@ -622,7 +635,7 @@ function gateBlock(game, gate, ctx) {
       h(`<span>Questions need meanings: fill some in on the Vocab page.</span>`),
       h(`<a class="btn primary" href="#/vocab" data-close>Open Vocab</a>`));
   } else {
-    pic.innerHTML = `<img class="cr-egg" alt="" width="64" height="64" src="${ART}egg/${TYPES[game.creature.type] ? game.creature.type : "ember"}.png">`;
+    pic.innerHTML = `<img class="cr-egg" alt="" width="64" height="64" src="${ART}${eggFile(game.creature)}">`;
     title.textContent = t("Your egg hasn't hatched yet");
     box.append(h(`<span>${feature("one_streak") ? "Finish today's flashcards to hatch it, then come back to battle." : "Reach today's goal to hatch it, then come back to battle."}</span>`));
     const go = h(`<button type="button" class="primary">${esc(t("Review"))}</button>`);
@@ -635,7 +648,7 @@ function gateBlock(game, gate, ctx) {
 
 // ---------- your team ----------
 
-const nameOf = (g) => g.name || beastById(describe(g).beast).name;
+const nameOf = kindOrName; // (prototype "creature_names_new": beastnames.js)
 
 /** The creatures that fight for you, in a row like a party, numbered in the order they come out (the owner: switching
  * them was "really cumbersome and doesn't allow you to choose which order they come out"). Tap one to swap another
@@ -743,8 +756,11 @@ function adventureBlock(vocab, close) {
   run.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
   g.append(run);
   const saved = savedRun();
-  if (saved) { // (stopped at a Waystone: carry on from there)
-    const on = tile({ pic: "", name: "Carry on", sub: "From the last Waystone", open: () => startAdventure(vocab, { close, resume: true }) });
+  if (saved && feature("adv_resume")) { // (the owner, 2026-12-25: "you could have like a continue run here")
+    g.prepend(continueTile(saved, () => startAdventure(vocab, { close, resume: true })));
+    run.onclick = async () => { const go = await newRunBox(); if (go) startAdventure(vocab, { close, resume: go === "go" }); };
+  } else if (saved) { // (stopped at a Waystone: carry on from there)
+    const on = tile({ pic: "", name: "Carry on", sub: onward("From the last Waystone"), open: () => startAdventure(vocab, { close, resume: true }) });
     on.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
     g.prepend(on);
   }
@@ -768,11 +784,26 @@ function adventureBlock(vocab, close) {
   return b;
 }
 
+/** (prototype adv_resume) "Continue run", across both tiles' width: the creature that was out, the area, the Waystone's
+ * cards and the loose letters. */
+function continueTile(saved, open) {
+  const w = whereOf(saved), game = getGame();
+  const who = game.roster.find((g) => g && g.seed === w.out) || game.roster[teamOf(game)[0]] || null;
+  const b = h(`<button type="button" class="gs-tile bt-continue"><span class="gs-tile-pic"></span><span class="bt-continue-text"><strong></strong><span dir="auto"></span><small dir="auto"></small></span></button>`);
+  if (who) b.querySelector(".gs-tile-pic").append(portrait(who, 64)); else b.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
+  b.querySelector("strong").textContent = t("Continue run");
+  b.querySelector(".bt-continue-text > span").textContent = `${w.area} · ${w.line}`;
+  b.querySelector("small").textContent = t("{0} loose letters", w.letters);
+  b.onclick = open;
+  return b;
+}
+
 function wildBattle(game, vocab, close) {
   close();
   const rand = Math.random;
   const mine = fighters(game, teamOf(game).map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
-  const theirs = fighters(null, wildTeam(rand, mine.length));
+  const wild = wildTeam(rand, mine.length);
+  const theirs = fighters(null, feature("move_meet") ? wildMeet(wild, { v2: feature("battle_moves_v2") }) : wild); // (prototype "move_meet": some wild creatures use an attack that moves, movemeet.js)
   runLiveBattle({ ...wildSetup(rand), mode: "wild", mine, theirs, cards: { me: vocab.length } }, vocab);
 }
 
@@ -785,7 +816,7 @@ function rentalBox(game, vocab, close) {
   const cards = pool.map((g, i) => {
     const c = h(`<button type="button" class="cr-tile bt-rental"><span class="cr-tile-pic"></span><strong></strong><span class="bt-pick" hidden>${lineIcon("check", 14)}</span></button>`);
     c.querySelector(".cr-tile-pic").append(portrait(g, 64));
-    c.querySelector("strong").textContent = beastById(describe(g).beast).name;
+    c.querySelector("strong").textContent = kindName(describe(g).beast);
     c.append(elementBadge(g.type));
     c.onclick = () => { chosen = toggleRental(chosen, i); d.redraw(); };
     grid.append(c);
@@ -875,6 +906,7 @@ export function battleHelp(game, go, opts = {}) {
  * In an all-time battle each side is as strong as the cards its owner has saved.
  */
 export async function startFriendBattle(friend, row, { words = null, folder = null } = {}) {
+  if (hatchFirst()) return;
   const game = getGame();
   // Their team came from their device: only the checked copy fights (remote.js), whoever called this.
   const profile = cleanProfile(row) || cleanProfile({});

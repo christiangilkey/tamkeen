@@ -54,6 +54,11 @@ export function indoorLight(ctx, { place, w, h, hour, share = 0, now = 0, calm =
   m.globalCompositeOperation = "source-over";
   m.fillStyle = `rgb(${amb.join(",")})`;
   m.fillRect(0, 0, w, h);
+  const { air, pane } = PLACES[place] || {};
+  if (air) {
+    m.fillStyle = `rgb(${amb.map((v, i) => Math.round(Math.min(255, v * air[i]))).join(",")})`; m.fillRect(0, 0, w, h);
+    if (pane) { m.fillStyle = `rgb(${amb.join(",")})`; m.beginPath(); m.arc(pane.x, pane.y, pane.r, 0, Math.PI * 2); m.fill(); }
+  }
   m.globalCompositeOperation = "lighter";
   for (const [x, y, r, a, gy, rgb] of lights) {
     const s = Math.min(1, a * 1.5), R = r;

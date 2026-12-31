@@ -16,14 +16,14 @@
 
 import { h, saveSettings, state, toast } from "../app.js";
 import { openModal } from "../components/modal.js";
-import { uiLanguage } from "../i18n.js";
+import { t, uiLanguage } from "../i18n.js";
 import { icon } from "../icons.js";
 import { dayNumber } from "./fsrs.js";
 import { plan, states } from "./deck.js";
 import { newPerDay } from "../pages/review.js";
 import { studyLanguage } from "../languages.js";
 import { goalOf, migrateGoal, withGoal } from "./goalsetting.js";
-import { LENGTHS, MILESTONES, checkIn, dailyAmounts, friendly, goalDates, goalNewWords, langLog, progress, rateFrom, rateTotal, suggestTarget } from "./longgoal.js";
+import { LENGTHS, MILESTONES, checkIn, dailyAmounts, daysBehind, friendly, goalDates, goalNewWords, langLog, progress, rateFrom, rateTotal, suggestTarget } from "./longgoal.js";
 import { feature } from "../prototype.js";
 
 const TITLE = {
@@ -90,6 +90,22 @@ export function goalOffer(words, log, langWords = words) {
   const p = progress(goal, dailyAmounts(langLog(log, langWords), goal.measure), today);
   const day = plan(words, states(log), today, newPerDay());
   return goalNewWords(goal, p, day.waiting, day.startedToday, newPerDay());
+}
+
+/** The goal for the end of the cards in a game (recommend.js, finishcard.js): {kind: "learned" or another measure, active, done and
+ * target (today's part), left, days (behind the steady pace, whole), text: "1,000 new words by Jun 1: 412 so far", state: "On track"}, or null
+ * with no goal. `words`: the language's words. */
+export function goalToday(words, log) {
+  const goal = currentGoal();
+  if (!goal) return null;
+  const p = progress(goal, dailyAmounts(langLog(log, words), goal.measure), dayNumber());
+  const days = p.status === "active" ? daysBehind(goal, p) : 0, num = (n) => { try { return n.toLocaleString(uiLanguage() || undefined); } catch { return String(n); } };
+  const date = dateText(goal.end), n = num(goal.target);
+  const name = goal.measure === "learned" ? t("{0} new words by {1}", n, date) : goal.measure === "reviews" ? t("{0} reviews by {1}", n, date) : t("{0} minutes by {1}", n, date);
+  return { kind: goal.measure, active: p.status === "active", done: shown(p.doneToday), target: p.todayTarget, left: Math.ceil(p.todayLeft - 1e-9), days,
+    text: t("{0}: {1} so far", name, num(shown(p.done))),
+    state: p.status === "reached" ? t("Goal reached!") : p.status === "ended" ? t("This goal has ended") : p.status === "upcoming" ? t("Starts {0}", dateText(goal.start))
+      : days === 1 ? t("1 day behind") : days ? t("{0} days behind", days) : t("On track") };
 }
 
 /** The goal in a few words, for the Vocab page's strip (prototype vocab_top): how far it has got and how long is left,

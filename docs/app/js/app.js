@@ -6,6 +6,7 @@ import { explainMediaProblem, looksLikeMedia, videoCodec } from "./mediaproblem.
 // (The pages are fetched when first opened: PAGES, under "router". These three change things the moment they load,
 // so they still load at the start: the Class tab shown or hidden, and the fishing spots' and fish's new names.)
 import "./dliclass.js";
+import "./pagefacts.js";
 import "./game/boat.js";
 import "./game/pondscenes.js";
 import { webReelSurface } from "./web-reels.js";
@@ -168,6 +169,7 @@ export async function api(path, { method = "GET", body } = {}) {
 /** New cards saved (any screen): with "Add a picture to new cards" on, they get one (picturebatch.js, loaded only then). */
 function cardsSaved(data) {
   import("./picturebatch.js").then((m) => m.cardsSaved(data)).catch(() => {});
+  import("./prototype.js").then(({ feature }) => (feature("grammar_notes") ? import("./grammarfill.js").then((m) => m.cardsSaved(data)) : null)).catch(() => {});  // (their grammar notes)
 }
 
 // ---------- helpers (identical to desktop) ----------

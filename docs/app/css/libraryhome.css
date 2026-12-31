@@ -104,3 +104,133 @@
 .lh-reset { position: absolute; inset-block-end: var(--s-4); inset-inline-start: var(--s-16); min-height: 0; padding: var(--s-4) var(--s-8);
   border: 0; background: none; color: var(--ink-2); font-size: var(--fs-12); font-weight: 600; }
 .lh-reset:hover:not(:disabled) { background: none; color: var(--ink); }
+
+/* ---------- Content as doors (prototype "content_doors", components/doorspage.js and pages/library.js) ---------- */
+.library.as-doors { display: flex; flex-direction: column; height: auto; min-height: 100%; }
+.as-doors .lib-main { flex: 1; overflow: visible; width: 100%; max-width: 1100px; margin-inline: auto; padding: var(--s-16) var(--s-16) var(--s-24); }
+.as-doors [data-door="learn"], .as-doors[data-door="learn"] { --door: var(--door-learn); }
+.as-doors [data-door="watch"], .as-doors[data-door="watch"] { --door: var(--door-watch); }
+.as-doors [data-door="listen"], .as-doors[data-door="listen"] { --door: var(--door-listen); }
+.as-doors [data-door="read"], .as-doors[data-door="read"] { --door: var(--door-read); }
+.as-doors [data-door="speak"], .as-doors[data-door="speak"] { --door: var(--door-speak); }
+.as-doors [data-door="class"], .as-doors[data-door="class"] { --door: var(--door-class); }
+.as-doors [data-door="files"], .as-doors[data-door="files"] { --door: var(--door-files); }
+.as-doors [data-door="saved"], .as-doors[data-door="saved"] { --door: var(--door-saved); }
+
+/* The first screen: Continue (or the next words), then the doors. */
+.dr-page { display: grid; gap: var(--s-24); }
+.dr-top:empty:not(.waiting) { display: none; }
+.dr-top.waiting { min-height: 240px; }
+.dr-pic { display: block; aspect-ratio: 16 / 9; border-radius: var(--r-s); overflow: hidden; background: var(--surface-2); margin-bottom: var(--s-12); }
+@media (max-height: 700px) and (max-width: 899px) { .dr-pic { aspect-ratio: 5 / 2; } } /* (a short screen: the doors come into sight) */
+.dr-pic img { width: 100%; height: 100%; object-fit: cover; }
+.dr-pic.whole img { object-fit: contain; }
+.dr-line { display: flex; align-items: center; gap: var(--s-12); }
+.dr-text { flex: 1; min-width: 0; }
+.dr-text h2 { margin: 0; font-size: var(--fs-20); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dr-left { margin: var(--s-4) 0 var(--s-8); font-size: var(--fs-14); color: var(--ink-2); }
+.dr-line .btn { flex: none; min-height: 48px; font-weight: 600; }
+.dr-others { display: none; }
+.dr-words { background: var(--surface); border-radius: var(--r-s); padding: var(--s-32) var(--s-16) var(--s-24); text-align: center; }
+.dr-words p { margin: 0; }
+.dr-word { font-family: var(--ar-font); font-size: var(--fs-48); line-height: var(--lh-text); font-weight: 700; color: var(--plum-600); }
+.dr-means { color: var(--ink-2); }
+.dr-words h2 { margin: var(--s-24) 0 0; font-size: var(--fs-20); }
+.dr-words .btn { display: flex; justify-content: center; min-height: 48px; margin-top: var(--s-12); font-weight: 600; }
+.doors { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); }
+.door { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-12); min-height: 116px; padding: var(--s-12) var(--s-16);
+  border-radius: var(--r-s); background: var(--door); color: var(--door-ink); }
+.door:hover { text-decoration: none; filter: brightness(1.08); }
+.door:focus-visible { outline: 2px solid var(--door-ink); outline-offset: -6px; }
+.door.wide { grid-column: 1 / -1; min-height: 104px; }
+.door-text { display: block; }
+.door-name { display: block; font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-head); }
+.door-in { display: block; font-size: var(--fs-14); line-height: var(--lh-text); }
+.door.wide { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; }
+.door-bar { grid-column: 1 / -1; align-self: end; height: 4px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--door-ink) 30%, transparent); overflow: hidden; }
+.door-bar i { display: block; height: 100%; background: var(--door-ink); }
+
+/* Behind a door: its name on its colour, its sections as chips, then one list of small rows. */
+.door-band { background: var(--door); color: var(--door-ink); padding: var(--s-4) var(--s-8); }
+.door-head { display: flex; align-items: center; gap: var(--s-4); max-width: 1100px; margin-inline: auto; }
+.door-head h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-26); }
+.door-head .btn, .door-head button { color: inherit; border: 0; padding: 0; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.door-head :is(.btn, button):hover:not(:disabled), .door-head button.on { background: color-mix(in srgb, var(--door-ink) 20%, transparent); }
+.door-head :is(.btn, button):focus-visible { outline: 2px solid var(--door-ink); outline-offset: -4px; }
+:root[dir="rtl"] .door-head .btn svg { transform: scaleX(-1); }
+.as-doors:is(.shelf-kind, .courses-kind) #door-tools { display: none; } /* (nothing to filter there) */
+.as-doors .door-chips { display: flex; flex-direction: row; gap: var(--s-8); overflow-x: auto; scrollbar-width: none; width: 100%; max-width: 1100px; margin-inline: auto; padding: var(--s-16) var(--s-16) 0; }
+.as-doors .door-chips[hidden] { display: none; }
+.door-chips .lc-chip { border: 1px solid var(--line); color: var(--ink); font-weight: 600; min-height: 36px; display: inline-flex; align-items: center; }
+.door-chips .lc-chip.on { background: var(--teal-tint); color: var(--teal); border-color: transparent; }
+.as-doors:not(.tools-open) .lib-bar, .as-doors.home-kind .lib-bar { display: none; }
+.as-doors:not(.tools-open, .favourites-kind, .lessons-kind) .lib-chips { display: none; }
+.as-doors .lib-bar { position: static; margin: 0 0 var(--s-12); padding: 0; border: 0; }
+.as-doors .lib-head .video-ph, .plain-head .lib-head:not(.ab-head) :is(h1, .desc), .plain-head .lib-head:not(.ab-head, :has(.row)) { display: none; }
+.plain-head .lib-head .row { margin-top: 0; }
+.as-doors.cards-kind .lib-lessons:not(:has(.lsn-assigned:not([hidden]))) { display: none; } /* (My files with nothing from a teacher: no empty space) */
+.as-doors .episodes.yt-feed { gap: 0 var(--s-32); }
+.as-doors .yt-card { display: grid; grid-template: "pic info more" 1fr "pic state state" auto / auto minmax(0, 1fr) auto; align-items: start; gap: var(--s-4) var(--s-12); padding: var(--s-12) 0; border-bottom: 1px solid var(--line); }
+.as-doors.tools-open .yt-card { grid-template: "sel pic info more" 1fr "sel pic state state" auto / auto auto minmax(0, 1fr) auto; }
+.as-doors .yt-pic { grid-area: pic; width: 112px; min-height: 0; }
+.as-doors .yt-card:is([data-pic="podcast"], [data-pic="audiobook"], [data-pic="audio"]) .yt-pic { width: 64px; aspect-ratio: 1; }
+.as-doors .yt-card:is([data-pic="book"], [data-pic="reel"]) .yt-pic { width: 48px; aspect-ratio: 3 / 4; }
+.as-doors .yt-card:is([data-pic="podcast"], [data-pic="audiobook"], [data-pic="audio"], [data-pic="book"], [data-pic="reel"]) .yt-len { display: none; }
+.as-doors .yt-pic .yt-ph svg { width: 24px; height: 24px; }
+.as-doors .yt-pic :is(.yt-len, .watched-pill) { inset-inline-end: var(--s-4); }
+.as-doors .yt-pic .yt-len { bottom: var(--s-8); }
+.as-doors .yt-pic .watched-pill { top: var(--s-4); }
+.as-doors .yt-meta { grid-area: info; grid-template-columns: minmax(0, 1fr); min-height: 60px; align-content: start; } /* (two lines of title and one below: every row the same) */
+.as-doors .yt-card .sub { margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-doors .yt-chan { display: none; } /* (a row is one thing to press; its channel or show has its own chip above) */
+.as-doors .yt-card .title { font-weight: 600; line-height: var(--lh-head); }
+.as-doors .yt-more { grid-area: more; color: var(--ink-2); min-width: 44px; min-height: 44px; }
+.as-doors .yt-actions { display: contents; }
+.as-doors .yt-actions > .sel { grid-area: sel; align-self: center; margin: 0; width: 24px; height: 24px; }
+.as-doors:not(.tools-open) .yt-actions > .sel { display: none; }
+.as-doors .yt-actions > .status { grid-area: state; min-width: 0; }
+/* Where it stands with its words: one place, one height, whatever it says (pages/library.js paintState). */
+.dr-state { display: flex; align-items: center; justify-content: space-between; gap: var(--s-8); height: 44px; }
+.ds-say { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; text-align: start; line-height: var(--lh-head); color: var(--ink-2); }
+.ds-say b { display: flex; align-items: center; gap: var(--s-4); font-size: var(--fs-14); font-weight: 600; color: var(--ink); }
+.ds-say :is(small, .waiting) { max-width: none; font-size: var(--fs-12); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-say .progress { height: 4px; margin: var(--s-4) 0; }
+.ds-ready i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-pill); corner-shape: round; background: var(--teal); color: var(--teal-ink); }
+.dr-state button { min-height: 44px; }
+.dr-state .ds-act { flex: 0 1 auto; padding: 0 var(--s-12); white-space: normal; line-height: var(--lh-head); border: 1px solid var(--line); color: var(--teal); font-weight: 600; }
+.ds-say + .ds-act { max-width: 50%; } /* (a long language: the words on the button take two lines) */
+.dr-state button.ds-say { padding: 0; border: 0; background: none; place-content: center stretch; }
+.dr-state .ds-why b { color: var(--danger); }
+.dr-state .ds-stop { flex: none; min-width: 44px; color: var(--ink-2); }
+.as-doors .lib-done-head { margin: var(--s-24) 0 0; }
+.as-doors .lib-done-head:first-child { margin-top: 0; }
+/* The one way to add, at the bottom in thumb reach. */
+.door-add { position: sticky; bottom: 0; z-index: 4; background: var(--paper); border-top: 1px solid var(--line); padding: var(--s-12) var(--s-16); }
+.door-add button { display: flex; align-items: center; justify-content: center; gap: var(--s-8); width: 100%; max-width: 480px; min-height: 48px; margin-inline: auto; font-weight: 600; }
+.as-doors:is(.courses-kind, .favourites-kind) .door-add { display: none; }
+/* The top bar on these pages: help, sync and the home-screen button are behind the ⋯. */
+.top-more { display: none; }
+.is-act > svg { flex: none; width: 24px; height: 24px; }
+body.page-doors.page-doors .top-more { display: inline-grid; place-items: center; min-width: 44px; }
+body.page-doors.page-doors .topbar .top-search { margin-inline-start: auto; }
+body.page-doors.page-doors .topbar :is(.top-help, .top-install, .top-refresh:not(.spinning)) { display: none; }
+
+@media (min-width: 900px) {
+  .dr-page:has(.dr-top > *) { grid-template-columns: 5fr 4fr; gap: var(--s-48); align-items: start; padding-top: var(--s-8); }
+  .dr-others { display: block; margin-top: var(--s-24); }
+  .dr-others h2 { font-size: var(--fs-20); }
+  .dr-others div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-24); }
+  .dr-also { display: flex; align-items: center; gap: var(--s-12); color: var(--ink); min-width: 0; }
+  .dr-also > :last-child { min-width: 0; }
+  .dr-also b { display: block; font-weight: 600; line-height: var(--lh-head); overflow-wrap: anywhere; }
+  .dr-also small { font-size: var(--fs-14); color: var(--ink-2); }
+  .dr-thumb { flex: none; width: 64px; height: 64px; border-radius: var(--r-s); overflow: hidden; background: var(--surface-2); display: grid; place-items: center; }
+  .dr-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .door-chips { padding-top: var(--s-24); }
+}
+/* The computer app: podcasts, channels and audiobooks as the phone's strip of pictures (mobile.css .feed-list), so a long list of them never pushes the episodes down. */
+.as-doors.desk .sub-list { flex-direction: row; overflow-x: auto; gap: var(--s-8); margin: 0 0 var(--s-8); padding: 0 0 var(--s-4); border-top: 0; }
+.as-doors.desk .sub-list .feed-item { flex: none; flex-direction: column; width: 84px; gap: var(--s-4); padding: var(--s-4); text-align: center; }
+.as-doors.desk .sub-list .feed-item .t { font-size: var(--fs-12); }
+.as-doors.desk .sub-list .feed-item .small { display: none; }
+.as-doors.desk .sub-list .feed-item :is(img, .ph) { width: 56px; height: 56px; }

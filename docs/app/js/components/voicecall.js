@@ -15,6 +15,7 @@ import { h, saveSettings, state } from "../app.js";
 import { callStatus, callYoungNote, callsOpenNow, requireCallAge } from "../callage.js";
 import { changeLink } from "../onlineage.js";
 import { callAudio } from "../callaudio.js";
+import { ideaKeeper } from "../callideas.js";
 import { mannerRule } from "../convprompt.js";
 import { asWritten, wordsRule, wordsUsed } from "../callwords.js";
 import { cleanKey, askJson } from "../definer.js";
@@ -47,6 +48,7 @@ const LINES = 40;                 // turns of the AI's kept on the screen
 const NO_SPACE = ["ja", "zh", "th"];
 const ICON = { question: "question", focus: "target", help: "words", own: "edit" };
 const SAID = 8;                   // lines of the talk sent with what the learner types (call_ask)
+const ASK_SECONDS = 15;           // a request for ideas nobody answers is given up (the screen stops waiting sooner: callideas.js)
 const TIGHT = 520;                // px: with less screen than this left while typing, the rest makes room
 
 const savedKey = () => cleanKey(((state.status && state.status.settings) || {})[CALL_KEY] || "");
@@ -193,7 +195,7 @@ function fullScreen(el) {
     nomic = h(`<p class="vc-nomic" role="status" hidden>We can't hear your microphone. Check that it's switched on and that no other app is using it.</p>`);
     paused.before(nomic);
   }
-  return { title: top.querySelector(".vc-title"), now, fixes: top.querySelector("input"), fold, paused, meter, nomic, folded: false, waiting: false };
+  return { title: top.querySelector(".vc-title"), now, fixes: top.querySelector("input"), fold, paused, meter, nomic, folded: false };
 }
 
 function callSheet(opts, fromTap) {
@@ -206,7 +208,7 @@ function callSheet(opts, fromTap) {
     <div class="vc-key" hidden><p class="vc-need">Calls need a Gemini key.</p></div>
     <p class="cp-note vc-privacy" hidden>What you say goes to Google. Depending on your key's plan, Google may use it to improve its products, and people there may review it.</p>
     <section class="vc-said" aria-label="What the AI says" hidden><p class="lvh-empty">What the AI says appears here. Tap a word to see what it means.</p><div class="vc-lines"></div></section>
-    <section class="vc-ideas" hidden><h3>${icon("speak", 20)}<span>You could say</span></h3><ul class="cp-items lvh-idealist"></ul></section>
+    <section class="vc-ideas" hidden><h3>${icon("speak", 20)}<span>You could say</span></h3><div class="vc-next"><p class="vc-wait" hidden>Thinking of what you could say…</p><p class="vc-none" role="status"></p><button type="button" class="vc-retry" hidden>${icon("refresh", 20)}<span>Try again</span></button><ul class="cp-items lvh-idealist"></ul></div></section>
     <div class="vc-bar">
       <button type="button" class="primary vc-start">${icon("phone", 20)}<span>Start call</span></button>
       <button type="button" class="vc-own">Use my own AI app</button>
@@ -215,8 +217,8 @@ function callSheet(opts, fromTap) {
     </div></div>`);
   const $ = (s) => el.querySelector(s);
   const full = feature("call_script") ? fullScreen(el) : null; // (the whole screen, one script: callscript.js)
-  const [dot, word, time, problem, keyBox, privacy, said, lines, ideas, list, startBtn, ownBtn, muteBtn, hangBtn] =
-    [".lvh-dot", ".lvh-state", ".vc-time", ".vc-problem", ".vc-key", ".vc-privacy", ".vc-said", ".vc-lines", ".vc-ideas", ".lvh-idealist", ".vc-start", ".vc-own", ".vc-mute", ".vc-hang"].map($);
+  const [dot, word, time, problem, keyBox, privacy, said, lines, ideas, place, wait, none, retry, list, startBtn, ownBtn, muteBtn, hangBtn] =
+    [".lvh-dot", ".lvh-state", ".vc-time", ".vc-problem", ".vc-key", ".vc-privacy", ".vc-said", ".vc-lines", ".vc-ideas", ".vc-next", ".vc-wait", ".vc-none", ".vc-retry", ".lvh-idealist", ".vc-start", ".vc-own", ".vc-mute", ".vc-hang"].map($);
   const field = callKeyField({ onSaved: () => { problem.hidden = true; } });
   keyBox.append(field.el);
 
@@ -224,8 +226,7 @@ function callSheet(opts, fromTap) {
   let view = "ready", stage = "";       // stage: checking, connecting, talking, lost
   let began = 0, length = 0, muted = false;
   let turn = null;                      // the AI's turn being spoken: {p, rest, text, done}
-  let heard = [], turns = 0;
-  let asking = false, again = false, aiOff = false;
+  let heard = [];
   const live = () => view === "call";
   const script = full && callScriptView({
     lang, variety, level, explain, hopeless, why: kindOf,
@@ -250,11 +251,11 @@ function callSheet(opts, fromTap) {
   const theirs = full && feature("call_folder_words") ? callFolders({
     lang, setup: words,
     picking(yes) { el.classList.toggle("vc-picking", yes); ideas.scrollTop = 0; },
-    changed() { if (!aiOff) suggest(); },
+    changed() { keeper.renew(); },
   }) : null;
   if (full) {
-    if (own) list.before(own.el);
-    if (theirs) list.before(theirs.el);
+    if (own) place.before(own.el);
+    if (theirs) place.before(theirs.el);
     lines.replaceWith(script.el);
     said.removeAttribute("aria-label"); // (the script inside it has its own)
     $(".vc-said > .lvh-empty").remove();
@@ -262,13 +263,13 @@ function callSheet(opts, fromTap) {
     script.setMarks(full.fixes.checked);
     full.fixes.onchange = () => { keep(FIXES, full.fixes.checked ? "1" : "0"); script.setMarks(full.fixes.checked); };
     fold(kept(FOLDED) === "1");
-    full.fold.onclick = () => { fold(!full.folded); keep(FOLDED, full.folded ? "1" : "0"); if (!full.folded && full.waiting) suggest(); };
+    full.fold.onclick = () => { fold(!full.folded); keep(FOLDED, full.folded ? "1" : "0"); keeper.fold(full.folded); };
   }
   /** "You could say" folded away: no ideas are asked for until it is opened again. */
   function fold(yes) {
     full.folded = yes;
     full.fold.setAttribute("aria-expanded", String(!yes));
-    list.hidden = yes;
+    place.hidden = yes;
     if (theirs) theirs.el.hidden = yes;
     if (own) own.el.hidden = yes; // (what is typed in it stays)
   }
@@ -366,48 +367,47 @@ function callSheet(opts, fromTap) {
     }
     return li;
   }
-  function showIdeas(got) {
-    if (!got.length) return;
+  /**
+   * What stands under "You could say" (callideas.js says when): the ideas, or a line in their place: "thinking", or
+   * "none", with "Try again" when there is something to ask about. The place keeps its height, so the script above stays
+   * where it is. Only "none" is read out by a screen reader: "Thinking" would talk over the AI at every turn.
+   */
+  function showIdeas(what, got, again) {
+    const height = place.offsetHeight;
+    if (full && place.contains(document.activeElement)) full.fold.focus({ preventScroll: true }); // (what had the focus goes)
     list.replaceChildren(...got.slice(0, 3).map(ideaRow));
+    list.hidden = what !== "ideas";
+    wait.hidden = what !== "thinking";
+    none.textContent = what === "none" ? t("No ideas this time. They come again when your AI speaks.") : "";
+    retry.hidden = what !== "none" || !again;
+    place.setAttribute("aria-busy", String(what === "thinking"));
     ideas.hidden = false;
-    // (the script above keeps its height when shorter ideas take the place of longer ones)
-    if (full) list.style.minHeight = `${Math.max(parseFloat(list.style.minHeight) || 0, list.offsetHeight)}px`;
+    place.style.minHeight = `${Math.max(parseFloat(place.style.minHeight) || 0, height, place.offsetHeight)}px`;
+    ideas.scrollTop += Math.min(0, place.getBoundingClientRect().top - ideas.getBoundingClientRect().top); // (scrolled to the last idea: back to the first)
     lines.scrollTop = lines.scrollHeight;
   }
-  /** The built-in ideas; with "Use my words" on, the first set of them that holds one, if any does. */
-  function builtIn() {
-    const at = (turn) => offlineIdeas({ lang, variety, topic, heard, focus, turn }).ideas;
+  const aiLines = () => (full ? script.aiSaid(KEEP_LINES) : [...heard, turn ? turn.rest.textContent : ""].filter(Boolean).slice(-KEEP_LINES));
+  const myLines = () => (full ? script.soFar(Infinity).filter((l) => l.who === "me" && likely(l.text, lang)).map((l) => l.text) : []);
+  /** The built-in ideas, set `n`; with "Use my words" on, the first set from there that holds one, if any does. */
+  function builtIn(n) {
+    const at = (turn) => offlineIdeas({ lang, variety, topic, heard: aiLines(), focus, turn }).ideas;
     const words = theirs ? theirs.words : [];
+    if (!words.length) return at(n);
     const marked = (list) => list.map((i) => ({ ...i, marks: wordsUsed(asWritten(i, words, lang), words, lang) }));
-    let got = at(turns);
-    if (words.length) {
-      got = marked(got);
-      for (let n = 1; n < 4 && !got.some((i) => i.marks.length); n++) {
-        const other = marked(at(turns + n));
-        if (other.some((i) => i.marks.length)) got = other;
-      }
-    }
-    showIdeas(got);
+    const sets = [0, 1, 2, 3].map((k) => marked(at(n + k)));
+    return sets.find((got) => got.some((i) => i.marks.length)) || sets[0];
   }
-  async function suggest() {
-    if (full) { heard = script.aiSaid(KEEP_LINES); full.waiting = full.folded; if (full.folded) return; }
-    if (!heard.length || !live() || !callsOpenNow()) return;
-    if (aiOff) { builtIn(); return; }
-    if (asking) { again = true; return; }
-    asking = true;
-    const key = savedKey();
-    try {
-      const batch = theirs ? theirs.batch(script.soFar(SAID).filter((l) => l.who === "me").slice(-2).map((l) => l.text)) : [];
-      const ask = helpPrompt({ lang, variety, explain, level: helpLevel(level), topic, heard, fresh: "", mixed: false, focus, call: true, manner: own ? manner() : "", words: wordsRule(batch, { lang, variety }) });
-      const got = cleanHelp(await askJson({ provider: "gemini", model: "", key, effort: "low" }, ask, transport)).ideas.filter((i) => likely(i.text, lang)).map((i) => (batch.length ? { ...i, marks: wordsUsed(i, batch, lang) } : i));
-      if (live()) { if (got.length) showIdeas(got); else builtIn(); }
-    } catch (e) {
-      if (hopeless(kindOf(e))) aiOff = true;
-      if (live()) builtIn();
-    }
-    asking = false;
-    if (again) { again = false; suggest(); }
+  /** One request for what to say to the AI's newest line. (Given up by the device itself after ASK_SECONDS.) */
+  async function askIdeas() {
+    if (!callsOpenNow()) throw new Error("NO_KEY");
+    const batch = theirs ? theirs.batch(script.soFar(SAID).filter((l) => l.who === "me").slice(-2).map((l) => l.text)) : [];
+    const ask = helpPrompt({ lang, variety, explain, level: helpLevel(level), topic, heard: aiLines(), said: myLines(), fresh: "", mixed: false, focus, call: true, manner: own ? manner() : "", words: wordsRule(batch, { lang, variety }) });
+    const answer = await askJson({ provider: "gemini", model: "", key: savedKey(), effort: "low" }, ask, (req) => transport({ ...req, timeout: ASK_SECONDS }));
+    return cleanHelp(answer).ideas.filter((i) => likely(i.text, lang)).map((i) => (batch.length ? { ...i, marks: wordsUsed(i, batch, lang) } : i));
   }
+  const keeper = ideaKeeper({ lang, said: myLines, ask: askIdeas, builtIn, show: showIdeas, hopeless: (e) => hopeless(kindOf(e)) });
+  retry.onclick = () => keeper.retry();
+  if (full) keeper.fold(full.folded);
 
   // ---- the call ----
   function fail(text) {
@@ -428,6 +428,7 @@ function callSheet(opts, fromTap) {
   function stop() {
     const c = call, a = audio;
     call = null; audio = null;
+    keeper.reset();
     if (c) c.hangUp();
     if (a) a.close();
     if (full) script.end(); else settle(true);
@@ -470,11 +471,13 @@ function callSheet(opts, fromTap) {
     if (!privacy.hidden) keep(toldKey(), "1");
     audio = mine;
     problem.hidden = true;
-    if (full) { script.reset(); list.replaceChildren(); list.style.minHeight = ""; full.waiting = false; if (own) own.reset(); }
+    if (full) { script.reset(); if (own) own.reset(); }
     else { lines.replaceChildren(); $(".lvh-empty").hidden = false; }
+    keeper.reset();
+    list.replaceChildren(); wait.hidden = retry.hidden = true; none.textContent = ""; place.style.minHeight = "";
     ideas.hidden = !full;
     if (theirs) theirs.begin();
-    heard = []; turn = null; turns = 0; aiOff = false; began = 0; length = 0;
+    heard = []; turn = null; began = 0; length = 0;
     setMute(false);
     stage = "checking";
     show("call");
@@ -491,12 +494,13 @@ function callSheet(opts, fromTap) {
     call = makeCall({
       key, lang, prompt, mine: !!full,
       on: {
-        state(s) { if (audio !== mine) return; if (s === "ended") { hangUp(); return; } stage = s; if (s === "talking" && !began) began = Date.now(); if (full && s === "lost") script.end(); tick(); },
-        audio: (b) => mine.play(b),
-        said: (s) => { if (audio !== mine) return; if (full) script.said(s); else addText(s); },
+        state(s) { if (audio !== mine) return; if (s === "ended") { hangUp(); return; } stage = s; if (s === "talking" && !began) began = Date.now(); if (s === "lost") { if (full) script.end(); keeper.interrupted(); } tick(); },
+        audio: (b) => { mine.play(b); if (audio === mine) keeper.voice(); },
+        said: (s) => { if (audio !== mine) return; if (full) script.said(s); else addText(s); keeper.words(s); },
         heard: (s) => { if (full && audio === mine) script.heard(s); },
-        interrupted: () => { mine.hush(); if (audio !== mine) return; if (full) script.interrupted(); else settle(true); },
-        turn: () => { if (audio !== mine) return; if (full) script.turn(); else settle(true); turns++; suggest(); },
+        interrupted: () => { mine.hush(); if (audio !== mine) return; if (full) script.interrupted(); else settle(true); keeper.interrupted(); },
+        written: () => { if (audio === mine) keeper.written(); },
+        turn: () => { if (audio !== mine) return; if (full) script.turn(); else settle(true); keeper.turn(); },
         failed: (k) => { if (audio === mine) failKind(k); },
       },
     });

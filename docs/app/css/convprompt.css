@@ -198,6 +198,9 @@
 .vc-line:not(:last-child) { color: var(--ink-2); }
 .vc-ideas { flex: none; max-height: 45%; overflow-y: auto; padding-top: var(--s-12); border-top: 1px solid var(--line); }
 .vc-ideas h3 { margin: 0; padding-bottom: var(--s-8); display: flex; align-items: center; gap: var(--s-8); font-size: var(--fs-16); font-weight: 600; }
+.vc :is(.vc-wait, .vc-none) { margin: 0; padding: var(--s-12) 0; color: var(--ink-2); font-size: var(--fs-16); }
+.vc .vc-none:empty { display: none; }
+.vc-retry { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; }
 .vc-bar { display: flex; flex-wrap: wrap; gap: var(--s-12); margin-top: auto; }
 .vc-bar button { flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 52px; }
 .cp-way ~ .cp-lead { text-align: center; }
@@ -275,7 +278,7 @@
 .vc-asked li.lvh-idea:last-child { border-bottom: 0; padding-bottom: 0; }
 /* typing, with little of the screen left over the keyboard */
 .vc-full.vc-typing .vc-ideas { max-height: 70%; }
-.vc-full.vc-typing :is(.vc-bar, .lvh-idealist, .vc-nomic, .vc-paused, .vcs-newest) { display: none; }
+.vc-full.vc-typing :is(.vc-bar, .vc-next, .vc-nomic, .vc-paused, .vcs-newest) { display: none; }
 
 /* "Use my words" (prototype call_folder_words; components/callfolders.js): the switch, the folders' names, and the folders to
    tick, which stand where the suggestions do. */
@@ -292,7 +295,7 @@
 .vc .vc-words-box .cp-note { padding-bottom: var(--s-8); max-width: none; }
 .vc-words-done { position: sticky; inset-block-end: 0; width: 100%; min-height: 44px; margin-block: var(--s-8); background: var(--surface); }
 .vc-full.vc-picking .vc-ideas { max-height: 50%; scroll-padding-bottom: 64px; }
-.vc-full.vc-picking :is(.vc-ask, .lvh-idealist) { display: none; }
+.vc-full.vc-picking :is(.vc-ask, .vc-next) { display: none; }
 .vc-full.vc-typing .vc-words { display: none; }
 /* a word of theirs in a suggestion: a dotted line under it */
 .vc-full .lvh-idea { position: relative; }

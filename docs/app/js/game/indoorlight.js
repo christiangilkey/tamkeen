@@ -32,6 +32,9 @@ export const KINDS = {
 // in its back wall and shut but for the moment the creature goes out, the hall's is in the front wall below the view,
 // so a patch of sun from either made no sense (the owner, 2026-11-30: "The light being let in from the door in the
 // cottage doesn't make any sense"). What a door lets in is in the room's own light (`open`).
+const WARM = { rgb: [255, 160, 88], soft: 0.62, wide: 1.25 }; // (the burrow's small lights: on its dark wood a paler one left a grey rim)
+// (its mushrooms: a weak, paler shine, so that the red of their caps stays red)
+const SHINE = { rgb: [255, 196, 150], soft: 0.36, wide: 1.1 };
 export const PLACES = {
   // the cottage (room.js: 320 x 144; the hearth's fire is room.py FIRE_BOX, 36 x 32 at 28, 52)
   room: {
@@ -42,6 +45,17 @@ export const PLACES = {
     ],
     // (its glass: four panes between the thick bars, room.png; the floor meets the back wall at row 84)
     windows: [{ x0: 119, y0: 22, x1: 195, y1: 57, floorLine: 84, panes: [[119, 22, 154, 36], [158, 22, 195, 36], [119, 40, 154, 57], [158, 40, 195, 57]] }],
+  },
+  // the cottage as a burrow (burrow.js): the stove, the hanging lamps, a faint shine from the mushrooms, the round window's four panes
+  burrow: {
+    open: 0.5,
+    air: [1.06, 0.9, 0.86], pane: { x: 152.5, y: 51, r: 27 }, // (the room's air a touch warmer, so that its dark brown never looks green; not what is seen through the glass)
+    lights: [
+      { kind: "fire", x: 201, y: 85, gy: 106, rgb: [255, 154, 86] },
+      { kind: "lamp", x: 101, y: 37, ...WARM }, { kind: "lamp", x: 227, y: 44, ...WARM },
+      ...[[58, 37], [27, 81], [63, 84], [121, 85], [252, 36], [268, 57], [262, 97], [302, 89]].map(([x, y]) => ({ kind: "candle", x, y, ...SHINE })),
+    ],
+    windows: [], // (its patch of sun is a drawn one: habitat.js, sunColour)
   },
   // the championship hall (hall.js: 20 x 9 tiles of 16; braziers 16 x 32 standing on their foot tile, the fire at the top)
   hall: {
@@ -97,7 +111,7 @@ export function placeLights(place, { now = 0, share = 0, style = STYLE, calm = f
   const k = 0.55 + 0.45 * clamp(share); // (a fire by day still glows, but the room's own light outshines it)
   return list.map((l, i) => {
     const K = KINDS[l.kind], f = l.kind === "fire" || l.kind === "candle" ? flicker(now, i + 1, style, calm) : 1;
-    return [l.x, l.y, Math.round(K.r * (0.97 + 0.03 * f) * 10) / 10, K.a * k * f, l.gy, K.rgb];
+    return [l.x, l.y, Math.round(K.r * (l.wide || 1) * (0.97 + 0.03 * f) * 10) / 10, K.a * (l.soft || 1) * k * f, l.gy, l.rgb || K.rgb];
   });
 }
 
@@ -129,6 +143,9 @@ export function windowLight(place, hour, share, style = STYLE) {
   }
   return out;
 }
+
+/** The sun through a window at `hour`, for a patch that is drawn (the burrow's): { rgb, a } as windowLight's, or null. */
+export function sunColour(hour, share, style = STYLE) { const p = windowLight("room", hour, share, style)[0]; return p ? { rgb: p.rgb, a: p.a } : null; }
 
 /** The tavern's window by the time of day (the art chat's panes, 39 x 43 laid at 139, 35 over room.png, whose own panes
  * show the night): which look shows at `hour` and how much, [{ look, a }], the next one fading in over the last. */

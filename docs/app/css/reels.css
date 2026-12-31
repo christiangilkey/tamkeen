@@ -102,16 +102,17 @@
    held at the top as in the other popups (media.css) left too little room here on a small phone. */
 .reel-pop .word-bubble, .reel-pop .word-bubble.sheet {
   position: static !important; width: auto; max-width: none; height: auto; max-height: none; min-height: 0; flex: 1 1 auto;
-  display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; overflow: hidden;
   border: 0; border-radius: 0; box-shadow: none; padding: 0; background: transparent; color: var(--media-ink); animation: none;
   visibility: visible !important;
 }
 .reel-pop .word-bubble[hidden] { display: none; }
-.reel-pop .word-bubble > .wb-head { flex: none; padding: var(--s-8) var(--s-12) var(--s-4); position: static; box-shadow: none; }
+.reel-pop .wb-main { flex: 1 1 auto; min-height: 0; margin-inline: 0; padding-inline: 0; }
+.reel-pop .wb-main > .wb-head { flex: none; padding: var(--s-8) var(--s-12) var(--s-4); position: static; box-shadow: none; }
 .reel-pop .wb-word { min-width: 0; overflow-wrap: anywhere; } /* a long word wraps instead of pushing ✕ off the edge */
 .reel-pop .wb-word.wb-phrase { font-size: var(--fs-16); } /* (a long selection: its two lines a little smaller in this short popup) */
-.reel-pop .word-bubble > .wb-fix { flex: none; margin: 0 0 var(--s-8); padding: 0 var(--s-12); } /* the purple "misheard" pill */
-.reel-pop .word-bubble > .wb-fix-why { flex: none; margin: 0 0 var(--s-8); padding: 0 var(--s-12); color: var(--media-ink-3); }
+.reel-pop .wb-main > .wb-fix { flex: none; margin: 0 0 var(--s-8); padding: 0 var(--s-12); } /* the purple "misheard" pill */
+.reel-pop .wb-main > .wb-fix-why { flex: none; margin: 0 0 var(--s-8); padding: 0 var(--s-12); color: var(--media-ink-3); }
 /* Where reels play (the phones, the web app) the words are TWO lines across the top of the bar (the owner, 2026-11-23:
    one line sliding along with the reel went by too fast to tap a word). The line being said is on top and the next one
    under it, so each line is on screen for as long as two lines take to say, and is there before it is said. When the
@@ -135,8 +136,8 @@
 .reelplay:not(.no-video) .reel-pop { flex: 1 1 auto; border-left: 0; }
 /* What a lookup earned in the creature game: a line under the explanation, above the buttons strip
    (game/xpbadge.js; nothing floats over the reel's top line any more). */
-.reel-pop .word-bubble > .wb-xp { flex: none; margin: var(--s-4) 0 var(--s-8); padding: 0 var(--s-12); color: var(--media-ink-3); }
-.reel-pop .word-bubble > .wb-body { flex: 1 0 auto; padding: 0 var(--s-12) var(--s-8); }
+.reel-pop .wb-main > .wb-xp { flex: none; margin: var(--s-4) 0 var(--s-8); padding: 0 var(--s-12); color: var(--media-ink-3); }
+.reel-pop .wb-main > .wb-body { flex: 1 0 auto; padding: 0 var(--s-12) var(--s-8); }
 /* The popup's buttons row (Word, Sentence, Continue, Save) does not scroll away. While a popup is
    open it is a strip across the whole bar, fixed at its bottom edge: directly above the controls. */
 .reel-bar { position: relative; }
@@ -189,4 +190,4 @@
   .reel-getcard .row { flex-wrap: wrap; }
   .reel-logline .why { display: none; }
 }
-body.in-player:has(.reelplay) .topbar { display: none; }
+body.in-player.page-reel .topbar { display: none; }

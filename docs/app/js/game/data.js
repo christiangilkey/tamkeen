@@ -6,6 +6,8 @@
 // replaced file for file, same name and size. See game/ASSET_LIST.md for the artist's brief.
 
 import { BEASTS } from "./beasts.js";
+import { NEW_LOOKS } from "./beasts_new.js";
+import { newDir, newLook, noShirt } from "./creatureart.js";
 import { PROPS as ARENA_PROPS, TERRAIN as ARENA_GROUND, terrainArtFiles as arenaArtFiles } from "./battlemap.js";
 import { FISH, FISH_ART, REMADE_FISH, RODS } from "./fishdata.js";
 import { feature } from "../prototype.js";
@@ -68,7 +70,10 @@ export const beastLayers = (look) => {
   const [cw, ch] = look.anims.cell;
   const names = Object.keys(look.anims).filter((k) => k !== "cell");
   return [...names.map((n) => [n, [cw * look.anims[n].frames, ch * 2]]),
-    ...(look.shirt ? names.map((n) => [`${n}_shirt`, [cw * look.anims[n].frames, ch]]) : [])];
+    ...(look.marks ? names.map((n) => [`${n}_skin`, [cw * look.anims[n].frames, ch * 6]]) : []), // (what a skin is painted by: skins.js)
+    ...(look.cuts ? names.map((n) => [`${n}_cuts`, [cw * look.anims[n].frames, ch]]) : []),
+    ...(look.shirt ? names.map((n) => [`${n}_shirt`, [cw * look.anims[n].frames, ch]]) : []),
+    ...(look.shirt && look.marks ? names.map((n) => [`${n}_fit_shirt`, [cw * look.anims[n].frames, ch * 3]]) : [])]; // (a new look's shirt, cut to fit: shirtfit.js)
 };
 
 // Body plans: they set a creature's battle stats and one move. (`legs`/`arms`/`wings`/`hover` were for the
@@ -213,7 +218,11 @@ const WEARABLES = {
 // - an egg wears a hat and anything on its back, whatever will hatch.
 // (The wings among the back items are marked `wings: true` above: an egg wears them as a pair, render.dressEgg.)
 /** Can a creature of kind `beastId` (beasts.js) wear item `it`? Everything, except on its back when it has wings. */
-export const canWear = (beastId, it) => !(it && it.slot === "back" && BEASTS.some((b) => b.id === beastId && b.wings));
+// (Its new look, prototype "creatures_new_art", may have lost its wings.)
+export const canWear = (beastId, it) => !(it && it.slot === "back" && BEASTS.some((b) => b.id === beastId && (newLook(b.id) || b).wings))
+  && !(it && it.slot === "shirt" && noShirt(beastId)); // (and no shirt on one with no place for it: Amabie)
+/** Has kind `beastId` wings only in its new look? What it wore on its back before then stays saved (rules.normalize). */
+export const grewWings = (beastId) => !!(newLook(beastId) || {}).wings && !BEASTS.some((b) => b.id === beastId && b.wings);
 /** Can an egg wear item `it`? A hat and anything on the back (the owner: "because that's funny"). */
 export const eggCanWear = (it) => !!it && (it.slot === "hat" || it.slot === "back");
 export const ITEMS = Object.entries(WEARABLES).flatMap(([slot, list]) =>
@@ -385,19 +394,19 @@ const move = (id, name, style, power, extra = {}) => ({ id, name, style, kind: K
 const ICON = { attack: "move_attack", guard: "move_guard", boost: "move_boost", heal: "move_heal", terrain: "move_boost" };
 const shop = (id, name, style, power, price, extra = {}) => { const m = move(id, name, style, power, { price, ...extra }); return { icon: ICON[m.kind], ...m }; };
 export const MOVES = [
-  move("tackle", "Tackle", "strike", 40, { from: "all" }),
+  move("tackle", "Ram", "strike", 40, { from: "all" }),
   move("guard", "Guard", "guard", 50, { from: "all" }),
   // Two per element: the second is learned as a juvenile, and hits a wider area a little softer.
   move("cinder", "Cinder", "strike", 45, { element: "ember" }), move("wildfire", "Wildfire", "strike", 55, { element: "ember", stage: "juvenile", aim: "burst" }),
   move("vine", "Vine Whip", "strike", 45, { element: "grove" }), move("overgrowth", "Overgrowth", "strike", 55, { element: "grove", stage: "juvenile", aim: "burst" }),
   move("pebble", "Pebble Toss", "strike", 45, { element: "stone" }), move("rockslide", "Rockslide", "strike", 55, { element: "stone", stage: "juvenile", aim: "column" }),
-  move("zap", "Zap", "strike", 45, { element: "spark" }), move("thunderclap", "Thunderclap", "strike", 55, { element: "spark", stage: "juvenile", aim: "column" }),
+  move("zap", "Jolt", "strike", 45, { element: "spark" }), move("thunderclap", "Thunderclap", "strike", 55, { element: "spark", stage: "juvenile", aim: "column" }),
   move("splash", "Splash", "strike", 45, { element: "tide" }), move("riptide", "Riptide", "strike", 55, { element: "tide", stage: "juvenile", aim: "burst" }),
   move("shade", "Shade", "strike", 45, { element: "dusk" }), move("nightfall", "Nightfall", "strike", 55, { element: "dusk", stage: "juvenile", aim: "column" }),
   // One per body plan, learned as a juvenile.
   move("bounce_back", "Bounce Back", "heal", 30, { species: "blob", stage: "juvenile" }),
   move("focus", "Focus", "power", 30, { species: "biped", stage: "juvenile" }),
-  move("charge", "Charge", "charge", 80, { species: "quad", stage: "juvenile", cast: 0.6 }),
+  move("charge", "Stampede", "charge", 80, { species: "quad", stage: "juvenile", cast: 0.6 }),
   move("tailwind", "Tailwind", "power", 30, { species: "floater", stage: "juvenile", buff: "spd" }),
   // Earned by how you study or fight; any hatched creature can use them.
   move("night_strike", "Night Strike", "strike", 62, { element: "dusk", tag: "night_owl", aim: "column" }),
@@ -410,9 +419,9 @@ export const MOVES = [
   { ...move("resonance", "Resonance", "strike", 60, { price: 90, own: true, aim: "burst" }) },
   { ...move("insight", "Insight", "power", 40, { price: 60 }) },
   { ...move("hoard", "Hoard", "heal", 36, { price: 60 }) },
-  shop("quick_jab", "Quick Jab", "quick", 28, 40, { wait: 0.5 }),
+  shop("quick_jab", "Jab", "quick", 28, 40, { wait: 0.5 }),
   shop("pounce", "Pounce", "quick", 34, 55, { wait: 0.6, aim: "column" }),
-  shop("seeker", "Seeker", "strike", 32, 60, { aim: "homing" }),
+  shop("seeker", "Tracker", "strike", 32, 60, { aim: "homing" }),
   shop("iron_shell", "Iron Shell", "guard", 75, 60),
   shop("war_cry", "War Cry", "power", 45, 70),
   shop("haste", "Haste", "power", 35, 70, { buff: "spd" }),
@@ -441,7 +450,21 @@ export const MOVES = [
   // other creature, or an orb thrown from the top of the jump.
   { ...shop("leap", "Leap", "strike", 50, 80, { own: true, proto: "battle_moves_v2" }), icon: null }, // (their own icons: icon/move/<id>.png)
   { ...shop("sky_orb", "Sky Orb", "strike", 50, 90, { own: true, proto: "battle_moves_v2" }), icon: null },
+  // Attacks whose user travels a path of its own (prototype "battle_moves_new"; the owner, 2026-12-23: "many of the moves
+  // in the battle mode are just like too static and boring"): pathmoves.js runs them. Only in the shop, and only allowed
+  // into a battle, while that prototype is on (NEW_MOVE_IDS below).
+  shop("blink_strike", "Blink Strike", "strike", 50, 95, { own: true, proto: "battle_moves_new" }),
+  shop("boomerang_dash", "Boomerang Dash", "strike", 46, 90, { own: true, proto: "battle_moves_new" }),
+  shop("zigzag_rush", "Zigzag", "strike", 48, 85, { own: true, proto: "battle_moves_new" }),
+  shop("ring_around", "Ring Around", "strike", 58, 100, { own: true, proto: "battle_moves_new" }),
+  shop("slingshot", "Slingshot", "strike", 52, 90, { own: true, proto: "battle_moves_new" }),
+  shop("triple_hop", "Triple Hop", "strike", 44, 95, { own: true, proto: "battle_moves_new" }),
 ];
+/** The attacks of prototype "battle_moves_new". A battle between two people uses them only when both devices have the
+ * prototype on (rankedlive.js, partylive.js); a team arriving from someone else loses them while it is off (remote.js). */
+export const NEW_MOVE_IDS = MOVES.filter((m) => m.proto === "battle_moves_new").map((m) => m.id);
+/** A list of move ids without those attacks. */
+export const withoutNewMoves = (ids) => ids.filter((id) => !NEW_MOVE_IDS.includes(id));
 export const moveById = (id) => MOVES.find((m) => m.id === id) || MOVES[0];
 /** The art file of a move's icon (moves bought in the shop may use their style's icon). */
 export const moveIcon = (m) => (m.icon ? `icon/${m.icon}` : `icon/move/${m.id}`);
@@ -467,6 +490,12 @@ export const LIVE_FORMS = {
   skyorb: { name: "Sky orb", text: "The user hops up out of reach and throws an orb from the top; it bursts on whatever it meets." },
   burrow: { name: "Burrow", text: "The user digs underground and bursts up where it aimed. Watch the earth moving toward you." },
   orb: { name: "Orb", text: "The user gathers a ball of energy, then sends it slowly forward; it bursts on whatever it meets." },
+  boomerang: { name: "Boomerang", text: "The user rushes out through the other creature, swings round and comes back through it. Step off its line, twice." },
+  zigzag: { name: "Zigzag", text: "The user rushes in with two sharp turns, following the other creature. Keep moving." },
+  orbit: { name: "Ring-around", text: "The user runs a full circle round the other creature, then cuts in. Get away before the circle closes." },
+  sling: { name: "Slingshot", text: "The user hops back, then shoots straight through the other creature and far past it. Sidestep it." },
+  blink: { name: "Blink", text: "The user vanishes, comes out just behind the other creature and cuts back through it. Watch for the shimmer." },
+  hops: { name: "Hops", text: "Three quick hops at the other creature, over shots and beams. Each landing hits what is under it: keep out from under them." },
   cone: { name: "Cone wave", text: "A wave fans out in front of the user. Step out of the cone or out of its reach." },
   ring: { name: "Ring wave", text: "A wave goes out from the user in every direction. Keep your distance." },
   self: { name: "Itself", text: "It works on the creature using it" },
@@ -511,6 +540,16 @@ export const LIVE_FORM_STATS = {
   orb: { range: 230, speed: 175, r: 9, hold: 0.5, blast: 34 },
   cone: { range: 112, half: 0.55, warn: 0.3 },
   ring: { range: 0, r: 64, warn: 0.35 },
+  // Attacks whose user travels a path of its own (prototype "battle_moves_new", pathmoves.js). `wide` (px a boomerang's
+  // loop bulges to each side); `legs` and `lean` (radians off the straight line) for a zigzag; `ring` (px, the circle run
+  // round the other creature); `back` (px) and `rise` (s) for a slingshot's hop back; `rise` (s out of sight), `behind`
+  // (px past the other creature) and `strike` (px the cut back runs) for a blink; `hops`, and `rise`/`fall` (s) of each.
+  boomerang: { range: 130, speed: 500, wide: 16 },
+  zigzag: { range: 190, speed: 520, legs: 3, lean: 0.6, knock: 1.6, daze: 0.2 },
+  orbit: { range: 150, speed: 560, ring: 44, knock: 2.2, daze: 0.3 },
+  sling: { range: 210, speed: 720, back: 26, rise: 0.2 },
+  blink: { range: 170, speed: 640, rise: 0.26, behind: 34, strike: 76 },
+  hops: { range: 186, r: 24, rise: 0.12, fall: 0.14, hops: 3 },
 };
 // How fast a live battle runs next to the numbers above (the owner, 2026-11-28: creatures "move too fast in battles ...
 // the speed should be a little slower"). Creatures walk (livebattle.js speedOf), shots fly and rushes run at this share
@@ -537,6 +576,8 @@ export const LIVE_TUNING = {
   call_down: { form: "drop", r: 30, warn: 0.65, cooldown: 4 },
   focus_beam: { form: "beam", width: 14, cooldown: 4 },
   leap: { form: "skydive", range: 150 }, sky_orb: { form: "orb" }, // (without battle_moves_v2)
+  blink_strike: { form: "blink", cooldown: 4 }, boomerang_dash: { form: "boomerang", cooldown: 4 }, zigzag_rush: { form: "zigzag", cooldown: 3 },
+  ring_around: { form: "orbit", cooldown: 5 }, slingshot: { form: "sling", cooldown: 4 }, triple_hop: { form: "hops", cooldown: 5 }, // (prototype "battle_moves_new")
 };
 // With "move_variety" on, some older moves take the new shapes too (so every creature gets variety straight away).
 export const LIVE_RESHAPE = {
@@ -597,6 +638,11 @@ export const LIVE_V2 = {
   charge: { form: "slam", power: 95, cooldown: 5, range: 170, speed: 560, cast: 0.35 },
   thunderhead: { form: "beam", power: 89, cooldown: 5.5, width: 20, cast: 0.5 },
   meteor: { form: "drop", power: 84, cooldown: 6, r: 56, cast: 0.7 },
+  // Attacks whose user travels a path of its own (prototype "battle_moves_new"). Tuned by simulation to sit inside the
+  // moves above: none wins more than the best of them, none less than the ordinary ones (tools/game_sim/move-audit.mjs).
+  blink_strike: { form: "blink", power: 31, cooldown: 3.4 }, boomerang_dash: { form: "boomerang", power: 21, cooldown: 3.2 },
+  zigzag_rush: { form: "zigzag", power: 36, cooldown: 3 }, ring_around: { form: "orbit", power: 44, cooldown: 4 },
+  slingshot: { form: "sling", power: 47, cooldown: 3.2 }, triple_hop: { form: "hops", power: 15, cooldown: 4.6 },
 };
 // The two versions of every attack (the owner asked for "a stronger version of each move with a much longer cooldown, and
 // a weaker version with a shorter cooldown", then chose, 2026-12-01: "hold to make it stronger"). A tap is the normal
@@ -616,9 +662,11 @@ export const HEAVY_TUNE = {
   burrow: { power: 2, cooldown: 1.8 }, orb: { power: 2, cooldown: 1.7 },
   ring: { power: 1.7, cooldown: 1.9 }, cone: { power: 1.7, cooldown: 1.8 }, slam: { power: 1.7, cooldown: 1.6 },
   slash: { power: 1.7, cooldown: 1.5 }, throw: { power: 1.7, cooldown: 1.4 }, dash: { power: 1.7, cooldown: 1.6 },
+  boomerang: { power: 1.7, cooldown: 1.8 }, zigzag: { power: 1.7, cooldown: 1.75 }, orbit: { power: 1.7, cooldown: 1.6 },
+  sling: { power: 1.7, cooldown: 1.7 }, blink: { power: 1.7, cooldown: 1.5 }, hops: { power: 1.7, cooldown: 1.5 }, // (prototype "battle_moves_new")
 };
 /** Whether a move has a heavy version: attacks, but not the two there for what they do to the other creature (Trip slows
- * it, Startle cuts a wind-up short), nor the three that already wind up for a huge hit (Charge, Thunderhead, Meteor:
+ * it, Startle cuts a wind-up short), nor the three that already wind up for a huge hit (Stampede, Thunderhead, Meteor:
  * simulated, holding them first only lost). */
 export const hasHeavy = (m) => !!m && m.kind === "attack" && m.style !== "delay" && m.style !== "interrupt" && m.style !== "charge";
 // Moves that aren't attacks, with the rebalanced moves (by style): heals give back a little less, and the ground and
@@ -643,7 +691,12 @@ export function fitMoves(ids) {
 const MIN_COOLDOWN = 0.7;
 export const MAX_HIT_POWER = 130; // no one hit of any version stronger: about half a grown creature's health at most
 /** The rebalanced live form of a move (prototype "battle_moves_v2"): as liveMove, plus `power` (this version's). */
-function liveMoveV2(m, version) {
+function liveMoveV2(m, version) { // (worked out once for each; asked for several times a frame)
+  const key = `${m.id}|${version}`; let q = formsV2.get(key); if (!q || q.m !== m) formsV2.set(key, q = { m, form: formV2(m, version) });
+  return { ...q.form };
+}
+const formsV2 = new Map();
+function formV2(m, version) {
   const t = LIVE_V2[m.id];
   if (!t || m.kind !== "attack") {
     const base = liveMove(m), k = V2_SUPPORT[m.style] || {};
@@ -783,18 +836,27 @@ export const SCENES = { meadow: "City park", oasis: "Oasis", forest: "Night wood
 export const EMOTES = ["love", "hungry", "sleepy", "music", "question", "exclaim", "sweat", "idea"];
 
 // ---------- art files ----------
+/** The menus' small pictures that are 16 px: all the others in icon/ are PixelLab's, 32 px, shown at the same sizes (2026-12-30). */
+const SMALL_ICONS = new Set(["coin", "gem", "streak", "edit", "move_attack", "check", "arrow", "close", "fish_shadow", "freeze_badge"].map((id) => `icon/${id}.png`));
+const iconSize = (file, size) => (file.startsWith("icon/") && !file.startsWith("icon/move/") && !SMALL_ICONS.has(file) ? [32, 32] : size);
 const SHEET = (frames, w, h) => ({ w: w * frames, h, frames });
 
 /** Every art file the game loads: {file, w, h, kind, frames?, hint?}. `kind` and `hint` are only
  * for the placeholder generator. */
 export function artFiles() {
   const out = [];
-  const add = (file, [w, h], kind, hint = {}) => out.push({ file, w, h, kind, ...hint });
+  const add = (file, size, kind, hint = {}) => { const [w, h] = iconSize(file, size); out.push({ file, w, h, kind, ...hint }); };
   // The creatures: each one's animation strips, made from its drawing by tools/game_art/beasts.py and anim.py
   // ("beast" art is hand-made only, so the placeholder generator leaves it alone).
   for (const b of BEASTS) {
     for (const [name, size] of beastLayers(b)) add(`creature/beast/${b.id}/${name}.png`, size, "beast", { id: b.id });
     if (b.young) for (const [name, size] of beastLayers(b.young)) add(`creature/beast/${b.id}/hatchling/${name}.png`, size, "beast", { id: b.id });
+  }
+  // their new looks, beside the old (creatureart.js)
+  for (const [id, b] of Object.entries(NEW_LOOKS)) {
+    for (const [name, size] of beastLayers(b)) add(`${newDir(id)}${name}.png`, size, "beast", { id });
+    if (b.young) for (const [name, size] of beastLayers(b.young)) add(`${newDir(id)}hatchling/${name}.png`, size, "beast", { id });
+    if (b.egg) add(`${newDir(id)}egg.png`, [32, 32], "beast", { id });
   }
   for (const t of TYPE_IDS) {
     add(`egg/${t}.png`, [32, 32], "egg", { type: t });

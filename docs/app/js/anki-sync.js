@@ -4,7 +4,7 @@
 // anki-droid.js). The rules themselves are explained at the top of that file. Both must give the
 // same answers: tests/fixtures/anki_sync_parity.json is written by the Python and checked here.
 
-import { hideAnswer, normalize } from "./shared-logic.js";
+import { grammarNotes, hideAnswer, normalize } from "./shared-logic.js";
 
 export const TAG = "tamkeen";
 export const ID_TAG = "tamkeen-id::";
@@ -189,7 +189,7 @@ function pull(word, old, now, front, back, hasBase) {
     else if (hasBase) { out.meaning = now.front; out.translation = ""; }  // the sentence was replaced by a plain meaning
   }
   if (back) {
-    if (now.grammar !== old.grammar || !same(now.notes, old.notes)) out.notes = notesText(now);
+    if (now.grammar !== old.grammar || !same(now.notes, old.notes)) out.notes = grammarNotes.withoutFacts(word, notesText(now));
     if (!same(now.memo, old.memo) && "memo" in word) out.memo = now.memo.join("\n");
   }
   for (const k of Object.keys(out)) if (out[k] === (word[k] || "")) delete out[k];

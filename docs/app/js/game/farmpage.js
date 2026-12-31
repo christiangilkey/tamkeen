@@ -18,12 +18,13 @@ import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { describe, formOf } from "./genome.js";
 import { garden } from "./idle.js";
-import { artCache, composeCreature, icon } from "./render.js";
+import { artCache, composeCreature, icon, loadImage } from "./render.js";
 import { dayKey } from "./rules.js";
 import { reveal } from "./reveal.js";
 import { EPIC } from "./loot.js";
 import { CROPS, RIPE_STAGE, WILTED, barnCap, barnCount, cropCol, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
 import { fitSteps, holdFigures, holdHeight } from "../components/steady.js";
+import { calmFinds } from "./calmfinds.js";
 import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openFruitStall, openPlotPlan, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
 import { orderBubble } from "./farmingame-ui.js";
 import { canHarvest, keepPlan, makeRoom, plantFor, seedFor, setPlan } from "./farmloop.js";
@@ -31,6 +32,7 @@ import { friendOffers, pctLabel } from "./companions.js";
 import { shownCues } from "./cue.js";
 import { drawRing, openCueBox, ringsFor } from "./cue-ui.js";
 import { feature } from "../prototype.js";
+import { hatchFirst } from "./firstegg-ui.js";
 /** The farm loop (prototype "farm_loop", farmloop.js): the cards replant by plan, top up seeds, make room in the barn. */
 const loopOn = () => feature("farm_loop");
 import { dockReview } from "./reviewplay.js";
@@ -38,6 +40,7 @@ import { PRACTICE_TOP_TIER } from "./spotcheck.js";
 import { buffsOf } from "./farmuses.js";
 import { NIGHT_DARK, darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { lawn, newLand } from "./landlook.js"; // (prototype new_ground)
 import { cleanSnow } from "./snowmap.js";
 import { snowfall, themeNow } from "./theme.js";
 import { snowFlakes } from "./theme-ui.js";
@@ -50,10 +53,12 @@ const SEASON_NAME = { spring: "Spring", summer: "Summer", autumn: "Autumn", wint
 const CELL = 26;            // a plot's square in the scene, in pixels (its soil 22 across)
 const EDGE = 8;             // grass round the field
 const pic = artCache(); // (asks again after a failed load)
+const lawnOf = lawn(loadImage);
 const SOIL_QUARTERS = [[-11, -11], [0, -11], [-11, 0], [0, 0]]; // (a plot's soil, four tiles: made once, not every frame)
 
 /** Open the farm page. `changed()` runs after anything changes (for the Home screen's numbers). Returns close(). */
 export function openFarm({ changed = () => {} } = {}) {
+  if (hatchFirst()) return () => {}; // (prototype first_egg: the games wait for the first creature)
   const game = getGame();
   // (prototype "farm_in_game", farmingame.js: a Sell button at the top opens the fruit stall over the farm, and a
   // Muffle's bubble over the field fills one of today's orders with one tap, without leaving the cards)
@@ -265,7 +270,9 @@ export function openFarm({ changed = () => {} } = {}) {
     if (now - lastTs < FRAME_MIN_MS) return; // (60 a second at most: lighting.js)
     lastTs = now;
     drew();
-    try { drawNow(now); } catch (err) { if (!drawFailed) { drawFailed = true; console.error("Farm frame failed:", err); } }
+    // (it waits under the end screen of the cards, once what is under way has played: reviewplay.js)
+    const at = rp && rp.time ? rp.time(now, busy || moments.length > 0 || Math.hypot(pet.tx - pet.x, pet.ty - pet.y) > 1) : now;
+    try { drawNow(at); if (at < now) framePrev = 0; } catch (err) { if (!drawFailed) { drawFailed = true; console.error("Farm frame failed:", err); } }
   }
   function drawNow(now) {
     const t0 = performance.now();
@@ -278,7 +285,9 @@ export function openFarm({ changed = () => {} } = {}) {
     for (let i = 0; i < plots.length; i++) states[i] = plantState(game, plots[i].key);
     states.length = plots.length;
     ctx.clearRect(0, 0, SW, SH);
-    if (grass) for (let y = 0; y < SH; y += 16) for (let x = 0; x < SW; x += 16) ctx.drawImage(grass, (snowy ? cleanSnow((x / 16 + y / 16) % 4) : (x / 16 + y / 16) % 4) * 16, 0, 16, 16, x, y, 16, 16);
+    const field = newLand() && lawnOf(SW, SH, snowy);
+    if (field) ctx.drawImage(field, 0, 0);
+    else if (grass) for (let y = 0; y < SH; y += 16) for (let x = 0; x < SW; x += 16) ctx.drawImage(grass, (snowy ? cleanSnow((x / 16 + y / 16) % 4) : (x / 16 + y / 16) % 4) * 16, 0, 16, 16, x, y, 16, 16);
     // the fence round the field (its posts and rails, the planks of the farm's gate)
     const [w, hh] = size();
     const fx0 = padX + EDGE - 3, fy0 = padT + EDGE + 11, fx1 = padX + EDGE + w * CELL + 2, fy1 = padT + EDGE + 14 + hh * CELL + 2;
@@ -353,7 +362,7 @@ export function openFarm({ changed = () => {} } = {}) {
     const lantern = (isNight(hour) || hour >= 18) && buffsOf(game).lantern === dayKey();
     if (lv !== "off") {
       const share = nightShare(hour);
-      lightMap(ctx, { w: SW, h: SH, cam: 0, hour, lights: lantern ? [[pet.x, pet.y - 14, 40, 0.6 * Math.min(1, dark / NIGHT_DARK), undefined, [255, 214, 120]]] : [],
+      lightMap(ctx, { w: SW, h: SH, cam: 0, hour, lights: lantern ? [[Math.round(pet.x), Math.round(pet.y) - 14, 40, 0.6 * Math.min(1, dark / NIGHT_DARK), undefined, [255, 214, 120]]] : [],
         share, rain, now, calm: calm(), lv, leafMode: snowy ? "none" : "strip" });
       if (rain) rainShade(ctx, 0, 0, SW, SH);
       // (no lens fringe or soft top edge: the field's top row and its edges stay sharp)
@@ -362,7 +371,7 @@ export function openFarm({ changed = () => {} } = {}) {
       nightShade(ctx, 0, 0, SW, SH, dark);
       if (rain) rainShade(ctx, 0, 0, SW, SH);
     }
-    if (lantern) glows(ctx, [[pet.x, pet.y - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
+    if (lantern) glows(ctx, [[Math.round(pet.x), Math.round(pet.y) - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
     let ripeN = 0; // (their sparkle takes turns: below)
     for (let i = 0; i < plots.length; i++) if (states[i] && states[i].ripe) ripeN++;
     let twinkling = null;
@@ -453,6 +462,7 @@ export function openFarm({ changed = () => {} } = {}) {
     } else if (kind === "dig") { moments.push({ kind: "dig", key, t0: now, crop: crop.id, stage: r.stage }); sfx("tick"); setTimeout(() => alive && sfx("plant"), 450); }
     else if (kind === "harvest") {
       moments.push({ kind: "harvest", key, t0: now, crop: crop.id });
+      if (feature("calm_finds") && wrap.querySelector(".rv-docked")) { calmFinds($(".farmp-field")).got({ tier: r.tier, name: `${t(crop.name)} ×${r.n}`, make: () => h(cropIcon(crop, 32)) }); paint(); return; } // (small, beside the cards: calmfinds.js)
       // (a chip over the field; a big find (Epic and up) over the whole screen, where all its words fit on any phone)
       const field = $(".farmp-field");
       const shown = reveal(r.tier >= EPIC ? null : field, { rolled: true, tier: r.tier, reward: null }, { art: h(cropIcon(crop, 32)), title: t(crop.name), text: harvestLine(r), top: 10 });

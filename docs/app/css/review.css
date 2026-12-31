@@ -850,6 +850,7 @@ body.rv-open { overflow: hidden; }
    side on computer stacked on phone"). The reviewer keeps its own look there too. */
 .live-wrap.rp-on { flex-direction: column; justify-content: flex-start; }
 .rp-dock { position: relative; flex: 11 1 0; min-height: 0; }
+.live-wrap > .rp-dock.rp-prep { position: absolute; inset: auto 0 0; height: 55%; opacity: 0; pointer-events: none; } /* (being built, one frame: game/reviewplay.js) */
 .live-wrap.rp-on > .fish, .live-wrap.rp-on > .farmp { position: relative; flex: 9 1 0; min-height: 0; height: auto; width: 100%; }
 @media (min-width: 900px) {
   .live-wrap.rp-on { flex-direction: row; }
@@ -906,6 +907,7 @@ body.rv-open { overflow: hidden; }
     calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
     calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
 .rv-docked .rv-show { box-shadow: none; }
+.rv-docked .rv-progress.rv-nobar { visibility: hidden; }
 .rv-docked .rv-ring { box-shadow: none; }
 /* The summary beside a game: what is only read scrolls, its buttons (Done, Learn more) stay at the bottom in view (the
    owner, 2026-11-28: "the buttons stay visible ... extra information that's non-functional ... can be viewed by scrolling
@@ -1177,22 +1179,22 @@ body.rv-open { overflow: hidden; }
    start side, the four meanings on the other, as tall as the box. (Not beside the farm: there the cards
    stand beside the game, as tall as the screen, below.) */
 @media (max-width: 899px) and (min-width: 560px) and (max-height: 480px) {
-  .live-wrap:not(:has(> .farmp)) .rp-check:not([hidden]) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: repeat(5, auto);
+  .live-wrap:not(.farm-wrap) .rp-check:not([hidden]) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: repeat(5, auto);
     gap: var(--s-4) var(--s-16); padding-inline: max(var(--s-12), env(safe-area-inset-left), env(safe-area-inset-right)); }
-  .live-wrap:not(:has(> .farmp)) .rp-check > * { grid-column: 1; align-self: center; }
-  .live-wrap:not(:has(> .farmp)) .rp-check > .rp-check-options, .live-wrap.rp-practising:not(:has(> .farmp)) .rp-check > .rp-check-options { grid-area: 1 / 2 / span 5; align-self: stretch; contain: size; grid-auto-rows: minmax(0, 1fr); gap: var(--s-4) var(--s-8); }
-  .live-wrap.rp-practising:not(:has(> .farmp)) .rp-check { min-height: 160px; }
+  .live-wrap:not(.farm-wrap) .rp-check > * { grid-column: 1; align-self: center; }
+  .live-wrap:not(.farm-wrap) .rp-check > .rp-check-options, .live-wrap.rp-practising:not(.farm-wrap) .rp-check > .rp-check-options { grid-area: 1 / 2 / span 5; align-self: stretch; contain: size; grid-auto-rows: minmax(0, 1fr); gap: var(--s-4) var(--s-8); }
+  .live-wrap.rp-practising:not(.farm-wrap) .rp-check { min-height: 160px; }
 }
 /* The farm on a phone on its side: under the game the cards had 170px and the farm's seeds were under
    them (its top row, field and seeds need about 270px). So the cards stand beside the game, the whole height, half the
    width (never under 360px), as on a computer; a practice round's box too. */
 @media (max-width: 899px) and (min-width: 560px) and (max-height: 480px) {
-  .live-wrap.rp-on:has(> .farmp) { flex-direction: row; }
-  .live-wrap.rp-on:has(> .farmp) > .farmp { flex: 1 1 0; height: 100%; }
-  .live-wrap.rp-on:has(> .farmp) > .rp-dock { flex: 0 0 max(50%, 360px); max-height: none; } /* (as wide as a phone held upright: the buttons' words fit) */
+  .live-wrap.rp-on.farm-wrap { flex-direction: row; }
+  .live-wrap.rp-on.farm-wrap > .farmp { flex: 1 1 0; height: 100%; }
+  .live-wrap.rp-on.farm-wrap > .rp-dock { flex: 0 0 max(50%, 360px); max-height: none; } /* (as wide as a phone held upright: the buttons' words fit) */
   /* (in that narrower farm the spot checks' meter left what the game is doing 43px of its row: it gets a row of its own) */
-  .live-wrap.rp-on:has(> .farmp) .farmp-foot .rp-bar { flex-wrap: wrap; }
-  .live-wrap.rp-on:has(> .farmp) .farmp-foot .rp-doing { flex: 1 1 100%; text-align: center; }
+  .live-wrap.rp-on.farm-wrap .farmp-foot .rp-bar { flex-wrap: wrap; }
+  .live-wrap.rp-on.farm-wrap .farmp-foot .rp-doing { flex: 1 1 100%; text-align: center; }
 }
 /* "Get more words" in the app's plain look (review/morewords.js look "plain": the Review banner's Get words on the Vocab
    page): the same two ways as the game's box, as full-width rows */
@@ -1245,6 +1247,10 @@ body.rv-open { overflow: hidden; }
 .rsh-two > span { display: flex; flex-direction: column; }
 .rsh-two > span + span { text-align: end; }
 .rsh-two b { font-size: var(--fs-26); line-height: var(--lh-head); color: var(--ink); font-variation-settings: "FLAR" var(--flair-num); }
+/* (in a fight's own menu: one line, its slider, one small line) */
+.rsh-line { flex: none; display: flex; flex-direction: column; font-size: var(--fs-14); font-weight: 600; line-height: var(--lh-text); }
+.rsh-line > span { display: flex; justify-content: space-between; gap: var(--s-16); }
+.rsh-line input[type=range] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--teal); }
 .rsh .rsh-means { min-height: calc(3 * var(--lh-text) * 1em); }
 .vi-reading { font-size: var(--fs-12); color: var(--ink-2); }
 .rc-due { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-12); font-size: var(--fs-14); color: var(--ink-2); }
@@ -1289,6 +1295,29 @@ body.rv-open { overflow: hidden; }
   .rv-wash > .rv-bg { transition-duration: .2s; }
 }
 
+/* A reading check in a game (prototype reading_in_games) lies on the reviewer's own card, in copper: the card's fill, its
+   frame, and on an attack's papyrus card the sheet itself (game/cardart.js CHECK). Its letters are all counted by --rc-k,
+   which review/readcheckview.js fitCheck makes smaller until a long sentence is wholly on the card. */
+.rc-in { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--s-12) * var(--rc-k, 1)); padding: var(--s-32) var(--s-16) var(--s-12); text-align: center; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.rc-in .rc-sentence { font-size: calc(var(--fs-26) * var(--rc-k, 1)); line-height: 1.5; }
+.rc-in.rc-turned .rc-sentence { font-size: calc(var(--fs-20) * var(--rc-k, 1)); }
+.rc-in .rc-ask { font-size: max(var(--fs-12), calc(var(--fs-14) * var(--rc-k, 1))); opacity: 1; }
+.rc-in .rc-back { gap: calc(var(--s-4) * var(--rc-k, 1)); padding-top: calc(var(--s-12) * var(--rc-k, 1)); }
+.rc-in .rc-meaning { font-size: calc(var(--fs-26) * var(--rc-k, 1)); }
+.rc-in .rc-word { font-size: calc(var(--fs-26) * var(--rc-k, 1)); opacity: 1; }
+.rc-in .rc-tr { font-size: max(var(--fs-12), calc(var(--fs-14) * var(--rc-k, 1))); opacity: 1; }
+.rc-in .rc-tag { display: inline-flex; align-items: center; gap: var(--s-4); background: var(--rev-edge); color: var(--rev-on-edge); }
+.rc-in .rc-tag svg { rotate: 90deg; }
+.rc-in.rc-short { gap: 0; padding: var(--s-24) var(--s-8) 0; justify-content: flex-start; }
+.rc-in.rc-short .rc-back { padding-top: 0; gap: 0; }
+.rc-in.rc-short .rc-word { display: none; }
+.rc-in.rc-short .rc-tag { top: 0; inset-inline-start: 0; clip-path: none; border-radius: 0; }
+.rv-speedline.resting { visibility: hidden; }
+.rv-checking .rv-stamp { visibility: hidden; } /* (its answers have words of their own, on the buttons) */
+.rv-docked.rv-docked .rv-card.rv-checking.rv-checking { border: 12px solid var(--rev-edge); border-image: none; background: var(--rev-card); color: var(--rev-ink); clip-path: var(--px-step); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card.rv-checking { --surface: var(--copper); --ink: var(--copper-ink); --ink-2: var(--copper-ink); border: 0; background: none; color: var(--copper-ink); clip-path: none; }
+.live-wrap .rp-dock.papyrus .rc-in { padding: var(--s-8) var(--s-8) var(--s-12); }
+
 /* ---------- a new learner's first words (review/startwords.js) ---------- */
 /* "Start with the 50 most common words", the one main button wherever there is nothing to do without words: Games, Battle,
    the pond, Vocab and the reviewer itself. The button keeps its screen's own look; only the room round it is here. */
@@ -1306,3 +1335,205 @@ body.rv-open { overflow: hidden; }
 .empty .start-words { margin: var(--s-16) 0 var(--s-24); }
 /* "Add words" steps back to an outline while it is the first words that want pressing (pages/vocab.js). */
 .vocab-add.quiet, .vocab-add.quiet:hover:not(:disabled) { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+
+/* Practice under a game (prototype practice_cards): no count of cards left, the way to new words in its place. */
+.rv-newwords { flex: none; min-height: 0; padding: 0 var(--s-8); height: 32px; border: 0; border-radius: var(--r-s); background: rgba(255, 255, 255, .14); color: #fff; font-size: var(--fs-14); font-weight: 600; white-space: nowrap; position: relative; }
+.rv-newwords::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: 100%; height: 44px; translate: -50% -50%; } /* (as tall as a finger) */
+.rv-newwords[hidden] { display: none; }
+/* "Back to your fight" (game/fightback.js): over every page while the player is away for words, above the tab bar. */
+.fight-back { position: fixed; z-index: 60; inset-inline: 0; bottom: calc(76px + env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: var(--s-4); pointer-events: none; }
+.fight-back > button { pointer-events: auto; min-height: 48px; }
+.fight-back-go { display: flex; align-items: center; gap: var(--s-8); padding-inline: var(--s-16); }
+.fight-back-x { min-width: 48px; background: var(--surface); }
+
+/* All cards done, in a game (review/finishcard.js): one papyrus card with the ways on, the fight above it */
+.rv-docked.rv-done .rv-panel { width: 100%; max-width: 520px; animation: none; padding: 0 var(--s-4) max(var(--s-4), env(safe-area-inset-bottom)); box-sizing: border-box; }
+.rv-panel .rv-finish { position: relative; isolation: isolate; flex: 1 1 auto; min-height: 0; max-height: 420px; box-sizing: border-box; display: flex; flex-direction: column; padding: 20px; color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; }
+.rv-finish .rvf-paper { position: absolute; z-index: -1; inset: 0; background: center / 100% 100% no-repeat var(--papyrus); clip-path: var(--px-step); image-rendering: pixelated; }
+.rv-finish.drawn .rvf-paper { background-color: transparent; clip-path: none; }
+.rv-finish .rvf-head { flex: none; display: flex; align-items: center; justify-content: center; position: relative; min-height: 44px; background: var(--papyrus-ink-2); }
+.rv-finish .rvf-head h2 { margin: 0; padding: 0 48px; font-size: var(--fs-20); line-height: 1.15; font-weight: 600; color: var(--papyrus-name); overflow-wrap: anywhere; }
+.rv-finish .rvf-back { position: absolute; inset-inline-start: 0; top: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--papyrus-name); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-26); line-height: 1; }
+.rv-finish .rvf-back[hidden] { display: none; }
+[dir="rtl"] .rv-finish .rvf-back { scale: -1 1; }
+.rv-finish .rvf-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: var(--s-12); padding-top: var(--s-12); }
+.rv-finish[data-view="done"] .rvf-body > :first-child { margin-top: auto; }
+.rv-finish[data-view="done"] .rvf-body > :nth-last-child(1 of :not([hidden])) { margin-bottom: auto; }
+.rv-finish .rvf-body p { flex: none; margin: 0; font-size: var(--fs-16); line-height: 1.3; opacity: 1; color: var(--papyrus-ink); }
+.rv-finish .rvf-go { flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: var(--s-12); width: 100%; min-height: 52px; margin: 0; padding: var(--s-4) var(--s-12); border: 0; border-radius: 0; clip-path: var(--px-step); background: var(--papyrus-ink); color: var(--game-on); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-weight: 600; line-height: 1.15; }
+.rv-finish .rvf-go.main { min-height: 72px; padding-block: var(--s-8) var(--s-12); font-size: var(--fs-20); }
+.rv-finish .rvf-go > span { min-width: 0; overflow-wrap: anywhere; }
+.rv-finish .rvf-go > :is(img, svg, i) { flex: none; }
+.rv-finish .rvf-go:hover:not(:disabled) { filter: brightness(1.15); }
+.rv-finish .rvf-go:active:not(:disabled) { translate: 0 2px; }
+.rv-finish button:focus-visible { outline: 2px solid var(--papyrus-name); outline-offset: -6px; }
+.rv-finish .rvf-body .rvf-note { font-size: var(--fs-14); }
+.rv-finish .rvf-foot { flex: none; display: flex; justify-content: center; gap: var(--s-16); }
+.rv-finish .rvf-link { min-height: 44px; padding: 0 var(--s-12); border: 0; border-radius: 0; background: none; color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.rv-finish .rvf-link:hover:not(:disabled) { background: none; text-decoration-thickness: 2px; }
+/* (the card reaches up over the reviewer's own top row, which has nothing to say meanwhile) */
+.rv-panel .rv-finish { margin-top: calc(-1 * var(--s-48)); max-height: 480px; }
+/* "Change words" (game/changewords.js): the same card in a window, on the battles' carved stone; one size whatever it shows */
+.modal-back.cw-back.cw-back.cw-back { display: flex; align-items: center; justify-content: center; padding: var(--s-12); background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.modal-back.cw-back.cw-back.cw-back > .cw-wall { position: absolute; inset: 0; image-rendering: pixelated; }
+.modal-back.cw-back.cw-back.cw-back > .modal-box { position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: min(100%, 440px); margin: 0 auto; max-width: none; height: min(620px, 100%); max-height: none; padding: var(--s-8); border: 0; border-image: none; border-radius: 0; box-shadow: none; background: var(--papyrus-ink-2); }
+.modal-back.cw-back.cw-back.cw-back.cw-stone > .modal-box { background: none; }
+.modal-back.cw-back.cw-back.cw-back .modal-head { position: static; padding: 0; border: 0; min-height: 0; }
+.modal-back.cw-back.cw-back.cw-back .modal-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.modal-back.cw-back.cw-back.cw-back .modal-head > [data-close] { position: absolute; z-index: 2; inset-block: var(--s-32) auto; inset-inline: auto var(--s-32); margin: 0; box-shadow: none; clip-path: none; border-radius: 0; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; background: none; color: var(--papyrus-name); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); }
+.modal-back.cw-back.cw-back.cw-back .modal-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.modal-back.cw-back.cw-back.cw-back .modal-head > [data-close]::before { content: none; }
+.modal-back.cw-back.cw-back.cw-back .rvf-head h2 { font-family: var(--fun-font); font-variant-ligatures: none; }
+.cw-back .rv-finish { position: relative; isolation: isolate; flex: 1 1 auto; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 20px; color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; }
+.cw-back .cw-wait { margin: auto; padding: var(--s-24); color: var(--papyrus); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); text-align: center; }
+.cw-back .ans-say { flex: none; color: var(--papyrus-ink); }
+.cw-back .ans-say :is(.ans-say-title, .muted) { color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; opacity: 1; }
+.rv-docked.rv-done .rv-stage { z-index: 3; }
+.rv-docked.rv-done .rv-top { visibility: hidden; }
+.rv-docked.rv-plain :is(.rv-top, .rv-actions) { visibility: visible !important; opacity: 1 !important; } /* (the safety net: pages/review.js seeToButtons) */
+.rv-docked.rv-plain .rv-actions { position: relative; z-index: 4; }
+.rv-docked.rv-done .rv-panel { overflow: visible; }
+.rv-finish:is([data-view="folders"], [data-view="find"], [data-view="words"]) .rvf-head h2 { font-size: var(--fs-16); }
+/* (the folders, then the words of one: rows on the straw itself; only the list scrolls, the button stays) */
+.rv-finish:is([data-view="folders"], [data-view="find"], [data-view="words"]) .rvf-body { overflow: hidden; gap: var(--s-8); padding-top: var(--s-8); }
+.rv-finish .rvf-body > .rvf-list { flex: 1 1 0; min-height: 100px; margin: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--papyrus-ink-2) transparent; }
+.rv-finish .rvf-row { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); width: 100%; min-height: 48px; padding: var(--s-4) var(--s-8); border: 0; border-bottom: 2px solid var(--papyrus-2); border-radius: 0; background: none; color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-weight: 600; text-align: start; }
+.rv-finish .rvf-row:last-child { border-bottom: 0; }
+.rv-finish .rvf-row > b { flex: none; font-family: var(--ui-font); font-variant-numeric: tabular-nums; }
+.rv-finish .rvf-row:is(:disabled, .dim) { opacity: .6; }
+.rv-finish .rvf-name { min-width: 0; display: grid; gap: 2px; line-height: 1.15; }
+.rv-finish .rvf-name > * { justify-self: start; }
+.rv-finish .rvf-name > bdi { overflow-wrap: anywhere; }
+.rv-finish .rvf-name > small { padding: 0 var(--s-4); background: var(--papyrus-ink); color: var(--game-on); font-size: var(--fs-12); font-weight: 600; }
+.rv-finish .rvf-row > b { font-size: var(--fs-14); }
+:is(.rv-docked .rv-panel, .cw-back) .rv-finish select.rvf-lists { flex: none; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--s-8); border: 0; border-radius: 0; clip-path: var(--px-step); background: var(--papyrus-2); color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-weight: 600; }
+.rv-finish .rvf-word:has(> small) { grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr) auto; }
+.rv-finish .rvf-word > small { font-size: var(--fs-12); font-weight: 600; }
+.rv-finish .rvf-word:disabled { opacity: .55; }
+.rv-finish :is(.rvf-row, .rvf-word):hover:not(:disabled) { background: var(--papyrus-2); }
+.rv-finish .rvf-list > .rvf-note { padding: var(--s-12) var(--s-8); }
+.rv-finish .rvf-quick { flex: none; display: flex; gap: var(--s-8); }
+.rv-finish .rvf-pick { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 var(--s-4); border: 0; border-radius: 0; clip-path: var(--px-step); background: var(--papyrus-2); color: var(--papyrus-ink); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-weight: 600; }
+.rv-finish .rvf-pick:hover:not(:disabled) { background: var(--papyrus-2); filter: brightness(1.05); }
+.rv-finish .rvf-pick[aria-pressed="true"] { background: var(--papyrus-ink); color: var(--game-on); }
+.rv-finish .rvf-room { position: relative; }
+.rv-finish .rvf-word { position: absolute; inset-inline: 0; box-sizing: border-box; height: 48px; display: grid; grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr); column-gap: var(--s-12); align-items: center; min-height: 0; padding: 2px var(--s-4); border: 0; border-bottom: 2px solid var(--papyrus-2); border-radius: 0; background: none; color: var(--papyrus-ink); text-align: start; }
+.rv-finish .rvf-word > bdi { justify-self: start; max-width: 100%; font-size: var(--fs-20); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.rv-finish .rvf-word > span { max-height: 44px; overflow: hidden; white-space: normal; overflow-wrap: anywhere; font-size: var(--fs-16); font-weight: 400; line-height: 1.15; }
+.rv-finish .rvf-tick { box-sizing: border-box; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--papyrus-ink); }
+.rv-finish .rvf-word[aria-checked="true"] > .rvf-tick::after { content: ""; width: 14px; height: 10px; background: var(--papyrus-ink); clip-path: polygon(0 4px, 2px 4px, 2px 6px, 6px 6px, 6px 4px, 8px 4px, 8px 2px, 10px 2px, 10px 0, 14px 0, 14px 2px, 12px 2px, 12px 4px, 10px 4px, 10px 6px, 8px 6px, 8px 8px, 6px 8px, 6px 10px, 4px 10px, 4px 8px, 2px 8px, 2px 6px, 0 6px); }
+.rv-finish[data-view="words"] .rvf-body > .rvf-note:empty { display: none; }
+.rv-finish[data-view="words"] .rvf-go { min-height: 52px; margin: 0; font-size: var(--fs-16); }
+/* (the goal: its line, its bar, the long-term one's line) */
+.rv-finish .rvf-goal { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+.rv-finish .rvf-goal > p { display: flex; align-items: baseline; justify-content: space-between; column-gap: var(--s-12); font-size: var(--fs-16); font-weight: 600; line-height: 1.2; text-align: start; }
+.rv-finish .rvf-goal > .rvf-long { font-size: var(--fs-12); font-weight: 400; }
+.rv-finish .rvf-goal b { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rv-finish .rvf-bar { height: 14px; box-sizing: border-box; border: 2px solid var(--papyrus-ink); background: var(--papyrus-2); }
+.rv-finish .rvf-bar > i { display: block; height: 100%; background: var(--papyrus-bar); transition: width .8s steps(24); }
+.rv-finish .rvf-bar.reached { animation: rvf-reached .5s steps(3) 1s 2 alternate; }
+@keyframes rvf-reached { to { background: var(--papyrus-bar-2); border-color: var(--papyrus-bar-2); } }
+@media (prefers-reduced-motion: reduce) { .rv-finish .rvf-bar > i { transition: none; } .rv-finish .rvf-bar.reached { animation: none; } }
+.rv-finish .rvf-says { flex: 0 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; text-align: center; line-height: 1.15; }
+.rv-finish .rvf-says > * { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.rv-finish .rvf-says > strong { font-weight: 600; }
+.rv-finish .rvf-says > em { font-size: var(--fs-12); font-style: normal; color: var(--papyrus-name); }
+.rv-finish .rvf-says > small { font-size: var(--fs-12); font-weight: 400; color: inherit; }
+.rv-finish .rvf-go.main > .rvf-says > small { font-size: var(--fs-14); }
+.rv-finish .rvf-finds[hidden] { display: none; }
+.rv-finish .rvf-finds { flex: none; } .rv-finish .rvf-finds .fl { margin-block: var(--s-4) 0; }
+.rv-finish .rvf-finds .fl :is(small, .fl-row > b) { color: var(--papyrus-ink) !important; opacity: 1; } /* (the tiers' pale colours don't read on papyrus) */
+@media (max-height: 700px) { .rv-panel .rv-finish { padding: 14px 18px; } .rv-finish .rvf-body { gap: var(--s-8); padding-top: var(--s-8); } .rv-finish .rvf-go.main { min-height: 56px; } .rv-finish .rvf-go { min-height: 46px; } .rv-finish .rvf-go.main > .rvf-says > small { font-size: var(--fs-12); } }
+:is(.lb-arena, .fish-stage, .farmp-stage) > .lb-paused { position: absolute; z-index: 6; bottom: var(--s-8); inset-inline-start: var(--s-8); display: flex; align-items: center; gap: var(--s-8); min-height: 40px; padding: 0 var(--s-16); background: var(--papyrus-ink); color: var(--game-on); clip-path: var(--px-step); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-weight: 600; pointer-events: none; }
+:is(.lb-arena, .fish-stage, .farmp-stage) > .lb-paused.ready { top: var(--s-8); bottom: auto; } /* (what can be done here has its button at the foot) */
+.fish-stage > .lb-paused { inset-inline: 0; margin-inline: auto; width: max-content; box-sizing: border-box; } /* (the picture is narrower than the screen on a short phone) */
+.farmp-stage > .lb-paused.ready { top: auto; bottom: var(--s-8); } /* (today's counts stand at the top) */
+.farmp-stage:has(> .lb-paused) .farmp-tray { visibility: hidden; }
+/* a short phone: the end screen takes what it needs from the pond or the farm above it, whose line has nothing to say meanwhile */
+@media (orientation: portrait) and (max-width: 899px) and (max-height: 700px) {
+  .live-wrap.rp-on.rp-done:is(.fish-wrap, .farm-wrap) > .rp-dock.rp-dock.rp-dock { flex: 0 0 352px; }
+  .live-wrap.rp-on.rp-done.rp-done.rp-done > :is(.fish, .farmp) .rp-bar { display: none; }
+}
+.lb-paused > i { box-sizing: border-box; width: 14px; height: 16px; border: solid var(--papyrus-name); border-width: 0 5px; }
+.live-wrap.words-up :is(.card-cancel, .adv-leave) { display: none; } /* (the card's own buttons, wherever they lie: the window has its own way back) */
+
+/* ---------- an attack's card as a papyrus card (prototype "papyrus_cards"; the owner, 2026-12-28: "a papyrus card look
+   (all the same functionalities remain)") ---------- */
+/* Only the dock that asks for it (game/battlecard.js, `look`): the Vocab screen's reviewer, the pond's and the farm's keep
+   theirs. The sheet is one picture made to the card's size (game/cardpaper.js: .pc-paper, --pc-s px to a game pixel, --pc-foot
+   how far it reaches under the buttons), the border glowing in the attack's element. It lies in the card, so it flies, turns
+   and is dragged with it; the answer buttons stand on it. Straw edge to edge under the words, whatever the theme, all of them
+   at 7 to 1 or more (tests/js/papyruscards.test.mjs measures the colours). */
+.live-wrap .rp-dock.papyrus { --pc-s: 3px; --pc-w: 100%; --pc-foot: 0px; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-stage { padding-inline: var(--s-8); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card {
+  --surface: var(--papyrus); --surface-2: var(--papyrus-2); --line: var(--papyrus-ink-2); --ink: var(--papyrus-ink); --ink-2: var(--papyrus-ink);
+  --teal: var(--papyrus-teal); --teal-ink: var(--game-on); --teal-tint: var(--papyrus-2); --danger: var(--papyrus-red); --danger-tint: var(--papyrus-2);
+  --plum-600: var(--papyrus-ink); --important-word: var(--papyrus-red); --muted: var(--papyrus-ink); --text: var(--papyrus-ink);
+  isolation: isolate; box-sizing: border-box; color: var(--ink); color-scheme: light; background: none; border: 0; border-image: none; outline: 0; box-shadow: none;
+  padding: calc(24 * var(--pc-s)) calc(10 * var(--pc-s)) 0;
+}
+.live-wrap .rp-dock.papyrus .pc-paper { position: absolute; z-index: -1; top: 0; left: 50%; translate: -50% 0; background: center / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+/* the band at its head: the attack's name beside its seal, and what the card is (a new word, a review) */
+.live-wrap .rp-dock.papyrus .pc-band { position: absolute; z-index: 1; top: calc(9 * var(--pc-s)); inset-inline: calc(14 * var(--pc-s)); height: calc(14 * var(--pc-s)); display: flex; align-items: center; justify-content: space-between; gap: var(--s-8);
+  color: var(--papyrus-name); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); line-height: 1; pointer-events: none; }
+.live-wrap .rp-dock.papyrus .pc-band.sealed { inset-inline-start: calc(27 * var(--pc-s)); }
+.live-wrap .rp-dock.papyrus .pc-band strong { flex: 0 1 auto; min-width: 0; font-weight: 700; }
+.live-wrap .rp-dock.papyrus .pc-band > span { flex: none; margin-inline-start: auto; font-size: var(--fs-12); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card .rv-kind { display: none; } /* (in the band) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-timer { top: calc(23 * var(--pc-s)); inset-inline: calc(12 * var(--pc-s)); height: 4px; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-front { padding-top: var(--s-12); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-tip { opacity: 1; } /* (7 to 1 too) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-answer { padding-top: var(--s-16); } /* (a letter's high marks clear of the time bar) */
+/* its tools further down keep the ink's 7 to 1 too: nothing half see-through, the lit words on pale straw, a finger's 44 px */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card { --hl: var(--papyrus-2); --gold-ink: var(--papyrus-ink); --alert: var(--papyrus-red); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-ans-trans b { background: var(--papyrus-2); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card :is(.rv-ans-trans, .rv-ans-meaning.empty, .rv-trans-btn:disabled, .rv-mnemo-go:disabled, .say-it[data-state="ready"], .vi-btn:disabled, .folder-chip:disabled) { opacity: 1; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card :is(textarea, input)::placeholder { color: var(--papyrus-ink); opacity: 1; }
+.live-wrap .rp-dock.papyrus .rv-docked .say-it[data-state="rec"], .live-wrap .rp-dock.papyrus .rv-docked .say-it[data-state="rec"]:hover:not(:disabled) { background: var(--papyrus-red); color: var(--game-on); }
+.live-wrap .rp-dock.papyrus .rv-docked .say-it:is([data-state="word"], [data-state="you"]) { color: var(--game-on); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card :is(.rv-mn-use, .rv-mn-btn, .rv-edit-copy, .cp-tip-ok, .vi-link) { min-width: 44px; min-height: 44px; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card .vi-link { display: inline-flex; align-items: center; justify-content: center; }
+/* (the ends one drags to pick part of a word: "the blue ends", as the maker calls them) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-part-handle, .live-wrap .rp-dock.papyrus .rv-docked .rv-part-handle::before { background: var(--el-tide); }
+/* a sideways push is the card's own (Remembered, Not remembered): without this a phone takes it for scrolling and cancels it */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-scroll { touch-action: pan-y; }
+/* (a notes box is made as tall as its words with 1 px edges: with the game's 2 px it could scroll 2 px itself, and a finger's push that began on it moved nothing else) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-field textarea { border-width: 1px; }
+/* the frame takes room from the words: the sides give some back, and on a phone held upright the fight, which stands still */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-back { padding-inline: var(--s-8); }
+.live-wrap .rp-dock.papyrus .rv-docked .vi-tools { margin-inline: calc(-1 * var(--s-8)); }
+@media (max-width: 899px) and (orientation: portrait) { .live-wrap.rp-on > .rp-dock.papyrus { flex-grow: 1.25; } }
+/* there is more of this side below: a dark tab with an arrow at the sheet's foot, gone at the end (cardpaper.js) */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card > .pc-down { position: absolute; z-index: 2; bottom: 0; left: 50%; translate: -50% 0; display: grid; place-items: center; width: 44px; height: 20px; color: var(--papyrus-name); background: var(--papyrus-ink); clip-path: var(--px-notch); pointer-events: none; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-card > .pc-down[hidden] { display: none; }
+/* the answers stand on the sheet, a game pixel clear of its glow */
+.live-wrap .rp-dock.papyrus .rv-docked .rv-actions { box-sizing: border-box; width: min(100%, var(--pc-w)); margin-inline: auto; gap: var(--s-8);
+  padding: var(--s-4) calc(11 * var(--pc-s)) max(calc(10 * var(--pc-s) + var(--s-4)), calc(9 * var(--pc-s) + env(safe-area-inset-bottom))); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-actions button { --cut: var(--pc-show); max-width: none; min-height: 48px; border-radius: 0; clip-path: none; box-shadow: none; color: var(--game-on);
+  border: 2px solid transparent; padding: var(--s-4) var(--s-8); background: none; border-image: var(--cut) 6 fill / 12px stretch; image-rendering: pixelated; }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-actions .rv-no { --cut: var(--pc-no); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-actions .rv-yes { --cut: var(--pc-yes); }
+.live-wrap .rp-dock.papyrus .rv-docked .rv-actions button small { opacity: 1; }
+@media (max-width: 380px) { .live-wrap .rp-dock.papyrus .rv-docked .rv-actions button svg { display: none; } } /* (words before icons, as on a very narrow phone: one line less) */
+/* typing, the keyboard up: the box one writes in is never under the fade or the arrow, and the answers are one line high */
+.live-wrap .rp-dock.papyrus.rp-full .rv-docked .rv-scroll { -webkit-mask-image: none; mask-image: none; }
+.live-wrap .rp-dock.papyrus.rp-full .rv-docked .rv-card > .pc-down, .live-wrap .rp-dock.papyrus.rp-full .rv-docked .rv-actions small { display: none; }
+/* the hand's card becomes this one (prototype cards_morph, cardmorph-ui.js): one canvas over the battle, and the card itself not seen until it lies under it */
+.pc-morph { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.live-wrap .rp-dock.papyrus.pc-wait .rv-docked :is(.rv-stage, .rv-actions) { opacity: 0; }
+/* marked and on its way: nothing is left to press but the skipping (papyruscard.js) */
+.live-wrap .rp-dock.papyrus.pc-away .rv-docked .rv-actions { visibility: hidden; }
+/* the last card has left the table: the battle has its screen back, and only the card is seen on its way up (papyruscard.js) */
+.live-wrap .rp-dock.papyrus.pc-gone { z-index: 6; flex: none; margin: 0; pointer-events: none; }
+.rp-dock.papyrus.pc-gone, .rp-dock.papyrus.pc-gone * { visibility: hidden; }
+.rp-dock.papyrus.pc-gone .pc-flown { visibility: visible; }
+.rp-dock.papyrus.pc-gone .pc-flown * { visibility: inherit; }
+/* flying in from the attack's button, or up into the small card: over the battle's picture, not cut off at the dock's edge */
+.rp-dock.pc-fly > .rv.rv-docked { overflow: visible; z-index: 6; }
+.rp-dock.pc-fly > .rp-check { z-index: 7; }
+.rp-dock.pc-fly .rv-stage { position: relative; z-index: 3; } /* (over the reviewer's own top row) */
+/* marked: the ink glows (the same whatever the mark) */
+.rp-dock.papyrus .pc-glow :is(.rv-word, .rv-meaning, .rv-ans-sentence, .rc-sentence, .rc-meaning, .rp-check-word) { text-shadow: 0 0 10px var(--gold), 0 0 4px var(--gold); }
+/* the attack's button lifts as its card is drawn from it */
+.lb-moves .lb-move.pc-lift { transform: translateY(calc(-1 * var(--s-8))); filter: brightness(1.12); }

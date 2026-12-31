@@ -54,7 +54,7 @@ export function seedOf(text) {
 const isWhite = (s, l) => l > 0.88 && s < 0.35; // eye glints and the brightest whites stay as they are
 
 // Magma cracks: the edges of cells about 9 px across (the same on every layer, in the drawing's coordinates).
-function crack(x, y) {
+export function crack(x, y) {
   const cx = Math.floor(x / 9), cy = Math.floor(y / 9);
   let d1 = 1e9, d2 = 1e9;
   for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
@@ -122,7 +122,7 @@ export function formPixels(px, w, h, kind, box = [0, 0, w - 1, h - 1], cell = nu
 // ---------- what goes round the whole creature (once per pose) ----------
 // The runes written over a Glyph creature: little made-up letters (3 x 4), one in about half of the 8 x 8 cells of
 // its body, each cell's letter picked by the cell (so they read as writing, not as a pattern).
-const RUNE_SHAPES = [
+export const RUNE_SHAPES = [
   ["#.#", "###", "#.#", "#.#"], ["###", ".#.", "#.#", "###"], ["##.", "#.#", "##.", "#.."], [".#.", "###", ".#.", "#.#"],
   ["#..", "###", "..#", "###"], ["###", "#..", "###", "..#"], ["#.#", ".#.", "#.#", "#.#"], [".##", "#..", "#..", ".##"],
 ];
@@ -135,7 +135,7 @@ function runeAt(x, y) {
 }
 
 /** The pixels just outside a shape: empty ones beside a solid one (up, down, left, right). */
-function ringOf(solid, w, h) {
+export function ringOf(solid, w, h) {
   const out = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x;
@@ -144,7 +144,7 @@ function ringOf(solid, w, h) {
   }
   return out;
 }
-const put = (px, i, [r, g, b], a = 1) => {
+export const put = (px, i, [r, g, b], a = 1) => {
   const k = i * 4;
   const was = px[k + 3] / 255;
   const na = a + was * (1 - a);

@@ -7,7 +7,9 @@
 //   "Got it" changes only the reading score.
 // - wearReverse: the reverse look (prototype reverse_look): while a check is up the whole table changes, not only the
 //   card, so nobody takes it for a normal card. New colours rise over the moving background and sink away again.
-// - readingChecks: what the reviewer asks between cards. Never in a practice round, never docked under a game.
+// - readingChecks: what the reviewer asks between cards. Never in a practice round.
+// - in a game (prototype reading_in_games: the reviewer docked beside or under it) a check is no card of its own: the
+//   reviewer lays it on its own card (checkFace, fitCheck), so it is dealt, turned, burnt and put back as every other.
 // - openReadingPractice: "Reading practice" on Vocab: a round of the words that need it, about two minutes.
 //
 // Shared by the desktop app, the phone and the web app.
@@ -52,9 +54,9 @@ const WASH_MS = 800;  // (a little longer than it takes to sink away: review.css
  * it is needed, so a normal card's table is exactly what it always was. Nothing at all while the prototype is off, or in
  * a round that wears the look from start to end (Reading practice).
  */
-function wearReverse(host) {
+export function wearReverse(host, always = false) {
   const room = host.closest(".rv");
-  if (!feature("reverse_look") || !room || room.classList.contains("rv-reverse")) return () => {};
+  if (!(always || feature("reverse_look")) || !room || room.classList.contains("rv-reverse")) return () => {};
   let wash = room.querySelector(".rv-wash");
   if (!wash) {
     wash = h(WASH);
@@ -79,6 +81,38 @@ function keepAnswer(store, uid, right) {
 
 /** The language a card's text is in. */
 const langOf = (v) => v.language || detectLanguage(v.sentence || v.text);
+
+/** Is a check laid on the reviewer's own card in the games (prototype reading_in_games)? By the learner's one share only. */
+export const readingInGames = () => feature("reading_checks") && feature("reading_share") && feature("reading_in_games");
+/** What stands on the reviewer's card for a check, front and (`turned`) back. */
+export function checkFace({ word, check }, turned = false) {
+  const lang = langOf(word), attrs = langAttrs(lang);
+  const tr = stripMarks(check.translation || "").trim();
+  return `<div class="rc-in${turned ? " rc-turned" : ""}">
+    <span class="rv-kind rc-tag">${icon("swap", 16)}${esc(t("Reading check"))}</span>
+    <p class="rc-sentence" translate="no" ${attrs}>${litTextHtml(check.text, check.marks, esc, { shown: (a, b) => bare(check.text.slice(a, b), lang) })}</p>
+    ${turned ? `<div class="rc-back">
+      <div class="rc-meaning" dir="auto" translate="no">${esc(stripMarks(word.meaning || "").trim())}</div>
+      <div class="rc-word" translate="no" ${attrs}>${esc(String(word.text || ""))}</div>
+      ${tr ? `<p class="rc-tr" dir="auto" translate="no">${esc(tr)}</p>` : ""}
+    </div>` : `<p class="rc-ask">${esc(t("What does the underlined word mean?"))}</p>`}
+  </div>`;
+}
+/** A long sentence gets smaller letters until all of it is on the card, which keeps its size (the owner, 2026-12-18). On a
+ * card too short even for the smallest (a small phone beside the pond or the farm) the parts stand closer and the word by
+ * itself goes (`rc-short`: it is underlined in its sentence); what is still left over scrolls, so nothing is ever cut off. */
+export const CHECK_SIZES = [1, 0.9, 0.8, 0.72, 0.64, 0.56, 0.5];
+export function fitCheck(face) {
+  const inner = face.querySelector(".rc-in");
+  if (!inner) return;
+  for (const short of [false, true]) {
+    inner.classList.toggle("rc-short", short);
+    for (const k of CHECK_SIZES) {
+      face.style.setProperty("--rc-k", String(k));
+      if (face.scrollHeight <= face.clientHeight + 1 && face.scrollWidth <= face.clientWidth + 1) return;
+    }
+  }
+}
 
 /**
  * One reading check of card `word`, drawn into `host` (the reviewer's card place) with its buttons in `actions`.
@@ -182,14 +216,22 @@ export function readingCard({ host, actions, word, check }) {
  * word to check); `turn({wrap, card, actions})` plays one in the card's place and resolves when it is answered;
  * `cancel()` when the reviewer closes. `words`: every card of the language; `cards`: their memory states (deck.js
  * states), which a check never changes.
+ * In a game (`inGame`) the reviewer lays them on its own card: `lay()` gives the check to lay now, or null, and it stays
+ * owed, the same word, until `keep(it, right)`: put back with Cancel it comes again. Every attack opens the reviewer
+ * afresh there, so a word checked lately (AGAIN_MS) isn't asked again, and the AI is asked for sentences now and then only.
  */
-export function readingChecks({ words, cards }) {
+const AGAIN_MS = 30 * 60000;
+let fetchedAt = 0;
+const fetchAgain = () => { const now = Date.now(), yes = now - fetchedAt > AGAIN_MS; if (yes) fetchedAt = now; return yes; };
+export function readingChecks({ words, cards, inGame = false }) {
   const byShare = feature("reading_share");
   let since = 0, owed = byShare ? loadOwed() : 0, next = null, playing = null;
   const checked = new Set();  // (a word is checked once a session)
   const store = loadStore();
   const owe = (n) => { owed = n; saveOwed(owed); };
-  prefetch(words, cards, store);
+  const lately = (uid) => { const rec = store.words[uid]; return Boolean(rec && rec.at && Date.now() - rec.at < AGAIN_MS); };
+  const skip = inGame ? { has: (uid) => checked.has(uid) || lately(uid) } : checked;
+  if (!inGame || fetchAgain()) prefetch(words, cards, store);
   return {
     answered() {
       since++;
@@ -198,7 +240,7 @@ export function readingChecks({ words, cards }) {
     due() {
       if (!feature("reading_checks")) return false;
       if (byShare ? !isOwed(owed, readingShare()) : !checkDue(since, readingLevel())) return false;
-      next = pickCheck({ words, cards, store, skip: checked, plan: planNow() });
+      next = pickCheck({ words, cards, store, skip, plan: planNow(), today: readingDay() });
       return Boolean(next);
     },
     async turn({ wrap, card, actions }) {
@@ -220,11 +262,24 @@ export function readingChecks({ words, cards }) {
         card.style.display = "";
       }
     },
+    lay() {
+      if (!this.due()) return null;
+      const { word } = next;
+      next = null;
+      const check = sentenceFor(word, store.words[uidOf(word)]);
+      return check && { word, check };
+    },
+    keep({ word }, right) {
+      since = 0;
+      if (byShare) owe(Math.max(0, owed - 1));
+      checked.add(uidOf(word));
+      keepAnswer(store, uidOf(word), right);
+    },
     cancel() { if (playing) playing.cancel(); },
   };
 }
 
-/** With the learner's AI writing sentences: one asked for now for the next two words that would be checked but have no
+/** (No `today`: the many words known only for a short while are never paid for.) With the learner's AI writing sentences: one asked for now for the next two words that would be checked but have no
  * sentence yet, kept for next time (only when nothing better turns up: readcheck.js noteAiSentence). Quiet on failure. */
 function prefetch(words, cards, store) {
   if (!feature("reading_checks") || !aiWrites()) return;

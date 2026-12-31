@@ -10,17 +10,21 @@
 
 import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
+import { icon as lineIcon } from "../icons.js";
 import { FOODS, itemById, prizeOf } from "./data.js";
 import { formOf } from "./genome.js";
 import { FEEDS_PER_DAY, feed, hearts, isHungry } from "./idle.js";
 import { dayKey, equip, reshape, variantOptions, wearProblem } from "./rules.js";
-import { eggPicture, icon } from "./render.js";
+import { eggPicture, icon, loadImage } from "./render.js";
 import { portrait, badgeToast } from "./battle-ui.js";
 import { saveGame, sfx } from "./game.js";
 import { sheet } from "./info.js";
 import { art, grid, progressText, tile } from "./screenparts.js";
 import { marketStall } from "./market.js";
 import { feature } from "../prototype.js";
+import { inSkin, lettersPlace, outOfSkin, skinOff, skinOption, skinPut } from "./halo-ui.js";
+import { BACKS, backsOn, hasBack, wearBack, wornBack } from "./cardbacks.js";
+import { loadCards, part } from "./cardart.js";
 import { barnKey, barnList } from "./farm.js";
 import { feedCrop, isFavourite } from "./farmuses.js";
 import { cropIcon } from "./farm-ui.js";
@@ -39,13 +43,16 @@ const SLOT_WORD = { hat: "Hat", face: "Face", neck: "Neck", held: "Held", back: 
 const isEggNow = (c) => formOf(c).id === "egg";
 /** Which slots this creature uses: an egg only the hat and the back. */
 export const slotsFor = (c) => (isEggNow(c) ? ["hat", "back"] : ORDER);
-/** Why it can't wear anything in `slot` at all: "wings" for the back of a creature with wings of its own, else "". */
+/** Why it can't wear anything in `slot` at all: "wings" for the back of a creature with wings of its own, "shirt" for
+ * one with no place for a shirt, else "". */
 export function slotProblem(c, slot) {
-  if (slot !== "back" || isEggNow(c)) return "";
-  // (any back item tells: rules.wearProblem says "wings" for every one of them on a winged creature)
-  const anyBack = { id: "back/x", slot: "back" };
-  return wearProblem(c, anyBack) === "wings" ? "wings" : "";
+  if ((slot !== "back" && slot !== "shirt") || isEggNow(c)) return "";
+  // (any item of the slot tells: rules.wearProblem says the same for every one of them)
+  return wearProblem(c, { id: `${slot}/x`, slot });
 }
+/** The same in words: under the slot, and in full. */
+const NO_WORD = { wings: "Own wings", shirt: "No shirts" };
+const NO_TEXT = { wings: "It has wings of its own, so nothing goes on its back.", shirt: "It has no place for a shirt." };
 
 /** The picture of the creature out, as big as the sheet has room for. */
 const bigPicture = (c, size) => (isEggNow(c) ? eggPicture(c, Math.round(size * 0.55), "px-icon") : portrait(c, size));
@@ -72,11 +79,11 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
       const it = on[s] ? itemById(on[s]) : null;
       const b = h(`<button type="button" class="df-slot${it ? " worn" : ""}${s === lastSlot ? " picked" : ""}${no ? " no" : ""}">
         <span class="df-slot-pic">${no ? icon("ui/slot_empty", 24) : it ? art(it, 40) : icon("ui/slot_empty", 24)}</span><span class="df-slot-word"></span></button>`);
-      b.querySelector(".df-slot-word").textContent = no ? t("Own wings") : t(SLOT_WORD[s]);
+      b.querySelector(".df-slot-word").textContent = no ? t(NO_WORD[no]) : t(SLOT_WORD[s]);
       b.setAttribute("aria-pressed", s === lastSlot ? "true" : "false");
-      if (no) b.title = t("It has wings of its own, so nothing goes on its back.");
+      if (no) b.title = t(NO_TEXT[no]);
       b.onclick = () => {
-        if (no) { toast(t("It has wings of its own, so nothing goes on its back.")); return; }
+        if (no) { toast(t(NO_TEXT[no])); return; }
         lastSlot = s; sfx("tick"); paint();
       };
       (i < half ? left : right).append(b);
@@ -121,31 +128,40 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
     body.append(items);
     if (isEggNow(c)) body.append(note("Eggs wear a hat and something on the back. Everything else waits until it hatches."));
 
-    // its colourings (a juvenile's: rules.reshape)
-    if (formOf(c).id === "juvenile") {
+    // its colourings (a juvenile's: rules.reshape; the skin for beating the Word Collector at any age: halo-ui.js)
+    const skin = skinOption(c), young = formOf(c).id === "juvenile";
+    if (young || skin) {
       const look = h(`<div class="df-head"><span class="df-label"></span></div>`);
       look.querySelector(".df-label").textContent = t("Colouring");
       body.append(look);
       const row = h(`<div class="df-colours"></div>`);
       const index = game.roster.indexOf(c);
       // (a Collector's skin won and not chosen yet: open to a tap, which takes it, rules.reshape)
-      for (const o of [{ id: null, name: "Usual", open: true }, ...variantOptions(game, c).map((x) => (x.choose ? { ...x, open: true } : x))]) {
-        const now = (c.variant || null) === o.id;
+      for (const o of [{ id: null, name: "Usual", open: true }, ...(young ? variantOptions(game, c).map((x) => (x.choose ? { ...x, open: true } : x)) : []), ...(skin ? [skin] : [])]) {
+        const now = o.skin ? o.on : !inSkin(c) && (!young || (c.variant || null) === o.id);
         const b = h(`<button type="button" class="df-colour${now ? " picked" : ""}${o.open ? "" : " locked"}"><span class="df-colour-pic"></span><span class="df-colour-word"></span></button>`);
-        b.querySelector(".df-colour-pic").append(portrait({ ...c, show: null, variant: o.id }, 56));
+        b.querySelector(".df-colour-pic").append(portrait(o.look || { ...outOfSkin(c), ...(young ? { show: null, variant: o.id } : {}) }, 56));
         if (!o.open) b.querySelector(".df-colour-pic").append(h(`<span class="df-lock">${icon("lock")}</span>`));
         b.querySelector(".df-colour-word").textContent = t(o.name);
         b.setAttribute("aria-pressed", now ? "true" : "false");
         b.onclick = () => {
           if (!o.open) { lockedColouring(c, o); return; } // (how to earn it, in a popup of this sheet's own look)
           if (now) return; // (one it has: a tap puts it on, as before; no popup in the way)
-          reshape(game, index, { variant: o.id });
+          if (o.skin) skinPut(c);
+          else { skinOff(c); if (young) reshape(game, index, { variant: o.id }); }
           saveGame(); sfx("tick"); changed(); paint();
         };
         row.append(b);
       }
       body.append(row);
     }
+
+    // the freed letters, won by beating the Word Collector with this creature (halo.js; null while the reward is the skin)
+    const letters = lettersPlace(c, () => { changed(); paint(); });
+    if (letters) body.append(letters);
+
+    // the back of its battle cards (prototype cards_backs): the player's, whichever creature is dressed
+    if (backsOn()) body.append(cardBacksRow(game, () => { changed(); paint(); }));
 
     // more things to wear
     const more = h(`<div class="row df-more"><button type="button">${icon("market")}<span></span></button></div>`);
@@ -162,6 +178,41 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
   };
   paint();
   return close;
+}
+
+/** "Your battle cards" (the owner, 2026-12-29, of its old heading "Card backs": "I don't understand that card backs here, like what the
+ * purpose of these are"): a part of its own under a line, with what it is for; the plain one and the bosses' (cardbacks.js), each not won
+ * yet with a lock and whose it is under it. */
+function cardBacksRow(game, done) {
+  const box = h(`<section class="df-cards"><div class="df-label"></div><p class="df-note"></p><div class="df-colours"></div></section>`), row = box.lastElementChild;
+  box.querySelector(".df-label").textContent = t("Your battle cards");
+  box.querySelector(".df-note").textContent = t("How your cards look in battle. Beat a boss to win a new design.");
+  const picture = (b, px) => {
+    const c = Object.assign(document.createElement("canvas"), { width: 33, height: 46, className: "df-back" });
+    c.style.width = `${33 * px}px`;
+    loadCards(loadImage).then((ok) => { const p = ok && part(`card_back_${b.art || "plain"}`, b.art ? b.glow : "", "", { coarse: true }); if (p) c.getContext("2d").drawImage(p, 0, 0); });
+    return c;
+  };
+  for (const b of BACKS) {
+    const open = hasBack(game, b), now = wornBack(game) === b;
+    const btn = h(`<button type="button" class="df-colour${now ? " picked" : ""}${open ? "" : " locked"}"><span class="df-colour-pic"></span><span class="df-colour-word"></span></button>`);
+    btn.querySelector(".df-colour-pic").append(picture(b, 2));
+    btn.querySelector(".df-colour-word").textContent = t(b.name);
+    if (!open) {
+      const who = h(`<span class="df-boss">${lineIcon("lock", 16)}<span></span></span>`);
+      who.lastElementChild.textContent = t(b.of);
+      btn.append(who);
+    }
+    btn.setAttribute("aria-pressed", now ? "true" : "false");
+    btn.onclick = () => {
+      if (now) return;
+      if (!open) { popup(t(b.name), picture(b, 4), (body) => body.append(Object.assign(h(`<p class="df-note"></p>`), { textContent: t("Beat {0} in Adventure to earn it.", t(b.of)) }))); return; }
+      wearBack(game, b.id);
+      saveGame(); sfx("tick"); done();
+    };
+    row.append(btn);
+  }
+  return box;
 }
 
 const note = (text) => Object.assign(h(`<p class="df-note"></p>`), { textContent: t(text) });
@@ -188,12 +239,12 @@ function popup(title, pic, fill) {
  * `how`; rules.variantOptions), with how far it has got for one earned by a feat ("143 / 200 words"), and the thing
  * to wear that comes with it. Nothing here is bought: a colouring is only ever earned. */
 export function lockedColouring(c, o) {
-  popup(t(o.name), portrait({ ...c, show: null, variant: o.id }, 144), (body) => {
+  popup(t(o.name), portrait(o.look || { ...outOfSkin(c), show: null, variant: o.id }, 144), (body) => {
     const head = h(`<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>`);
     head.querySelector(".df-label").textContent = t("How to unlock it");
     head.querySelector(".df-sub").innerHTML = `${icon("lock")} <span></span>`;
     head.querySelector(".df-sub span").textContent = t("Not earned yet");
-    body.append(head, Object.assign(h(`<p class="df-note"></p>`), { textContent: `${t(o.why)}.` }));
+    body.append(head, Object.assign(h(`<p class="df-note"></p>`), { textContent: o.line ? o.line : `${t(o.why)}.` }));
     if (o.progress) {
       const [n, goal] = o.progress;
       const bar = h(`<div class="df-progress"><div class="df-bar"><i></i></div><span class="df-sub" translate="no"></span></div>`);
@@ -211,11 +262,11 @@ export function lockedColouring(c, o) {
   });
 }
 
-/** A thing it has but can't wear (rules.wearProblem): an egg's "not until it hatches", or wings of its own. */
+/** A thing it has but can't wear (rules.wearProblem): an egg's "not until it hatches", wings of its own, or no place for a shirt. */
 function cantWear(c, it, why) {
   popup(t(it.name), h(art(it, 96)), (body) => {
     body.append(note(why === "egg" ? "Eggs wear a hat and something on the back. Everything else waits until it hatches."
-      : "It has wings of its own, so nothing goes on its back."));
+      : NO_TEXT[why]));
   });
 }
 

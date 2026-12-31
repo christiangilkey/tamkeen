@@ -9,6 +9,7 @@
 import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { BEASTS, DECOR, ITEMS, SLOTS, TAGS, TYPES, TYPE_IDS } from "../game/data.js";
+import { kindNameSaid } from "../game/beastnames.js";
 import { GIFT_CREATURES_MAX, GIFT_LIST_MAX, GIFT_MAX, GIFT_MOVES, cleanGift, giftLines } from "../game/gifts.js";
 import { give, giftRecord, takeBack } from "../giftsync.js";
 import { confirmBox, openModal } from "./modal.js";
@@ -74,7 +75,7 @@ export function openGiftPanel() {
   const names = {
     items: (id) => t((ITEMS.find((x) => x.id === id) || DECOR.find((x) => x.id === id)).name),
     moves: (id) => t(GIFT_MOVES.find((m) => m.id === id).name),
-    creatures: (c) => `${t(BEASTS.find((b) => b.id === c.beast).name)} · ${t(STAGES.find((s) => s[0] === c.stage)[1])}`,
+    creatures: (c) => `${kindNameSaid(BEASTS.find((b) => b.id === c.beast).id)} · ${t(STAGES.find((s) => s[0] === c.stage)[1])}`,
   };
   function paintChips(k) {
     const el = chips(k);
@@ -106,7 +107,7 @@ export function openGiftPanel() {
   adder("items", [itemPick], () => itemPick.value, GIFT_LIST_MAX);
   const movePick = dropdown([[t("Battle moves"), GIFT_MOVES.map((m) => [m.id, t(m.name)])]], t("Choose a move…"));
   adder("moves", [movePick], () => movePick.value, GIFT_LIST_MAX);
-  const beastPick = dropdown(TYPE_IDS.map((type) => [t(TYPES[type].name), BEASTS.filter((b) => b.type === type).map((b) => [b.id, t(b.name)])]), t("Choose a creature…"));
+  const beastPick = dropdown(TYPE_IDS.map((type) => [t(TYPES[type].name), BEASTS.filter((b) => b.type === type).map((b) => [b.id, kindNameSaid(b.id)])]), t("Choose a creature…"));
   const stagePick = h(`<select></select>`);
   for (const [id, label] of STAGES) { const o = document.createElement("option"); o.value = id; o.textContent = t(label); stagePick.append(o); }
   adder("creatures", [beastPick, stagePick], () => (beastPick.value ? { beast: beastPick.value, stage: stagePick.value } : null), GIFT_CREATURES_MAX);

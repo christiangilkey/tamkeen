@@ -64,6 +64,7 @@ export function doorSpot({ cols, rows, tile = 16, stand, starts = [], near, thin
       if (d < DOOR_NEAR.min || d > max) continue;
       if (apart.some((o) => Math.hypot(o.x - x, o.y - y) < DOOR_GAP)) continue; // (another door's place, and its label)
       if (things.some((t) => Math.hypot(t.x - x, t.y - y) < 48)) continue; // (not on the Waystone or a satchel)
+      if (things.some((t) => (t.kind === "boss_rest" || t.kind === "sleeping_boss") && Math.abs(t.x - x) < 100 && y > t.y - 24 && y < t.y + 130)) continue; // (nor just below what a beaten boss leaves: its label would cover it)
       if (avoid && Math.hypot(avoid.x - x, avoid.y - y) < 40) continue; // (not on top of the player)
       const score = Math.abs(d - DOOR_NEAR.want);
       if (score < bestScore) { bestScore = score; best = { x, y }; }

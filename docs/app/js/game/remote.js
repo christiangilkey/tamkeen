@@ -6,10 +6,12 @@
 // range; anything else is dropped or replaced. The screens then show only these checked copies,
 // and never put a friend's text into HTML (they set textContent).
 
+import { sharedHalo } from "./halo.js";
 import { CATALOG, LEAGUES, MOVES, SLOTS, STAGES, TYPES, VARIANTS } from "./data.js";
 import { newGenome } from "./genome.js";
 import { FISH, TANK_SIZE, TIER_COUNT, TIER_GROWTH } from "./fishdata.js";
 import { isLanguage } from "../languages.js";
+import { feature } from "../prototype.js";
 
 const own = (table, key) => typeof key === "string" && Object.prototype.hasOwnProperty.call(table, key);
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -17,7 +19,13 @@ const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 /** An element the game has (never "__proto__" or a made-up one). */
 export const isType = (t) => own(TYPES, t);
 /** A move the game has, by id. */
-export const isMove = (id) => typeof id === "string" && MOVES.some((m) => m.id === id);
+// (the attacks of prototype "battle_moves_new" count only while it is on: off, a team arriving with one loses it, as it
+// would on a device that has never heard of them)
+export const isMove = (id) => typeof id === "string" && MOVES.some((m) => m.id === id && (m.proto !== "battle_moves_new" || feature("battle_moves_new")));
+/** A sent team without the attacks of prototype "battle_moves_new": what a device without them makes of it. A battle
+ * between two people uses those attacks only when every device in it has them (rankedlive.js, partylive.js). */
+export const withoutNew = (sent) => (Array.isArray(sent) ? sent : []).map((g) => (g && typeof g === "object" && Array.isArray(g.loadout)
+  ? { ...g, loadout: g.loadout.filter((id) => !MOVES.some((m) => m.id === id && m.proto === "battle_moves_new")) } : g));
 
 // The most a friend's numbers may be. Generous: a real player never comes near them.
 export const LIMITS = {
@@ -88,6 +96,7 @@ export function cleanGenome(g) {
     name: cleanName(g.name),
     equipped: cleanEquipped(g.equipped),
   };
+  if (sharedHalo(g.equipped)) Object.assign(out, { cw: 1, halo: sharedHalo(g.equipped) }); // (the freed letters: halo.js)
   if (typeof g.partnerHue === "number" && Number.isFinite(g.partnerHue)) out.partnerHue = ((Math.round(g.partnerHue) % 360) + 360) % 360;
   // its moves: real ones only, each once, at most four (battle.fighter checks them against the week's rule)
   if (Array.isArray(g.loadout)) out.loadout = [...new Set(g.loadout.slice(0, 16).filter(isMove))].slice(0, 4);

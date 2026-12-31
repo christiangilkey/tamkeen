@@ -7,6 +7,8 @@ import { t } from "../i18n.js";
 import { openModal } from "../components/modal.js";
 import { loadImage } from "./render.js";
 import { bossPicture } from "./raidpic.js";
+import { landPicture, newLand } from "./landlook.js";
+import { drawPiece, pieceOf, quietFiles, rockOf } from "./newprops.js";
 import { drawCorners, generateMap, PROPS, SHEETS, DECALS, TILE } from "./battlemap.js";
 import { fmt } from "./screenparts.js";
 
@@ -93,12 +95,14 @@ export async function paintArena(canvas, { seed = 5, theme = "desert", x = 0, y 
   const files = new Set();
   for (const [, , layers] of cells) for (const l of layers) { const s = SHEETS[l.terrain]; if (s) files.add(l.mask === 15 ? s.fill : s.edges); }
   for (const d of decals) files.add(DECALS[d.id].art);
-  for (const p of props) files.add(propArt(p));
+  for (const p of props) for (const f of quietFiles(p.id).length ? quietFiles(p.id) : [propArt(p)]) files.add(f); // (prototype new_ground: only the new picture)
   const art = new Map(await Promise.all([...files].map(async (f) => [f, await loadImage(f)])));
   const g = canvas.getContext("2d");
   if (!g) return;
   g.imageSmoothingEnabled = false;
   g.translate(-x * TILE, -y * TILE);
+  const laid = newLand() && await landPicture(g, map, x * TILE, y * TILE, canvas.width, canvas.height, loadImage); // (prototype new_ground)
+  if (!laid)
   for (const [cx, cy, layers] of cells) for (const l of layers) {
     const s = SHEETS[l.terrain], whole = l.mask === 15;
     const img = s && art.get(whole ? s.fill : s.edges);
@@ -107,7 +111,7 @@ export async function paintArena(canvas, { seed = 5, theme = "desert", x = 0, y 
     const sy = whole ? 0 : Math.floor(l.mask / 4) * TILE;
     g.drawImage(img, sx, sy, TILE, TILE, cx * TILE - TILE / 2, cy * TILE - TILE / 2, TILE, TILE);
   }
-  for (const d of decals) {
+  if (!laid) for (const d of decals) {
     const img = art.get(DECALS[d.id].art), [w, hgt] = DECALS[d.id].size;
     if (!img) continue;
     g.save();
@@ -117,6 +121,8 @@ export async function paintArena(canvas, { seed = 5, theme = "desert", x = 0, y 
     g.restore();
   }
   for (const p of props) {
+    const piece = pieceOf(p.id, false, { x: p.x, y: p.y, flip: p.flip, alt: p.alt, theme: map.theme }) || rockOf(p.id, false, p), pic = piece && art.get(piece.file);
+    if (pic) { drawPiece(g, pic, piece, (p.x + p.w / 2) * TILE, (p.y + 1) * TILE, { flip: p.flip }); continue; }
     const info = PROPS[p.id], img = art.get(propArt(p));
     if (!img) continue;
     const fw = img.width / ((info.frames || 1) * (info.variants || 1));

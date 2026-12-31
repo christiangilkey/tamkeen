@@ -76,13 +76,14 @@
    its own grid with that corner squared, one file a weight (tools/fonts/build-pixel-two.mjs), and Pixelify's faces leave
    U+0032 out. The same files hold our 5 (2026-12-11: Pixelify's, rounded at the top with a tail, read as an S, "12 of S9"),
    its top bar made flat and square, so Pixelify's faces leave U+0035 out too. And our C and c (2026-12-11: Pixelify's are
-   its O and o less one pixel on the right, read as O, "Oharge"), open on the right, so U+0043 and U+0063 too. Every face
+   its O and o less one pixel on the right, read as O, "Oharge"), open on the right, so U+0043 and U+0063 too. And our 3
+   (2026-12-29: Pixelify's is its 9 less a small gap, "30%" read "90%"), so U+0033. Every face
    is given in the same four weight bands, because a browser picks a band of faces by weight before it looks at which
    characters each has: with Pixelify as one 400-700 face, our 2s were never asked. (Each Pixelify file is still downloaded once: the bands share its address, and it is variable, so each band keeps its own weights.) */
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-400.woff") format("woff"); font-weight: 400 449; font-display: swap;
-  unicode-range: U+0032, U+0035, U+0043, U+0063; }
+  unicode-range: U+0032-0033, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -90,9 +91,9 @@
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-500.woff") format("woff"); font-weight: 450 549; font-display: swap;
-  unicode-range: U+0032, U+0035, U+0043, U+0063; }
+  unicode-range: U+0032-0033, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -100,9 +101,9 @@
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-600.woff") format("woff"); font-weight: 550 649; font-display: swap;
-  unicode-range: U+0032, U+0035, U+0043, U+0063; }
+  unicode-range: U+0032-0033, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -110,9 +111,9 @@
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-700.woff") format("woff"); font-weight: 650 700; font-display: swap;
-  unicode-range: U+0032, U+0035, U+0043, U+0063; }
+  unicode-range: U+0032-0033, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -159,6 +160,11 @@
   --pen: #1d4ed8;          /* answers typed on a file's own pages: pen blue, apart from the print */
   /* The brand gradient: the splash screen and the review background only, never a button or a card. */
   --brand-grad: linear-gradient(45deg, #360032 0%, #1b526d 52%, #0b8693 100%);
+
+  /* Content's doors (prototype content_doors; the owner's yes to a colour for each door, 2026-12-26), the same in both
+     themes, with white on them (5:1 or more): only for a door and the heading of the pages behind it. */
+  --door-learn: #0a7580; --door-watch: #8a2f6f; --door-listen: #2b5288; --door-read: #8f5316; --door-speak: #2c7449;
+  --door-class: #54489a; --door-files: #4b5a68; --door-saved: #a1323f; --door-ink: #ffffff;
 
   /* Text sizes: the only ones (section 4). */
   --fs-12: 12px;  /* captions */
@@ -222,6 +228,9 @@
   --game-night: #1b1420; --game-night-2: #120e1c; --game-night-3: #2e2748;   /* the game's dark panels */
   --game-panel: #fff8e6;   /* the middle of the game sheets' frame (ui/panel_step.png; its dark twin is --game-night) */
   --game-grey: #aab4c3; --game-heal: #7dffb0; --game-hurt-soft: #ffb3b3;
+  /* an attack's papyrus card (prototype papyrus_cards; review.css .rp-dock.papyrus): the same in both themes, every ink 7 to 1 or more on both sheets */
+  --copper: #6e2727; --copper-ink: #ffffff; /* (a reading check's papyrus card, prototype reading_in_games) */
+  --papyrus: #d4ac6a; --papyrus-2: #e4d2aa; --papyrus-name: #fbff86; --papyrus-ink: #2e222f; --papyrus-ink-2: #45293f; --papyrus-teal: #04272d; --papyrus-red: #4c1216; --papyrus-bar: #0b8a8f; --papyrus-bar-2: #f9c22b; --wax: #c32454; --wax-2: #831c5d;
   /* each element's colour (battles, cards, badges) */
   --el-ember: #e1552b; --el-tide: #3b80d8; --el-grove: #3e9f45; --el-spark: #e2bb1e; --el-stone: #a17b4b; --el-dusk: #6c4bb0; --el-plain: #8b8a9e;
   --silhouette: grayscale(1) opacity(.32); /* a badge not earned yet: grey and faint */
@@ -842,8 +851,7 @@ mark { background: var(--hl); color: var(--gold-ink); border-radius: var(--r-s);
   position: absolute;
   z-index: 20;
   width: min(420px, calc(100% - 16px));
-  max-height: min(60vh, 520px);
-  overflow: auto;
+  max-height: min(60vh, 520px); /* (until wordbubble.js has placed it: popupplace.js) */
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-s);
@@ -882,7 +890,7 @@ mark { background: var(--hl); color: var(--gold-ink); border-radius: var(--r-s);
    there); touch screens and the phone sheet keep it at the top. */
 .wb-actions > .wb-close-end { display: none; margin-inline-start: auto; }
 @media (hover: hover) and (pointer: fine) {
-  .word-bubble:not(.sheet) > .wb-head > .wb-close { display: none; }
+  .word-bubble:not(.sheet) .wb-head > .wb-close { display: none; }
   .word-bubble:not(.sheet) > .wb-actions > .wb-close-end { display: inline-flex; }
 }
 .wb-meaning { font-size: var(--fs-20); font-weight: 600; margin: var(--s-4) 0 var(--s-4); }
@@ -954,7 +962,7 @@ html[dir="rtl"] .word-bubble.sheet .wb-senses { justify-content: flex-end; }  /*
 .bp-badge { display: inline-block; margin: 0 0 var(--s-4); margin-inline-start: 0; background: var(--ink); color: var(--paper); }
 .whatis-fold-body > .bp-back { display: block; margin: 0 0 var(--s-8); color: var(--teal); }
 .bp-ask p { margin: 0; }
-.wb-head > .wb-srcmenu, .word-bubble > .wb-srcmenu { margin: var(--s-4) 0 var(--s-8); }
+.wb-head > .wb-srcmenu, .wb-main > .wb-srcmenu { margin: var(--s-4) 0 var(--s-8); }
 /* the tag is a button: it opens the menu of sources (defsource.js) */
 button.wb-src { display: inline-flex; align-items: center; gap: var(--s-4); max-width: 100%; min-width: 0; min-height: 0; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-12); line-height: 18px; padding: 0 var(--s-8) 0 var(--s-8); border-radius: var(--r-pill); corner-shape: round;
@@ -977,7 +985,12 @@ button.wb-srcopt.on:hover:not(:disabled) { background: var(--teal-tint); }
 .wb-srcopt-dl { flex: none; font-size: var(--fs-12); font-weight: 600; color: var(--plum-600); padding: 1px var(--s-8); border-radius: var(--r-pill); corner-shape: round; border: 1px solid currentColor; }
 .reelplay .wb-srcopt-dl { color: var(--media-new); } /* the reel player is always dark */
 .wb-srcmenu-foot { font-size: var(--fs-12); color: var(--ink-2); padding: var(--s-4) var(--s-8) var(--s-4); border-top: 1px solid var(--line); margin-top: var(--s-4); }
-.wb-row { margin: var(--s-4) 0; }
+/* A label and what it says, each in its own column, so a long text's next lines stay under its first (the owner's picture,
+   2026-12-28: they ran back under the label). On a narrow phone the label stands above its text, which has the whole width. */
+.wb-row { margin: var(--s-4) 0; display: grid; grid-template-columns: 108px minmax(0, 1fr); column-gap: var(--s-8); align-items: baseline; }
+.wb-row > .wb-label { min-width: 0; overflow-wrap: break-word; }
+.wb-row > .wb-val { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 380px) { .wb-row { display: block; margin: var(--s-8) 0; } .wb-row > .wb-label, .wb-row > .wb-val { display: block; } }
 .wb-row .ar { font-family: var(--ar-font); font-size: var(--fs-20); }
 .wb-said { color: var(--ink-2); font-size: var(--fs-14); }
 .wb-label { display: inline-block; min-width: 108px; font-size: var(--fs-12); color: var(--ink-2); }
@@ -987,6 +1000,7 @@ button.wb-srcopt.on:hover:not(:disabled) { background: var(--teal-tint); }
 .wb-muted { color: var(--ink-2); }
 .wb-loading { display: flex; align-items: center; gap: var(--s-8); color: var(--ink-2); padding: var(--s-8) 0; }
 .wb-actions { display: flex; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-12); padding-top: var(--s-12); border-top: 1px solid var(--line); }
+.wb-actions .wb-label { min-width: 0; color: inherit; font-size: inherit; } /* (a button's word is as wide as it is, not a row's label) */
 .wb-actions button { min-height: 30px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); }
 .spinner {
   width: 16px; height: 16px; border-radius: 50%; corner-shape: round;
@@ -1804,6 +1818,8 @@ canvas { -webkit-tap-highlight-color: transparent; }
 /* Pixel art from game-art/, made by render.icon(). The tag carries its width and height: the art's own size or a
    whole multiple of it, so its pixels stay square. Never smoothed. */
 .px-icon { display: inline-block; flex: none; vertical-align: -3px; image-rendering: pixelated; image-rendering: crisp-edges; }
+/* The 32 px pictures shown at 16 or so: whole on a phone, but a plain screen would drop every other row, so there they are smoothed. */
+@media (max-resolution: 1.9dppx) { .px-icon:is([width="12"], [width="13"], [width="14"], [width="15"], [width="16"], [width="17"], [width="18"], [width="19"], [width="20"]) { image-rendering: auto; } }
 /* fx/evolve.png, eight 64px frames, played once over a creature's picture: the light gathers, then bursts. */
 .shop-pic { position: relative; }
 .fx-evolve { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: calc(-1 * var(--s-32)) 0 0 calc(-1 * var(--s-32)); pointer-events: none;
@@ -1857,6 +1873,21 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-mini { position: absolute; top: 8px; inset-inline-end: 8px; height: auto; border: 2px solid color-mix(in srgb, var(--game-black) 85%, transparent); border-radius: var(--r-s);
   background: var(--game-night-2); opacity: .9; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
 .lb-mini[hidden] { display: none; }
+:is(.lb-mini, .lb-map-icon, .live-wrap.stone.stone.stone .lb-mini).gives { opacity: .35; } /* (the creature or a thing to use is under it: bigmap.js) */
+/* the map tapped (game/bigmap.js, prototype map_tap): big over the fight, or folded to an icon in its corner */
+.lb-map-tap, .lb-map-icon, .lb-map-x { position: absolute; z-index: 3; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.lb-map-tap:hover:not(:disabled), .lb-map-icon:hover:not(:disabled) { background: none; }
+.lb-map-icon { display: grid; place-items: center; width: 44px; height: 44px; }
+.lb-map-icon { top: 4px; inset-inline-end: 4px; }
+.lb-map-tap[hidden], .lb-map-icon[hidden] { display: none; }
+.lb-map canvas, .lb-map-icon canvas { height: auto; image-rendering: pixelated; }
+.lb-map { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-8); background: color-mix(in srgb, var(--game-black) 60%, transparent); pointer-events: none; }
+.lb-map canvas { flex: none; outline: 2px solid var(--game-black); background: var(--game-night-2); }
+.lb-map-name { position: absolute; transform: translateX(-50%); padding: 0 var(--s-8); background: var(--game-night-2); color: var(--game-on); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); line-height: 22px; white-space: nowrap; }
+.lb-map-name[hidden] { display: none; }
+.lb-map-foot { pointer-events: auto; order: 2; display: flex; justify-content: center; gap: var(--s-16); }
+.lb-map-hide { opacity: .8; text-decoration: underline; text-underline-offset: 4px; }
+.lb-map-x { position: static; min-height: 44px; padding: 0 var(--s-8); color: var(--game-on); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); }
 .lb-float { position: absolute; transform: translate(-50%, -50%); line-height: var(--lh-head); font-weight: 700; font-size: var(--fs-14); white-space: nowrap;
   text-shadow: 0 1px 0 var(--game-black), 1px 0 0 var(--game-black), -1px 0 0 var(--game-black), 0 -1px 0 var(--game-black); animation: lb-float 1.25s ease-out forwards; }
 .lb-float.failed { color: var(--alert); font-size: var(--fs-20); }
@@ -1879,6 +1910,12 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-walkkeys b:first-child { grid-column: 2; }
 .lb-walkkeys b:nth-child(2) { grid-column: 1; }
 .lb-walksay { text-align: center; word-spacing: .2em; font-size: var(--fs-16); font-weight: 700; color: var(--game-on); text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
+/* (a battle with a jump: a wide Space key beside the four, in the same drawing; each half goes for itself) */
+.lb-walk.two { grid-auto-flow: column; grid-template-rows: auto auto; justify-content: center; align-items: end; column-gap: var(--s-24); }
+.lb-walkspace { grid-row: 1 / 3; display: grid; justify-items: center; gap: var(--s-8); font-size: var(--fs-16); font-weight: 700; color: var(--game-on); text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
+.lb-walkspace[hidden] { display: none; }
+.lb-walkspace > b { display: grid; place-items: center; box-sizing: border-box; min-width: 156px; height: 36px; padding: 0 var(--s-12); border: 2px solid var(--game-on); border-radius: var(--r-s); background: color-mix(in srgb, var(--game-black) 55%, transparent); text-shadow: none; }
+.lb-walk.two.no-walk > :is(.lb-walkkeys, .lb-walksay), .lb-walk.two.no-jump > .lb-walkspace { display: none; }
 .lb-combo { position: absolute; inset-inline-start: 8px; top: 8px; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; line-height: var(--lh-text); font-weight: 700; background: var(--streak); }
 /* a raid's "Find the meaning" (prototype raid_live): my word at the top, its meanings over my four patches */
 /* (kept inside the arena: on one line it ran past both sides of a phone's screen, cutting off the word asked; a long
@@ -1964,6 +2001,7 @@ html[dir="rtl"] .lb-move::before, html[dir="rtl"] .lb-move::after { border-radiu
   clip-path: polygon(1px 0, 100% 0, 100% 100%, calc(var(--cut) - 1px) 100%); }
 html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-move.nope { animation: lb-nope .25s; }
+@keyframes st-glint { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes lb-nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 /* our six elements */
 .lb-move.el-ember { --c1: color-mix(in srgb, var(--el-ember) 45%, var(--game-on)); --c2: var(--el-ember); --c3: color-mix(in srgb, var(--el-ember) 50%, var(--game-black)); }
@@ -1990,6 +2028,9 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-cd:empty { display: none; }
 .lb-cd img { width: 14px; height: 14px; filter: drop-shadow(0 1px 0 var(--game-night)); }
 .lb-move.far .lb-cd { color: var(--game-hurt-soft); }
+/* (raid_elements: this move against this boss, an arrow after its power) */
+.lb-move.vs-strong .lb-cd::after { content: "\25B2"; color: var(--game-heal); font-size: var(--fs-12); }
+.lb-move.vs-weak .lb-cd::after { content: "\25BC"; color: var(--game-hurt-soft); font-size: var(--fs-12); }
 .lb-move.far .lb-pill { display: none; } /* (out of range: the words get the line, nothing cut) */
 .lb-key { flex: none; display: inline-flex; }
 .lb-key:empty { display: none; }
@@ -2030,7 +2071,7 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-quiz.dock .lbq-verdict { font-size: var(--fs-16); }
 .lb-quiz.dock .lbq-hint { min-height: 0; padding-block: 0; }
 /* (what the box covers stays in place, so the arena keeps its size, but out of sight) */
-.lb-dockside:has(> .lb-quiz.dock:not([hidden])) > :is(.lb-moves, .lb-extra) { visibility: hidden; }
+.lb-dockside.asking.asking.asking > :is(.lb-moves, .lb-extra) { visibility: hidden; }
 .lbq, .lb-end-card { width: min(640px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s-12); padding: var(--s-16); border-radius: var(--r-l);
   background: var(--game-night); color: var(--game-on); text-align: center; }
 .lbq-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); font-weight: 700; }
@@ -2193,6 +2234,73 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
   .lb-cd { font-size: var(--fs-12); }
 }
 
+/* ---------- creature game: cancelling my own attack's question (prototype cancel_card) ---------- */
+/* (livebattle-ui.js cancelQuestion: battles against the computer.) Over the box's corner, on the arena, never on the
+   question; on a phone held sideways, where the box is as tall as the screen, beside it. */
+.lbq:has(> .lbq-cancel) { position: relative; }
+.lbq-cancel { position: absolute; inset-inline-start: 0; bottom: calc(100% + var(--s-8)); min-height: 44px; padding: 0 var(--s-16); border: 0; border-radius: var(--r-s);
+  background: var(--game-night-3); color: var(--game-on); font-size: var(--fs-14); font-weight: 700; white-space: nowrap; touch-action: manipulation; }
+.lbq-cancel:hover:not(:disabled) { background: var(--game-night-3); }
+.lbq-cancel:active { transform: translateY(2px); }
+@media (orientation: landscape) and (max-height: 560px) {
+  .lb-quiz:not(.dock):has(.lbq-cancel) { justify-items: start; }
+  .lbq:has(> .lbq-cancel) { width: min(640px, 100% - 128px); }
+  .lbq-cancel { inset-inline-start: calc(100% + var(--s-8)); top: 50%; bottom: auto; max-width: 120px; } /* (halfway down: the box can reach past the foot of a low screen) */
+}
+
+/* ---------- creature game: slimmer move buttons (prototype slim_moves) ---------- */
+/* The owner, 2026-12-25: "the buttons on this are too fat, and also the charging bar doesn't fit inside the icons". The
+   screen's box wears .slim-moves, and .charge-fill or .charge-strip (livebattle-ui.js CHARGE_LOOK). On a phone held
+   upright every live battle's buttons are lower; wider and sideways screens keep their heights, but for Adventure's,
+   which stretched to fill the room (there the Jump bar, adventure-ui.js .adv-jump.bar, takes what they give up). */
+@media (orientation: portrait) and (max-width: 600px) {
+  .slim-moves .lb-moves .lb-move { min-height: 56px; padding-block: var(--s-4); padding-inline-start: var(--s-16); } /* (the words start clear of the round end) */
+  .slim-moves.charge-strip .lb-moves .lb-move { padding-bottom: var(--s-16); }
+}
+/* Adventure: about two thirds of the height they had, by the screen's own height, no longer stretched over all the room; on
+   a phone held upright what they gave up goes to the arena's picture, and the bar and the moves sit low, by the thumbs.
+   (Not on a phone held sideways: there they still fill the little there is.) */
+@media (orientation: portrait), (min-height: 561px) {
+  .live-wrap.slim-moves.adv-cards .lb-moves { --row: min(10.5vh, 84px); flex: 0 1 auto; min-height: 0; max-height: none; grid-auto-rows: minmax(var(--s-48), var(--row)); }
+  .slim-moves .adv-jump.bar { height: clamp(48px, 7vh, 56px); }
+}
+@media (orientation: landscape) and (max-height: 560px) { .slim-moves.adv-cards .lb-mi { display: none; } } /* (two narrow columns: the name gets the room, as on a phone held upright) */
+@media (min-width: 601px) and (min-height: 561px) { .live-wrap.slim-moves.adv-cards .lb-moves { --row: min(10.5vh, 112px); } }
+@media (orientation: portrait) and (max-width: 899px) and (min-height: 620px) { .live-wrap.slim-moves.adv-cards:not(.rp-on) > .lb > .lb-side { flex: 0 1 auto; } } /* (only as tall as it is: the picture above it takes the rest. On a lower screen nothing is left over, and they keep half each) */
+/* the attack's upgrades (adv_move_ups) one under another at the slanted end, the name ending before them */
+.slim-moves .lb-move.has-ups { padding-inline-end: calc(var(--cut) + var(--s-24)); }
+.slim-moves .lb-ups { flex-direction: column; flex-wrap: wrap; top: var(--s-8); bottom: var(--s-8); inset-inline-end: calc(var(--cut) + var(--s-4)); gap: 0; justify-content: center; }
+
+/* A held move's charge, look "fill": the face itself fills from the round end with a lighter tone, a bright line at its
+   front. The box is the face's own shape (as ::before), so the fill follows the curve and the slant at every size. */
+.charge-fill .lb-charge { inset: 3px; z-index: -1; height: auto; border-radius: var(--r-pill) 0 0 var(--r-pill); background: none; outline: 0;
+  clip-path: polygon(0 0, calc(100% - 1px) 0, calc(100% - var(--cut) + 1px) 100%, 0 100%); }
+.charge-fill .lb-charge > i { box-sizing: border-box; border-inline-end: 3px solid var(--game-on); background: color-mix(in srgb, var(--game-on) 45%, transparent);
+  transform: translateX(calc((var(--hold, 0) - 1) * 100%)); }
+html[dir="rtl"] .charge-fill .lb-charge { border-radius: 0 var(--r-pill) var(--r-pill) 0; clip-path: polygon(1px 0, 100% 0, 100% 100%, calc(var(--cut) - 1px) 100%); }
+html[dir="rtl"] .charge-fill .lb-charge > i { transform: translateX(calc((1 - var(--hold, 0)) * 100%)); }
+/* (nothing along the foot to make room for: the same height as before, the words in its middle) */
+@media (orientation: landscape) and (min-height: 561px), (orientation: portrait) and (min-width: 601px) { .slim-moves.charge-fill .lb-moves:has(.can-hold) .lb-move { padding-block: var(--s-12); } }
+@media (orientation: landscape) and (max-height: 560px) { .slim-moves.charge-fill .lb-move.can-hold { padding-block: calc(var(--s-4) * 2.5); } }
+
+/* Look "strip": the strip along the foot, ending inside the curve and the slant whatever the button's height. The box is
+   the whole button (cqh: 1% of its height), and the strip starts where the round end's curve, half the button's height in
+   radius, has come far enough in at the strip's foot, and a little more. */
+.charge-strip .lb-charge { inset: 0; height: auto; border-radius: 0; background: none; outline: 0; container-type: size; }
+.charge-strip .lb-charge > i { position: absolute; bottom: var(--s-8); inset-inline: calc(34cqh - var(--s-4)) calc(var(--cut) + var(--s-8)); height: 6px; box-sizing: border-box; overflow: hidden; transform: none;
+  border: 1px solid color-mix(in srgb, var(--game-on) 60%, transparent); border-radius: var(--r-pill); background: color-mix(in srgb, var(--game-night) 80%, transparent); }
+.charge-strip .lb-charge > i::before { content: ""; position: absolute; inset: 0; background: var(--game-on); transform-origin: left; transform: scaleX(var(--hold, 0)); }
+html[dir="rtl"] .charge-strip .lb-charge > i::before { transform-origin: right; }
+/* (where corners are squircles, app.css "corner-shape", the round end is fuller: the strip starts nearer to it) */
+@supports (corner-shape: squircle) { .charge-strip .lb-charge > i { inset-inline-start: calc(19cqh + 1px); } }
+
+/* Full, as the heavy version goes: the word in its pill, a light rim round the whole outline, a small bounce */
+.slim-moves .lb-move.full { background: var(--game-on); animation: lb-full .25s ease-out; }
+.slim-moves .lb-move.full .lb-pill { display: block; } /* (out of range hides the pill; full, its word is what counts) */
+.slim-moves .lb-move.full .lb-charge > i, .slim-moves .lb-move.full .lb-charge > i::before { --hold: 1; }
+@keyframes lb-full { 40% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .slim-moves .lb-move.full { animation: none; } }
+
 /* ---------- creature game: the raid boss (friends-game.js; the rest of the Friends side is in "the Battle screen") ---------- */
 button.small { font-size: var(--fs-12); padding: var(--s-4) var(--s-12); }
 .boss { width: 96px; height: 96px; flex: none; background-size: 192px 96px; background-repeat: no-repeat; image-rendering: pixelated; animation: boss-idle .9s steps(2) infinite; }
@@ -2201,6 +2309,7 @@ button.small { font-size: var(--fs-12); padding: var(--s-4) var(--s-12); }
 /* a raid boss in the version you will fight (game/raidpic.js): four frames side by side; a plain shape until it is in */
 .boss.boss-version { background-size: 384px 96px; animation: boss-version .72s steps(4) infinite; }
 .boss.boss-version.down { background-size: 576px 96px; background-position-x: -480px; animation: none; } /* (beaten: the last picture of its fall) */
+.boss.boss-version.alone { background-size: 96px 96px; animation: none; } /* (one picture, standing still: Blank Page) */
 @keyframes boss-version { to { background-position-x: -384px; } }
 .boss-version.waiting::before { content: ""; display: block; width: 54%; height: 66%; margin: 28% auto 0; border-radius: 50%; corner-shape: round; background: currentColor; opacity: .16; }
 
@@ -3841,6 +3950,48 @@ html.sel-sheets select { pointer-events: none; }
 .hud-pop { animation: hud-pop .34s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes hud-pop { from { transform: scale(.86); } 55% { transform: scale(1.14); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hud-pop, .tile-plus.show { animation: none; } }
+/* The first egg (prototype first_egg, game/firstegg-ui.js): under the scene, how far it is and what to do next; the six
+   places wait dimmed, each behind a pixel lock, their names still readable. It sits on the page, like the rest: no box. */
+.fe { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--s-8); text-align: center; font-family: var(--fun-font); font-variant-ligatures: none; outline: none; }
+.habitat-hud .fe-bar { flex: none; width: 100%; height: 24px; }
+.habitat-hud .fe-bar i { min-width: 8px; background: var(--gold); border-bottom: 2px solid color-mix(in srgb, var(--gold) 65%, var(--game-black)); border-top: 2px solid color-mix(in srgb, var(--gold) 55%, var(--game-on)); box-sizing: border-box; }
+.habitat-hud .fe-bar.none i { display: none; }
+.fe-head { font-size: var(--fs-20); line-height: var(--lh-head); color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+.fe-line { margin: 0; font-size: var(--fs-16); line-height: var(--lh-head); color: var(--ink-2); text-wrap: balance; }
+.fe-head.long { font-size: var(--fs-16); }
+.fe-line.long { font-size: var(--fs-14); }
+.fe-do { width: 100%; min-height: 48px; }
+.fe-do button { width: 100%; min-height: 48px; font-size: var(--fs-16); white-space: normal; }
+.fe-do .start-words { width: 100%; }
+.fe-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fe.done .fe-do { visibility: hidden; }
+/* "Hatch your egg first": over the places just tapped, pointing up at the egg's box. */
+.fe-nudge { position: absolute; z-index: 2; top: calc(100% + var(--s-8)); padding: var(--s-8) var(--s-12); background: var(--game-night-3); color: var(--game-on); font-size: var(--fs-16); font-weight: 700; line-height: var(--lh-head); pointer-events: none; }
+.fe-nudge[hidden] { display: none; }
+.fe-nudge::before { content: ""; position: absolute; left: calc(50% - 8px); bottom: 100%; width: 16px; height: 8px; background: inherit;
+  clip-path: polygon(6px 0, 10px 0, 10px 2px, 12px 2px, 12px 4px, 14px 4px, 14px 6px, 16px 6px, 16px 100%, 0 100%, 0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px); }
+.fe.bump { animation: fe-bump .4s ease-out; }
+@keyframes fe-bump { 0%, 100% { transform: none; } 25% { transform: translateY(-6px); } 50% { transform: none; } 75% { transform: translateY(-3px); } }
+.tile-lock { display: none; }
+.habitat .hud-tile > .tile-lock { position: absolute; top: calc(var(--s-8) + 32px); left: calc(50% + 8px); align-self: auto; pointer-events: none; }
+.habitat.egg-first .hud-tile > .tile-lock { display: block; }
+.habitat.egg-first .hud-top, .habitat.egg-first .tile-dot, .habitat.egg-first .new-badge, .habitat.egg-first .hud-aq, .hud-wallet[hidden] { display: none; }
+.habitat.egg-first .hud-tile { color: var(--ink-2); cursor: default; }
+.habitat.egg-first .hud-tile:hover:not(:disabled) { background: none; }
+.habitat.egg-first .hud-tile > .px-icon:not(.tile-lock) { opacity: .4; filter: grayscale(.5) blur(1px); }
+/* It hatched: the locks drop off one after the other, and everything is itself again. */
+.habitat.egg-open .hud-top { display: none; }
+.habitat.egg-open .hud-tile > .px-icon:not(.tile-lock) { transition: opacity .3s, filter .3s; }
+.habitat.egg-open .hud-tile > .tile-lock { display: block; animation: fe-unlock .5s calc(var(--k) * 70ms) ease-in both; }
+@keyframes fe-unlock { 0% { transform: none; opacity: 1; } 30% { transform: translateY(-8px); opacity: 1; } 100% { transform: translateY(24px); opacity: 0; } }
+@media (max-height: 720px) and (max-width: 600px) { /* (a small phone: the box and the places on one screen) */
+  .home:has(.egg-first, .egg-open) { padding-top: var(--s-12); padding-bottom: var(--s-12); }
+  .habitat:is(.egg-first, .egg-open) .habitat-hud { padding-top: var(--s-12); gap: var(--s-12); }
+  .habitat:is(.egg-first, .egg-open) .hud-tiles { gap: var(--s-4) var(--s-8); }
+  .habitat:is(.egg-first, .egg-open) .hud-tile { grid-template-rows: 32px auto; min-height: 60px; padding: var(--s-4); }
+  .habitat:is(.egg-first, .egg-open) .hud-tile > .tile-lock { top: calc(var(--s-4) + 16px); }
+}
+@media (prefers-reduced-motion: reduce) { .fe.bump { animation: none; } .habitat.egg-open .hud-tile > .tile-lock { display: none; } .habitat.egg-open .hud-tile > .px-icon:not(.tile-lock) { transition: none; } }
 /* The "?" in a game sheet's head (the explanation behind that page), and the sheet it opens on top. */
 .game-sheet-wrap.over { z-index: 70; }
 .sheet-help[hidden] { display: none; }
@@ -4023,6 +4174,10 @@ button.gs-row:hover:not(:disabled) { background: var(--surface-2); filter: brigh
 .vsb-count { flex: 1; min-width: 0; text-align: center; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vsb-all { flex: none; min-height: 42px; padding: 0 var(--s-12); color: var(--teal); font-weight: 600; }
 .vsb-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-8); }
+/* "Fill in what's missing" (prototype vocab_fill_missing): its own line under the tiles, in their look: a sixth tile leaves them too narrow for their names on a phone */
+.vsb-fill { display: flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 44px; padding: 0 var(--s-12); border: 0; border-radius: var(--r-s);
+  background: var(--surface-2); color: var(--ink); font-size: var(--fs-14); font-weight: 600; }
+.vsb-fill:hover:not(:disabled) { background: var(--surface-2); filter: brightness(1.04); }
 .vocab-page .vocab-item .pick { display: none; }
 .vocab-page.selecting .vocab-item .pick { display: block; flex: none; width: 20px; height: 20px; margin: var(--s-8) 0 0; accent-color: var(--teal); pointer-events: none; }
 .vocab-page.selecting .vocab-item .vi-chev, .vocab-page.selecting .vocab-item .vi-quick { display: none; }
@@ -4062,6 +4217,55 @@ button.gs-row:hover:not(:disabled) { background: var(--surface-2); filter: brigh
 .vi-note { display: flex; flex-direction: column; gap: var(--s-4); }
 .vi-note-label { font-size: var(--fs-12); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .vi-note-text { font-size: var(--fs-16); line-height: var(--lh-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A card's grammar facts (components/grammarnotes.js, prototype grammar_notes): plain on the card, a thin line between rows. */
+.gn { display: flex; flex-direction: column; gap: var(--s-8); text-align: start; }
+.gn[hidden] { display: none; }
+.gn p, .gn h4, .gn dl, .gn dd { margin: 0; }
+.gn-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.gn-btn, .gn-btn.gn-btn:hover:not(:disabled) { border: 0; background: none; color: var(--teal); }
+.gn-btn { min-height: 44px; padding: 0 var(--s-4); gap: var(--s-8); font-size: var(--fs-16); font-weight: 600; }
+.gn-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.gn-acts > .gn-btn:first-child { margin-inline-start: calc(-1 * var(--s-4)); }
+.gn-edit { font-size: var(--fs-14); }
+.gn-plain { font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-text); color: var(--ink); overflow-wrap: anywhere; }
+.gn-of, .gn-why, .gn-note, .gn-ask { font-size: var(--fs-16); line-height: var(--lh-text); color: var(--ink-2); overflow-wrap: anywhere; }
+.gn-title h4 { font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-text); color: var(--ink); }
+.gn-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-12); align-items: baseline; padding: var(--s-8) 0; border-top: 1px solid var(--line); }
+.gn-row dt { font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); overflow-wrap: anywhere; }
+.gn-row dt small { display: block; font-size: var(--fs-12); }
+.gn-row dd { min-width: 0; font-size: var(--fs-20); line-height: var(--lh-text); color: var(--ink); overflow-wrap: anywhere; }
+.gn-value { unicode-bidi: isolate; }
+.gn-value b { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
+.gn-remark { font-family: var(--ui-font); font-size: var(--fs-14); color: var(--ink-2); }
+.gn-remark:not(:only-child) { margin-inline-start: var(--s-4); }
+.gn-remark:only-child { font-size: var(--fs-16); color: var(--ink); }
+.gn-ai { margin-inline-start: var(--s-8); font-family: var(--ui-font); font-size: var(--fs-12); font-weight: 600; color: var(--ink-2); }
+.gn-acts { display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-16); }
+.gn-foot { font-size: var(--fs-12); color: var(--ink-2); }
+.gn-foot a { color: inherit; text-decoration: underline; }
+.gn-choices { flex-direction: column; }
+.gn-choice { flex-direction: column; align-items: flex-start; gap: 0; min-height: 52px; padding: var(--s-8) var(--s-12); border: 0; background: var(--surface-2); color: var(--ink); text-align: start; white-space: normal; }
+.gn-choice b { font-size: var(--fs-20); }
+.gn-choice span { font-size: var(--fs-14); font-weight: 400; color: var(--ink-2); }
+.gn-form-edit { display: flex; flex-direction: column; gap: var(--s-12); }
+.gn-field { display: flex; flex-direction: column; gap: var(--s-4); font-size: var(--fs-14); color: var(--ink-2); }
+.gn-field input { width: 100%; min-height: 44px; font-size: var(--fs-16); }
+/* Filling in many cards (components/grammarsheet.js) */
+.gfill { display: flex; flex-direction: column; gap: var(--s-12); }
+.gfill p { margin: 0; }
+.gfill-plan { display: flex; flex-direction: column; }
+.gfill-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--s-12); min-height: 48px; padding: var(--s-4) 0; font-size: var(--fs-16); }
+.gfill-plan .gfill-row { border-top: 1px solid var(--line); }
+.gfill-row > strong { text-align: end; }
+.gfill-row > small { grid-column: 1 / -1; font-size: var(--fs-14); color: var(--ink-2); }
+label.gfill-row { grid-template-columns: minmax(5.5em, auto) minmax(0, 1fr); }
+.gfill-row select { width: 100%; min-height: 44px; }
+.gfill-ai { margin-top: 0; justify-content: space-between; font-size: var(--fs-16); color: var(--ink); }
+.gfill-hint { font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.gfill-count { font-size: var(--fs-26); font-weight: 700; }
+.gfill-go, .gfill-acts button { min-height: 48px; }
+.gfill-acts { display: flex; gap: var(--s-12); }
+.gfill-acts button { flex: 1; }
 /* The microphone in the notes boxes (components/notesmic.js, prototype notes_mic): a review card's back, a word opened on
    the Vocab list, Add words. A plain line icon inside the box's end, always level with its first line; the text keeps clear
    of it. (Its side is the app's, not the text's: an Arabic note in an English app must not run under it.) */
@@ -4194,6 +4398,42 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .vs-dates { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-8); }
 .vs-foot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); }
 .vs-foot button { min-height: 44px; border-radius: var(--r-s); }
+
+/* "Fill in what's missing" for the ticked cards (review/fillmissingview.js, prototype vocab_fill_missing): one sheet,
+   its parts as rows divided by lines (no box in the box), one main button; while it runs, the count is the main thing */
+.fm { display: flex; flex-direction: column; gap: var(--s-16); }
+.fm-lead { margin: 0; color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-rows { display: flex; flex-direction: column; }
+.fm-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-12); row-gap: var(--s-4); align-items: center; min-height: 44px; padding: var(--s-12) 0; border-top: 1px solid var(--line); cursor: pointer; }
+.fm-row:first-child { border-top: 0; }
+.fm-tick { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--teal); }
+.fm-name { font-weight: 600; }
+.fm-count { color: var(--ink-2); font-size: var(--fs-14); }
+.fm-how { grid-column: 2 / -1; color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-how:empty { display: none; }
+.fm-off { cursor: default; }
+.fm-off .fm-name { color: var(--ink-2); }
+.fm-go { color: var(--teal); font-weight: 600; white-space: nowrap; }
+.fm-use { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-rows + .fm-use { min-height: calc(2 * var(--fs-14) * var(--lh-text)); }  /* (two lines kept: a tick changes its words, and the rows above shouldn't move under the thumb) */
+.fm-foot { display: flex; }
+.fm-foot button { flex: 1; min-height: 44px; border-radius: var(--r-s); font-size: var(--fs-16); font-weight: 600; }
+.fm-run, .fm-done { display: flex; flex-direction: column; gap: var(--s-12); }
+.fm-run { text-align: center; }
+.fm-big { margin: 0; font-size: var(--fs-34); font-weight: 700; line-height: var(--lh-head); font-variation-settings: "FLAR" var(--flair-num); }
+.fm-bar { display: block; width: 100%; }  /* (the app's own thin bar: .progress) */
+.fm-note { margin: 0; min-height: calc(2 * var(--fs-14) * var(--lh-text)); color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-head { margin: 0; font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-head); }
+.fm-got, .fm-failed { list-style: none; margin: 0; padding: 0; }
+.fm-got li { display: flex; justify-content: space-between; gap: var(--s-12); padding: var(--s-8) 0; border-top: 1px solid var(--line); }
+.fm-got li:first-child { border-top: 0; }
+.fm-got b { font-weight: 600; }
+.fm-h { margin: var(--s-8) 0 0; font-size: var(--fs-16); font-weight: 700; line-height: var(--lh-head); }
+.fm-failed li { display: flex; flex-direction: column; gap: var(--s-4); padding: var(--s-8) 0; border-top: 1px solid var(--line); }
+.fm-failed li:first-child { border-top: 0; }
+.fm-why, .fm-words { color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); overflow-wrap: anywhere; }
+.fm-link { min-height: 0; padding: 0; border: 0; background: none; color: var(--teal); font-size: inherit; font-weight: 600; }
+.fm-link:hover:not(:disabled) { background: none; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .vocab-page .vi-chev { transition: none; } }
 
 /* ---------- creature game: the Creatures page, its moves, and the badge case (creatures.js, movesui.js; 2026-11-06) ---------- */
@@ -4213,6 +4453,66 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .cr-tile-pic .cr-egg { align-self: center; }
 .cr-tile strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-14); }
 .cr-here { position: absolute; top: 6px; inset-inline-end: 6px; color: var(--coin); line-height: 0; }
+/* The list alive (prototype "creatures_lively", creatures-lively.js): each creature's card is a window onto its
+   element's land with its name under it; the one in the habitat spans the page and is taller. The window's canvas is
+   half as many art dots as screen dots each way, so the pixels stay square. */
+.cl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); }
+.cl-card { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--r-s);
+  background: var(--surface); overflow: hidden; white-space: normal; text-align: center; font-weight: 400; }
+.cl-card:hover:not(:disabled) { background: var(--surface); filter: brightness(1.04); }
+.cl-home { grid-column: 1 / -1; }
+.cl-win { position: relative; display: block; flex: 1 0 160px; background: color-mix(in srgb, var(--el) 34%, var(--game-night-2)); }
+.cl-home .cl-win { flex-basis: 200px; }
+.cl-scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* what it wants to eat: a thought of it, by its head (the hunger prototype's mark, made round with two small dots) */
+.cl-win .hungry-sign { top: var(--s-8); inset-inline-start: var(--s-8); width: 28px; height: 28px; border-radius: var(--r-pill); corner-shape: round; }
+.cl-win .hungry-sign::before, .cl-win .hungry-sign::after { content: ""; position: absolute; border-radius: var(--r-pill); corner-shape: round; background: var(--game-on); }
+.cl-win .hungry-sign::before { width: 8px; height: 8px; top: 100%; inset-inline-start: 100%; margin: calc(var(--s-4) * -1); }
+.cl-win .hungry-sign::after { width: 4px; height: 4px; top: 100%; inset-inline-start: 100%; margin: var(--s-4); }
+.cl-text { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--s-8); padding: var(--s-8) var(--s-8) var(--s-12); min-width: 0; }
+.cl-text strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-14); }
+.cl-home .cl-text { padding: var(--s-12) var(--s-16) var(--s-16); }
+.cl-home .cl-text strong { font-size: var(--fs-20); }
+.cl-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-8); }
+.cl-where { display: inline-flex; align-items: center; gap: var(--s-4); color: var(--ink-2); font-size: var(--fs-14); }
+.cl-where svg { color: var(--coin); }
+.cl-grow { font-weight: 400; }
+/* The Badges tab beside it: each badge on its round patch alone, without a box round it (its name under it) */
+.cl-badges .badge-slot, .cl-badges .badge-slot:hover:not(:disabled) { background: transparent; }
+.cl-badges .badge-pic { width: 64px; height: 64px; background: var(--surface); }
+.cl-badges .badge-slot.got .badge-pic { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); }
+/* Where a creature kind's name comes from (prototype "creature_names_new"): small and quiet, under the creature's own
+   block on its page. Plain text, no surface of its own. */
+.cr-origin { gap: var(--s-8); }
+.cr-origin p { margin: 0; }
+.cr-origin-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-4) var(--s-12); font-size: var(--fs-16); }
+.cr-origin-own { color: var(--ink-2); }
+.cr-origin-say { font-family: var(--ui-font); font-variant-ligatures: normal; font-size: var(--fs-14); }
+.cr-origin-story { line-height: var(--lh-text); }
+/* The legend a creature kind comes from (prototype "creature_legends"), like a page of a creature book: no surface of
+   its own. The name and the last line are the game's voice; the legend is a long read, so it is in the app's own font
+   (DESIGN.md section 7). */
+.cr-legend { gap: var(--s-12); }
+.cr-legend p { margin: 0; }
+.cr-legend-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-4) var(--s-16); line-height: var(--lh-head); }
+.cr-legend-name strong { font-size: var(--fs-26); }
+.cr-legend-name span { font-family: var(--ar-font); font-size: var(--fs-20); color: var(--ink-2); }
+/* (in the app's own font: the pixel font's capital B reads as an 8 in "BEE") */
+.cr-legend-facts { font-family: var(--ui-font); font-variant-ligatures: normal; font-size: var(--fs-14); line-height: var(--lh-text); }
+.cr-legend-place { color: var(--ink-2); }
+.cr-legend-text { max-width: 60ch; font-family: var(--ui-font); font-variant-ligatures: normal; font-size: var(--fs-16); line-height: var(--lh-text); text-wrap: pretty; }
+.cr-legend-mine { max-width: 60ch; font-size: var(--fs-16); line-height: var(--lh-text); text-wrap: pretty; }
+.cl-card:not(.cl-home) .cl-grow { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-8); }
+.cl-card:not(.cl-home) .cl-grow > .muted { display: none; }
+/* A creature's own page (creatures.js hero): its window across the whole page, edge to edge, and everything under it on
+   the page's own surface. (--gem: the talents' blue, readable on the light page too.) */
+.cl-page { flex: none; align-self: stretch; height: 264px; margin-inline: calc(-1 * var(--s-16)); overflow: hidden; }
+@media (min-width: 640px) { .cl-page { height: 320px; } }
+.cr-live { --talent: var(--gem); }
+.cr-live .tl-panel { padding: 0; border-radius: 0; background: none; }
+.cr-live :is(.tl-stat, .tl-badge) { color: var(--ink); }
+.cr-live .tl-bar { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.cr-live .tl-base { background: color-mix(in srgb, var(--ink) 55%, transparent); }
 .cr-egg { image-rendering: pixelated; image-rendering: crisp-edges; }
 /* One creature's entry. */
 .cr-back { align-self: flex-start; gap: var(--s-4); margin: calc(-1 * var(--s-4)) 0 var(--s-8); padding: var(--s-8) var(--s-12) var(--s-8) var(--s-4); font-weight: 600; }
@@ -4398,6 +4698,7 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .bt-kind .gs-row-name { font-size: var(--fs-20); }
 .bt-kind-art { display: block; width: 48px; height: 48px; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
 .bt-kind-waystone { background-image: url(../game-art/adventure/things/waystone.png); background-size: 336px 48px; }
+.bt-kind-road { display: grid; place-items: center; } /* (prototype adv_boss_places: a signpost) */
 .bt-kind-boss { background-size: 192px 48px; } /* (a version's four frames, the first showing) */
 .bt-back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-4); min-height: 40px; padding: 0 var(--s-12) 0 var(--s-4); font-weight: 600; }
 .bt-in .bt-back + .gs-block { margin-top: var(--s-8); padding-top: 0; border-top: 0; }
@@ -4405,6 +4706,14 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 /* Two big tiles side by side (quick battles). */
 .gs-grid.bt-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bt-two .gs-tile { padding-top: var(--s-12); }
+/* A saved Adventure run (prototype adv_resume): across both tiles, its creature beside where it goes on. */
+.bt-two .bt-continue { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: var(--s-16); padding: var(--s-16); border-color: var(--teal); text-align: start; }
+.bt-continue-text { display: grid; gap: var(--s-4); min-width: 0; overflow-wrap: anywhere; line-height: var(--lh-head); }
+.bt-continue-text strong { font-size: var(--fs-20); }
+.bt-continue-text span { font-size: var(--fs-16); font-weight: 600; }
+.bt-continue-text small { font-size: var(--fs-14); color: var(--ink-2); }
+/* A box's choices under each other (leaving an Adventure run). */
+.confirm-buttons.adv-choices { flex-direction: column; gap: var(--s-8); }
 /* Choosing a rental team, in its box: six tiles, three to a row; the ones chosen with a teal edge and a tick. */
 .bt-rentals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-8); width: 100%; }
 .bt-rental, .bt-rental:hover:not(:disabled) { background: var(--surface-2); }
@@ -4469,12 +4778,6 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .wp-play { flex: none; display: inline-flex; align-items: center; gap: var(--s-8); min-height: 40px; padding: 0 var(--s-16); border: 0;
   border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-size: var(--fs-14); font-weight: 700; }
 .wp-play:hover:not(:disabled) { background: var(--teal); filter: brightness(1.08); }
-/* Adventure: the words for the next area as a door in the world is walked through (advdoors-ui.js wordsBetween; the
-   owner's decision 18 and his correction): these rows in the game's gold-rimmed popup (.gs-game), without each row's
-   Play (the big "Keep these words" starts the area) or the line about battles and fishing; "Stop for now" small, under it. */
-.adv-words-back .wp-play, .adv-words-back .wp > .wp-note:last-child { display: none; }
-.adv-words-back .modal-body { display: flex; flex-direction: column; gap: var(--s-12); }
-.adv-words-stop, .adv-words-stop:hover:not(:disabled) { align-self: center; min-height: 44px; padding: 0 var(--s-16); border: 0; background: none; color: var(--ink-2); font-weight: 600; }
 .wp-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-32); margin: 0; text-align: center; }
 .wp-facts > div { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 .wp-facts dt { font-size: var(--fs-12); color: var(--ink-2); }
@@ -4517,6 +4820,21 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .bt-gym-mark { position: absolute; top: 4px; inset-inline-end: 3px; line-height: 0; }
 .bt-gym.beaten .bt-gym-mark { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; corner-shape: round; background: var(--teal); color: var(--teal-ink); }
 .bt-fight { gap: var(--s-8); }
+/* The free attack for a first win against a champion (prototype "move_meet", movegift-ui.js): the row on the champions'
+   page, and the sheet: each attack plays in a small picture; a tap chooses one (a quiet fill, no box in the box). */
+.mg-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-4); margin-top: var(--s-12); background: var(--teal-tint); border-color: transparent; }
+.mg-row span { font-weight: 400; font-size: var(--fs-14); }
+.mg-got { margin: var(--s-16) 0 var(--s-4); }
+.mg-lead { margin: 0 0 var(--s-12); text-align: center; }
+.mg-list { display: flex; flex-direction: column; gap: var(--s-8); }
+.mg-choice { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); width: 100%; min-height: 0; padding: var(--s-8); font-weight: 400; background: none; border: 0; border-radius: var(--r-s); }
+.mg-choice.on, .mg-choice.on:hover:not(:disabled) { background: var(--teal-tint); }
+@media (hover: none) { .mg-choice:hover:not(:disabled):not(.on) { background: none; } } /* (a finger leaves no hover behind on the row under it) */
+.mg-play { width: 240px; max-width: 100%; aspect-ratio: 15 / 7; margin-bottom: var(--s-4); border-radius: var(--r-s); image-rendering: pixelated; }
+.mg-name { font-size: var(--fs-16); }
+.mg-what { font-size: var(--fs-14); color: var(--ink-2); }
+.mg-back .modal-body { flex: 1 1 auto; min-height: 0; padding-bottom: var(--s-8); }
+.mg-foot { flex: none; padding: var(--s-12) var(--s-24) var(--s-16); }
 /* A leader's entry: its team on its element's colour, its title on a plate. */
 .bt-stage { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: var(--s-12) var(--s-8) var(--s-4);
   border-radius: inherit; background: color-mix(in srgb, var(--el) 22%, var(--surface-2)); }
@@ -4538,6 +4856,8 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .fr-boss { display: flex; align-items: center; gap: var(--s-12); }
 .fr-boss-text { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 .fr-boss-text strong { font-size: var(--fs-16); }
+.rd-element { display: flex; flex-direction: column; gap: var(--s-4); }
+.rd-el { display: inline-flex; align-items: center; gap: var(--s-4); }
 .fr-hp .cr-bar i { background: var(--alert); }
 .fr-parts { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--s-8) var(--s-12); font-size: var(--fs-14); }
 .fr-part-place { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: center; display: inline-flex; justify-content: center; }
@@ -5554,6 +5874,17 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .hab-act:nth-child(3) { animation-delay: .08s; }
 @keyframes hab-act-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hab-act { animation: none; transition: none; } }
+/* The creature's rug (prototype creature_rug, game/creaturerug.js): the rug and its things are drawn in the scene; these are the
+   buttons over them, each with its word along the rug's near edge, cut out in the scene's dark line so it reads on the weave. */
+.habitat-scene .hab-acts.rug { inset: 0; display: block; pointer-events: none; }
+.habitat-scene .hab-acts.rug[hidden] { display: none; }
+.hab-thing { position: absolute; display: flex; align-items: flex-end; justify-content: center; padding: 0; border: 0; border-radius: 0; background: none; color: var(--game-on);
+  font: inherit; font-size: var(--fs-14); font-weight: 400; line-height: 1; text-align: center; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.hab-acts.waiting .hab-thing { opacity: 0; } /* (its pictures still on their way: rug, things and words show together) */
+.hab-thing:hover:not(:disabled) { background: none; }
+.hab-thing span { white-space: normal; overflow-wrap: break-word; word-break: auto-phrase; text-shadow: 1px 0 var(--game-black), -1px 0 var(--game-black), 0 1px var(--game-black), 0 -1px var(--game-black), 1px 1px var(--game-black), -1px 1px var(--game-black), 1px -1px var(--game-black), -1px -1px var(--game-black); }
+.hab-thing:focus-visible { outline: 2px solid var(--game-on); outline-offset: -2px; }
+@container (min-width: 640px) { .hab-thing { font-size: var(--fs-20); } }
 /* The Dress up sheet: the creature big in the middle with its slots on both sides, then what you own for the chosen slot. */
 .df-sheet { width: min(520px, 100%); }
 .df-stage { display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; align-items: center; gap: var(--s-8); }
@@ -5590,13 +5921,20 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .df-grid .gs-tile-n { top: var(--s-4); inset-inline-end: var(--s-4); font-size: var(--fs-12); }
 .df-note { margin: 0; font-size: var(--fs-14); color: var(--ink-2); line-height: var(--lh-text); }
 .df-colours { display: flex; flex-wrap: wrap; gap: var(--s-8); }
+.df-letters { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-12); text-align: start; }
 .df-colour { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); min-height: 0; padding: var(--s-8) var(--s-8); border: 2px solid transparent; border-radius: var(--r-s);
   background: var(--surface-2); color: var(--ink); font-size: var(--fs-12); font-weight: 700; white-space: normal; }
 .df-colour:hover:not(.picked) { border-color: var(--line); background: var(--surface-2); }
 .df-colour.picked { border-color: var(--teal); }
 .df-colour-pic { position: relative; line-height: 0; }
+.df-back { image-rendering: pixelated; }
 .df-colour.locked .df-colour-pic > :first-child { opacity: .5; }
 .df-lock { position: absolute; inset-inline-end: 0; bottom: 0; }
+/* "Your battle cards": not the creature's clothes, so a line and room above it; each card one third of a phone's width, its boss under it. */
+.df-cards { display: grid; gap: var(--s-8); margin-top: var(--s-16); padding-top: var(--s-24); border-top: 1px solid var(--line); }
+.df-cards .df-colours { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); margin-top: var(--s-8); }
+.df-cards .df-colour { padding-inline: var(--s-4); justify-content: flex-start; }
+.df-boss { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); font-size: var(--fs-12); color: var(--ink-2); line-height: var(--lh-head); overflow-wrap: anywhere; }
 .df-more { justify-content: center; }
 /* The Feed sheet: the creature, its hearts and today's meals, then every food in one grid, the favourites starred. */
 .df-feedtop { display: flex; align-items: center; gap: var(--s-16); }
@@ -6106,3 +6444,203 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .gm-note.gm-warn { color: var(--alert); }
 .gm-words-box .ans-say { margin: 0; padding: var(--s-8) var(--s-16); }
 @media (max-height: 700px) { .gm-words-scene { height: 200px; } .gm-row { min-height: 52px; } }
+
+/* ---------- creature game: every battle on Adventure's screen (prototype battle_same) ---------- */
+/* The owner, 2026-12-27: "They should all be running the same, like, look, style, button layout, all that stuff ... The most
+   currently updated one is the adventure one, so we'll use that as the template." The battle's screen wears .lb-same in
+   every mode (livebattle-ui.js), Adventure too; the measures are Adventure's own (adventure-ui.js STYLE .adv-cards, and
+   "slimmer move buttons" above). Upright: the bars, the picture, the ground's line, four buttons by the thumbs, the line. */
+.lb-same:not(.rp-on) > .lb > :is(.lb-stage, .lb-side) { flex: 1 1 0; min-height: 0; }
+.lb-same:not(.rp-on) > .lb > .lb-side { justify-content: center; }
+.live-wrap.lb-same .lb-moves { flex: 1 1 auto; max-height: 340px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(60px, 1fr); }
+.live-wrap.lb-same .lb-moves .lb-move { min-height: 0; height: 100%; }
+@media (orientation: portrait), (min-height: 561px) { .live-wrap.lb-same .lb-moves { --row: min(10.5vh, 84px); flex: 0 1 auto; min-height: 0; max-height: none; grid-auto-rows: minmax(var(--s-48), var(--row)); } }
+@media (min-width: 601px) and (min-height: 561px) { .live-wrap.lb-same .lb-moves { --row: min(10.5vh, 112px); } }
+@media (orientation: portrait) and (max-width: 899px) and (min-height: 620px) { .live-wrap.lb-same:not(.rp-on) > .lb > .lb-side { flex: 0 1 auto; } }
+@media (orientation: landscape) and (max-height: 560px) { .lb-same .lb-mi { display: none; } }
+@media (max-width: 380px) { .lb-same .lb-top, .lb-same .lb-name { gap: var(--s-4); } } /* (a narrow phone: "Your creature" whole between the two buttons) */
+/* the line under the picture: which battle it is, a raid's tags, the hint cards */
+.lb-foot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--s-4); }
+.lb-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--s-12); max-width: 100%; min-height: calc(var(--fs-12) * var(--lh-text) + var(--s-4)); font-size: var(--fs-12); line-height: var(--lh-text);
+  color: color-mix(in srgb, var(--game-on) 80%, transparent); }
+.lb-line > strong { font-weight: 700; color: var(--gold); }
+.lb-line .pill { padding-block: 0; font-size: var(--fs-12); }
+.lb-line .rd-exp { margin-inline-end: 0; }
+.lb-line .rd-mood { flex: none; background: transparent; border: 1px solid currentColor; }
+.lb-line .lb-hints { position: static; padding: 0; background: none; }
+/* the potion over the picture's corner, where Adventure's relic is, in its gold */
+.lb-same .lb-arena > .lb-extra { position: absolute; inset-inline-end: var(--s-8); bottom: var(--s-8); z-index: 3; width: auto; height: auto; line-height: var(--lh-text); }
+.lb-same .lb-potion, .lb-same .lb-potion:hover:not(:disabled) { min-height: 44px; border: 0; background: var(--gold); color: var(--gold-ink); font-weight: 700; }
+/* the cards beside or under the picture (reviewplay.js .rp-on), as Adventure's own rules say it */
+.lb-same.rp-on > .lb { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; height: auto; width: 100%; display: flex; flex-direction: column; }
+.lb-same.rp-on > .lb > .lb-stage { flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; }
+.lb-same.rp-on > .lb > :not(.lb-top, .lb-stage, .lb-foot, .adv-foot, .lb-end) { display: none; }
+/* (no streaks, spot-check luck or practice line in a fight, as in Adventure) */
+.lb-same.card-fight :is(.lb-combo, .rp-bar, .rv-docked .rv-streak, .rv-docked .rv-boost, .rv-docked .rv-speedline) { display: none !important; }
+.lb-same .lb-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; box-sizing: border-box; width: max-content; max-width: calc(100% - 2 * var(--s-12)); padding: var(--s-4) var(--s-12);
+  border-radius: var(--r-s); background: color-mix(in srgb, var(--game-black) 88%, transparent); color: var(--game-on); font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; pointer-events: none; }
+.lb-same .lb-cardcancel { position: absolute; left: var(--s-8); top: 0; z-index: 3; min-height: 44px; padding: 0 var(--s-16); border: 0; border-radius: var(--r-s); line-height: var(--lh-text);
+  color: var(--game-on); font-size: var(--fs-14); font-weight: 700; touch-action: manipulation; }
+.lb-same .lb-arena > .card-cancel, .lb-same .lb-arena > .card-cancel:hover:not(:disabled) { background: color-mix(in srgb, var(--game-grey) 45%, var(--game-night)); } /* (one colour for Cancel in every battle, Adventure's grey) */
+.lb-same .lb-cardcancel:active { transform: translateY(2px); }
+.lb-same :is(.lb-say, .lb-cardcancel)[hidden] { display: none; }
+.lb-same .lb-end-buttons > [hidden] + button { grid-column: 1 / -1; } /* (a raid's end card has Done alone) */
+/* Matches between people (battleform.js CHOICE): the four answers where the card would be, in the card's frame and on its
+   moving colours (review.css .rv-bg); who attacks and the seconds on one line over it. Every part has a place of one size,
+   so nothing moves as an answer is picked (components/steady.js). */
+.lb-same > .lb-choice:not([hidden]) { position: relative; inset: auto; z-index: auto; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch center; min-width: 0; overflow: hidden; container: lb-choice / size;
+  padding: var(--s-8) var(--s-16) max(var(--s-12), env(safe-area-inset-bottom)); background: none; }
+.lb-same .lb-choice .lbq { position: relative; width: min(580px, 100%); min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 40px auto auto minmax(0, 1fr) auto auto; gap: var(--s-8);
+  padding: 0 var(--s-16) var(--s-16); border-radius: 0; background: none; color: var(--ink); }
+.lb-same .lb-choice .lbq::before { content: ""; grid-area: 2 / 1 / -1 / -1; margin: 0 calc(-1 * var(--s-16)) calc(-1 * var(--s-16)); border: 12px solid transparent; image-rendering: pixelated;
+  border-image: url("../game-art/ui/panel_step.png") 3 fill / 12px stretch; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lb-same .lb-choice .lbq::before { border-image-source: url("../game-art/ui/panel_step_dark.png"); } }
+:root[data-theme="dark"] .lb-same .lb-choice .lbq::before { border-image-source: url("../game-art/ui/panel_step_dark.png"); }
+.lb-same .lb-choice .lbq-turn { grid-area: 1 / 1; align-self: center; margin: 0; margin-inline-start: calc(-1 * var(--s-16)); min-height: 28px; padding: 0 var(--s-12); }
+.lb-same .lb-choice .lbq-turn-text { display: block; }
+.lb-same .lb-choice :is(.lbq-pic, .lbq-why) { display: none; }
+.lb-same .lb-choice .lbq-who { display: block; color: var(--game-on); font-size: var(--fs-16); }
+.lb-same .lb-choice .lbq-head { display: contents; color: var(--game-on); }
+.lb-same .lb-choice .lbq-move { grid-area: 1 / 2; align-self: center; color: var(--game-on); font-size: var(--fs-14); }
+.lb-same .lb-choice .lbq-turn.foe + .lbq-head > .lbq-move { visibility: hidden; } /* (the line says it: "... attacks: defend!") */
+.lb-same .lb-choice .lbq-left { grid-area: 1 / 3; align-self: center; margin-inline-end: calc(-1 * var(--s-12)); color: var(--game-on); }
+.lb-same .lb-choice .lbq-bar { grid-area: 2 / 1 / 3 / -1; margin-top: var(--s-12); height: 6px; background: var(--surface-2); }
+.lb-same .lb-choice .lbq-ask { grid-area: 3 / 1 / 4 / -1; color: var(--ink-2); }
+.lb-same .lb-choice .lbq-q { grid-area: 4 / 1 / 5 / -1; align-self: center; height: auto; }
+.lb-same .lb-choice .lbq-sentence { color: var(--ink-2); }
+.lb-same .lb-choice .lbq-options { grid-area: 5 / 1 / 6 / -1; --lbq-row: 60px; margin: 0; gap: var(--s-8); }
+.lb-same .lb-choice .lbq-opt, .lb-same .lb-choice .lbq-opt:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.lb-same .lb-choice .lbq-opt.right, .lb-same .lb-choice .lbq-opt.right:disabled { background: var(--teal); color: var(--teal-ink); }
+.lb-same .lb-choice .lbq-opt.wrong, .lb-same .lb-choice .lbq-opt.wrong:disabled { background: var(--danger-tint); color: var(--danger); }
+.lb-same .lb-choice .lbq-foot { grid-area: 6 / 1 / 7 / -1; min-height: 32px; }
+.lb-same .lb-choice .lbq-hint { color: var(--ink); }
+.lb-same .lb-choice .lbq-verdict { font-size: var(--fs-16); }
+.lb-same .lb-choice .lbq-verdict.ok { color: var(--teal); }
+.lb-same .lb-choice .lbq-verdict.no { color: var(--danger); }
+.lb-same .lb-arena > .lbq-cancel { inset-inline-start: auto; left: var(--s-8); top: auto; bottom: var(--s-8); z-index: 3; line-height: var(--lh-text); }
+@container lb-choice (min-height: 520px) { .lb-same .lb-choice .lbq-options { --lbq-row: 76px; } }
+@container lb-choice (max-height: 380px) {
+  .lb-same .lb-choice .lbq { grid-template-rows: 32px auto auto minmax(0, 1fr) auto auto; row-gap: var(--s-4); }
+  .lb-same .lb-choice .lbq-options { --lbq-row: 48px; --lbq-lines: 2; }
+  .lb-same .lb-choice :is(.lbq-prompt, .lbq-q) { --lbq-size: var(--fs-26); }
+  .lb-same .lb-choice .lbq-ask { display: none; }
+  .lb-same .lb-choice .lbq-foot { min-height: 24px; }
+}
+/* a computer: the game on the left half, the buttons or the card on the right */
+@media (min-width: 900px) {
+  .lb-same:not(.rp-on) > .lb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: stretch; column-gap: var(--s-16); row-gap: var(--s-8); width: 100%; max-width: none; }
+  .lb-same:not(.rp-on) > .lb > .lb-top { grid-column: 1; grid-row: 1; justify-self: center; max-width: 760px; }
+  .lb-same:not(.rp-on) > .lb > .lb-stage { grid-column: 1; grid-row: 2; }
+  .lb-same:not(.rp-on) > .lb > :is(.lb-foot, .adv-foot) { grid-column: 1; grid-row: 3; }
+  .lb-same:not(.rp-on) > .lb > .lb-side { grid-column: 2; grid-row: 1 / -1; align-self: center; height: min(100%, 520px); }
+  .live-wrap.lb-same .lb-moves { max-height: none; }
+  .lb-same.rp-on > .lb { order: 1; height: 100%; }
+  .lb-same.rp-on > .rp-dock { order: 2; }
+}
+@media (min-width: 900px) and (min-height: 561px) { .lb-same .lb-side.no-jump::before { content: ""; flex: none; height: clamp(48px, 7vh, 56px); } } /* (no Jump bar here: the four buttons stand where they do with it) */
+/* A phone held sideways: the card beside the picture, half each, as on a computer. Under it, as it was, a card was 40 px
+   high and its word nowhere to be seen. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .live-wrap.lb-same.rp-on { flex-direction: row; }
+  .lb-same.rp-on > .lb { order: 1; height: 100%; }
+  .live-wrap.lb-same.rp-on > .rp-dock { order: 2; flex: 1 1 0; min-width: 0; }
+  .lb-same.rp-on .lb-card .lb-el { display: none; } /* (half the width: the names get the room, whole) */
+}
+
+/* ---------- creature game: a hand of cards (prototype cards_hand) ---------- */
+/* The owner, 2026-12-28: "the moves should be like a card selector". The battle's screen wears .cards-hand; each button is
+   an upright strip as high as the hand, side by side with no gap, and draws nothing itself: its card (.lh-card) leans and
+   overlaps in it (cardhand.js). The strips are what a finger touches, 76 by 96 at the least. The art team's card is 33 by 46
+   game pixels (cardart.js), --lh-px px each; everything on it is placed in those. Dark ink on papyrus, 7 to 1. */
+.live-wrap.cards-hand { --lh-px: var(--art-px); /* (cardart.js ART_PX: whole px, so every pixel of the art is as large as the next) */ --hand-wide: 100vw; --lh-high: calc(46 * var(--lh-px) + 12px);
+  --lh-strip: clamp(76px, calc((var(--hand-wide) - 116px) / 3), calc(31 * var(--lh-px))); /* (the outer cards lean out 58 px from their middle: whole at 360 as at 430, a narrow screen's cards a little further under each other) */ }
+@media (max-width: 349px) { .live-wrap.cards-hand { --lh-px: min(2.5px, var(--art-px)); } }
+.live-wrap.cards-hand.cards-hand .lb-side > .lb-moves { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: var(--lh-strip); justify-content: center; grid-auto-rows: minmax(0, 1fr); gap: 0; flex: 0 0 auto; box-sizing: border-box;
+  height: var(--lh-high); max-height: none; padding: 0 var(--s-8); margin-top: var(--s-8); touch-action: none; clip-path: inset(-96px -24px -8px -24px); position: relative; z-index: 4; /* (a lifted card lies over the Jump bar, which has 3) */ }
+.live-wrap.cards-hand.cards-hand .lb-side .lb-move { display: block; height: 100%; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; touch-action: none; animation: none; user-select: none; -webkit-user-select: none; }
+.live-wrap.cards-hand.cards-hand .lb-side .lb-move::before, .live-wrap.cards-hand.cards-hand .lb-side .lb-move::after { content: none; display: none; }
+.cards-hand .lb-moves .lb-move:active:not(:disabled) { transform: none; }
+.lh-card { --lean: 0deg; --low: 0px; --in: 0px; pointer-events: none; /* (its strip is what is pressed: a lifted card takes nothing from the Jump bar) */ position: absolute; isolation: isolate; top: 0; left: 50%; margin-left: calc(-16.5 * var(--lh-px)); box-sizing: border-box; width: calc(33 * var(--lh-px)); height: calc(46 * var(--lh-px));
+  background: var(--lh-face, none) center / 100% 100% no-repeat; color: var(--papyrus-ink); image-rendering: pixelated; direction: ltr;
+  transform: translateY(var(--low)) rotate(var(--lean)); transform-origin: 50% 110%; transition: transform .12s ease-out; }
+.live-wrap.cards-hand.cards-hand .lb-side .lb-move.empty { display: none; }
+.cards-hand .lb-move:nth-child(1) .lh-card { --lean: -3deg; --low: 4px; } /* (leaning out, its corner still on the screen at 360) */
+.cards-hand .lb-move:nth-child(2) .lh-card { --lean: -1deg; }
+.cards-hand .lb-move:nth-child(3) .lh-card { --lean: 1deg; }
+.cards-hand .lb-move:nth-child(4) .lh-card { --lean: 3deg; --low: 4px; }
+.cards-hand .lb-move:is(.lifted, .holding, .full):nth-child(1) .lh-card { --in: 6px; } /* (whole on the screen as it grows) */
+.cards-hand .lb-move:is(.lifted, .holding, .full):nth-child(4) .lh-card { --in: -6px; }
+html[dir="rtl"] .cards-hand .lb-move:is(.lifted, .holding, .full):nth-child(1) .lh-card { --in: -6px; }
+html[dir="rtl"] .cards-hand .lb-move:is(.lifted, .holding, .full):nth-child(4) .lh-card { --in: 6px; }
+html[dir="rtl"] .cards-hand .lb-move:nth-child(1) .lh-card { --lean: 3deg; }
+html[dir="rtl"] .cards-hand .lb-move:nth-child(2) .lh-card { --lean: 1deg; }
+html[dir="rtl"] .cards-hand .lb-move:nth-child(3) .lh-card { --lean: -1deg; }
+html[dir="rtl"] .cards-hand .lb-move:nth-child(4) .lh-card { --lean: -3deg; }
+html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visible, :hover):nth-child(1) { z-index: 1; } /* (each card lies under the one to its right's left edge as it does left to right: seals and strengths stay seen) */
+html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visible, :hover):nth-child(3) { z-index: -1; }
+html[dir="rtl"] .cards-hand .lb-move:not(.lifted, .holding, .full, :focus-visible, :hover):nth-child(4) { z-index: -2; }
+.cards-hand .lb-move:is(.lifted, .holding, .full, :focus-visible) { z-index: 2; }
+.cards-hand .lb-move:is(.lifted, :focus-visible):not(.resting) .lh-card { background-image: var(--lh-lit); transform: translate(var(--in), calc(-1 * var(--s-16))) rotate(calc(var(--lean) / 3)) scale(1.12); }
+@media (hover: hover) { .cards-hand .lb-move:hover:not(.resting, :disabled) { z-index: 1; } .cards-hand .lb-move:hover:not(.resting, .lifted, .holding, :disabled) .lh-card { background-image: var(--lh-lit); transform: translateY(calc(-1 * var(--s-12))) rotate(calc(var(--lean) / 2)); } }
+.cards-hand .lb-move:is(.holding, .full):not(.resting) .lh-card { background-image: var(--lh-face); transform: translate(var(--in), calc(-1 * var(--s-24))) scale(1.33); }
+.cards-hand .lh-card.pc-lift { translate: 0 calc(-1 * var(--s-16)); }
+/* what a card says: its picture and its element's seal, its name, its strength and how long it rests */
+.lh-pic, .lh-seal { position: absolute; background: center / 100% 100% no-repeat; }
+.lh-pic { left: calc(3 * var(--lh-px)); top: calc(10 / 3 * var(--lh-px)); width: calc(80 / 3 * var(--lh-px)); height: calc(56 / 3 * var(--lh-px)); background: var(--papyrus-ink) var(--lh-pic) center / var(--lh-picsize, contain) no-repeat; } /* (the dark window, 80 by 56 px at 9, 10: cardart.js HAND_ART; the picture in its middle at its own size, cardart.js picIn) */
+.lh-seal { left: 0; top: 0; width: calc(11 * var(--lh-px)); height: calc(11 * var(--lh-px)); background-image: var(--lh-seal); }
+.cards-hand .lh-card .lb-mt { display: contents; }
+.cards-hand .lh-card strong, .cards-hand .lh-card .lb-cd { text-shadow: none; color: var(--papyrus-ink); }
+.cards-hand .lh-card strong { position: absolute; left: calc(4.5 * var(--lh-px)); top: calc(22 * var(--lh-px)); width: calc(24 * var(--lh-px)); height: calc(28 / 3 * var(--lh-px)); max-height: none; display: grid; align-content: center; text-align: center; line-height: 1.1; white-space: nowrap; overflow: visible; }
+.cards-hand .lh-card strong.wrap { white-space: normal; overflow-wrap: normal; }
+/* (pressed when it can't go: why, for a moment, over its picture, livebattle-ui.js cannot) */
+.cards-hand .lh-card .lh-why { position: absolute; z-index: 5; left: 0; width: 100%; box-sizing: border-box; top: calc(9 * var(--lh-px)); min-height: calc(12 * var(--lh-px)); padding: var(--s-4); display: grid; place-content: center; background: var(--papyrus-ink); color: var(--game-on); font: 700 var(--fs-12)/1.1 var(--fun-font); text-align: center; white-space: normal; pointer-events: none; }
+.cards-hand .lb-move:dir(ltr):has(~ .lb-move:not(.empty)) .lh-why, .cards-hand .lb-move:not(.empty) ~ .lb-move:dir(rtl) .lh-why { width: min(100%, var(--st-fan, 100%)); } /* (up to where the next card lies over it) */
+.cards-hand .lh-card strong.slim { font-family: var(--ui-font); font-weight: 600; letter-spacing: -.02em; }
+.cards-hand .lh-card .lb-pill { display: none; } /* (its seal and its border say it; its title too) */
+.cards-hand .lh-card .lb-sub { position: absolute; left: calc(4.5 * var(--lh-px)); right: calc(5 * var(--lh-px)); top: calc(33 * var(--lh-px)); height: calc(9 * var(--lh-px)); max-width: none; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--lh-px); }
+.cards-hand .lh-card :is(.lb-cd, .lh-rest) { display: flex; align-items: center; gap: var(--lh-px); font-family: var(--ui-font); font-size: var(--fs-14); font-weight: 700; line-height: 1; color: var(--papyrus-ink); font-variant-numeric: tabular-nums; }
+.cards-hand .lb-move:not(.says, .resting) .lb-cd:not(:empty)::before, .cards-hand .lh-rest:not(:empty)::before { content: ""; display: block; flex: none; width: calc(5 * var(--lh-px)); height: calc(5 * var(--lh-px)); background: var(--lh-sign) center / 100% 100% no-repeat; }
+.cards-hand .lh-rest:not(:empty)::before { background-image: var(--lh-wait); }
+.cards-hand .lb-move.says .lh-rest { display: none; }
+.cards-hand .lb-move.says .lb-cd { flex: 1; justify-content: center; font-size: var(--fs-12); text-align: center; white-space: normal; }
+.cards-hand .lb-move.far .lb-cd, .cards-hand .lb-move.vs-weak .lb-cd::after { color: var(--papyrus-red); }
+.cards-hand .lb-move.vs-strong .lb-cd::after { color: var(--papyrus-teal); }
+.cards-hand .lh-card .lb-key { position: absolute; top: calc(-1 * var(--s-12)); left: 50%; right: auto; translate: -50% 0; } /* (in the middle of its top edge: at the corner the next card's seal lay over the letter in a narrow window) */
+.cards-hand .lh-card .lb-ups { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 0; top: calc(4 * var(--lh-px)); bottom: auto; left: auto; right: 0; width: calc(5 * var(--lh-px)); }
+.cards-hand .lb-move.waiting:not(.resting) .lh-card { filter: saturate(.5) brightness(.85); }
+/* its upgrades as wax seals (prototype cards_seals), and what they do while a card is held */
+.pc-seal { flex: none; box-sizing: border-box; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--wax-2); border-radius: var(--r-pill); corner-shape: round; background: var(--wax); }
+.pc-seal img { width: 16px; height: 16px; image-rendering: pixelated; }
+.pc-more { font-size: var(--fs-12); font-weight: 700; color: var(--papyrus-ink); text-shadow: none; }
+.pc-dot { flex: none; width: calc(5 * var(--lh-px)); height: calc(5 * var(--lh-px)); background: center / 100% 100% no-repeat; }
+.cards-hand .lh-card .pc-more { padding: 0 var(--lh-px); background: var(--papyrus); }
+.pc-seals, .pc-seals:hover:not(:disabled) { flex: none; display: flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; margin-block: calc(-1 * var(--s-12)); padding: 0; border: 0; background: none; pointer-events: auto; }
+.pc-note { position: absolute; z-index: 4; left: 50%; top: var(--s-8); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 2 * var(--s-12)); padding: var(--s-4) var(--s-12); border-radius: var(--r-s);
+  background: color-mix(in srgb, var(--game-black) 88%, transparent); color: var(--game-on); font-size: var(--fs-14); line-height: var(--lh-text); white-space: pre-line; pointer-events: none; }
+.pc-note[hidden] { display: none; }
+/* resting: face down and low, its seconds on its back */
+.cards-hand .lb-move.resting .lh-card { transform: translateY(calc(var(--low) + var(--s-8))) rotate(var(--lean)); background-image: var(--lh-back); }
+.cards-hand .lb-move.resting :is(.lh-pic, .lh-seal, strong, .lh-rest, .lb-ups, .lb-charge, .lb-cd .icon, .lb-cd img) { display: none; }
+.cards-hand .lb-move.resting .lb-sub { top: calc(23 * var(--lh-px)); justify-content: center; }
+.cards-hand .lb-move.resting .lh-signed .lb-sub { top: calc(33 * var(--lh-px)); } /* (a back with its element's sign over them: cardtop.js) */
+.cards-hand .lb-move.resting .lb-cd { color: var(--papyrus-name); font-size: var(--fs-26); }
+/* held: the card's bright border rises from its foot */
+.cards-hand .lb-moves .lb-move .lh-card .lb-charge { inset: 0; z-index: -1; width: auto; height: auto; border-radius: 0; background: var(--lh-lit) center / 100% 100% no-repeat; clip-path: inset(calc((1 - var(--hold, 0)) * 100%) 0 0 0); }
+.cards-hand .lh-card .lb-charge > i { display: none; }
+.cards-hand .lb-move.full .lb-charge { --hold: 1; }
+/* the hand comes up as a flashcard goes */
+.cards-hand:not(.rp-on) .lh-card { animation: lh-rise .22s ease-out backwards; }
+@keyframes lh-rise { from { translate: 0 80%; } }
+@media (max-width: 379px) { .cards-hand .lh-card strong { width: calc(22.5 * var(--lh-px)); } .cards-hand .lh-card .lb-sub { right: calc(6.5 * var(--lh-px)); } .cards-hand .lh-card :is(.lb-cd, .lh-rest) { font-size: var(--fs-12); } } /* (up to where the next card lies over it) */
+@media (orientation: landscape) and (max-height: 560px) { /* (a phone on its side: the hand's column is as wide as four strips, the last card whole) */
+  .live-wrap.cards-hand { --hand-wide: clamp(344px, 44vw, 384px); }
+  .cards-hand .lh-card strong { width: calc(22 * var(--lh-px)); }
+  .cards-hand .lh-card .lb-sub { left: calc(4 * var(--lh-px)); right: calc(7 * var(--lh-px)); }
+  .cards-hand .lh-card :is(.lb-cd, .lh-rest) { font-size: var(--fs-12); }
+  .live-wrap.cards-hand:not(.rp-on) > .lb { grid-template-columns: minmax(0, 1fr) var(--hand-wide); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cards-hand .lh-card, .cards-hand:not(.rp-on) .lh-card { transition: none; animation: none; }
+  .cards-hand .lb-move:is(.lifted, .holding, .full, :hover, :focus-visible):not(.resting) .lh-card { transform: translateY(var(--low)) rotate(var(--lean)); background-image: var(--lh-lit); }
+}

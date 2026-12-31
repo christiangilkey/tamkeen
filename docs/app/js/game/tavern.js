@@ -9,12 +9,12 @@ import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { icon as lineIcon } from "../icons.js";
 import * as social from "../social.js";
-import { beastById } from "./data.js";
+import { kindOrName } from "./beastnames.js";
 import { describe } from "./genome.js";
 import { showcaseGenome } from "./battle.js";
 import { showcaseOf } from "./rules.js";
 import { cleanProfiles } from "./remote.js";
-import { animAt, beastHeight, composeCreature, drawLiving, loadImage } from "./render.js";
+import { animAt, beastHeight, composeCreature, drawLiving, loadImage, strideWatch } from "./render.js";
 import { getGame } from "./game.js";
 import { BANNER, FIRE, FLAMES, PROPS, ROOM, SPOTS, castOf, nextSpot, pickGuild } from "./tavernrules.js";
 import { feature } from "../prototype.js";
@@ -145,6 +145,7 @@ export function tavernScene(box, inside, guild, statuses) {
   });
   const status = new Map(statuses);
 
+  const strides = strideWatch();
   function frameOf(c, pose) {
     const key = `${pose.anim}|${pose.frame}|${pose.eyes}`;
     if (!(key in c.frames)) {
@@ -204,7 +205,7 @@ export function tavernScene(box, inside, guild, statuses) {
       if (t.prop) { const img = art[t.prop.id]; if (img) ctx.drawImage(img, t.prop.x, t.prop.y); continue; }
       const c = t.c;
       const moving = move(c, dt);
-      const pose = moving ? animAt(c.look, "walk", c.walkMs) : animAt(c.look, "idle", now, c.seed);
+      const pose = strides(c, c.look, !!moving, now, (p) => frameOf(c, p)) || (moving ? animAt(c.look, "walk", c.walkMs) : animAt(c.look, "idle", now, c.seed));
       const pic = frameOf(c, pose);
       if (!pic) continue;
       if (art.shadow) ctx.drawImage(art.shadow, Math.round(c.x - c.dir * 3 - art.shadow.width / 2), Math.round(c.y - art.shadow.height / 2));
@@ -233,7 +234,7 @@ export function tavernScene(box, inside, guild, statuses) {
     const hit = cast.filter((c) => Math.abs(x - c.x) < 20 && y <= c.y + 4 && y >= c.y - beastHeight(c.look)).sort((a, b) => b.y - a.y)[0];
     if (!hit) { say.hidden = true; shown = null; return; }
     shown = hit;
-    const name = hit.genome.name || beastById(hit.look.beast).name;
+    const name = kindOrName(hit.genome); // (prototype "creature_names_new": beastnames.js)
     say.querySelector("b").textContent = hit.me ? `You · ${name}` : `${hit.username} · ${name}`;
     const line = hit.me ? "Your favourite creature" : studyingLine(status.get(hit.id)) || (hit.online ? "Online now" : "");
     say.querySelector("span").textContent = line;

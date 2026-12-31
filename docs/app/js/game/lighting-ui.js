@@ -13,7 +13,7 @@
 // "simple" keeps the light map, the colour, the halos, the vignette and the fireflies; "full" adds the rest. With
 // "reduce motion" nothing drifts, sways or blinks (no dust or fireflies; shafts, shadows and glints hold still).
 
-import { dayOf, fireflyShare, firefliesAt, goldenOf, gradeAt, middayOf, morningOf, rainyGrade } from "./lighting.js";
+import { dayOf, fireflyShare, firefliesAt, beamsAt, goldenOf, gradeAt, middayOf, morningOf, rainyGrade } from "./lighting.js";
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const canvases = {};
@@ -196,7 +196,7 @@ const motion = { cam: null, t: 0, mot: 0 }; // (how fast the camera pans: the fr
 /** The finish over the whole view, in screen pixels: the bright-pass glow, the haze and the light shafts, the soft top
  * edge, the lens's fringe and the sun's glints (by day), the vignette, then dust by day and fireflies at night (whole art
  * pixels). `cam`: the view's left edge in the world; `share`: daylight.js nightShare. */
-export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm = false, rain = false, lv = "full", particles = true, px: pxIn = null, lens = true, worldH = null, glow = true }) {
+export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm = false, rain = false, lv = "full", particles = true, px: pxIn = null, lens = true, worldH = null, glow = true, haze = 1 }) {
   // (px: screen pixels per art pixel, the village's 320 art pixels across unless given; VW and AH: the view in art pixels;
   // `lens`: false leaves out the fringe and the soft top edge, which could blur a creature at the edge of a battle;
   // `worldH`: a world taller than the view, as a battle's arena: the fireflies spread over all of it, `camY` its top)
@@ -226,9 +226,9 @@ export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm 
   }
   // The haze: the far (top) part a touch paler and bluer by day, as distance does.
   if (full && dk > 0.02) {
-    ctx.fillStyle = grad(ctx, `haze,${H},${dk}`, () => {
+    ctx.fillStyle = grad(ctx, `haze,${H},${dk},${haze}`, () => {
       const gr = ctx.createLinearGradient(0, 0, 0, H * 0.45);
-      gr.addColorStop(0, `rgba(205, 225, 255, ${0.2 * dk})`); gr.addColorStop(1, "rgba(205, 225, 255, 0)");
+      gr.addColorStop(0, `rgba(205, 225, 255, ${0.2 * dk * haze})`); gr.addColorStop(1, "rgba(205, 225, 255, 0)");
       return gr;
     });
     ctx.globalCompositeOperation = "screen"; ctx.fillRect(0, 0, W, H * 0.45);
@@ -241,11 +241,7 @@ export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm 
     const sway = calm ? 0 : Math.sin(now / 4200) * 2;
     const col = mid > Math.max(golden, morning) ? [255, 248, 222] : golden >= morning ? [255, 200, 120] : [255, 214, 180];
     const lean = AH * lerp(0.55, 0.26, Math.max(0, Math.min(1, (g.sun - 0.35) / 0.65))); // (art px: a low sun, a long lean)
-    const span = 130, hash = (k, n) => { const x = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
-    for (let k = Math.floor((cam - 80) / span) - 1; k <= Math.floor((cam + VW + lean) / span) + 1; k++) {
-      const wid = 10 + hash(k, 1) * 24, a = 0.12 + hash(k, 2) * 0.12, gx = k * span + hash(k, 3) * 70;
-      const bx = gx - cam + sway;                 // where it meets the ground, on the screen (art px)
-      const tx = bx - lean + (bx - VW / 2) * 0.14;   // its top: toward the sun, and out from the middle of the view
+    for (const { k, tx, bx, wid, a } of beamsAt(cam, VW, lean, sway)) {
       const al = a * shaftK * (calm ? 1 : 0.75 + 0.25 * Math.sin(now / 2300 + k * 1.7));
       const gr = ctx.createLinearGradient(tx * px, 0, bx * px, H);
       gr.addColorStop(0, `rgba(${col}, ${al})`); gr.addColorStop(0.75, `rgba(${col}, ${al * 0.35})`); gr.addColorStop(1, `rgba(${col}, 0)`);
@@ -348,12 +344,12 @@ export function finish(ctx, { hour, share = 0, cam = 0, camY = 0, now = 0, calm 
   // Dust by day (full) and fireflies at night: whole art pixels on the scene's grid; none with reduce motion, in the rain,
   // or where the scene asks for none (`particles: false`, a cave).
   const t = now / 1000, still = calm || rain || !particles;
-  // the dust: a few faint, slow specks drifting in the light, at two depths; no glow and no blinking (nothing like a firefly)
+  // the dust: a few faint, slow specks drifting in the light; no glow and no blinking (nothing like a firefly)
   const dust = still || !full ? 0 : Math.round(10 * (1 - Math.min(1, share * 2)));
   for (let i = 0; i < dust; i++) {
     const sx0 = (i * 97.3) % 1, sy0 = (i * 57.9) % 1;
     const span = VW + 40;
-    let x = sx0 * span + Math.sin(t * 0.3 + i) * 14 + t * 4 - cam * (i % 2 ? 1.2 : 0.9);
+    let x = sx0 * span + Math.sin(t * 0.3 + i) * 14 + t * 4 - cam; // (in step with the ground: at speeds of its own it hopped against it, a pixel at a time, as one walked)
     x = Math.round((((x % span) + span) % span) - 20);
     const y = Math.round(14 + sy0 * (AH - 28) + Math.sin(t * 0.25 + i * 1.7) * 5);
     ctx.globalCompositeOperation = "screen";

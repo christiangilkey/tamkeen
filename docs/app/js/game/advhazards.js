@@ -102,8 +102,11 @@ function spread(map, rand, n, ok, gap = 6, away = 7) {
   }
   return out;
 }
+/** A creature's own size as the dangers count it: px round its feet. The screen draws each warning this much larger than
+ * its shape (hurtshape.js dangerPath), so feet outside the line are never hurt. */
+export const HURT_PAD = 6;
 /** Whether (x, y) is inside a cue's shape (a creature's hit size `pad` round it). */
-export function inShape(s, x, y, pad = 6) {
+export function inShape(s, x, y, pad = HURT_PAD) {
   if (!s) return false;
   const dx = x - s.x, dy = y - s.y;
   switch (s.kind) {
@@ -447,18 +450,51 @@ export function hazardAt(h, x, y) {
   const tide = h.parts.tide;
   if (tide && tide.state === "flood" && inShape({ kind: "tiles", cols: h.cols, set: tide.low }, x, y)) e.speed = Math.min(e.speed, h.n("tide").speed);
   const fog = h.parts.fog;
-  if (fog) for (const b of fog.banks) if (inBank(b, x, y)) { e.hidden = true; e.aim = h.n("fog").aim; }
+  if (fog) for (const b of fog.banks) if (bankLeft(h, b) > 0.1 && inBank({ ...b, thin: b.thin * bankLeft(h, b) }, x, y)) { e.hidden = true; e.aim = h.n("fog").aim; }
   const gates = h.parts.gates;
   if (gates) for (const g of gates.list) if (!g.open && g.ts.has(Math.floor(x / TILE) + Math.floor(y / TILE) * h.cols)) e.wall = true;
   return e;
 }
+/** How much of a fog bank is left with the Nasnas's clearing in force (partFog): 1 all of it, 0 none of it. */
+const bankLeft = (h, b) => (h && h.clearing ? clamp((Math.hypot(b.x - h.clearing.x, b.y - h.clearing.y) - h.clearing.r) / (Math.max(b.w, b.h) / 2) , 0, 1) : 1);
 const inBank = (b, x, y) => ((x - b.x) / ((b.w / 2) * b.thin)) ** 2 + ((y - b.y) / ((b.h / 2) * b.thin)) ** 2 <= 1;
 /** Whether a creature may stand at (x, y) as far as the hazard goes (a shut water gate is a wall). */
 export const blocks = (h, x, y) => hazardAt(h, x, y).wall;
+/** The Tide leviathan's water (prototype adv_boss_ideas, advboss-tide.js): the area's own tide, over the tiles it is
+ * given and for as long as it is wanted, foam first as always (`warn` s, never under WARN_MIN). Called again, the water
+ * changes shape: what was dry foams first. letTide: it ebbs away (`after` so many seconds, counted once `when` says so), and
+ * the area's own tide goes on. */
+export function callTide(h, set, warn = 3) {
+  const p = h && h.parts.tide;
+  if (!p) return false;
+  if (!p.own) p.own = p.low;
+  const wet = p.state === "flood" ? p.low : new Set(), fresh = wet.size ? new Set([...set].filter((i) => !wet.has(i))) : set;
+  h.cues = h.cues.filter((c) => c.part !== "tide");
+  p.state = p.state === "flood" ? "flood" : "coming"; p.until = Infinity; p.coming = set; // (`coming`: the water to come, so the screen can make it ready)
+  cue(h, "tide", "flood", { kind: "tiles", cols: h.cols, set: fresh, map: h.map, x: 0, y: 0 }, warn, { onAct: () => { p.low = set; p.coming = null; p.state = "flood"; } });
+  return true;
+}
+export function letTide(h, after = 0, when = null) {
+  const p = h && h.parts.tide;
+  if (!p || !p.own) return false;
+  p.letting = after; p.when = when;
+  if (p.letting) return true;
+  h.cues = h.cues.filter((c) => c.part !== "tide");
+  p.low = p.own; p.own = null; p.coming = null; p.state = "ebb"; p.until = h.n("tide").ebb;
+  return true;
+}
+/** The wait before it ebbs, counted even when the level is won and its dangers stand still. */
+export function letting(h, dt) { const p = h && h.parts.tide; if (p && p.letting && (!p.when || p.when()) && (p.letting -= dt) <= 0) letTide(h); }
 /** The tide's state, for the sunken stair (advsecrets.js): "low", "coming", "flood" or "ebb". */
 export const tideState = (h) => (h && h.parts.tide ? h.parts.tide.state : null);
 
+/** The Nasnas's fight (prototype adv_boss_ideas, advboss-nasnas.js): the fog keeps `r` px away from (x, y), the nearer
+ * banks shrinking to nothing, so it never lies over a warning; null: it may come back. */
+export const partFog = (h, at) => { if (h && h.parts.fog) h.clearing = at; };
 // ---------- the dark (Crystal grotto) ----------
+/** The Geode warden's fight (prototype adv_boss_ideas, advboss-geode.js): how far the creature sees, and how thick the dark
+ * beyond is (0 none to 1), never darker than the area itself has it. */
+export const brighten = (h, { see = 0, veil = 1 }) => { if (h && h.parts.dark) h.bright = { see, veil }; };
 /** The pools of light: the creature's own circle is the screen's (HAZARD.dark.see); these are the lit crystals, the
  * glow-moss and the Glow bats' lanterns. */
 export const lights = (h) => (h ? h.lights.map((l) => ({ x: l.x, y: l.y, r: l.r * (l.until === Infinity ? 1 : clamp((l.until - h.t) / 3, 0.45, 1)) })) : []);
@@ -577,15 +613,15 @@ export function hazardView(h) {
   return {
     area: h.area, t: h.t, cols: h.cols,
     cues: h.cues.map((c) => ({ ...lean(c), t: c.t, k: clamp(c.t / c.warn, 0, 1), acted: c.acted, run: c.acted ? clamp((c.t - c.warn) / Math.max(0.01, c.lasts), 0, 1) : 0 })),
-    tide: P.tide ? { state: P.tide.state, low: P.tide.low, map: h.map, up: P.tide.up } : null,
-    vents: P.vents ? P.vents.list.map((v) => ({ id: v.id, x: v.x, y: v.y, quiet: v.quiet })) : null,
+    tide: P.tide ? { state: P.tide.state, low: P.tide.low, next: P.tide.coming || null, map: h.map, up: P.tide.up } : null,
+    vents: P.vents ? P.vents.list.map((v) => ({ id: v.id, x: v.x, y: v.y, quiet: v.quiet, ...(v.boss ? { boss: true } : {}) })) : null,
     rods: P.lightning ? P.lightning.rods.map((r) => ({ id: r.id, x: r.x, y: r.y, charged: r.charge > 0 })) : null,
     calm: h.t < h.calmUntil,
-    banks: P.fog ? P.fog.banks.map((b) => ({ x: b.x, y: b.y, w: b.w * b.thin, h: b.h * b.thin })) : null,
+    banks: P.fog ? P.fog.banks.map((b) => [b, b.thin * bankLeft(h, b)]).filter(([, k]) => k > 0.1).map(([b, k]) => ({ x: b.x, y: b.y, w: b.w * k, h: b.h * k })) : null,
     gates: P.gates ? P.gates.list.map((g) => ({ id: g.id, x: g.x, y: g.y, len: g.len, tiles: [...g.ts], open: g.open, held: g.held, across: g.across })) : null,
     slits: P.slits ? P.slits.list.map((s) => ({ id: s.id, x: s.x, y: s.y, dx: s.dx, dy: s.dy, quiet: s.quiet })) : null,
     rails: P.carts ? P.carts.lines.map((l) => ({ id: l.id, x: l.x, y: l.y, dx: l.dx, dy: l.dy, len: l.len })) : null,
     cracks: P.rock ? P.rock.spots.map((s) => ({ id: s.id, x: s.x, y: s.y, r: s.r, settled: s.settled })) : null,
-    dark: P.dark ? { see: h.n("dark").see, lights: lights(h) } : null,
+    dark: P.dark ? { see: Math.max(h.n("dark").see, h.bright ? h.bright.see : 0), ...(h.bright ? { veil: h.bright.veil } : {}), lights: lights(h) } : null,
   };
 }

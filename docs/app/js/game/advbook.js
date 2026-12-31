@@ -7,6 +7,7 @@
 // What it never holds (the owner's rules): no creature ranks or grades (no pet rankings), no foe journal and no foe
 // stories (decision 17 C: the places tell them), no coins, nothing that gives strength outside a run.
 
+import { cleanChains } from "./advcombo.js";
 import { ITEM_IDS, RELIC_IDS, ITEMS, RELICS, TIER_IDS, itemById, itemsOfTier, relicsInPlay } from "./advitems.js";
 
 const count = (v) => Math.max(0, Math.min(1e6, Math.floor(Number(v) || 0)));
@@ -32,6 +33,8 @@ export function cleanBook(v) {
   book.wins = Math.min(book.runs, count(o.wins));
   book.best = count(o.best);
   book.at = Number.isFinite(Number(o.at)) ? Math.max(0, Number(o.at)) : 0;
+  const chains = cleanChains(o.chains); // (prototype adv_combos: the chain effects found; no field until there is one, so a book without any is as it always was)
+  if (Object.keys(chains).length) book.chains = chains;
   return book;
 }
 
@@ -66,6 +69,19 @@ export function recordRun(state, run = {}, now = Date.now()) {
   return book;
 }
 
+/** Chain effects set off ({id: 1} the first time in an area: adventure-ui.js), into the book at once: they are the
+ * player's own discoveries, kept whether the run goes on or not. They give nothing. */
+export function recordChains(state, chains, now = Date.now()) {
+  const got = cleanChains(chains);
+  if (!Object.keys(got).length) return cleanBook(state.adventure);
+  const book = cleanBook(state.adventure), has = book.chains || {};
+  for (const [id, n] of Object.entries(got)) has[id] = Math.min(1e6, (has[id] || 0) + n);
+  book.chains = has;
+  book.at = now / 1000;
+  state.adventure = book;
+  return book;
+}
+
 /** Two devices' books joined (merge.js): the most of each count, so nothing found on either is lost. */
 export function joinBooks(a, b) {
   const x = cleanBook(a), y = cleanBook(b);
@@ -73,7 +89,8 @@ export function joinBooks(a, b) {
   const items = most(x.items, y.items), relics = most(x.relics, y.relics);
   const seen = {};
   for (const k of [...Object.keys(x.seen), ...Object.keys(y.seen)]) if (!items[k] && !relics[k]) seen[k] = 1;
-  return { items, relics, seen, runs: Math.max(x.runs, y.runs), wins: Math.max(x.wins, y.wins), best: Math.max(x.best, y.best), at: Math.max(x.at, y.at) };
+  const chains = most(x.chains || {}, y.chains || {});
+  return { ...(Object.keys(chains).length ? { chains } : {}), items, relics, seen, runs: Math.max(x.runs, y.runs), wins: Math.max(x.wins, y.wins), best: Math.max(x.best, y.best), at: Math.max(x.at, y.at) };
 }
 
 /**

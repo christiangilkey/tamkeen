@@ -7,16 +7,19 @@
 import { api, h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
+import { eggLocked } from "./firstegg-ui.js";
 import { onlineStatus } from "../onlineage.js";
 import { icon as lineIcon } from "../icons.js";
 import { problemLink } from "../components/problemlink.js";
 import * as raids from "../raidsync.js";
-import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
+import { BOSSES, BATTLE_UNLOCK_WORDS, TYPES, defenceOf } from "./data.js";
+import { elementOfVersion } from "./raidelements.js";
 import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidBossOfDay, raidVersion, raidWords, scriptOf } from "./raid.js";
+import { RAID_TUNE } from "./battleform.js";
 import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
 import { fighters, publicProfile, rentalPool } from "./battle.js";
 import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
-import { icon, warmArt } from "./render.js";
+import { icon, iconEl, warmArt } from "./render.js";
 import { block, details } from "./screenparts.js";
 import { loreCover } from "./loreload.js";
 import { TRICK_TEXT, raidSheets, versionsOf } from "./raidvariants.js";
@@ -31,6 +34,7 @@ const bossOn = (date) => (daily() ? raidBossOfDay(date) : raidBossFor(date));
 
 /** Why this player can't raid yet (a sentence), or "": enough words with meanings, a hatched creature. */
 function notReady(game, vocab) {
+  if (eggLocked()) return t("Hatch your egg first"); // (prototype first_egg)
   if (vocab.length < BATTLE_UNLOCK_WORDS) return t("Battles unlock at {0} saved words. You have {1}.", BATTLE_UNLOCK_WORDS, vocab.length);
   if (!pickQuestion(game, raidWords(vocab))) return t("Your words need meanings before they can be asked. Fill some in on the Vocab page.");
   if (!publicProfile(game, null).team.length) return t("You need a hatched creature in your team to battle.");
@@ -63,6 +67,7 @@ export function raidLiveBlock(me, changed = () => {}) {
   bossPicture(stage.querySelector(".boss"), boss.id, version);
   stage.querySelector("strong").textContent = bossName(boss.id);
   stage.onclick = () => raidLiveHelp();
+  if (feature("raid_elements")) stage.querySelector(".fr-boss-text").append(elementLine(elementOfVersion(boss.id, version)));
   const body = h(`<div class="rd-body"><p class="gs-state muted">${t("Loading…")}</p></div>`);
   b.append(stage, body, problemLine());
   fill();
@@ -105,6 +110,14 @@ export function raidLiveBlock(me, changed = () => {}) {
   }
   function say(text) { body.replaceChildren(line(text), practiceButton(boss.id)); }
 }
+/** The boss's element this time, and which of your creatures' elements hit it hard (prototype raid_elements). */
+function elementLine(el) {
+  const p = h(`<span class="rd-element small"><span class="rd-el"></span><span class="rd-el"></span></span>`), [a, b] = p.children;
+  const names = (ids) => ids.map((id) => t(TYPES[id].name)).join(", ");
+  a.append(iconEl(`type_${el}`, 16), document.createTextNode(t("{0} this time", t(TYPES[el].name))));
+  b.textContent = t("Hits it hard: {0}", names(defenceOf(el).weakTo));
+  return p;
+}
 /** The small "Experimental" tag beside a raid's name (picture 46 A). */
 export function experimental() {
   const tag = h(`<span class="pill rd-exp"></span>`);
@@ -139,7 +152,8 @@ async function practice(bossId) {
   const { teamFrom } = await import("./partylive.js"); // (the team as a real raid takes it: as friends see it)
   const pool = rentalPool(weekNumber(new Date()));
   const allies = [0, 1, 2].map((i) => ({ username: t("Helper {0}", i + 1), team: fighters(null, pool.slice(i * 2, i * 2 + 2)), cards: vocab.length }));
-  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), allies, variants: feature("raid_variants"), look: raidVersion(bossId), focus: feature("pve_focus") });
+  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), allies, variants: feature("raid_variants"), look: raidVersion(bossId), focus: feature("pve_focus"), elements: feature("raid_elements"), fair: feature("raid_fair"),
+    cardMode: feature("battle_same"), tune: feature("battle_same") ? RAID_TUNE : {} });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
   runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(bossId) }, net, words: raidWords(vocab) }, vocab);
@@ -275,7 +289,7 @@ async function battle(raid, vocab, look) {
   try {
     const transport = await realtimeLink(await social.sb(), raid.raid);
     if (cancelled) { transport.close(); return; }
-    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), transport, variants: feature("raid_variants"), look, focus: feature("pve_focus"),
+    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), transport, variants: feature("raid_variants"), look, focus: feature("pve_focus"), elements: feature("raid_elements"), fair: feature("raid_fair"), ownCards: feature("battle_same") && feature("raid_cards"),
       report: (said) => raids.report(raid.raid, said).then((r) => { if (said === "won") afterWin(raid); return r; }, () => null) });
     await link.connect();
   } catch (e) {

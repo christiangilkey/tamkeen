@@ -8,7 +8,8 @@ import { icon as lineIcon } from "../icons.js";
 import { isLanguage, langInfo } from "../languages.js";
 import { streakNow } from "../review/streak.js";
 import { fireHtml } from "../review/fire.js";
-import { LEAGUES, TYPES, VARIANTS, beastById } from "./data.js";
+import { LEAGUES, TYPES, VARIANTS } from "./data.js";
+import { kindOrName } from "./beastnames.js";
 import { describe, formOf } from "./genome.js";
 import { showcaseGenome, xpToday } from "./battle.js";
 import { portrait } from "./battle-ui.js";
@@ -121,7 +122,7 @@ export function gameBar(row, { now = new Date(), game = true, me = false, name =
   const g = game ? showcaseGenome(profile) : null;
   if (g) {
     const look = describe(g);
-    const creature = g.name || beastById(look.beast).name;
+    const creature = kindOrName(g); // (prototype "creature_names_new": beastnames.js)
     const about = [TYPES[g.type] && TYPES[g.type].name, STAGE_NAME[formOf(g).id],
                    look.variant && VARIANTS[look.variant].name].filter(Boolean).join(" · ");
     const show = part("gb-creature", me ? "Your favourite creature: tap for more" : "Their favourite creature: tap for more", () => {

@@ -24,7 +24,7 @@
 //   blink    {r, every} hit, it blinks `r` px away (no more often than `every` s; the Static sprite)
 //   burrow   {s}        after its signature it hides underground `s` s and comes up elsewhere (the Lampshell)
 //   pack     [lo, hi]   it comes in a group of lo-hi (Grate rats, Index mites)
-//   flit                it flits about at random as it goes (the Glow bat)
+//   flit                it flits about at random as it goes (the Rat Penat, once "Glow bat")
 //   hitrun   {s}        after each bite it runs off for `s` s (Index mites)
 //   last     move        beaten, it does this move once where it fell (the Cave grub's roof fall)
 //   banner   {r, cut}   (the banner itself) foes in its ring take `cut` less damage
@@ -33,7 +33,20 @@
 // hazard it plays with (advhazards.js, the areas team's).
 
 /** The foe-only moves: re-exported, so old importers keep working. */
+import { FIRE_ROW } from "./advboss-ifrit.js";
+import { GEODE_ROW } from "./advboss-geode.js";
+import { HALVES_FOES, HALVES_ROW } from "./advboss-nasnas.js";
+import { HEAR_ROW } from "./advboss-mumbler.js";
+import { JUNK_ROW } from "./advboss-static.js";
+import { TALE_ROW } from "./advboss-collector.js";
+import { STORM_ROW } from "./advboss-marid.js";
+import { PAGE_ROW } from "./advboss-page.js";
+import { TIDE_ROW } from "./advboss-tide.js";
+import { SILAT_FOES, SILAT_ROW } from "./advboss-silat.js";
 import { ELITE_IDS, ELITE_RULES, ELITES } from "./advfoemoves.js";
+import { FOES2 } from "./advfoes2.js";
+import { MINI_FOES } from "./advminiboss.js";
+import { WITNESS_ROW } from "./advboss-moves.js";
 export { FOE_MOVES, foeMove, isFoeMove, FOE_MOVE_IDS } from "./advfoemoves.js";
 
 const R64 = { // a few Resurrect 64 colours for the stand-in shapes and the zones
@@ -110,7 +123,7 @@ export const FOES = {
   // ---- Crystal grotto ----
   geode_beetle: foe("Geode beetle", "local", "grotto", "stone", 48, { hp: 92, atk: 17, def: 24, spd: 16, speed: 0.6 },
     { reach: 170, moves: ["mandible", "geode_roll"], every: 3.4, letters: 12, look: { fill: R64.blue, hi: R64.pink }, traits: { front: { cut: 0.85, deg: 70, curl: true } }, left: "shell_letters" }),
-  glow_bat: foe("Glow bat", "local", "grotto", "dusk", 32, { hp: 36, atk: 14, def: 9, spd: 26, speed: 1.1 },
+  glow_bat: foe("Rat Penat", "local", "grotto", "dusk", 32, { hp: 36, atk: 14, def: 9, spd: 26, speed: 1.1 },
     { fly: true, reach: 90, moves: ["bat_bite", "shriek"], every: 2.4, letters: 6, look: { fill: R64.plum, hi: R64.cyan }, traits: { flit: true }, ground: "dark", left: "lantern_hangs" }),
   crystal_lurker: foe("Crystal lurker", "local", "grotto", "stone", 48, { hp: 80, atk: 17, def: 22, spd: 10, speed: 0 },
     { role: "plant", reach: 240, moves: ["crystal_spike", "crystal_shard"], every: 3.4, letters: 10, look: { fill: R64.cyan, hi: R64.pale }, traits: { turret: true, wall: true }, left: "cluster_still" }),
@@ -154,16 +167,25 @@ export const FOES = {
     { reach: 40, moves: ["mite_nibble", "mite_nibble"], every: 1.6, letters: 4, look: { fill: R64.parchment, hi: R64.ink }, traits: { pack: [3, 4], hitrun: { s: 1.2 } }, left: "letters_left" }),
   shelf_golem: foe("Shelf golem", "local", "archive", "stone", 64, { hp: 160, atk: 20, def: 24, spd: 12, speed: 0.45 },
     { reach: 220, moves: ["shelf_slam", "ink_wave"], every: 4.4, letters: 22, look: { fill: R64.brown, hi: R64.violet }, left: "shelf_sits" }),
+
+  ...MINI_FOES, // (prototype adv_minibosses, advminiboss.js: `fresh` too, one to an area, put in by placeMini)
+  ...HALVES_FOES, // (prototype adv_boss_ideas: the Nasnas's fog half, only ever put there by the other)
+  ...SILAT_FOES, // (prototype adv_boss_ideas: the bush in your shape, only ever put there by the Si'lat)
+  ...FOES2, // (prototype adv_foes_new, advfoes2.js: each `fresh`, in no area's pool below; advbattle.js asks nativesOf)
 };
 export const FOE_IDS = Object.keys(FOES);
-/** The 35 kinds the plan lists (not the split halves nor the banner). */
-export const COMMON_FOES = FOE_IDS.filter((k) => !FOES[k].part);
+/** The 35 kinds the plan lists (not the split halves nor the banner, nor the second set: `fresh`). */
+export const COMMON_FOES = FOE_IDS.filter((k) => !FOES[k].part && !FOES[k].fresh);
 export const MAKINGS = COMMON_FOES.filter((k) => FOES[k].family === "making");
 
 // ---------- the areas ----------
 /** Each area's tier (the plan, section 4): makings with a later `tier` only walk from that tier on. */
-export const AREA_TIER = { shore: 1, willow: 1, ember: 2, storm: 2, grotto: 3, mistmere: 3, dungeon: 4, fort: 4, mines: 4, archive: 5 };
-const locals = (area) => COMMON_FOES.filter((k) => FOES[k].area === area);
+export const AREA_TIER = { shore: 1, willow: 1, ember: 2, storm: 2, grotto: 3, mistmere: 3, dungeon: 4, fort: 4, mines: 4, archive: 5, wells: 1, pass: 1 };
+/** A starting area made from the places already there (prototype adv_starts, advstarts.js) has no foes of its own
+ * yet: it borrows three of the first areas' locals, a mix of its own. Its row here and in AREA_TIER (tier 1) is all it
+ * needs; an area taken out again loses both. */
+export const BORROWED = { wells: ["lampshell", "thornhog", "fog_gull"], pass: ["thornhog", "tide_jelly", "lampshell"] };
+const locals = (area) => BORROWED[area] || COMMON_FOES.filter((k) => FOES[k].area === area);
 const makingsAt = (area) => MAKINGS.filter((k) => FOES[k].tier <= (AREA_TIER[area] || 1));
 /** Each area's own foe pool: its 3 locals (the Archive's 2) and the makings for its tier. Willow falls keeps phase 1's two
  * makings until the run reaches past it (its satchels and sims are tuned to them). */
@@ -231,7 +253,13 @@ export const GUARDIANS = {
       { at: 0.33, moves: ["quill_storm", "ink_tide", "call_makings", "the_collection"], open: "set_jars", say: "Stay, then. Be one more word on my shelves." },
     ],
   }),
+  // (prototype adv_boss_ideas: guardians with one idea each, in place of their area's while it is on, IDEA_ROWS; no area
+  // is called by these names)
+  silat_you: SILAT_ROW, tide_sand: TIDE_ROW, page_ink: PAGE_ROW, fire_out: FIRE_ROW, storm_rods: STORM_ROW, geode_lights: GEODE_ROW, nasnas_halves: HALVES_ROW, mumbler_hears: HEAR_ROW, static_junk: JUNK_ROW, collector_tale: TALE_ROW,
+  witness: WITNESS_ROW, // (El Testigo; prototype adv_bosses_new, advboss-moves.js BOSS_OF: the red canyon's; off, no area has it)
 };
+/** Prototype adv_boss_ideas: the row that takes a guardian's place while it is on, by the area's own row. */
+export const IDEA_ROWS = { willow: "silat_you", shore: "tide_sand", mines: "page_ink", ember: "fire_out", storm: "storm_rods", grotto: "geode_lights", mistmere: "nasnas_halves", dungeon: "mumbler_hears", fort: "static_junk", archive: "collector_tale" };
 /** The Word Collector's numbers: while a jar stands he takes only `guarded` of each hit (advfoemoves.js HURT.collector);
  * at the last blow he flees, saying `flee`, and the run is won. */
 export const COLLECTOR = { guarded: GUARDIANS.archive.guarded, jar: { r: 90 }, makings: 6, flee: GUARDIANS.archive.flee };
@@ -278,7 +306,7 @@ wireTraits();
 // Collector's jars) are unchanged.
 //
 // ROLE_HIT is one ordinary attack, as health x defence, BY THE RULES EVERYONE PLAYS (tools/game_sim/real-rules.mjs):
-// a normal tap (not a held one) of a line move (Tackle, or the creature's own element's first move: power 39 with the
+// a normal tap (not a held one) of a line move (Ram, or the creature's own element's first move: power 39 with the
 // rebalanced moves), by an ordinary creature (attack 20) of a player with 400 cards saved (creatures are x1 with no
 // cards, x1.4 with 400, x2 with 3000: livebattle.js cardScale; 400 is the player every Adventure number is tuned for,
 // and the middle of that range), in a card fight (foes' health x0.85, advbattle.js CARD_TUNE):

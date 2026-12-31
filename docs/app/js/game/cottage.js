@@ -53,6 +53,11 @@ export const PIECES = [
   { id: "bookshelf_cottage", name: "Cottage bookshelf", kind: "floor", w: 26, h: 40, chapter: "stories", max: 1 },
   { id: "chandelier", name: "Iron chandelier", kind: "hang", w: 40, h: 21, chapter: "lighthouse", max: 1, light: true },
 ];
+// Put away for now (the owner, 2026-12-28: "The entire build the cottage section is bad. I just want to hide it for
+// now. I can get to it later."): no Decorate button, no carpenter's stall, no cottage pieces in chests or on the spool
+// shelf, for everyone, prototype mode too. What somebody already placed stays in the room, and what they own stays
+// saved. `false` brings it all back.
+export const DECORATE_HIDDEN = true;
 /** Which glyph chapter gives which piece (the owner's D2 C; proposed 2026-11-29): the Lantern Tower a lantern for your
  * home, the Story Circle a shelf for stories, the Glyph Awakens velvet for the window. */
 export const CHAPTER_GIFTS = { lighthouse: "chandelier", stories: "bookshelf_cottage", awaken: "curtains_velvet" };

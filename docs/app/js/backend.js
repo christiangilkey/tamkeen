@@ -2,10 +2,10 @@
 // shared screens make (library, player, vocab, search) from on-phone storage.
 // Ids are the global uids, so links work the same everywhere.
 
-import { audio, kv, lib, now, saveLibrary, transcripts } from "./store.js";
+import { GAME_BEFORE, audio, kv, lib, now, saveLibrary, transcripts } from "./store.js";
 import { fetchTranscript, requestSync, syncNow, syncState } from "./sync.js";
 import { listItems, takeItems } from "./listening.js";
-import { episodeUid, feedUid, findSpans, newUid, normalize, normalizeUrl } from "./shared-logic.js";
+import { episodeUid, feedUid, findSpans, grammarNotes, newUid, normalize, normalizeUrl } from "./shared-logic.js";
 import { saveSettingsPatch, settings } from "./store.js";
 import { savedSites, setSite, typedSite } from "./browser-sites.js";
 import { detectLanguage, isLanguage, studyLanguage } from "./languages.js";
@@ -21,10 +21,13 @@ import { replaceInText } from "./correction.js";
 import { unpackTranscript } from "./sharetext.js";
 import { blockKind } from "./blockmarks.js";
 import { phoneCanReach } from "./cardvoice.js";
+import { exportNotes, exportPieces, ownNotes, storeNotes, withoutFacts } from "./lexicon/grammarrecord.js";
 import * as phoneReels from "./reels-phone.js";
 import { anki, requestAnkiSync } from "./anki-phone.js";
 import { cleanInfo, cleanTitleId, displayTitle } from "./netflix-ttml.js";
 import { checkPayload } from "./dli.js";
+
+Object.assign(grammarNotes, { exportNotes, exportPieces, ownNotes, withoutFacts }); // (the exports and the Anki sync read them)
 
 export class ApiError extends Error {}
 
@@ -568,8 +571,10 @@ const routes = [
   // ----- older copies of the creature game, from Google Drive's older versions (Settings → Find an older game) -----
   ["GET", /^\/sync\/game-versions$/, async () => {
     const [{ drive }, { listVersions }] = await Promise.all([import("./drive.js"), import("./oldgames-drive.js")]);
-    return listVersions(drive, !!settings.signed_in);
+    const before = await kv.get(GAME_BEFORE).catch(() => null), here = before ? { at: before.at } : null; // (kept on this device: store.js)
+    try { return { ...(await listVersions(drive, !!settings.signed_in)), here }; } catch (e) { if (here) return { signed_in: true, versions: [], here, error: e.message }; throw e; }
   }],
+  ["GET", /^\/sync\/game-versions\/here$/, async () => ({ id: "here", game: ((await kv.get(GAME_BEFORE)) || {}).game || null })],
   ["GET", /^\/sync\/game-versions\/([\w.~%-]+)$/, async (m) => {
     const [{ drive, gunzipJson }, { loadVersion }] = await Promise.all([import("./drive.js"), import("./oldgames-drive.js")]);
     return loadVersion(drive, gunzipJson, decodeURIComponent(m[1]));
@@ -1074,6 +1079,18 @@ const routes = [
     changed();
     return { cards: made.map(vocabOut) };
   }],
+  // Grammar notes filled in for many cards (web/js/grammarfill.js; app/api/vocab.py keep_grammar): the ids that took them.
+  ["POST", /^\/vocab\/grammar$/, (m, q, body) => {
+    const kept = [], byId = new Map(lib.vocab.map((v) => [v.uid, v])), t = now();
+    for (const item of (Array.isArray(body.items) ? body.items : []).slice(0, 500)) {
+      const v = item && byId.get(item.id), facts = v && !v.deleted ? storeNotes(item.grammar) : "";
+      if (!facts || (v.grammar || "") !== (item.before || "")) continue;
+      Object.assign(v, { grammar: facts, updated_at: t });
+      kept.push(item.id);
+    }
+    if (kept.length) changed();
+    return { kept };
+  }],
   // ----- vocab folders (a word can be in several) -----
   ["GET", /^\/vocab\/folders$/, (m, q) => folderList(q.get("language")).map(folderOut)],
   ["POST", /^\/vocab\/folders$/, (m, q, body) => {
@@ -1132,6 +1149,10 @@ const routes = [
     }
     // The sentence's translation, put right on the review card (web/js/review/cardedit.js).
     if (typeof body.translation === "string") v.translation = body.translation.trim().slice(0, 2000);
+    // The grammar notes (lexicon/grammarrecord.js); with grammar_if, only while they are still exactly that.
+    if (typeof body.grammar === "string" && (typeof body.grammar_if !== "string" || (v.grammar || "") === body.grammar_if)) {
+      v.grammar = storeNotes(body.grammar);
+    }
     v.updated_at = now();
     changed();
     return vocabOut(v);

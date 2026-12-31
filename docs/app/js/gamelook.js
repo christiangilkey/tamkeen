@@ -38,6 +38,39 @@ export function keyboardRoom(view, screenHeight) {
   return { top: Math.round(view.offsetTop), height: Math.round(view.height) };
 }
 
+/** One pixel of an icon covers whole pixels of the screen, at the three sizes they come in (css/gamelook.css). */
+function units(root, win) {
+  const dpr = win.devicePixelRatio || 1;
+  for (const [name, want] of [["--px-1", 1], ["--px-2", 1.4], ["--px-3", 2]]) root.style.setProperty(name, `${pixelUnit(dpr, want).toFixed(4)}px`);
+  win.matchMedia?.(`(resolution: ${dpr}dppx)`).addEventListener?.("change", () => units(root, win), { once: true });
+}
+/** The pixel icons, made the first time something wears the look. */
+function icons(doc, win) {
+  if (doc.getElementById("px-icons")) return;
+  const style = doc.createElement("style");
+  style.id = "px-icons";
+  style.textContent = pixelIconCss(".px-game");
+  doc.head.append(style);
+  units(doc.documentElement, win);
+}
+
+/** A game's own question asked while no game is on the screen yet ("Start a new run?", over the Battle sheet): that one
+ * box wears the look, in a wrapper of its own, and nothing behind it changes. `box`: the open popup (modal.js `el`).
+ * Returns what to call once it has closed. */
+export function gameBox(box, doc = document, win = window) {
+  if (!feature("game_popups") || !box || !box.parentNode) return () => {};
+  icons(doc, win);
+  const look = doc.createElement("div");
+  look.className = "px-game";
+  look.style.display = "contents";
+  const theme = doc.documentElement.dataset.theme; // (the frame's light or dark picture goes by it)
+  if (theme) look.dataset.theme = theme;
+  box.replaceWith(look);
+  look.append(box);
+  markLong(box);
+  return () => look.remove();
+}
+
 let started = false;
 /** Keep the page in step with what is on it (once; the first popup's code starts it). */
 export function watchGameLook(doc = document, win = window) {
@@ -55,13 +88,6 @@ export function watchGameLook(doc = document, win = window) {
     new MutationObserver(() => { if (on) markLong(el); }).observe(el, { childList: true, subtree: true, characterData: true });
   };
 
-  // One pixel of an icon covers whole pixels of the screen, at the three sizes they come in (css/gamelook.css).
-  const units = () => {
-    const dpr = win.devicePixelRatio || 1;
-    for (const [name, want] of [["--px-1", 1], ["--px-2", 1.4], ["--px-3", 2]]) root.style.setProperty(name, `${pixelUnit(dpr, want).toFixed(4)}px`);
-    win.matchMedia?.(`(resolution: ${dpr}dppx)`).addEventListener?.("change", units, { once: true });
-  };
-
   // The keyboard: a popup lives in the part of the screen it leaves, so it never covers the box typed in or the buttons.
   const room = () => {
     const free = on ? keyboardRoom(win.visualViewport, win.innerHeight) : null;
@@ -73,13 +99,7 @@ export function watchGameLook(doc = document, win = window) {
 
   const look = () => {
     const now = inGameLook(doc);
-    if (now && !doc.getElementById("px-icons")) { // (made the first time a game opens with the switch on)
-      const style = doc.createElement("style");
-      style.id = "px-icons";
-      style.textContent = pixelIconCss(".px-game");
-      doc.head.append(style);
-      units();
-    }
+    if (now) icons(doc, win); // (made the first time a game opens with the switch on)
     if (now !== on) { on = now; root.classList.toggle("px-game", on); room(); }
     if (on) for (const el of doc.querySelectorAll(OVER_GAME)) watchPopup(el);
   };

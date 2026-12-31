@@ -8,6 +8,8 @@
 import { artReady, loadImage } from "./render.js";
 import { SHEETS, TERRAIN, TILE, drawCorners } from "./battlemap.js";
 import { snowSpot, snowSpotMap } from "./pondsnow.js";
+import { drawPiece } from "./newprops.js";
+import { dressed, newLookAt, pondLook } from "./pondwater.js";
 import { cleanSnow, snowOf } from "./snowmap.js";
 import { snowSprite } from "./theme-ui.js";
 import { SPOT_COLS, SPOT_H, SPOT_LIFT, SPOT_ROWS, SPOT_W, isWater, spotArt, spotMap, tintPixel } from "./pondscenes.js";
@@ -19,14 +21,17 @@ const hash = (i, s) => { let n = (Math.imul(i, 374761393) + Math.imul(s, 6682652
 /** A scene for spot `id` (pondscenes.js SPOTS): {spot, draw, glow, weather, drop}. `gone()`: true once the pond has
  * closed or moved on (pictures still arriving are then dropped). `snow`: with the winter's snow lying on it (pondsnow.js). */
 export function makeScene(id, plain, gone = () => false, snow = false) {
-  const spot = snow ? snowSpot(plain) : plain;
+  const bare = snow ? snowSpot(plain) : plain, spot = newLookAt(id) ? dressed(bare, snow) : bare;
   const map = snow ? snowSpotMap(id) : spotMap(id);
   const img = {};
-  let dirty = true, ground = null;
+  const LOOK = pondLook(id, map, spot); // (prototype "fish_new_look": Adventure's new ground and water, pondwater.js; null: as it was)
+  let dirty = true, ground = null, over = null; // (`over`: with the new look, what stands there apart from the ground, for the water runs between them)
   const want = new Set(spotArt(spot));
   for (const l of new Set(map.tiles)) for (const t of chainOf(l)) { want.add(SHEETS[t].edges); want.add(SHEETS[t].fill); }
   want.add(SHEETS[map.base].fill);
   if (snow) for (const f of [...want]) if (snowOf(f)) want.add(snowOf(f)); // (the snow on what stands there)
+  if (LOOK) for (const f of LOOK.files) want.add(f);
+  for (const q of spot.props) if (q.cap) want.add(q.cap);
   if (spot.weather && spot.weather.fog) want.add("glyph/fog_wisps.png");
   for (const file of want) loadImage(file).then((pic) => { if (pic && !gone()) { img[file] = pic; dirty = true; } });
   const moving = spot.props.filter((q) => q.anim || q.lit);
@@ -46,6 +51,7 @@ export function makeScene(id, plain, gone = () => false, snow = false) {
     if (!pic) return;
     const [sx, sy, sw, sh] = q.crop ? [q.crop[0], q.crop[1], q.crop[2] - q.crop[0], q.crop[3] - q.crop[1]] : q.fw ? [q.fw * frame, 0, q.fw, pic.height] : [0, 0, pic.width, pic.height];
     const dx = q.x - Math.floor(sw / 2), dy = q.y - sh;
+    if (q.shade) { drawPiece(g, pic, { shade: q.shade, under: 0 }, q.x, q.y, { flip: q.flip, cap: q.cap && img[q.cap] }); return; } // (an approved rock: newprops.js rockOf)
     if (!q.flip) { g.drawImage(pic, sx, sy, sw, sh, dx, dy, sw, sh); return; }
     g.save(); g.translate(dx + sw, dy); g.scale(-1, 1); g.drawImage(pic, sx, sy, sw, sh, 0, 0, sw, sh); g.restore();
   }
@@ -55,6 +61,15 @@ export function makeScene(id, plain, gone = () => false, snow = false) {
     const g = ground.getContext("2d", { willReadFrequently: true });
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, SPOT_W, SPOT_H);
+    over = null;
+    if (LOOK && LOOK.ground(g, img)) {
+      for (let cy = 0; cy <= SPOT_ROWS; cy++) for (let cx = 0; cx <= SPOT_COLS; cx++) for (const l of LOOK.plan.kept(cx, cy)) tile(g, l, cx * TILE - TILE / 2, cy * TILE - TILE / 2 - SPOT_LIFT); // (what is built there keeps its own tiles)
+      over = document.createElement("canvas"); over.width = SPOT_W; over.height = SPOT_H;
+      const o = over.getContext("2d"); o.imageSmoothingEnabled = false;
+      for (const q of spot.flat || []) prop(o, q);
+      for (const q of still) prop(o, q);
+      return;
+    }
     for (let cy = 0; cy <= SPOT_ROWS; cy++) for (let cx = 0; cx <= SPOT_COLS; cx++) {
       for (const l of drawCorners(map, cx, cy)) tile(g, l, cx * TILE - TILE / 2, cy * TILE - TILE / 2 - SPOT_LIFT);
     }
@@ -73,9 +88,10 @@ export function makeScene(id, plain, gone = () => false, snow = false) {
 
   /** The scene under the fish: its ground and still things, then what moves or is lit. `night`: after dark. `calm`:
    * "reduce motion" (the waterfall holds still). */
-  function draw(ctx, now, { night = false, calm = false } = {}) {
+  function draw(ctx, now, { night = false, calm = false, rain = false } = {}) {
     if (dirty) paint();
     ctx.drawImage(ground, 0, 0);
+    if (over) { LOOK.water(ctx, now, { still: calm, rain }); ctx.drawImage(over, 0, 0); }
     for (const q of moving) prop(ctx, q, q.anim ? (calm ? 0 : Math.floor(now / q.anim.ms) % q.anim.frames) : night ? 1 : 0);
   }
 
@@ -162,10 +178,12 @@ export function makeScene(id, plain, gone = () => false, snow = false) {
     lastDrip = n;
     return { x: w.drips[n % w.drips.length][0], y: 113 };
   }
+  /** With the new look: the water's light and the fishes' rims over the dark (`front(g)`: the dock). */
+  const moon = (ctx, share, front) => { if (over) LOOK.after(ctx, share, (g) => { g.drawImage(over, 0, 0); for (const q of moving) prop(g, q, 0); return !dirty && front(g); }); };
   const files = [...want];
   /** True once every picture of the spot is in (or given up on): the pond shows the spot only then. */
   const ready = () => artReady(files);
-  return { spot, draw, glow, weather, drop, ready };
+  return { spot, draw, glow, weather, drop, ready, moon, get look() { return over ? LOOK : null; } };
 }
 
 /** A terrain and what lies under it (a deep-water tile draws its shallows too). */

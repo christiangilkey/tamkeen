@@ -86,15 +86,15 @@
 /* The computer's list of kinds: the chosen one's icon stays the text colour too (its row is highlighted). */
 .library.desk #feed-list .feed-item.active .ph.all { color: var(--ink); }
 /* Messages pop up just above the + button instead of over it. */
-body:has(.add-fab) .toasts { bottom: 100px; }
+body.page-fab .toasts { bottom: 100px; }
 /* While a reel or a video plays, messages sit at the top over the video, just under the player's own top bar
    (back, heart, share, the arrows), so they never cover the words, the word popup or the play controls (the
    owner's pick B, 2026-12-04). The bar's height changes (it wraps in a narrow window), so the messages are
    placed from the bar itself; a browser without anchor positioning uses the fixed place before it. On a
    computer they sit at the start side, over the video rather than the transcript beside it. */
 .reel-top, .player-head { anchor-name: --tk-player-top; }
-body:has(.reelplay, .player.video) .toasts { bottom: auto; top: 120px; top: calc(anchor(--tk-player-top bottom, 112px) + var(--s-8)); }
-@media (min-width: 640px) { body:has(.reelplay, .player.video) .toasts { align-items: flex-start; } }
+body.page-video.page-video .toasts { bottom: auto; top: 120px; top: calc(anchor(--tk-player-top bottom, 112px) + var(--s-8)); }
+@media (min-width: 640px) { body.page-video.page-video .toasts { align-items: flex-start; } }
 
 /* A kind with nothing in it (library.js emptyState): "Nothing here yet", what to add with the + button,
    and a line-drawn arrow to the button. The button carries the arrow (.fab-hint), so the arrow is beside
@@ -133,7 +133,7 @@ body:has(.reelplay, .player.video) .toasts { bottom: auto; top: 120px; top: calc
    fades in where it belongs once the button has stopped (the owner: "the arrow should fade in once the button
    stops rolling"): swipe.js takes roll-in off at the animation's end, and the .3 s transition above does the rest. */
 .add-fab.roll-in .fab-hint, .add-fab.fade-in .fab-hint { opacity: 0; transition: none; }
-body:has(.modal-back) .library .fab-hint, body:has(.tour) .library .fab-hint { display: none; }
+body.page-over .library .fab-hint { display: none; }
 @media (max-width: 640px) { .fab-hint { width: 88px; height: 77px; bottom: calc(50% - 11px); } }
 /* The handwritten note above the arrow's tail ("Tap here to add things", library.js FAB_NOTE), in the arrow's teal and
    slightly tilted. It is inside .fab-hint, so it shows, fades in and hides with the arrow; when the arrow is flipped
@@ -428,7 +428,7 @@ button.fx-pop { display: inline-flex; } /* (an XP pop on a button keeps its icon
 
 /* In the phone app the YouTube player has its own banner (with the way back), so the app's
    top bar steps aside and the video starts higher up. */
-body.in-player:has(.player.yt) .topbar { display: none; }
+body.in-player.page-yt.page-yt .topbar { display: none; }
 @media (max-width: 640px) {
   /* Phone: the word popup is part of the black bar under the video. It fills the space from
      directly below the captions (never over them or the video) down to the play controls.
@@ -445,31 +445,32 @@ body.in-player:has(.player.yt) .topbar { display: none; }
    same black bar, directly under them (it may not be drawn over YouTube's player, so the video
    gets shorter while it is open). player.js docks it there; see wordbubble.js. */
 .player.yt .word-bubble.docked {
-  position: static; width: auto; flex: none; max-height: min(40vh, 360px);
+  position: static; width: auto; flex: none; max-height: clamp(min(220px, 60vh), 40vh, 360px);
   border: 0; border-top: 1px solid var(--media-line-2); border-radius: 0; box-shadow: none; animation: none;
   padding: var(--s-8) var(--s-16) var(--s-12); background: var(--media-1); color: var(--media-ink);
   --surface: var(--media-1); --surface-2: var(--media-3); --ink: var(--media-ink); --ink-2: var(--media-ink-2); --line: var(--media-line);
 }
 
-/* ---------- word popup: heading and buttons row pinned, everything between them scrolls ----------
-   The whole popup scrolls as one card (the owner, 2026-11-25: "just have the entire pop-up card scrollable"), while its
-   heading (the word, where the meaning came from, ✕) stays at the top and its row of buttons (Word, Sentence,
-   Continue, Save) at the bottom. Everything between them (the misheard-word pill, the definition, what the lookup
-   earned) scrolls together and is never squeezed away: before, only the definition scrolled, and in a short popup (a
-   reel's, a phone's under a YouTube video) a long selection's heading and the line of points took all the room, so no
-   definition showed at all. A long selection's heading is cut to two lines (app.css). */
-.word-bubble { display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+/* ---------- word popup: what it says on top, its buttons under it, each scrolling by itself ----------
+   The owner, 2026-12-28: "they should scroll separately ... I should still be able to scroll the bottom part. Because as
+   of right now, I have no way of like actually clicking save". The upper part (.wb-main) is one card that scrolls, its
+   heading (the word, where the meaning came from, ✕) staying at its top: the misheard-word pill, the definition and what
+   the lookup earned, never squeezed away one by one (the owner, 2026-11-25: "just have the entire pop-up card
+   scrollable"). The lower part (Word, Sentence, Continue, Save…) is always there whole: only the upper part gives way,
+   down to a few lines (--wb-lines: wordbubble.js), and in a window too low even for that the buttons scroll too.
+   Where the popup stands and how high it may be: popupplace.js. */
+.word-bubble { display: flex; flex-direction: column; overflow: hidden; }
 .word-bubble[hidden] { display: none; }
-.word-bubble > .wb-head, .word-bubble > .wb-actions { flex: none; position: sticky; z-index: 1; background: var(--surface); }
-/* (held at the popup's inner edge: its own colour painted over the popup's padding beyond them, so no text shows
-   through there as it scrolls by) */
-.word-bubble > .wb-head { top: 0; box-shadow: 0 -16px 0 var(--surface); }
-.word-bubble > .wb-head:has(.wb-phrase.open) { position: static; } /* (a whole long selection: it scrolls away) */
-.word-bubble > .wb-body { flex: 1 0 auto; }  /* (as tall as it is: the popup scrolls, not the definition alone) */
-.word-bubble > .wb-actions { bottom: 0; margin-top: auto; box-shadow: 0 16px 0 var(--surface); }
-/* The "Explain words with" menu keeps its full height (the definition under it gives way), so a short
-   popup on a phone doesn't squash it down to its first choice; a very short one scrolls the menu. */
-.word-bubble > .wb-srcmenu { flex: 0 0 auto; max-height: 75%; overflow-y: auto; overscroll-behavior: contain; }
+.word-bubble.wb-over { position: fixed; }
+.wb-main, .word-bubble > .wb-actions { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--s-16)); padding-inline: var(--s-16); }
+.wb-main { display: flex; flex-direction: column; flex: 0 9999 auto; min-height: var(--wb-lines, 0px); scroll-padding-top: var(--s-64); }
+.word-bubble > .wb-actions { flex: 0 1 auto; min-height: 44px; margin-bottom: calc(-1 * var(--s-4)); padding-bottom: var(--s-4); scroll-padding-block: var(--s-4); }
+.wb-main > .wb-head { flex: none; position: sticky; top: 0; z-index: 1; background: var(--surface); }
+.wb-main > .wb-head:has(.wb-phrase.open), .wb-low > .wb-main > .wb-head { position: static; } /* (a whole long selection, or hardly any room: it scrolls away) */
+.wb-low > .wb-main { scroll-padding-top: 0; }
+.wb-main > .wb-body { flex: none; }
+/* The "Explain words with" menu keeps its full height: it scrolls with the rest of the upper part. */
+.wb-main > .wb-srcmenu { flex: none; }
 @media (max-width: 640px) {
   /* Phone, in a player: the popup stops just above the play controls, which stay in reach, so
      its buttons row rests right on top of them. player.js sets --dock-bottom. */
@@ -487,6 +488,49 @@ body.in-player:has(.player.yt) .topbar { display: none; }
   .player .word-bubble.sheet > .wb-actions .wb-fnone { display: none; }  /* (no folder: just the icon; its name is in the tooltip) */
   .player .word-bubble.sheet > .wb-actions:has(.wb-folder.set) button[data-act="save"] { flex: 1.1 1 auto; }  /* (a folder's name needs the room more than Save) */
   .player .word-bubble.sheet > .wb-actions button.wb-folder.set { flex: 1.7 1 0; max-width: 9em; gap: var(--s-4); }
+}
+
+/* ---------- word popup: "Ask about this…" (components/popupask.js, prototype popup_ask) ----------
+   The popup's last row, under its buttons: one line to type in, and the questions offered above it. The questions and
+   answers are the end of the upper part and scroll with it. Where the popup is too low for all of it the line is at the end
+   of the upper part too, so the buttons keep their place. */
+.wb-ask { flex: none; margin-top: var(--s-12); }
+.wb-ask[hidden], .wb-talk[hidden], .wb-ask-chips[hidden] { display: none; }
+.wb-ask-chips { display: flex; flex-wrap: wrap; gap: var(--s-8); margin-bottom: var(--s-8); }
+.wb-ask-chips button.wb-ask-chip { min-height: 34px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); border-radius: var(--r-pill); corner-shape: round; white-space: nowrap; }
+.wb-ask-row { display: flex; align-items: flex-end; gap: var(--s-8); }
+.wb-ask-row textarea.wb-ask-in { flex: 1; min-width: 0; min-height: 44px; max-height: 116px; padding: var(--s-8) var(--s-12); resize: none; overflow-y: auto; font: var(--fs-16)/var(--lh-text) var(--ui-font); }
+.wb-ask-row button.wb-ask-go { flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; display: grid; place-items: center; color: var(--teal); }
+.wb-ask-go[aria-disabled="true"] { color: var(--ink-2); }
+.wb-talk { display: flex; flex-direction: column; gap: var(--s-16); margin-top: var(--s-16); }
+.wb-asked { margin: 0 0 var(--s-8); font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wb-answer { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wb-answer .ar { font-size: 1.08em; }
+.wb-example { margin-top: var(--s-8); }
+.wb-example .ar { display: block; font-size: 1.1em; }
+.wb-example-means, .wb-unsure { display: block; margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
+.wb-unsure { margin-top: var(--s-8); }
+.wb-qa button.wb-note { display: inline-flex; align-items: center; gap: var(--s-4); margin-top: var(--s-8); min-height: 40px; padding: var(--s-4) var(--s-12) var(--s-4) 0; font-size: var(--fs-14); color: var(--teal); }
+.wb-qa button.wb-note[aria-disabled="true"] { color: var(--ink-2); cursor: default; }
+.wb-back .ic { transform: scaleX(-1); }
+html[dir="rtl"] .wb-talk, html[dir="rtl"] .wb-ask { direction: rtl; text-align: start; }
+@media (max-width: 640px) {
+  /* one row of questions on a phone, swiped sideways */
+  .wb-ask-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--s-16)); padding-inline: var(--s-16); }
+  .wb-ask-chips button.wb-ask-chip { flex: none; }
+  .word-bubble.sheet.wb-keys { position: fixed; bottom: var(--keys-bottom, 0px); max-height: var(--keys-room); padding-bottom: var(--s-8); }
+}
+/* Typing where there is little height (a phone's keyboard is up): the line and what was said last come first. */
+@media (max-width: 640px), (max-height: 420px) {
+  .word-bubble.wb-asking > .wb-actions, .wb-asking .wb-ask-chips { display: none; }
+  .word-bubble.wb-asking { --wb-lines: 0px !important; }
+}
+@media (max-width: 640px) {
+  /* Under a YouTube video: nothing may lie over its picture, so the picture goes to the top of the screen and the popup takes
+     the room of the captions and of the play controls until the typing is done. */
+  html.wb-asks :where(body).page-yt.page-yt :is(.topbar, .tabbar, .player-head, .yt-col > .captions, .yt-note) { display: none; }
+  html.wb-asks .player.yt .yt-col { flex: none; }
+  .player.yt .word-bubble.sheet.wb-asking:not(.wb-keys) { bottom: 0; }
 }
 
 /* ---------- word popup: the pause / keep-playing switch ----------

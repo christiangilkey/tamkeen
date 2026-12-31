@@ -18,8 +18,8 @@ import { placeDecor } from "./rules.js";
 import { amount, art as artTag, block, grid, tile } from "./screenparts.js";
 import { shelfHeight, shelfTiers } from "./trophyshelf.js";
 import { STYLE, flicker } from "./indoorlight.js";
-import { CHAPTER_GIFTS, FIXED, HANG_Y, LIMITS, PIECES, SNAP, STYLES, WHY, baseId, buy, canPlace, copies, cottageOf, countsOf, footprint,
-  fixedAt, freeSpotFor, hasStyle, inTray, isCottage, pieceById, place, placeFixed, putAway, setStyle, snap, styleById } from "./cottage.js";
+import { CHAPTER_GIFTS, DECORATE_HIDDEN, FIXED, HANG_Y, LIMITS, PIECES, SNAP, STYLES, WHY, baseId, buy, canPlace, copies, cottageOf, countsOf, footprint,
+  freeSpotFor, hasStyle, inTray, isCottage, pieceById, place, placeFixed, putAway, setStyle, snap, styleById } from "./cottage.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 export const decorOn = () => feature("cottage_decor") && feature("habitat_room");
@@ -41,15 +41,18 @@ function oldImg(id) {
 /** True while a picture the room has asked for is still on its way (the habitat holds its frame till then). */
 export const artWaiting = () => Object.values(IMG).includes(null) || Object.values(OLD).includes(null);
 
+let hearth = { x: 46, y: 74 };
+/** Where the room's fire is (the burrow's stove: prototype "burrow"). */
+export function hearthAt(x, y) { if (hearth.x !== x || hearth.y !== y) { hearth = { x, y }; lit.clear(); } }
 /** room.py's light, for a pixel at (x, y) of a new floor, wall or piece: its dim() and the hearth's glow() (the same
  * numbers), so what is new is lit as the room around it is. */
 export function lightPixel(r, g, b, x, y) {
-  const hx = 46, hy = 74;
+  const { x: hx, y: hy } = hearth;
   const far = Math.min(1, Math.hypot(x - hx, (y - hy) * 1.4) / 300);
   let k = 0.86 - 0.3 * far - (y < 15 ? 0.12 : 0) - Math.max(0, (y - 128) / 16) * 0.08;
   if ((x + y) % 2 && far > 0.6) k -= 0.03;
   let c = [Math.min(255, Math.round(r * k)), Math.min(255, Math.round(g * k * 0.9)), Math.min(255, Math.round(b * k * 0.76))];
-  for (const [cx, cy, rad, st, col] of [[46, 74, 120, 0.42, [255, 160, 80]], [46, 80, 40, 0.35, [255, 190, 110]]]) {
+  for (const [cx, cy, rad, st, col] of [[hx, hy, 120, 0.42, [255, 160, 80]], [hx, hy + 6, 40, 0.35, [255, 190, 110]]]) {
     const d = Math.hypot(x - cx, (y - cy) * 1.2);
     if (d >= rad) continue;
     let a = st * (1 - d / rad) ** 1.6;
@@ -119,7 +122,7 @@ export function fixedSpot(game, id, def) {
     if (!decorOn()) return def;
     const h = editing && editing.held;
     if (h && h.fix === id) return h;
-    return fixedAt(game, id) || def;
+    return cottageOf(game).fixed[id] || def;
   };
   return { get x() { return now().x; }, get y() { return now().y; } };
 }
@@ -145,9 +148,25 @@ export function drawRoom(ctx, game) {
   }
   return true;
 }
+/** What lies flat or hangs, for a room that has its own floor and walls (the burrow): `y0`, the first row a rug may reach. */
+export function drawFlat(ctx, game, y0) {
+  if (!decorOn()) return;
+  for (const p of cottageOf(game).pieces) {
+    const k = pieceById(baseId(p.u));
+    if (k.kind === "rug" && p.u !== heldU()) drawAt(ctx, baseId(p.u), Math.max(34, Math.min(286, p.x)), Math.max(p.y, y0 + sizeOf(k.id).h + 6), p.f);
+  }
+  const win = roots && styleById("window", cottageOf(game).window), cur = win && win.file ? rootImg(roots.curtains.file) : null;
+  if (cur) ctx.drawImage(cur, roots.curtains.x, roots.curtains.y);
+  for (const p of cottageOf(game).pieces) if (pieceById(baseId(p.u)).kind === "hang" && p.u !== heldU()) { const s = shownAt(p); drawAt(ctx, baseId(p.u), s.x, s.y, s.f); }
+}
 function drawAt(ctx, id, x, y, f, alpha = 1) {
-  const p = pieceById(id);
+  const p = sizeOf(id);
   const x0 = Math.round(x - p.w / 2), y0 = Math.round(y - p.h + 2);
+  if (roots && roots.decor[id]) { // (drawn for this room: nothing to light)
+    const im = rootImg(roots.decor[id].file); if (!im) return;
+    ctx.save(); ctx.globalAlpha *= alpha; if (f) { ctx.translate(x0 + p.w, y0); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); } else ctx.drawImage(im, x0, y0); ctx.restore();
+    return;
+  }
   const pic = litPiece(id, x0, y0, f);
   if (!pic) return;
   if (alpha !== 1) ctx.globalAlpha = alpha;
@@ -162,7 +181,21 @@ export function furnitureOf(game) {
     .map((p) => ({ id: p.u, x: p.x, y: p.y, f: p.f }));
 }
 /** A piece's width (for habitat.js's walking round it), or 0 when `id` is not a piece. */
-export const pieceWidth = (id) => (isCottage(id) && pieceById(baseId(id)) ? pieceById(baseId(id)).w : 0);
+let roots = null; // a room with its own drawings of the pieces (the burrow): { decor: {id: {file, w, h}}, hang: {x, y}, curtains, floors, at(u): where a piece is shown }
+export const ownPieces = (o) => { roots = o; };
+const sizeOf = (id) => (roots && roots.decor[id]) || pieceById(id);
+const rootImg = (file) => oldImg(file.replace(".png", ""));
+/** Where piece `p` is shown, as { ...p, x, y }. */
+const shownAt = (p) => { if (!roots) return p; const k = pieceById(baseId(p.u)); return k.kind === "hang" ? { ...p, ...roots.hang } : k.kind === "rug" ? p : { ...p, ...(roots.at(p.u) || {}) }; };
+/** Whether the player has a rug of their own out. */
+export const rugOut = (game) => decorOn() && cottageOf(game).pieces.some((p) => pieceById(baseId(p.u)).kind === "rug");
+/** The floor chosen, over the room's own planks (once it is drawn for this room). */
+export function drawFloor(ctx, game) {
+  const file = roots && decorOn() && roots.floors[cottageOf(game).floor], im = file && rootImg(file);
+  if (im) ctx.drawImage(im, 0, 0);
+}
+export const pieceWidth = (id) => (isCottage(id) && pieceById(baseId(id)) ? sizeOf(baseId(id)).w : 0);
+export const pieceHeight = (id) => (isCottage(id) && pieceById(baseId(id)) ? sizeOf(baseId(id)).h : 0);
 /** Draw a floor piece (habitat.js drawPiece, in depth order with the creature). */
 export function drawPiece(ctx, d) { drawAt(ctx, baseId(d.id), d.x, d.y, d.f); }
 
@@ -172,11 +205,11 @@ export function drawPiece(ctx, d) { drawAt(ctx, baseId(d.id), d.x, d.y, d.f); }
 export function decorLights(game, now, still = false) {
   if (!decorOn()) return [];
   const out = [];
-  for (const p of cottageOf(game).pieces) {
-    const k = pieceById(baseId(p.u));
+  for (const at of cottageOf(game).pieces) {
+    const p = shownAt(at), k = pieceById(baseId(p.u)), tall = sizeOf(k.id).h;
     if (!k.light || p.u === heldU()) continue;
-    const hang = k.kind === "hang", fy = hang ? HANG_Y - 12 : p.y - k.h + 4, f = flicker(now, p.x, STYLE, still);
-    out.push([p.x, fy, hang ? 52 : 30, (hang ? 0.75 : 0.55) * f, hang ? undefined : p.y - 1, [255, 196, 116]]);
+    const hang = k.kind === "hang", fy = hang ? (roots ? p.y - tall + 14 : HANG_Y - 12) : p.y - tall + 4, f = flicker(now, p.x, STYLE, still);
+    out.push([p.x, fy, hang ? 52 : 30, (hang ? 0.75 : 0.55) * f, hang ? undefined : p.y - 1, roots ? [255, 162, 90] : [255, 196, 116]]);
   }
   return out;
 }
@@ -188,10 +221,10 @@ export function after(ctx, game, now, dark, glow = true) {
   if (dark > 0.05 && glow) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    for (const p of cottageOf(game).pieces) {
-      const k = pieceById(baseId(p.u));
+    for (const at of cottageOf(game).pieces) {
+      const p = shownAt(at), k = pieceById(baseId(p.u)), tall = sizeOf(k.id).h;
       if (!k.light || p.u === heldU()) continue;
-      const fy = k.kind === "hang" ? HANG_Y - 12 : p.y - k.h + 4;
+      const fy = k.kind === "hang" ? (roots ? p.y - tall + 14 : HANG_Y - 12) : p.y - tall + 4;
       const r = (k.kind === "hang" ? 46 : 30) * (0.95 + 0.05 * Math.sin(now / 300 + p.x));
       const grd = ctx.createRadialGradient(p.x, fy, 1, p.x, fy, r);
       grd.addColorStop(0, `rgba(255,190,110,${0.55 * dark})`);
@@ -524,7 +557,7 @@ export function mountDecor({ scene, bar, section, canvas, game, fixed, inRoom, c
   return {
     /** Each frame: the button shows in the cottage only, and never while decorating. */
     tick() {
-      const show = decorOn() && inRoom() && !editing;
+      const show = !DECORATE_HIDDEN && decorOn() && inRoom() && !editing;
       if (open.hidden === show) open.hidden = !show;
       if (show && refocus) { refocus = false; open.focus(); }
       if (editing && !inRoom()) close(true);

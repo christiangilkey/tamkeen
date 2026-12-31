@@ -11,6 +11,7 @@
 import { api, h, toast } from "../app.js";
 import { detectLanguage, setLang, studyLanguage } from "../languages.js";
 import { FOLK, knownKeys, lineFor, lineWords, poseOf, readLine } from "./muffles.js";
+import { gaitShown, gaitTick, newGait, sheetOf, steadyAt, stripFile, stroll, walkFile } from "./mufflewalk.js";
 import { seenOf } from "../lexicon/seen.js";
 import { COUNTER_SPOT, HALL_DOOR_SPOT, HALL_WALK, hallBlocked, hallMap, tapHall } from "./hall.js";
 import { championOn, championScene, hideChampion, openChampion, placeChampion } from "./champion-ui.js";
@@ -27,17 +28,20 @@ import { states as reviewStates } from "../review/deck.js";
 import { openModal } from "../components/modal.js";
 import { icon as lineIcon } from "../icons.js";
 import * as social from "../social.js";
-import { EMOTES, FX_FRAMES, GROWN, HABITAT, SHADOW, STAGES, TYPES, beastById, itemById } from "./data.js";
+import { EMOTES, FX_FRAMES, GROWN, HABITAT, SHADOW, STAGES, TYPES, itemById } from "./data.js";
+import { kindNameInLine } from "./beastnames.js";
 import { homeOf, isSmall, putAway, setSpot, spotOf } from "./home.js";
 import { automated, collect, garden, hearts, isHungry, tick as gardenTick } from "./idle.js";
 import { feedBest, hungryButton, wantedFood } from "./hunger-ui.js";
 import { actionsFor, dressFeedOn, openDressUp, openFeed } from "./dressfeed-ui.js";
+import { RUG_ART, RUG_H, TWO_LINES, CLOSE_MS, drawRug, openness, placeRug, rugThings, slide, tapBox, thingArt, underRug, wordEnd } from "./creaturerug.js";
+import { highlightOn, padInUse } from "../gamepad.js";
 import { describe, formOf, isGrown, stageOf } from "./genome.js";
 import { t, uiLanguage } from "../i18n.js";
 import { badgeToast, loadWords, openBattleMenu, openWordChoice } from "./battle-ui.js";
 import { publishNow } from "./friends-game.js";
 import { FULLY_GROWN_COINS, GOALS, checkBadges, dayKey, levelOf, receiveGift } from "./rules.js";
-import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage, sceneGate, warmArt } from "./render.js";
+import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, eggFile, icon, loadImage, sceneGate, strideWatch, warmArt } from "./render.js";
 import { learntArt, noteArt, placesArt } from "./artahead.js";
 import { checkAnki, countCourseWords, getGame, onGame, rollNumber, saveGame, sfx } from "./game.js";
 import { openShop } from "./shop.js";
@@ -54,12 +58,15 @@ import { feature, waiting } from "../prototype.js";
 import { flagsOf } from "./advlore.js";
 import { fireHtml, setFire } from "../review/fire.js";
 import { lastStreak } from "../review/flame.js";
-import { BEATS, KNOCK, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./intro.js";
+import { BEATS, KNOCK, KNOCK_ROUND, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./intro.js";
 import { doorScene, drawKnock, knockLook } from "./intro-ui.js";
 import { arcsDone, questsNow } from "./quests.js";
-import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn } from "./room.js";
+import { BURROW_ART, BURROW_FIXED, CURTAINS, DECOR as BURROW_DECOR, FLOORS, HANG_AT, TABLE as BURROW_TABLE, DOOR_ART, DOOR_MS, FILES as BURROW_FILES, FIRE as STOVE, RUG_AT, SIZE as BURROW_SIZE, SUN_AT, WATER, caseTrophies, doorStep, knockFrame, mailboxFile, onPiece, settle as freeUp } from "./burrow.js";
+import { VIEW_FILES as BURROW_VIEW, burrowView } from "./burrowview.js";
+import { sunColour } from "./indoorlight.js";
+import { ROOM, blockedCells, cellKey, clampToFloor, depthScale, findPath, isIndoor, roomLayout, savedView, saveView, tapIn, useBurrow } from "./room.js";
 import { SHELF, TROPHY, onShelf, shelfOf } from "./trophyshelf.js";
-import { after as decorAfter, artWaiting as decorArtWaiting, drawPiece as drawDecorPiece, drawRoom as drawDecorRoom, decorLights, fixedSpot, furnitureOf, mountDecor, pieceWidth } from "./cottage-ui.js";
+import { after as decorAfter, artWaiting as decorArtWaiting, drawPiece as drawDecorPiece, drawFlat, drawFloor, drawRoom as drawDecorRoom, hearthAt, decorLights, fixedSpot, furnitureOf, mountDecor, ownPieces, pieceHeight, pieceWidth, rugOut } from "./cottage-ui.js";
 import { mountStamps } from "./stamps-ui.js";
 import { SHRINE } from "./yard.js";
 import { BOAT_YARD, COTTAGE, PIER_CHAIR, PIER_RIPPLES, TROPHY_POST, YARD_DOOR_SPOT, YARD_EGG, boatAt, cameraFor, decorSpot, plotSpot, stationAt, stationById, tankSpot, tapYard, thingSpot, yardBlocked, yardMap, yardWalk } from "./yard.js";
@@ -76,23 +83,30 @@ import { chapterById, hasChapter } from "./glyph.js";
 import { FIRE, FIRE_FRONT, LISTENERS, LOGS, OVERLOOK_IN, OVERLOOK_UP, OVERLOOK_WALK, SONG_FOLK, STEPS_FOOT, TELESCOPE_FRONT, evening,
   onCircle, onSteps, overlookBlocked, overlookMap, storyFor, tapOverlook } from "./glyphrewards.js";
 import { awakenLight, circleScene, fireLight, momentOf, overlookLights, overlookScene, ringScene, songScene, stepsScene } from "./glyphrewards-ui.js";
-import { COVE_DOWN, COVE_IN, COVE_WALK, GATE, SOUTH_BOTTOM, STALL_FRONT, atGate, coveBlocked, coveCamera, coveMap, onSouthPath, tapCove } from "./glyphcove.js";
+import { COVE_DOWN, COVE_IN, COVE_WALK, GATE, SOUTH_BOTTOM, stallFront, atGate, coveBlocked, coveCamera, coveMap, onSouthPath, tapCove } from "./glyphcove.js";
 import { gateScene } from "./covegate-ui.js";
+import { WISP, lanternsOf, newWisp, pathOn, pathScene } from "./lanternpath.js"; // (prototype lantern_path)
 import { coveLights, coveScene } from "./glyphcove-ui.js";
 import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
+import { GROUND_LUM, nightLum, rimWatch } from "./darkrim.js";
 import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
 import { appAway, drew } from "./away.js";
-import { ROOF_SNOW, cleanSnow, roofSnow, snowMap } from "./snowmap.js";
+import { ROOF_SNOW, cleanSnow, roofSnow, snowMap, snowOf } from "./snowmap.js";
 import { snowfall, themeNow } from "./theme.js";
 import { SNOWMAN, XMAS_TREE, fightScene, paneLights, paneScene, snowFlakes, snowScene, snowSprite, treeLights, treeScene, treeUp, villagerHat } from "./theme-ui.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
+import { steadyEdge } from "./steadywindow.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 import { markNewSeen, newBadgeHtml } from "../newbadge.js";
+import { HOME, clearHome, fenceOver, landOf, newLand, smoke } from "./landlook.js"; // (prototype new_ground)
+import { drawPiece, standIn } from "./newprops.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
+import { eggLean } from "./creatureplaces.js";
+import { eggLocked, hatchFirst, mountFirstEgg } from "./firstegg-ui.js"; // (prototype first_egg)
 import { VIEW_FILES, drawView, viewLights } from "./roomview.js";
 
 const [W, H] = HABITAT.size;
@@ -172,7 +186,7 @@ export function habitat() {
       </div>
       <div class="hud-actions hud-tiles">
         ${tile("battle", "battle", "Battle", feature("battle_new_badge") ? newBadgeHtml(BATTLE_NEW) : "")}${tile("creatures", "nav_roster", "Creatures")}
-        ${feature("market") ? tile("shop", "market", "Market") : tile("shop", "nav_shop", "Shop")}${feature("farm_page") ? tile("garden", "farm/seedstand", "Farming") : tile("garden", "structure/word_sprout_2", "Garden")}
+        ${feature("market") ? tile("shop", "market", "Market") : tile("shop", "nav_shop", "Shop")}${feature("farm_page") ? tile("garden", "farming", "Farming") : tile("garden", "structure/word_sprout_2", "Garden")}
         ${tile("fishing", "fishing", "Fishing")}${tile("words", "words", "Words")}
         <button type="button" class="hud-aq" id="g-aquarium" hidden>
           <span class="hud-aq-head"><span class="hud-aq-word">Aquarium</span><span class="hud-aq-n" translate="no"></span></span>
@@ -191,10 +205,12 @@ export function habitat() {
   // A frame is shown only when every picture it draws is in: one still missing one is taken back, the last whole frame
   // staying up, and a place that had to wait for its pictures comes in with a short fade (render.js sceneGate).
   const frameGate = sceneGate(canvas);
+  const strides = strideWatch(); // (Cuelebre uncoils as it sets off: render.js)
   /** How big the creature is drawn: two thirds outside (2 screen pixels per pixel against the world's 3), else 1. */
   const creatureScale = () => (RES === 3 && outside() ? 2 / 3 : 1);
 
   const isEgg = () => stageOf(game.creature.growth).id === "egg";
+  let firstEgg = null; // (prototype first_egg, firstegg-ui.js: the box under the scene while the first egg is still to hatch)
   let online = { gifts: [], battles: 0 };  // from the online service (friends' gifts and challenges), when signed in
   let things = [];                          // what can be tapped in the scene (homecard.collectables)
 
@@ -208,7 +224,7 @@ export function habitat() {
   let pending = false;
   let live = false; // nothing flies before the card is on screen (a moment after it opens)
   // Where each lands (and bounces): the level's "Lv", the two counters, the Garden tile's picture.
-  const TARGET = { xp: "#g-lv .hud-lv-n", coins: "#g-coins", gems: "#g-gems", glow: "#g-garden .px-icon" };
+  const TARGET = { get xp() { return firstEgg && firstEgg.active() ? ".fe-bar" : "#g-lv .hud-lv-n"; }, coins: "#g-coins", gems: "#g-gems", glow: "#g-garden .px-icon" };
   const PIC = { xp: "xp", coins: "coin", gems: "gem", glow: "glow" };
 
   function paintCounters(animate = false) {
@@ -223,8 +239,10 @@ export function habitat() {
   }
   const toScreen = (x, y) => { const r = canvas.getBoundingClientRect(); return { x: r.left + ((x - cam()) / W) * r.width, y: r.top + (y / H) * r.height }; };
   // Outside, the window is a camera on a field longer than it (yard.js: the yard and the village), following the creature.
-  let camX = 0, camReady = false;
-  const cam = () => (outside() && !inHall() ? Math.round(camX) : 0); // (the hall is one window wide)
+  let camX = 0, camReady = false, camCut = false; // (camCut: with reduce motion it jumps back from the creature's rug)
+  const cameraAt = (x) => (inHall() || inCave() || inOverlook() ? 0 : inTrail() ? trailCamera(x) : inCove() ? coveCamera(x) : inFarm() ? farmCamera(x) : cameraFor(x, boatOn()));
+  const camEdge = {}; let camAt = 0; // (the window as drawn, in step with the creature: steadywindow.js)
+  const cam = () => (outside() && !inHall() ? camAt : 0); // (the hall is one window wide)
   const creaturePoint = () => (isEgg() ? toScreen(W / 2, feetNow() - 18) : toScreen(pet.x, feetNow() - beastHeight(describe(game.creature)) / 2));
   /** "+12" rising from a tile that has no number of its own (glow lands on the Garden tile). */
   function plusOn(target, text) {
@@ -245,6 +263,7 @@ export function habitat() {
     pending = false;
     const now = wallet(game);
     for (const k of KINDS) if (now[k] < shown[k]) shown[k] = now[k]; // spent: at once
+    if (firstEgg && firstEgg.active()) shown.glow = now.glow; // (the farm waits for the egg: glow is counted quietly)
     for (const { kind, amount } of gains(shown, now)) {
       if (inFlight.has(kind)) continue; // the one in the air takes the newest number when it lands
       inFlight.add(kind);
@@ -276,7 +295,7 @@ export function habitat() {
     const pct = Math.min(100, Math.round(((game.creature.growth - stage.from) / (to - stage.from)) * 100));
     // Each piece goes through t() so the line reads naturally in the user's language.
     const kind = t(TYPES[look.type].name);
-    const what = stage.id === "egg" ? t("{0} egg", kind) : t("{0} {1}", kind, t(beastById(look.beast).name).toLocaleLowerCase(uiLanguage()));
+    const what = stage.id === "egg" ? t("{0} egg", kind) : t("{0} {1}", kind, kindNameInLine(look.beast, uiLanguage())); // (prototype "creature_names_new": a new name keeps its capital, beastnames.js)
     return `${what} · ${t(STAGE_LABEL[stage.id])}`
       + (next ? ` ${t("· {0}% to {1}", pct, t(STAGE_LABEL[next.id].toLowerCase()))}`
         : game.creature.show ? "" : grown ? ` ${t("· fully grown")}` : ` ${t("· {0}% to fully grown", pct)}`);
@@ -305,8 +324,9 @@ export function habitat() {
     const stage = formOf(game.creature);
     const name = $(".habitat-name");
     name.hidden = roomOn() && !inRoom(); // (the owner: only in the cottage, not outside)
-    name.textContent = game.creature.name || (stage.id === "egg" ? "Your egg" : "Name me ");
-    if (!game.creature.name && stage.id !== "egg") name.append(h(icon("edit")));
+    const eggYet = stage.id === "egg" || !!(firstEgg && firstEgg.holding()); // (prototype first_egg: not seen to hatch yet)
+    name.textContent = game.creature.name || (eggYet ? "Your egg" : "Name me ");
+    if (!game.creature.name && !eggYet) name.append(h(icon("edit")));
     const streak = $("#g-streak");
     const freezes = game.items.freeze || 0; // (said in its label and its sheet, not on the flame: the owner, 2026-11-30)
     const s = (n) => (n === 1 ? "" : "s"); // (an English plural; other languages leave it out)
@@ -321,6 +341,7 @@ export function habitat() {
     const dots = tileDots(game, { online: { gifts: online.gifts.length, battles: online.battles }, seen: store.get(SHOP_SEEN_KEY) });
     for (const [id, on] of Object.entries(dots)) $(`#g-${id} .tile-dot`).hidden = !on;
     paintAquarium();
+    if (firstEgg) firstEgg.update(); // (prototype first_egg: the box, and its hatching)
     settle();
   }
   /** The bar's streak with one streak: the flashcard streak (its number, then its flame, as beside friends' names), the
@@ -490,14 +511,18 @@ export function habitat() {
   files.room = "room/room.png"; files.door = "room/door.png"; files.doorOpen = "room/door_open.png"; files.fire = "room/fire.png";
   // the room's own sky, seen through its window and doorway: a plain sun and moon and white clouds (the owner: "normal
   // clouds and sun", not the old neon ones, which the other scenes keep)
+  // (prototype "burrow": the room under the roots, burrow.js; its places take the old room's in room.js ROOM)
+  const BUR = feature("burrow");
+  useBurrow(BUR);
+  if (BUR) { delete files.door; delete files.doorOpen; Object.assign(files, BURROW_FILES, BURROW_VIEW); hearthAt(201, 85); } else hearthAt(46, 74);
   for (const k of ["sun", "moon", "cloud_1", "cloud_2"]) files[`room_${k}`] = `room/sky_${k}.png`;
-  Object.assign(files, VIEW_FILES); // the view through the window and doorway (roomview.js; the owner, 2026-11-30)
+  if (!BUR) Object.assign(files, VIEW_FILES); // the view through the window and doorway (roomview.js; the owner, 2026-11-30)
   files.mailbox = "room/mailbox.png"; files.mailboxFlag = "room/mailbox_flag.png"; // (slice 4) // (prototype "habitat_room")
   // (each asked for again after a failed load, as render.artCache does, until it comes: a blip never leaves a hole)
   let fixedIn = false, warmed = false; // (all of `files` in; the other places' pictures asked for ahead)
   const loadArt = (k, f) => loadImage(f).then((img) => { if (img) art[k] = img; else setTimeout(() => { if (!disposed) loadArt(k, f); }, 21000); });
   for (const [k, f] of Object.entries(files)) loadArt(k, f);
-  const eggArt = {};  // egg picture by element (a spare egg in the incubator)
+  const eggArt = {};  // egg picture by its file (a spare egg in the incubator)
 
   const pet = { x: W / 2, dir: 1, target: W / 2, wait: 2, mood: "", moodT: 0, hop: 0, emote: "", emoteT: 0, idleT: 6,
                 walkMs: 0, fly: false, air: 0, stand: 0, // (walkMs: how far its walk or wing beat has got; fly: this trip is flown; air: 0 on the ground .. 1 up; stand: 0 lying .. 1 up, for one that gets up to walk)
@@ -506,6 +531,7 @@ export function habitat() {
   // A creature that rests lying down (the forest stag) gets up before it walks and lies back down when it stops: its
   // `rise` frames, forwards then backwards. How long that takes (0: it has none).
   const riseMs = (look) => { const r = drawingOf(look).anims.rise; return r ? r.ms.reduce((s, v) => s + v, 0) : 0; };
+  const rim = rimWatch(); // (a dark creature on dark ground: darkrim.js)
   const emote = (id, secs = 1.8) => { if (id) { pet.emote = id; pet.emoteT = secs; } };
   // It rains on about one day in four (daylight.js: the farm page and the pond share the village's weather).
   const rainy = () => !snowy() && rainyOn();
@@ -516,7 +542,7 @@ export function habitat() {
   // The room (prototype "habitat_room", room.js): the habitat window is the creature's room, and its door leads out to
   // the outdoor scene (the village to come). `view` is which side of the door it is on (this device only).
   const roomOn = () => feature("habitat_room");
-  let view = savedView();
+  let view = eggLocked() ? "room" : savedView();
   const inRoom = () => roomOn() && view === "room";
   // Outside its door, with the room: the yard seen from above like the battles' arenas (yard.js; the owner, 2026-11-25:
   // "I want outside the house to look like the over head battles where they walk around a playing field").
@@ -559,6 +585,11 @@ export function habitat() {
   const lighthouseOn = () => coveOn() && hasChapter(game, "lighthouse");
   // (prototype "adventure": the village gate on the cove's south side, by its low wall: the way out to a run; Bix by it)
   const gateOn = () => coveOn() && feature("adventure");
+  /** (prototype "lantern_path") The place whose road to the gate is lit for a player who has never been on a run, or null. */
+  const litRoad = () => { const place = inYard() ? "yard" : inCove() ? "cove" : ""; return pathOn(game, { place, gate: gateOn(), egg: isEgg() }) ? place : null; };
+  const wisp = newWisp();
+  let wispAt = null; // (where it floats in this frame)
+  let wispShown = 1; // (it goes out while the creature's rug is out, and comes back after)
   let gateOpened = null; // (when its leaves began to swing open: the creature going out)
   if (view === "overlook" && !northOn()) view = trailOn() ? "trail" : "yard";
   if (view === "cove" && !coveOn()) view = "yard";
@@ -659,25 +690,41 @@ export function habitat() {
   // Carrying a decoration (slice 2, home.js): {id, to, held, auto}: what it is fetching or holding, where it goes.
   let carry = null;
   // Using things (slice 4): the aquarium stands in the room once a fish is caught; the mailbox by the cottage's path.
-  const TANK_IN = fixedSpot(game, "tank", { x: 184, y: 93 }); // (moved in Decorate: prototype "cottage_decor")
+  /** One of the room's own pieces: today's spot (or moved in Decorate); in the burrow, where it is shown (settle). */
+  const roomSpot = (id, def) => {
+    const own = fixedSpot(game, id, BUR ? BURROW_FIXED[id] : def), shown = () => furniture().find((d) => d.id === id) || own;
+    return BUR ? { own, get x() { return shown().x; }, get y() { return shown().y; } } : { own, get x() { return own.x; }, get y() { return own.y; } };
+  };
+  const TANK_IN = roomSpot("tank", { x: 184, y: 93 }); // (moved in Decorate: prototype "cottage_decor")
   const MAILBOX = { x: 92, y: 76 };
-  const roomTank = () => (fishingOf(game).caught > 0 ? [{ id: "tank", x: TANK_IN.x, y: TANK_IN.y }] : []);
+  const roomTank = () => (fishingOf(game).caught > 0 ? [{ id: "tank", x: TANK_IN.own.x, y: TANK_IN.own.y }] : []);
   // (prototype "market", the owner: "my things should be moved to the cottage in a dresser", and "the fish in the
   // cottage should be on a table": the dresser by the back wall, right of the window; the aquarium on a low table)
   const marketOn = () => feature("market");
-  const DRESSER = fixedSpot(game, "dresser", { x: 242, y: 92 });
-  const roomDresser = () => (marketOn() ? [{ id: "dresser", x: DRESSER.x, y: DRESSER.y }] : []);
+  const DRESSER = roomSpot("dresser", { x: 242, y: 92 });
+  const roomDresser = () => (marketOn() ? [{ id: "dresser", x: DRESSER.own.x, y: DRESSER.own.y }, ...(BUR ? [BURROW_TABLE] : [])] : []);
   // (prototype "trophy_shelf", the owner: "a trophy shelf in the cottage that fills up as you get trophies/achievements": the
   // cabinet against the back wall between the hearth and the window, a trophy per badge, a shelf more every four: trophyshelf.js)
   const shelfOn = () => feature("trophy_shelf");
   const SHELF_MID = SHELF.x0 + Math.floor(SHELF.w / 2);
-  const SHELF_AT = fixedSpot(game, "trophy_shelf", { x: SHELF_MID, y: SHELF.foot }); // (where it stands; moved in Decorate)
-  const roomShelf = () => (shelfOn() ? [{ id: "trophy_shelf", x: SHELF_AT.x, y: SHELF_AT.y }] : []);
+  const SHELF_AT = roomSpot("trophy_shelf", { x: SHELF_MID, y: SHELF.foot }); // (where it stands; moved in Decorate)
+  const roomShelf = () => (shelfOn() ? [{ id: "trophy_shelf", x: SHELF_AT.own.x, y: SHELF_AT.own.y }] : []);
   /** How far up the aquarium stands: on its table with the Market, else on the floor. */
-  const tankLift = () => (marketOn() && art.table ? art.table.height - 2 : 0);
+  const tankLift = () => (!BUR && marketOn() && art.table ? art.table.height - 2 : 0);
   let rolling = null; // the ball, kicked: {id, from, to, t}
-  const furniture = () => [...roomLayout(game.decor, homeOf(game).spots, shelfOn()).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser(), ...roomShelf(), ...furnitureOf(game)];
-  const blocked = () => (inRoom() ? blockedCells(furniture(), (id) => pieceWidth(id) || (decorArt[id] && decorArt[id].width) || 32)
+  const roomWidth = (id) => (BUR && BURROW_SIZE[id] ? BURROW_SIZE[id][0] : 0) || pieceWidth(id) || (decorArt[id] && decorArt[id].width) || 32;
+  const roomHeight = (id) => (BURROW_SIZE[id] ? BURROW_SIZE[id][1] : 0) || pieceHeight(id) || (decorArt[id] && decorArt[id].height) || 24;
+  let settled = null; // (the burrow: worked out again only when something moved)
+  const placed = () => [...roomLayout(game.decor, homeOf(game).spots, shelfOn()).filter((d) => !(carry && carry.held && carry.id === d.id)), ...roomTank(), ...roomDresser(), ...roomShelf(), ...furnitureOf(game)];
+  const furniture = () => {
+    const list = placed();
+    if (!BUR) return list;
+    const key = list.map((d) => `${d.id},${d.x},${d.y},${d.f || 0},${roomWidth(d.id)},${roomHeight(d.id)}`).join(";");
+    if (!settled || settled.key !== key) settled = { key, list: freeUp(list, roomWidth, roomHeight) };
+    return settled.list;
+  };
+  ownPieces(BUR ? { decor: BURROW_DECOR, hang: HANG_AT, curtains: CURTAINS, floors: FLOORS, at: (u) => furniture().find((d) => d.id === u) } : null);
+  const blocked = () => (inRoom() ? blockedCells(furniture(), roomWidth)
     : inHall() ? hallBlocked((p) => cellKey(p, HALL_WALK), undefined, championOn())
     : inFarm() ? farmBlocked(...fieldSize(game), (p) => cellKey(p, FARM_WALK), blockedCells([...buildingsOn(game).map((b) => ({ id: b.id, x: b.x, y: b.y })), ...farmStanding().map(([id, at]) => ({ id, x: at.x, y: at.y }))], () => 26, FARM_WALK))
     : inTrail() ? trailBlocked((p) => cellKey(p, TRAIL_WALK)) : inCave() ? caveBlocked((p) => cellKey(p, CAVE_WALK), shownMinis())
@@ -711,8 +758,16 @@ export function habitat() {
     if (pet.path.length) pet.wait = 0; // (its rest is over: a creature lying down while it rested got up and lay back down
     // in the same frame, every frame, and never set off: roomWalk's getting up against tick's lying back down)
   }
+  /** Out of the room by a tap on its door: straight out; in the burrow the door opens first, in its drawn frames. */
+  let doorAt = 0, leaving = 0;
+  function leaveRoom() {
+    if (!BUR || calm()) { goThrough("yard"); return; }
+    if (!leaving && !hatchFirst()) { leaving = performance.now() + DOOR_MS; pet.path = []; pet.after = null; }
+  }
   function goThrough(to) {
-    closeActs();
+    leaving = 0; doorAt = to === "room" ? DOOR_ART.open : 0; // (in from outside: it falls shut behind it)
+    if (to !== "room" && hatchFirst()) return; // (prototype first_egg: outside waits for the first creature)
+    closeActs(true);
     if (intro) intro.skip(); // (sent somewhere else mid-scene: the scene ends)
     const knockScene = to === "yard" && view === "room" && knocking(); // (out of the door the first time: the knock's scene)
     // whatever it was carrying is put down where it stood, on this side of the door
@@ -740,7 +795,7 @@ export function habitat() {
     else if (to === "cove") { pet.x = COVE_IN.x; pet.y = COVE_IN.y; walkTo(COVE_DOWN); } // (down the path south into the cove)
     else if (to === "yard" && from === "cove") { pet.x = SOUTH_BOTTOM.x; pet.y = SOUTH_BOTTOM.y; walkTo({ x: SOUTH_BOTTOM.x, y: SOUTH_BOTTOM.y - 30 }); } // (back up it)
     else if (to === "yard") { pet.x = YARD_DOOR_SPOT.x; pet.y = YARD_DOOR_SPOT.y; walkTo({ x: YARD_DOOR_SPOT.x + 40, y: YARD_DOOR_SPOT.y + 30 }); }
-    else { pet.x = ROOM.doorSpot.x; pet.y = ROOM.doorSpot.y; walkTo({ x: ROOM.doorSpot.x - 50, y: 116 }); }
+    else { pet.x = ROOM.doorSpot.x; pet.y = ROOM.doorSpot.y; walkTo({ x: ROOM.doorSpot.x - 50, y: BUR ? 122 : 116 }); }
     if (knockScene) startIntro();
     else if (from === "room" && to === "yard" && knockOn() && isEgg() && markScene(game, KNOCK)) saveGame(); // (an egg carried out: it has been outside, so no knock once it hatches)
   }
@@ -761,6 +816,7 @@ export function habitat() {
   }
   /** One step of walking in the room: along its way, or (with nowhere to go) a wander now and then. */
   function roomWalk(dt, look, asleep) {
+
     pet.moving = false;
     if (look.stage === "egg") return;
     if (pet.leaving > 0) { if ((pet.leaving -= dt) <= 0) goThrough(inRoom() ? "yard" : "room"); return; }
@@ -849,10 +905,28 @@ export function habitat() {
   }
   /** The ground: its still layers drawn once into their own canvas (again when a picture arrives), the water over them
    * every frame, only where the window shows. */
-  let groundOf = "";
+  let groundOf = "", newGround = null;
+  /** The ground in the new look (prototype new_ground, landlook.js): false until its pictures are in (the old one meanwhile). */
+  function drawLand(now) {
+    if (!newGround) {
+      let m = sceneMap(); if (inYard()) m = clearHome(m, COTTAGE, snowOut() ? "snow" : "grass");
+      const c = document.createElement("canvas"); c.width = m.width; c.height = H; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+      newGround = { c, g, on: false, ...landOf({ map: m, want: (f) => (SHEETS_HERE.test(f) ? yimg(f) : (noteArt(view, f), yget(f))), calm, snow: snowOut(), theme: inCave() ? "cave" : m.theme }) };
+    }
+    const n = newGround, left = cam(), v = { x: left, y: 0, w: W - 1, h: H - 1 };
+    if (!n.on) { if (!n.ready() || !n.drawer.paint(n.g)) { if (!(n.asked = n.asked || now) || now - n.asked < 4000) frameGate.miss(); return false; } n.on = true; }
+    n.drawer.step(v); ctx.drawImage(n.c, -left, 0);
+    ctx.save(); ctx.translate(-left, 0); n.drawer.moving(ctx, v, now); ctx.restore();
+    if (inTrail() && waterfallOn()) trailWater(ctx, yimg, now, left);
+    return true;
+  }
+  const SHEETS_HERE = /^battle\/terrain\//;
+  /** Draws whoever stands at (x, y) on the field, the tall grass there before its legs (groundmeets.js legHider). */
+  function inTallGrass(x, y, half, off, draw) { const legs = !off && outside() && newGround && newGround.on && newGround.drawer.legs; if (legs) legs(ctx, x, y, half, draw); else draw(); }
   function drawYard(now = performance.now()) {
     const which = (inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : inTrail() ? "trail" : inCave() ? "cave" : inOverlook() ? "overlook" : inCove() ? "cove" : `${boatOn() ? "yard+boat" : "yard"}${trailOn() ? "+trail" : ""}${coveOn() ? "+cove" : ""}`) + (snowy() ? "+snow" : "");
-    if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; }
+    if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; newGround = null; }
+    if (newLand() && !inHall() && drawLand(now)) return;
     if (!yardDirty && yardHoles.length) { // painted without some pictures: hold the frame until they are in, then paint again
       if (yardHoles.some((f) => artState(f) === "loading")) frameGate.miss(); else yardDirty = true;
     }
@@ -896,6 +970,8 @@ export function habitat() {
     }
     if (inTrail() && waterfallOn()) trailWater(ctx, yimg, now, left); // (the waterfall over the ledge, the stream flowing past the bridge)
   }
+  /** The new cottage's picture, once it is in and the new ground lies (else today's walls and roof). */
+  const homePic = () => (newLand() && inYard() && newGround && newGround.on ? yget(snowOut() ? HOME.snow : HOME.file) : null);
   /** A roof (the cottage's thatch, the tavern's, the hall's), put together once from its 16x16 pieces (as livebattle-ui's
    * roofImage). */
   function yardRoof(r) {
@@ -931,11 +1007,16 @@ export function habitat() {
       const cx = p.x * TILE + (p.w * TILE) / 2, top = (p.y + 1) * TILE - img.height;
       glow(cx, top + 5, 26, 0.55, (p.y + 1) * TILE - 1); // (+ its foot: the pool of light on the ground, prototype "hd_lighting")
     }
+    const road = litRoad(), post = road && yimg(PROPS.lamp_post.art);
+    if (post) for (const l of lanternsOf(road, !!shrineTier(game))) glow(l.x * TILE + TILE / 2, (l.y + 1) * TILE - post.height + 5, 26, 0.55, (l.y + 1) * TILE - 1);
+    if (road && wispAt && WISP.file && wispShown) glows(ctx, [[wispAt.x, wispAt.y, 24, 0.26 * wispShown]], dark, [140, 255, 220]);
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)
-    if (inYard() && snowy()) lights.push(...paneLights()); // (winter: the cottage's and the tavern's windows)
-    if (inYard() && treeUp(themeNow())) lights.push(...treeLights()); // (the Christmas tree's bulbs and star)
+    const home = homePic(), old = (l) => !home || l[0] > (COTTAGE.x0 + COTTAGE.w) * TILE; // (the new cottage's windows and door lantern shine every night)
+    if (home) { for (const [x, y] of HOME.panes) glow(x, y, 15, 0.5); lights.push([...HOME.lantern, 18, 0.55, HOME.foot + 3]); }
+    if (inYard() && snowy()) lights.push(...paneLights().filter(old)); // (winter: the cottage's and the tavern's windows)
+    if (inYard() && treeUp(themeNow())) lights.push(...treeLights(performance.now(), calm())); // (the Christmas tree's bulbs and star)
     if (inYard() && storiesOn() && evening(hourOf())) glow(...fireLight()); // (the Story Circle's fire)
     if (inCove() && gateOn()) glow(GATE.post.x, GATE.post.foot - 24, 24, 0.55, GATE.post.foot - 1); // (the village gate's lantern post, and its pool of light)
     glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)
@@ -948,11 +1029,14 @@ export function habitat() {
     const out = [];
     const m = sceneMap();
     for (const p of m.props) {
-      const img = PROPS[p.id] && yimg(PROPS[p.id].art);
-      if (!img) continue;
+      if (!PROPS[p.id]) continue;
       const cx = p.x * TILE + (p.w * TILE) / 2, bottom = (p.y + 1) * TILE;
+      const piece = standIn(p, PROPS[p.id], snowOut()); // (prototype new_ground)
+      if (piece) { noteArt(view, piece.file); const pic = yget(piece.file); const cap = piece.cap ? yget(piece.cap) : null; if (piece.cap) noteArt(view, piece.cap); if (pic) out.push({ y: bottom - 1, low: pic.height <= 17, draw: () => drawPiece(ctx, pic, piece, cx, bottom, { flip: p.flip, cap }) }); continue; }
+      const img = yimg(PROPS[p.id].art);
+      if (!img) continue;
       const fw = img.width / (PROPS[p.id].frames || 1); // (a moving prop's picture is a strip of frames: the hall's braziers)
-      out.push({ y: bottom - 1, draw: () => {
+      out.push({ y: bottom - 1, low: img.height <= 17, draw: () => {
         ctx.save();
         ctx.translate(Math.round(cx), bottom);
         if (p.flip) ctx.scale(-1, 1);
@@ -967,7 +1051,12 @@ export function habitat() {
       const [ow, oh] = info.size;
       out.push({ y: o.y + oh - 1, draw: () => ctx.drawImage(img, ((o.v || 0) * info.frames + (calm() || info.frames < 2 ? 0 : Math.floor(now / 140) % info.frames)) * ow, 0, ow, oh, o.x, o.y, ow, oh) });
     }
-    for (const r of m.roofs) out.push({ y: (r.y0 + r.h) * TILE - 1, draw: () => {
+    const home = homePic(); // (prototype new_ground: the creature's cottage as one picture, landlook.js HOME)
+    if (home) out.push({ y: (COTTAGE.y0 + COTTAGE.h) * TILE - 1, draw: () => {
+      ctx.drawImage(home, HOME.x, HOME.y); smoke(ctx, HOME.smoke[0], HOME.smoke[1], now, calm());
+      ctx.save(); ctx.translate(0, 0); fenceOver(ctx, m, yimg, 0, COTTAGE.y0 + COTTAGE.h, 0, snowOut()); ctx.restore();
+    } });
+    for (const r of m.roofs) if (!(home && r.x0 === COTTAGE.x0 && r.y0 === COTTAGE.y0)) out.push({ y: (r.y0 + r.h) * TILE - 1, draw: () => {
       const pic = yardRoof(r);
       if (!pic) return;
       const top = r.y0 * TILE - 10;
@@ -996,20 +1085,23 @@ export function habitat() {
     // The Muffles: at their stalls and doors, two walking about; drawn at the creature's outdoor size, bobbing a little
     // (each picture is a strip of frames, muffles.js POSE: busy at something, walking side on, away or towards you)
     for (const f of folkHere()) {
-      const img = yimg(`muffle/${f.id}.png`);
+      const fresh = feature("muffles_new"), img = yimg(stripFile(f.id, fresh));
       if (!img) continue;
-      const pose = poseOf(f, now, f.mv);
-      const frame = img.width >= 80 ? pose.frame : 0;
+      const file = f.act ? null : walkFile(f.id, fresh), own = file ? yimg(file) : null, has = sheetOf(own); // (a walk of its own, more pictures: mufflewalk.js)
+      const pose = f.act || (!f.walk && !own) ? poseOf(f, now) : gaitShown(f.gait, has.frames, has.breath, now + f.phase * 1000), walks = !f.act && f.gait.walking;
+      const frame = img.width >= 80 ? pose.frame : 0, pic = pose.row >= 0 ? own : img, down = pose.row > 0 ? pose.row * 40 : 0;
       const sit = f.act === "eat", hat = villagerHat(f.id, themeNow(), yimg); // (a Santa hat on some, at Christmas)
       out.push({ y: f.y, draw: () => {
         const k = creatureScale();
         ctx.save();
-        ctx.translate(Math.round(f.x), Math.round(f.y));
-        ctx.scale(k * pose.dir * (f.act ? 1 : f.mv ? 1 : f.dir), k);
+        const at = steadyAt(f.seen, f.x, f.y, { x: outside() && !inHall() ? camX : 0, y: 0, at: { x: cam(), y: 0 } }, walks); // (still in the window while that glides)
+        ctx.translate(at.x, at.y);
+        ctx.scale(k * pose.dir * (f.act || f.walk ? 1 : f.dir), k);
         if (art.shadow_m && !sit) ctx.drawImage(art.shadow_m, -Math.round(art.shadow_m.width / 2), -Math.floor(art.shadow_m.height / 2));
-        const bob = f.act || f.mv ? 0 : Math.floor(now / 520 + f.phase) % 2; // (standing: a little breath; the frames move by themselves)
-        ctx.drawImage(img, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
-        if (hat) ctx.drawImage(hat, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
+        f.gait.own = has.frames > 0;
+        const bob = f.act || walks || pose.row >= 0 ? 0 : Math.floor(now / 520 + f.phase) % 2; // (standing: a little breath; the frames move by themselves)
+        ctx.drawImage(pic, frame * 40, down, 40, 40, -20, -37 - bob, 40, 40);
+        if (hat) ctx.drawImage(hat, (pose.row >= 0 ? [3, 0, 6, 0][pose.row] : frame) * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
         ctx.restore();
       } });
       const festNote = f.id === FEST_HOST.id && festOn() && !festivalOrder(game).done; // (the festival's order, at its table)
@@ -1042,7 +1134,7 @@ export function habitat() {
       }
     }
     if (intro && inYard()) intro.scene(out, { ctx, now, img: yimg, k: creatureScale(), shadow: art.shadow_m, pet: { x: isEgg() ? YARD_EGG.x : pet.x, head: pet.head || feetNow() - 30 } }); // (the knock's scene)
-    if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()) }); fightScene(out, { ctx, img: yimg, now, k: creatureScale(), shadow: art.shadow_m, view: [cam(), cam() + W] }); } // (the snowman by the cottage; the windows lit)
+    if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()), only: homePic() ? (p) => p.x > (COTTAGE.x0 + COTTAGE.w) * TILE : null }); fightScene(out, { ctx, img: yimg, now, k: creatureScale(), shadow: art.shadow_m, view: [cam(), cam() + W], camX }); } // (the snowman by the cottage; the windows lit)
     if (inYard() && treeUp(themeNow())) treeScene(out, { ctx, img: yimg, now }); // (the square's Christmas tree)
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)
@@ -1055,10 +1147,12 @@ export function habitat() {
     if (inYard() && songsOn()) songScene(out, { ctx, img: yimg, now, width: sceneMap().width, musician: folk.find((f) => f.id === "musician") });
     if (inYard() && storiesOn()) circleScene(out, { ctx, img: yimg, now, lit: evening(hourOf()) });
     if (inTrail() && northOn()) stepsScene(out, { ctx, img: yimg, now });
-    if (inOverlook()) overlookScene(out, { ctx, img: yimg });
-    if (inCove()) coveScene(out, { ctx, img: yimg, dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now, sound: sfx }); // (the houses, the lighthouse; prototype "cove_life": its sounds)
+    if (inOverlook()) overlookScene(out, { ctx, img: yimg, snow: snowOut() });
+    if (inCove()) coveScene(out, { ctx, img: yimg, snow: snowOut(), dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now, sound: sfx }); // (the houses, the lighthouse; prototype "cove_life": its sounds)
     if (inCove() && gateOn()) gateScene(out, { ctx, img: yimg, opened: gateOpened, now: performance.now(), calm: calm() }); // (the village gate, its wall, post and sign; its lantern lit with the lamps, nightLights)
     if (inCave() && awakeOn()) ringScene(out, { ctx, img: yimg, now });
+    const road = litRoad(); // (prototype lantern_path)
+    if (road) { wispAt = wisp.at(road, pet, performance.now(), calm()); pathScene(out, { ctx, img: yget, lamp: yimg(PROPS.lamp_post.art), place: road, shrine: !!shrineTier(game), wisp: wispAt, shown: wispShown }); }
     if (inYard() && shrineTier(game)) { // the Star Shrine (slice 3), once there is stardust
       const pic = yimg(`farm/shrine_${shrineTier(game)}.png`);
       if (pic) out.push({ y: SHRINE.y, draw: () => {
@@ -1097,8 +1191,8 @@ export function habitat() {
     }
     // the mailbox: its flag up when a friend's gift has come (tap it: the creature fetches it)
     const mail = things.some((it) => it.kind === "gift");
-    const boxFile = mail ? "room/mailbox_flag.png" : "room/mailbox.png", plainBox = mail ? art.mailboxFlag : art.mailbox;
-    const box = snowOut() ? snowSprite(boxFile, plainBox, yget) : plainBox;
+    const boxFile = BUR ? mailboxFile(mail, snowy()) : mail ? "room/mailbox_flag.png" : "room/mailbox.png", plainBox = mail ? art.mailboxFlag : art.mailbox;
+    const box = BUR ? yget(boxFile) : snowOut() ? snowSprite(boxFile, plainBox, yget) : plainBox;
     if (box && inYard()) out.push({ y: MAILBOX.y, draw: () => {
       ctx.drawImage(box, MAILBOX.x - Math.floor(box.width / 2), MAILBOX.y - box.height + 2);
       if (mail && art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, MAILBOX.x + 6, MAILBOX.y - 22);
@@ -1109,12 +1203,12 @@ export function habitat() {
       if (th.kind === "gift" && art.gift) {
         out.push({ y: at.y, draw: () => {
           const jump = Math.floor(now / 1400) % 2 ? 0 : Math.round(Math.abs(Math.sin(now / 120)) * 3);
-          ctx.drawImage(art.gift, th.x - 8, at.y - 15 - jump);
+          ctx.drawImage(art.gift, th.x - 8, at.y - 15 - jump, 16, 16);
           if (art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, th.x, at.y - 10);
         } });
       } else if (th.kind === "egg") {
         const spare = game.roster[th.index];
-        const img = spare && eggOf(spare.type);
+        const img = spare && eggOf(spare);
         if (!img) continue;
         out.push({ y: at.y, draw: () => {
           const shake = th.ready ? Math.sin(now / 70) * 2 : Math.sin(now / 260) * (th.progress > 0.8 ? 2 : 0.6);
@@ -1154,7 +1248,7 @@ export function habitat() {
   // ----- the Muffles (muffles.js): where each is, and what it says -----
   const MUFFLE_NAMES = { grocer: "The grocer", baker: "The baker", barkeep: "The barkeep", florist: "The florist", tailor: "The tailor", fisher: "The fisher" };
   // (`life`: Lantern Cove's new folk, only with the prototype "cove_life")
-  const folk = FOLK.filter((f) => !f.life || feature("cove_life")).map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, mv: null, rest: 2 + i }));
+  const folk = FOLK.filter((f) => !f.life || feature("cove_life")).map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, v: 0, gait: newGait(), seen: {}, rest: 2 + i }));
   // (prototype "boat": the fisher keeps to the pier's far planks, clear of the boat moored along its end)
   if (boatOn()) { const fisher = folk.find((f) => f.id === "fisher"); if (fisher) { fisher.x = 862; fisher.y = 86; } }
   for (const f of folk) f.home = { x: f.x, y: f.y }; // (where each stands on other days: the festival's guests go back there)
@@ -1195,6 +1289,7 @@ export function habitat() {
   /** The Muffle at a point outside, or null. */
   const muffleAt = (x, y) => folkHere().find((f) => Math.abs(x - f.x) < 8 && y <= f.y + 2 && y >= f.y - 24) || null;
   let pressedMuffle = null; // (the Muffle under the finger when the press began: only it can answer the tap)
+  let keyTap = false; // (the tap being handled was made with E or Enter)
   let keyMuffle = null; // (E / Enter beside a Muffle: the tap is for it, though the creature stands over the spot)
   /** A Muffle says something: its words you know show, the rest in its forgotten script (the owner's rule). */
   async function muffleSpeak(f, given = null, note = "") {
@@ -1291,21 +1386,17 @@ export function habitat() {
   function folkTick(dt) {
     const circle = storiesOn() && evening(hourOf()) && !festOn(); // (the Story Circle's evening: two listeners at the fire)
     for (const f of folkHere()) {
-      if (LISTENERS[f.id] && circle) { const at = LISTENERS[f.id]; f.x = at.x; f.y = at.y; f.dir = at.dir; f.to = null; f.mv = null; continue; }
+      if (LISTENERS[f.id] && circle) { const at = LISTENERS[f.id]; f.x = at.x; f.y = at.y; f.dir = at.dir; f.to = null; continue; }
       if (LISTENERS[f.id] && f.home && !festOn()) { f.x = f.home.x; f.y = f.home.y; f.dir = 1; } // (back at the stall)
       const spot = festOn() ? festivalSpot(f.id) : null; // (on a festival day the host keeps the table and the guests come to the square)
-      if (spot) { f.x = spot.x; f.y = spot.y; f.to = null; f.mv = null; f.dir = 1; continue; }
+      if (spot) { f.x = spot.x; f.y = spot.y; f.to = null; f.dir = 1; continue; }
       if (!f.walk && f.home && (f.x !== f.home.x || f.y !== f.home.y)) { f.x = f.home.x; f.y = f.home.y; } // (the day after, back home)
       if (!f.walk) continue;
+      if (rug) { f.v = 0; gaitTick(f.gait, 0, 0, dt); continue; } // (while the creature's menu is out nobody goes anywhere, nor makes way for it: the owner, 2026-12-29)
       const left = f.id === "villager2" && treeUp(themeNow()) ? XMAS_TREE.clear : 0; // (not through the Christmas tree)
-      if (f.to && f.to.x < left) f.to = null;
-      if (!f.to) { f.mv = null; if ((f.rest -= dt) > 0) continue; const [bx, y0, x1, y1] = f.walk, x0 = Math.max(bx, left); f.to = { x: x0 + Math.random() * (x1 - x0), y: y0 + Math.random() * (y1 - y0) }; }
-      const dx = f.to.x - f.x, dy = f.to.y - f.y, d = Math.hypot(dx, dy);
-      if (d < 1) { f.to = null; f.mv = null; f.rest = 3 + Math.random() * 6; continue; }
-      f.mv = { dx, dy }; // (which way it walks: which frames, muffles.js poseOf)
-      const step = Math.min(d, (f.speed || 9) * dt); // (a child runs: muffles.js `speed`)
-      f.x += (dx / d) * step; f.y += (dy / d) * step;
-      if (Math.abs(dx) > 0.5) f.dir = dx > 0 ? 1 : -1;
+      const x = f.x, y = f.y;
+      stroll(f, dt, { left });
+      gaitTick(f.gait, f.x - x, f.y - y, dt);
     }
     // (a Muffle talks only when tapped, or with E / Enter beside it: never as the creature walks by; the owner, 2026-11-29)
     const nowMs = performance.now();
@@ -1401,6 +1492,7 @@ export function habitat() {
   // three boxes to the right of it showing Feed, Dress up and Pat"): on its right, or on its left where the scene ends
   // there. An egg has two (eggs don't eat). A tap anywhere else, Escape or going through a door puts them away.
   const acts = $(".hab-acts");
+  let rug = null; // (the rug while it is out or rolling up: prototype "creature_rug", below)
   function feedSheet() { closeActs(); openFeed(game, { changed: () => paintHud(), go }); }
   function dressSheet() { closeActs(); openDressUp(game, { changed: () => paintHud(), go }); }
   function patNow() { // (a pat says one of your words over its head, in every scene, the owner, 2026-11-30: "I think
@@ -1413,6 +1505,15 @@ export function habitat() {
     if (!outside()) showAbout();
   }
   function openActs(byKey = false) {
+    if (rugOn()) {
+      try { openRug(byKey); return; }
+      catch (e) { rug = null; setTimeout(() => { throw e; }); } // (no rug to lay the words on: the plain boxes, never the words alone; the fault is still recorded)
+    }
+    openBoxes(byKey);
+  }
+  /** The three plain boxes beside the creature. Also in the rug's stead when it can't be laid or its pictures don't come. */
+  function openBoxes(byKey) {
+    acts.classList.remove("rug", "waiting");
     acts.replaceChildren();
     for (const a of actionsFor(game.creature)) {
       const b = h(`<button type="button" class="hab-act" role="menuitem">${icon(a.pic, 16)}<span></span></button>`);
@@ -1426,7 +1527,7 @@ export function habitat() {
     placeActs();
     if (byKey) acts.querySelector("button")?.focus();
   }
-  function closeActs() { if (acts) acts.hidden = true; }
+  function closeActs(atOnce = false) { if (acts) acts.hidden = true; if (rug) closeRug(atOnce); }
   function placeActs() {
     const px = canvas.clientWidth ? W / canvas.clientWidth : 1; // scene pixels per screen pixel
     const w = acts.offsetWidth * px, tall = acts.offsetHeight * px;
@@ -1440,23 +1541,138 @@ export function habitat() {
     acts.style.top = `${(top / H) * 100}%`;
   }
 
+  // The same three as things on a woven rug that rolls out under the creature (prototype "creature_rug", creaturerug.js; the
+  // owner, 2026-12-28: "the popup menu for clicking on your creature needs to be remade its boring", "I like the rug option").
+  // The rug and its things are drawn in the scene, in their place behind and before what stands there; over them lie
+  // `acts`' real buttons with the words. The creature stays where it stands; the camera glides to
+  // where all of the rug is seen, the buttons with it, and back when it closes.
+  const rugOn = () => feature("creature_rug") && roomOn();
+  // (the words' letters fetched ahead: a word measured before its letters have come would lie on its neighbour)
+  if (rugOn() && document.fonts) document.fonts.load(`14px "Pixelify Sans"`, ["Feed", "Dress up", "Pat"].map((w) => t(w)).join("")).catch(() => {});
+  function openRug(byKey) {
+    acts.replaceChildren();
+    acts.classList.add("rug", "waiting"); // (rug, things and words show together, once it is laid and all its pictures are here: rugTick)
+    const type = game.creature.type, list = actionsFor(game.creature);
+    const buttons = list.map((a, i) => {
+      const b = h(`<button type="button" class="hab-thing" role="menuitem"><span></span></button>`);
+      b.firstElementChild.textContent = t(a.word);
+      const look = () => { if (rug && !rug.closing) { rug.lit = i; facing(i); } };
+      const off = () => { if (rug && !rug.closing && rug.lit === i) { rug.lit = null; rug.pressed = false; } };
+      b.onpointerenter = look; b.onpointerleave = off; b.onblur = off;
+      b.onfocus = look;
+      b.onpointerdown = () => { look(); if (rug) rug.pressed = true; };
+      b.onclick = (e) => {
+        e.stopPropagation();
+        if (!rug || rug.closing) return;
+        look(); facing(i); rug.pressed = true;
+        closeActs();
+        if (a.id === "feed") feedSheet(); else if (a.id === "dress") dressSheet(); else patNow();
+      };
+      acts.append(b);
+      return b;
+    });
+    acts.hidden = false;
+    // How wide a place is: the widest word's need, never less than a fingertip; the same for all of them. A word too long for the
+    // widest place a phone has room for: all the words a little smaller, else on two lines, else smaller still (never uneven places).
+    const px = canvas.clientWidth ? W / canvas.clientWidth : 1; // scene pixels per screen pixel
+    const words = buttons.map((b) => b.firstElementChild), MOST = 72, size = parseFloat(getComputedStyle(words[0]).fontSize);
+    const wideOf = (how) => { for (const s of words) s.style.width = how; const w = Math.max(...words.map((s) => s.offsetWidth)) * px; for (const s of words) s.style.width = ""; return w; };
+    const letters = (n) => { for (const s of words) s.style.fontSize = n < size ? `${n}px` : ""; };
+    let whole = 0, least = 0, fits = false;
+    for (let n = size; n >= Math.max(12, size - 2) && !fits; n--) { letters(n); whole = wideOf("max-content"); fits = whole + 6 <= MOST; }
+    if (!fits) letters(size);
+    for (let n = size; (least = wideOf("min-content")) + 4 > MOST && n > 8;) letters(--n);
+    const finger = 45 * px, even = (w) => 2 * Math.ceil(w / 2), wide = even(Math.max(50, finger, fits ? whole + 6 : Math.max(least + 4, MOST - 4)));
+    const deep = (w) => { const v = Math.max(...words.map((s) => { s.style.width = `${w / px}px`; const n = s.offsetHeight; s.style.width = ""; return n; })); return Math.ceil(v * px) + 2; };
+    const area = walkArea(), egg = isEgg(), top = inRoom() ? ROOM.floorTop + 1 : Math.max(2, area.y0 - 10);
+    const at = { x: egg ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x, y: feetNow() };
+    const cells = [...blocked()].map((c) => { const [cx, cy] = c.split(","); return { x: area.x0 + cx * 6, y: area.y0 + cy * 6 }; });
+    const ask = (h1) => placeRug({ at, body: egg ? 40 : Math.round(62 * creatureScale()), count: list.length, wide, words: deep, h: h1, rtl: document.documentElement.dir === "rtl",
+      field: { x: 0, w: outside() ? cameraAt(1e6) + W : W }, floor: { y: top, h: H - (inRoom() ? 0 : 1) - top }, cam: cam(), W, cells,
+      faces: outside() ? folkHere().map((f) => ({ x: f.x - 9, y: f.y - 28, w: 18, h: 17 })) : [] });
+    const place = ask(fits ? RUG_H : RUG_H + TWO_LINES);
+    rug = { ...place, at, shown: null, lit: null, pressed: false, byKey, asked: performance.now(), opened: null, closing: 0, from: 1 };
+    rug.things.forEach((g, i) => { g.art = thingArt(list[i].id, type); });
+    rug.files = ["rug/rug.png", "rug/roll.png", "rug/diamond.png", ...rug.things.map((g) => g.art)];
+    for (const f of rug.files) loadImage(f);
+    const pc = (v, of) => `${(v / of) * 100}%`;
+    buttons.forEach((b, i) => {
+      const o = tapBox(rug.things[i], rug.word), under = o.y + o.h - rug.rect.y - wordEnd(rug.rect.h, rug.word, rug.foot);
+      Object.assign(b.style, { top: pc(o.y, H), width: pc(o.w, W), height: pc(o.h, H), paddingBottom: `${(under / W) * 100}cqw` });
+    });
+    followRug();
+    pet.path = []; pet.after = null; pet.wait = Math.max(pet.wait, 2); // (it stops where it is, and no stroll of its own now)
+    sfx("tick");
+    if (byKey) { if (padInUse()) highlightOn(buttons[0]); else buttons[0].focus({ preventScroll: true }); }
+  }
+  /** The buttons over the rug's things, wherever the camera has them now. */
+  function followRug() {
+    if (rug.shown === cam()) return;
+    rug.shown = cam();
+    rug.things.forEach((g, i) => { acts.children[i].style.left = `${((tapBox(g, rug.word).x - rug.shown) / W) * 100}%`; });
+  }
+  /** The creature turns to the thing that is pressed (or that the keys are on). */
+  function facing(i) { const g = rug && rug.things[i]; if (g && !isEgg() && Math.abs(g.x - pet.x) > 6) pet.dir = g.x > pet.x ? 1 : -1; }
+  function closeRug(atOnce = false) {
+    if (atOnce) { rug = null; return; }
+    if (!rug || rug.closing) return;
+    if (rug.opened === null) { rug = null; return; } // (it never showed)
+    rug.from = openness(rug, performance.now(), calm());
+    rug.closing = performance.now();
+    camCut = calm();
+    if (acts.contains(document.activeElement)) canvas.focus({ preventScroll: true });
+  }
+  /** Each frame: it shows once all its pictures are here, its words sliding out with their things; it goes once it has rolled up;
+   * while it is out the creature stays with it. */
+  function rugTick(now) {
+    if (!rug) return;
+    if (rug.closing && (calm() || now - rug.closing >= CLOSE_MS)) { rug = null; return; }
+    if (rug.opened === null) {
+      const stand = rug.files.map((f) => artState(f));
+      if (stand.every((s) => s === "ready")) { rug.opened = now; acts.classList.remove("waiting"); }
+      else if (stand.includes("missing") || now - rug.asked > 1500) { const key = rug.byKey; rug = null; openBoxes(key); return; } // (a picture isn't to be had: the boxes, never words on no rug)
+    }
+    if (!rug.closing && rug.opened !== null && !rug.settled) {
+      const open = openness(rug, now, calm()), px = canvas.clientWidth ? canvas.clientWidth / W : 1;
+      rug.things.forEach((g, i) => { acts.children[i].firstElementChild.style.transform = open < 1 ? `translateX(${slide(rug, g, open) * px}px)` : ""; });
+      rug.settled = open >= 1;
+    }
+    if (rug.closing) return;
+    followRug();
+    pet.wait = pet.path.length ? pet.wait : Math.max(pet.wait, 2);
+  }
+  acts.addEventListener("rugclose", () => closeActs()); // (a controller's B: gamepad.js back)
+  acts.addEventListener("keydown", (e) => { // (the arrows go from thing to thing, as they lie)
+    if (rug && /^Key[WASD]$/.test(e.code)) { closeActs(); return; } // (walking off)
+    if (!rug || !/^(Arrow(Left|Right|Up|Down)|Home|End|Escape)$/.test(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === "Escape") { closeActs(); return; }
+    const list = [...acts.children].map((b, i) => ({ b, x: rug.things[i].x })).sort((a, b) => a.x - b.x).map((o) => o.b);
+    const i = list.indexOf(document.activeElement), n = list.length;
+    const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : i < 0 ? 0 : (i + (/Right|Down/.test(e.key) ? 1 : n - 1)) % n;
+    list[to].focus({ preventScroll: true });
+  });
+
   function refreshLook() {
-    const look = describe(game.creature);
-    const key = JSON.stringify([game.creature.seed, look.stage, look.variant, look.size, look.equipped]);
+    // (prototype first_egg: hatched while something covered the scene, it is still an egg until it is seen to hatch)
+    const held = firstEgg && firstEgg.holding();
+    const look = describe(held ? { ...game.creature, growth: STAGES[1].from * 0.999, show: null } : game.creature);
+    const key = JSON.stringify([game.creature.seed, look.stage, look.variant, look.size, look.equipped, look.halo, look.tint && look.tint.kind]);
     if (key === lookKey) return look;
     lookKey = key;
     frames = {};
     if (look.stage === "egg") {
       // (with its hat and wings on, when it wears them: render.dressEgg)
-      loadImage(`egg/${look.type}.png`).then((img) => dressEgg(img, look.equipped)).then((pic) => { if (key === lookKey) egg = pic; });
+      loadImage(eggFile(look)).then((img) => dressEgg(img, look.equipped)).then((pic) => { if (key === lookKey) egg = pic; });
       Promise.all([1, 2, 3].map((n) => loadImage(`egg/crack_${n}.png`))).then((imgs) => { cracks = imgs; });
     }
     return look;
   }
-  const eggOf = (type) => {
-    if (!(type in eggArt)) { eggArt[type] = null; loadImage(`egg/${type}.png`).then((img) => { eggArt[type] = img; }); }
+  const eggOf = (g) => {
+    const file = eggFile(g);
+    if (!(file in eggArt)) { eggArt[file] = null; loadImage(file).then((img) => { eggArt[file] = img; }); }
     if (!cracks.length && !eggArt._cracks) { eggArt._cracks = true; Promise.all([1, 2, 3].map((n) => loadImage(`egg/crack_${n}.png`))).then((imgs) => { cracks = imgs; }); }
-    return eggArt[type];
+    return eggArt[file];
   };
 
   function creatureFrame(look, pose) {
@@ -1496,6 +1712,25 @@ export function habitat() {
     return ringCache;
   }
 
+  /** The burrow's stove fire, the light it throws on the floor and the day's patch under the window (drawn pieces, laid on thinly;
+   * under the furniture and the creature). */
+  let sunCanvas = null;
+  function roomLights(now, hour) {
+    const f = calm() ? 0 : Math.floor(now / STOVE.ms) % STOVE.n, share = nightShare(hour), was = ctx.globalAlpha;
+    if (art.fire) ctx.drawImage(art.fire, f * STOVE.w, 0, STOVE.w, STOVE.w, STOVE.x, STOVE.y, STOVE.w, STOVE.w);
+    if (art.lightFire) { ctx.globalAlpha = was * (0.3 + 0.35 * share) * STOVE.glow[f]; ctx.drawImage(art.lightFire, ...STOVE.light); }
+    const sun = art.lightWindow && !rainy() ? sunColour(hour, share) : null;
+    if (sun) { // (the patch in the light of the hour: pale at noon, golden late, a faint blue at night)
+      const key = sun.rgb.join(), im = art.lightWindow;
+      if (!sunCanvas || sunCanvas.key !== key) {
+        const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d");
+        g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = `rgb(${key})`; g.fillRect(0, 0, c.width, c.height); sunCanvas = { key, c };
+      }
+      ctx.globalAlpha = was * Math.min(1, sun.a * 1.3); ctx.drawImage(sunCanvas.c, ...SUN_AT);
+    }
+    ctx.globalAlpha = was;
+  }
+
   function tick(dt, now) {
     const look = refreshLook();
     const hour = hourOf(); // (daylight.js: the village's clock, shared with the farm page and the pond)
@@ -1526,8 +1761,10 @@ export function habitat() {
     // Sky: day and night, with a little dusk.
     const dark = darkAt(hour);
     if (outside()) { // the camera glides after the creature (straight onto it when it comes out)
-      const want = inHall() || inCave() || inOverlook() ? 0 : inTrail() ? trailCamera(pet.x) : inCove() ? coveCamera(pet.x) : inFarm() ? farmCamera(pet.x) : cameraFor(pet.x, boatOn());
-      camX = camReady ? camX + (want - camX) * Math.min(1, dt * 5) : want;
+      const out = rug && !rug.closing, want = out ? rug.cam : cameraAt(pet.x); // (while the creature's rug is out: to where all of it is seen)
+      camX = camReady && !(out ? calm() : camCut) ? camX + (want - camX) * Math.min(1, dt * (out ? 9 : 5)) : want;
+      if (!out) camCut = false;
+      camAt = Math.round(Math.max(cameraAt(-1e6), Math.min(cameraAt(1e6), steadyEdge(camEdge, pet.x, camX, !out && !isEgg()))));
       camReady = true;
     } else camReady = false;
     frameGate.begin(view, now);
@@ -1540,7 +1777,8 @@ export function habitat() {
     else drawHills(hour);
     if (inCave()) caveWall(ctx, yimg, glyphHere().tablets); // (its back wall, the tablets lit by their words)
     const arc = (hour >= 6 && hour < 20 ? (hour - 6) / 14 : ((hour + 4) % 24) / 10);
-    if (inRoom()) { // through the window (x 116-198) and the doorway: the sun by day, the moon by night, clouds by day
+    if (BUR && inRoom()) burrowView(ctx, art, { hour, now, night, arc, rain: rainy(), snow: snowy(), fall: snowy() ? snowfall() : 0, lean: (pet.x - W / 2) / (W / 2), door: doorAt > 0 || !art.doorOpening, calm: calm() });
+    else if (inRoom()) { // through the window (x 116-198) and the doorway: the sun by day, the moon by night, clouds by day
       const orb = night ? art.room_moon : art.room_sun;
       if (orb) ctx.drawImage(orb, Math.round(118 + arc * 60), Math.round(40 - Math.sin(arc * Math.PI) * 16)); // (it crosses the window)
       if (!night) {
@@ -1549,37 +1787,51 @@ export function habitat() {
       }
     }
     // (in the room only the far view shows, through the window and the doorway, then the room over it)
-    if (inRoom() && !drawView(ctx, art, snowy())) drawHillsFront(); // (the old hills stand in until the view has loaded)
-    if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now, { splash: false }); // (not indoors: only seen through the window; outside it falls over everything, below)
-    if (inRoom() && snowy()) snowFlakes(ctx, 0, 0, W, H, now, { amount: snowfall(), dark: nightShare(hour) }); // (and the snow)
+    if (!BUR && inRoom() && !drawView(ctx, art, snowy())) drawHillsFront(); // (the old hills stand in until the view has loaded)
+    if (art.rain && rainy() && !outside() && !(BUR && inRoom())) rainDrops(ctx, art.rain, 0, 0, W, H, now, { splash: false }); // (not indoors: only seen through the window; outside it falls over everything, below)
+    if (!BUR && inRoom() && snowy()) snowFlakes(ctx, 0, 0, W, H, now, { amount: snowfall(), dark: nightShare(hour) }); // (and the snow)
     if (dark && !outside() && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below; lit inside: below)
-    if (inRoom() && dark) viewLights(ctx, art, dark);
+    if (!BUR && inRoom() && dark) viewLights(ctx, art, dark);
     if (doorT > 0) doorT -= dt;
+    if (leaving && now >= leaving) { if (inRoom()) goThrough("yard"); else leaving = 0; }
     if (inRoom() && art.room) {
-      if (!drawDecorRoom(ctx, game)) ctx.drawImage(art.room, 0, 0); // (prototype "cottage_decor": its floor, wall, curtains, rugs, lights)
-      if (art.fire) { // the hearth's fire flickers (room.py FIRE_BOX: 36 x 32 at 28, 52; 4 frames)
+      if (BUR) { ctx.drawImage(art.room, 0, 0); drawFloor(ctx, game); if (art.rugRound && !rugOut(game)) ctx.drawImage(art.rugRound, ...RUG_AT); drawFlat(ctx, game, ROOM.floorTop); }
+      else if (!drawDecorRoom(ctx, game)) ctx.drawImage(art.room, 0, 0); // (prototype "cottage_decor": its floor, wall, curtains, rugs, lights)
+      if (BUR) roomLights(now, hour);
+      else if (art.fire) { // the hearth's fire flickers (room.py FIRE_BOX: 36 x 32 at 28, 52; 4 frames)
         const fw = art.fire.width / 4, ff = Math.floor(now / 140) % 4;
         ctx.drawImage(art.fire, ff * fw, 0, fw, art.fire.height, 28, 52, fw, art.fire.height);
       }
-      const open = doorT > 0 || (pet.after === "out" && Math.hypot(pet.x - ROOM.doorSpot.x, pet.y - ROOM.doorSpot.y) < 26);
+      const open = doorT > 0 || leaving > 0 || (pet.after === "out" && Math.hypot(pet.x - ROOM.doorSpot.x, pet.y - ROOM.doorSpot.y) < 26);
       const leaf = open ? art.doorOpen : art.door;
       // (prototype "door_knock": until it has been outside, a Muffle knocks: the leaf rattles, marks fly off it, a soft knock)
       const kl = !open && knocking() ? knockLook(now - knockT0) : null;
+      if (BUR) { // its door, always one of the drawn frames
+        doorAt = doorStep(doorAt, open, dt, calm());
+        const shut = doorAt < 0.5, strip = shut && art.doorKnock ? art.doorKnock : art.doorOpening, D = DOOR_ART;
+        const f = shut ? (knocking() && !calm() ? knockFrame(now - knockT0, KNOCK_ROUND) : D.knock - 1) : Math.round(doorAt);
+        if (strip) ctx.drawImage(strip, (strip === art.doorOpening && shut ? 0 : f) * D.w, 0, D.w, D.w, D.x, D.y, D.w, D.w);
+      }
       if (leaf) ctx.drawImage(leaf, ROOM.door.x0 + (kl ? kl.dx : 0), ROOM.door.y0);
       if (kl) {
-        drawKnock(ctx, yimg("intro/knock.png"), kl, ROOM.door);
+        if (!BUR) drawKnock(ctx, yimg("intro/knock.png"), kl, ROOM.door); // (the burrow's door shakes in its own drawn frames)
         const n = kl.round * 3 + kl.knock;
         if (kl.start && kl.round < KNOCK_SOUNDS && n !== knockSounded && !appAway()) { knockSounded = n; sfx("knock"); }
       }
       if (dark && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark * 0.45); // (indoors, lamps: less dark)
       // (lit inside: the window's sun on the floor, before the furniture and the creature stand on it)
-      else floorLight(ctx, { place: "room", hour, share: nightShare(hour), lv: indoorLv(now) });
+      else floorLight(ctx, { place: ROOM.place || "room", hour, share: nightShare(hour), lv: indoorLv(now) });
     }
 
     ctx.save();
     ctx.translate(-cam(), 0); // (outside: everything on the field is drawn where it is on it)
     const sparkle = Math.floor(now / 170) % FX_FRAMES.ready; // the "ready" twinkle over things to collect
 
+    rugTick(now);
+    wispShown = Math.max(0, Math.min(1, wispShown + (rug ? -dt : dt) / 0.2));
+    const rugOpen = rug ? openness(rug, now, calm()) : 0, onRug = rugOpen ? rugThings(ctx, yget, rug, rugOpen) : []; // (prototype "creature_rug")
+    // (the rug lies on the ground: what stands beyond it, and the low things under it, are drawn before it, everything else after)
+    const under = (it) => !rugOpen || underRug(rug, it.y, it.low);
     // The room's furniture: what stands behind the creature now, then (after it) what stands in front.
     const feet = feetNow();
     const pieces = inRoom() ? furniture() : [];
@@ -1589,6 +1841,15 @@ export function habitat() {
       if (d.id === "trophy_shelf") { // the trophy cabinet: the cornice on as many shelves as it needs, a trophy per badge
         const c = art.trophyCase, sh = shelfOf(game);
         if (!c) return;
+        if (BUR) { // (its case is one drawing: the latest eight stand in it, all of them are in the badge case)
+          const x0 = Math.round(d.x - c.width / 2), y0 = d.y - c.height + 2;
+          ctx.drawImage(c, x0, y0);
+          caseTrophies(sh.trophies).forEach((tr, k) => {
+            if (art.trophies) ctx.drawImage(art.trophies, tr.frame * TROPHY.w, 0, TROPHY.w, TROPHY.h, x0 + tr.x, y0 + tr.y, TROPHY.w, TROPHY.h);
+            if (tr.fresh && art.sparkle && Math.floor(now / 700 + k) % 3 === 0) drawSheet(ctx, art.sparkle, FX_FRAMES.sparkle, sparkle, x0 + tr.x + 3, y0 + tr.y + 2);
+          });
+          return;
+        }
         ctx.save(); ctx.translate(d.x - SHELF_MID, d.y - SHELF.foot); // (moved in Decorate: prototype "cottage_decor")
         ctx.drawImage(c, 0, 0, SHELF.w, SHELF.cornice, sh.x, sh.y, SHELF.w, SHELF.cornice);
         ctx.drawImage(c, 0, sh.src, SHELF.w, c.height - sh.src, sh.x, sh.y + SHELF.cornice, SHELF.w, c.height - sh.src);
@@ -1600,27 +1861,32 @@ export function habitat() {
         ctx.restore();
         return;
       }
+      if (d.id === "table") { if (art.table) ctx.drawImage(art.table, Math.round(d.x - art.table.width / 2), d.y - art.table.height + 2); return; }
       if (d.id === "tank") { // the aquarium, its fish swimming (very small)
         if (!art.tank) return;
         const lift = tankLift(); // (on its table: prototype "market")
         if (lift) ctx.drawImage(art.table, Math.round(d.x - art.table.width / 2), d.y - art.table.height + 2);
-        const tx = d.x - art.tank.width / 2, ty = d.y - lift - art.tank.height + 2;
+        const tx = Math.round(d.x - art.tank.width / 2), ty = d.y - lift - art.tank.height + 2;
         ctx.drawImage(art.tank, tx, ty);
-        drawTinyFish(ctx, fishingOf(game).tank, TIERS.map((tier) => tier.colour), tx + 8, ty + 8, 20, 7, now);
+        drawTinyFish(ctx, fishingOf(game).tank, TIERS.map((tier) => tier.colour), tx + (BUR ? WATER[0] : 8), ty + (BUR ? WATER[1] : 8), BUR ? WATER[2] : 20, BUR ? WATER[3] : 7, now);
         return;
       }
       if (rolling && rolling.id === d.id) { // the ball, rolling and bouncing to where it was kicked
         const k = Math.min(1, rolling.t), e = 1 - (1 - k) ** 2;
         d = { ...d, x: rolling.from.x + (rolling.to.x - rolling.from.x) * e, y: rolling.from.y + (rolling.to.y - rolling.from.y) * e - Math.abs(Math.sin(k * Math.PI * 2)) * 6 * (1 - k) };
       }
-      const img = (decorArt[d.id] = yget(`${d.id}.png`));
+      const img = (decorArt[d.id] = yget((BUR && BURROW_ART[d.id]) || `${d.id}.png`));
       if (img) ctx.drawImage(img, Math.round(d.x - img.width / 2), Math.round(d.y - img.height + 2));
     };
-    for (const d of pieces) if (d.y <= feet) drawPiece(d);
+    for (const d of pieces) if (d.y <= feet && under(d)) drawPiece(d);
     const snowing = snowOut() ? snowfall() * ({ simple: 0.75, off: 0.5 }[lightLevel(now)] || 1) : 0; // (thinner on a device too slow for the full lighting)
     if (snowing) snowFlakes(ctx, cam(), 0, W, H, now, { depth: "back", amount: snowing }); // (behind the buildings and everyone)
     const yardItems = outside() ? yardScene(now, sparkle) : [];
-    for (const it of yardItems) if (it.y <= feet) it.draw(); // (what stands behind it on the field)
+    for (const it of yardItems) if ((it.y <= feet || rugOpen) && under(it)) it.draw(); // (what stands behind it on the field)
+    if (rugOpen) {
+      drawRug(ctx, yget, rug, rugOpen);
+      for (const it of [...yardItems.filter((o) => !under(o)), ...pieces.filter((d) => !under(d)).map((d) => ({ y: d.y, draw: () => drawPiece(d) }))].filter((o) => o.y <= feet).sort((p, q) => p.y - q.y)) it.draw();
+    }
     const scale = inRoom() ? depthScale(feet) : 1;
 
     // The goal ring round the creature's feet: its back half behind the creature, its front half in front.
@@ -1639,11 +1905,15 @@ export function habitat() {
     if (look.stage === "egg") {
       // Near hatching it shakes harder and twinkles: something is about to happen.
       const near = game.creature.growth / STAGES[1].from >= 0.85;
-      const wobble = Math.sin(now / (near ? 90 : 260)) * (pet.mood ? 3 : near ? 2 : 1);
+      // (prototype first_egg: it rocks about its base, harder and more often as it nears hatching, as on the Creatures page)
+      const rocks = !!(firstEgg && firstEgg.active()), held = rocks && firstEgg.holding();
+      const lean = !rocks || calm() ? 0 : Math.round((held ? Math.sin(now / 70) * 0.24 : eggLean(game.creature.growth / STAGES[1].from, now / 1000, game.creature.seed)) * 60) / 60;
+      const wobble = rocks ? 0 : Math.sin(now / (near ? 90 : 260)) * (pet.mood ? 3 : near ? 2 : 1);
       if (!egg) frameGate.miss(); // (its picture still on its way)
       if (egg) {
         ctx.save();
         ctx.translate(Math.round(cx + wobble), feet);
+        if (lean) ctx.rotate(lean);
         ctx.drawImage(egg, -egg.width / 2, -egg.height - Math.round(pet.hop)); // (a dressed egg is bigger: hat and wings)
         // Cracks spread as the egg nears hatching.
         const n = Math.min(2, Math.floor((game.creature.growth / STAGES[1].from) * 4) - 1);
@@ -1657,10 +1927,11 @@ export function habitat() {
       // slower asleep).
       const moving = pet.moving;
       const rise = drawingOf(look).anims.rise;
-      const pose = pet.air > 0 ? animAt(look, "fly", pet.walkMs)
+      const turn = strides("pet", look, pet.air > 0 || (rise && pet.stand > 0 && pet.stand < 1) ? null : !!moving, now, (p) => creatureFrame(look, p));
+      const pose = turn || (pet.air > 0 ? animAt(look, "fly", pet.walkMs)
         : rise && pet.stand > 0 && pet.stand < 1 ? { anim: "rise", frame: Math.min(rise.frames - 1, Math.floor(pet.stand * rise.frames)), eyes: "open" }
         : moving ? animAt(look, "walk", pet.walkMs)
-        : animAt(look, "idle", asleep ? now * 0.6 : now);
+        : asleep ? animAt(look, "rest", now * 0.6) : animAt(look, "idle", now)); // (its own resting picture when it has one: Kraisorn sits down; else as it stands)
       if (asleep) pose.eyes = "sleepy";
       else if (pet.mood === "happy") pose.eyes = "happy";
       const frame = creatureFrame(look, pose);
@@ -1669,17 +1940,18 @@ export function habitat() {
       const body = pet.x - pet.dir * 3; // the body sits 3px behind the middle of its frame (the head leans forward)
       const shadow = art.shadow_m; // (the creatures are all one size now)
       if (frame && shadow) ctx.drawImage(shadow, Math.round(body - shadow.width / 2), feet - Math.floor(shadow.height / 2)); // stays on the ground through a hop
-      if (frame) {
+      if (frame) inTallGrass(pet.x, feet, 24, pet.hop > 0 || pet.air > 0, () => {
         ctx.save();
         ctx.translate(Math.round(pet.x), feet - Math.round(pet.hop) + sink);
         if (pet.dir < 0) ctx.scale(-1, 1);
         if (scale !== 1) ctx.scale(scale, scale); // (smaller at the back of the room)
         const tint = farmOn() && game.creature && game.creature.tint && game.creature.tint.until > Date.now() / 1000 ? game.creature.tint.hue : 0;
         if (tint) ctx.filter = `hue-rotate(${tint}deg)`; // (slice 4: a Berry tart or a Moon jelly, for a day)
-        drawLiving(ctx, frame, look, now); // (as drawImage(frame, -FRAME / 2, -FRAME), with a colouring's particles)
+        const ground = inCave() ? GROUND_LUM.cave_floor : outside() && !inHall() ? nightLum(GROUND_LUM.grass, nightShare(hour)) : GROUND_LUM.wood_floor;
+        drawLiving(ctx, frame, look, now, rim(ground, now)); // (as drawImage(frame, -FRAME / 2, -FRAME), with a colouring's particles)
         ctx.filter = "none";
         ctx.restore();
-      }
+      });
       // (higher while it stands up to walk; a flight rises by its own reckoning: FLY_UP)
       let top = feet - Math.round(beastHeight(look, pose.anim === "fly" ? null : pose.anim) * scale) - Math.round(pet.hop) - Math.round(pet.air * FLY_UP);
       pet.head = feet - (feet - top) * k; // (the top of its head on the field: the knock scene's "?" box sits there)
@@ -1704,7 +1976,7 @@ export function habitat() {
         ctx.fillRect(x - 1, y - 1, 24, 22); ctx.fillRect(x + (pet.dir < 0 ? 15 : 3), y + 21, 5, 4); ctx.fillRect(x + (pet.dir < 0 ? 18 : 1), y + 26, 3, 3);
         ctx.fillStyle = "#fff";
         ctx.fillRect(x, y, 22, 20); ctx.fillRect(x + (pet.dir < 0 ? 16 : 4), y + 21, 3, 2); ctx.fillRect(x + (pet.dir < 0 ? 19 : 2), y + 27, 1, 1);
-        if (foodArt[food]) ctx.drawImage(foodArt[food], x + 3, y + 2);
+        if (foodArt[food]) ctx.drawImage(foodArt[food], x + 3, y + 2, 16, 16);
       } else if (say.hidden && art.heart) {
         // Its hearts float over its head, like a mood: filled as far as it has been fed and cared for.
         const n = hearts(game.creature);
@@ -1721,7 +1993,8 @@ export function habitat() {
     for (const d of pieces) if (d.y > feet) drawPiece(d); // (the furniture in front of it)
     decor.tick(); // (prototype "cottage_decor": the Decorate button in the cottage only; the lights after dark, the mode's spots)
     if (inRoom()) decorAfter(ctx, game, now, dark, indoorLv(now) === "off"); // (lit inside: its candles are lights in the light map instead)
-    for (const it of yardItems) if (it.y > feet) it.draw(); // (and on the field)
+    for (const it of yardItems) if (it.y > feet && !(rugOpen && under(it))) it.draw(); // (and on the field)
+    for (const it of onRug) it.draw(); // (the things on the rug over everyone and everything: they can always be seen and pressed)
     // Night outside falls on everything on the field alike (the ground, the buildings, the props, the Muffles, the
     // creature), as in the battles; inside the hall the lamps are lit (less dark).
     // With the lighting (prototype "hd_lighting"), outside but not in the hall or the cave (they keep their own light):
@@ -1738,9 +2011,10 @@ export function habitat() {
       ctx.globalAlpha = 0; // (anything nightLights draws itself, the lighthouse's beam, stays unseen this time)
       try { nightLights(dark); } finally { lightHook.collect = null; ctx.globalAlpha = ga; }
     }
+    if (dark && rugOpen) for (const g of rug.things) lights.push([g.x, g.y - 8, 52, 0.55 * rugOpen * Math.min(1, dark * 2), rug.rect.y + rug.rect.h, [255, 232, 196]]); // (the rug is easy to see at night, the village round it dark)
     if (lv !== "off") {
       lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv, leafMode: snowing ? "none" : "strip" }); // (no leaves in winter to cast shadows)
-    } else if (ilv !== "off") indoorLight(ctx, { place: inRoom() ? "room" : "hall", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv: ilv, champion: inHall() && championOn(),
+    } else if (ilv !== "off") indoorLight(ctx, { place: inRoom() ? ROOM.place || "room" : "hall", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv: ilv, champion: inHall() && championOn(),
       extra: inRoom() ? decorLights(game, now, calm()) : [] }); // (prototype "cottage_decor": the candles and the chandelier put up)
     else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
     if (outside() && !inHall() && !inCave() && rainy()) { // the rain: a grey sky over the whole scene, as the night is (every building, prop,
@@ -1761,24 +2035,25 @@ export function habitat() {
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (inCave() && awakeOn()) awakenLight(ctx, now); // (the glyph awake: its ring's light, the cave brighter)
     if (lv !== "off") lightFinish(ctx, { hour, share: nightShare(hour), cam: cam(), now, calm: calm(), rain: rainy() || !!snowing, lv }); // (rays, glow, the lens, dust, fireflies)
+    if (dark && onRug.length) for (const it of onRug) it.draw(); // (its things once more over the night: as bright as by day)
     if (fogOn()) { const fp = fogPlace(view); const fs = fp ? fogHere(fp) : 0; if (fs > 0) fogScene(ctx, { img: yimg, place: fp, strength: fs, now }); } // (last: over the night and the lights)
     if (lanternNight()) { // (Lantern soup: the glow around it; no Muffle comes over by itself, the owner, 2026-11-29: "remove it")
-      const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);
+      const g2 = ctx.createRadialGradient(Math.round(pet.x), feet - 10, 2, Math.round(pet.x), feet - 10, 34);
       g2.addColorStop(0, "rgba(255, 214, 120, 0.45)"); g2.addColorStop(1, "rgba(255, 214, 120, 0)");
-      ctx.fillStyle = g2; ctx.fillRect(pet.x - 34, feet - 44, 68, 68);
+      ctx.fillStyle = g2; ctx.fillRect(Math.round(pet.x) - 34, feet - 44, 68, 68);
     }
     if (!oneStreak && ring.done && art.ready && ringShown >= 0.999 && Math.floor(now / 2400) % 3 === 0) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, cx, feet + 2);
     // (the ring's "4 / 10 min" is a chip in the bar below the window, beside the level: nothing in the scene under
     // its feet takes a tap; the owner, "the 0/10 min thing under my creature ... I accidentally click on it all the time")
 
     if (!say.hidden) placeSay(look);
-    if (!acts.hidden) placeActs(); // (the boxes stay beside it: prototype "dress_feed")
+    if (!acts.hidden && !rug) placeActs(); // (the boxes stay beside it: prototype "dress_feed")
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i];
       f.t += dt;
       if (f.t > 1.1) { floats.splice(i, 1); continue; }
       ctx.globalAlpha = Math.max(0, 1 - f.t);
-      if (f.img) ctx.drawImage(f.img, Math.round(f.x + Math.sin(f.t * 8 + i) * 3), Math.round(f.y - f.t * 26));
+      if (f.img) { const w = f.img.width > 16 ? 16 : f.img.width, k = w / f.img.width; ctx.drawImage(f.img, Math.round(f.x + Math.sin(f.t * 8 + i) * 3), Math.round(f.y - f.t * 26), w, f.img.height * k); }
       ctx.globalAlpha = 1;
     }
     for (let i = bursts.length - 1; i >= 0; i--) {
@@ -1799,12 +2074,12 @@ export function habitat() {
         if (disposed) return;
         let moves = []; // (and the creature's own other moves: its walk, its wing beat)
         try { const me = drawingOf(describe(game.creature)); moves = Object.keys(me.anims || {}).filter((n) => n !== "cell").map((n) => `${me.dir}${n}.png`); } catch { /* none to add */ }
-        warmArt([...moves, ...placesArt(), ...learntArt()]);
+        warmArt([...moves, ...placesArt(), ...learntArt(), ...(rugOn() ? RUG_ART : [])]);
         // (the web app: its service worker keeps a copy of every picture of this build, webapp/sw.js "keep-art")
         try { navigator.serviceWorker.controller.postMessage({ tamkeen: "keep-art" }); } catch { /* no service worker here */ }
       }, 500);
     }
-    if (inHall() && championOn()) placeChampion(canvas, W, H); else hideChampion(canvas); // (the champion's name plate)
+    if (inHall() && championOn() && !rug) placeChampion(canvas, W, H); else hideChampion(canvas); // (the champion's name plate; it would lie over the words on the creature's rug)
     if (pending && (pendingT -= dt) < 0) { pendingT = 0.5; if (!document.querySelector(OVERLAYS)) settle(); }
   }
 
@@ -2011,6 +2286,7 @@ export function habitat() {
    * stays where it is, told so (as "New run" tells it). */
   const onGoGate = (e) => {
     if (!gateOn() || !e.detail) return;
+    if (eggLocked()) { e.detail.handled = true; hatchFirst(); return; } // (prototype first_egg)
     e.detail.handled = true;
     if (isEgg()) { toast(t("Hatch a creature first: it walks the run.")); return; }
     if (!inCove()) goThrough("cove");
@@ -2080,7 +2356,7 @@ export function habitat() {
           ctx.drawImage(img, x, y);
           ctx.restore();
           if (art.ready && twinkling === `b${b.i}`) drawSheet(ctx, art.ready, FX_FRAMES.ready, tFrame, b.x, y + img.height / 2);
-          if (art.glowIcon) ctx.drawImage(art.glowIcon, b.x - 8, y - 14 + Math.round(Math.sin(now / 300 + b.i) * 2));
+          if (art.glowIcon) ctx.drawImage(art.glowIcon, b.x - 8, y - 14 + Math.round(Math.sin(now / 300 + b.i) * 2), 16, 16);
         }
         if (b.kind === "hive") { // a bee for each word saved today (three a tier at most), buzzing round it
           const n = beesToday(game);
@@ -2257,6 +2533,7 @@ export function habitat() {
     if (KEY_DIR[e.code]) {
       if (!keysOnScene() || isEgg()) return;
       e.preventDefault();
+      if (rug) closeActs(); // (walking off: the rug rolls up)
       if (!keysHeld.has(e.code)) keyStuck = 0;
       keysHeld.add(e.code);
     } else if ((e.code === "KeyE" || e.key === "Enter") && !e.repeat && keysOnScene()) {
@@ -2279,12 +2556,12 @@ export function habitat() {
     const y = by ? by.f.y - 10 : isEgg() ? feetNow() - 10 : pet.y - 8 + keyFace.y * 16;
     const r = canvas.getBoundingClientRect();
     const at = { clientX: r.left + ((x - cam()) / W) * r.width, clientY: r.top + (y / H) * r.height, bubbles: true, button: 0 };
-    keyMuffle = by ? by.f.id : null;
+    keyMuffle = by ? by.f.id : null; keyTap = true;
     try {
       canvas.dispatchEvent(new PointerEvent("pointerdown", at));
       canvas.dispatchEvent(new PointerEvent("pointerup", at));
       canvas.dispatchEvent(new MouseEvent("click", { ...at, detail: 1 }));
-    } finally { keyMuffle = null; }
+    } finally { keyMuffle = null; keyTap = false; }
   }
   /** One frame of walking by the keys held. False when no key is held (it walks its own way). */
   function keyWalk(dt, look) {
@@ -2356,7 +2633,7 @@ export function habitat() {
     if (heldDown) { heldDown = false; return; }
     if (intro) return; // (the knock's scene: a tap can't cut it short; the Skip button can)
     if (!acts.hidden) { closeActs(); return; } // (a tap anywhere else puts the boxes away: prototype "dress_feed")
-    const pressed = e.detail === 0 && !e.clientX && !e.clientY;
+    const pressed = e.detail === 0 && !e.clientX && !e.clientY, byKey = keyTap;
     const p = pressed ? { x: isEgg() ? (inRoom() ? ROOM.egg.x : W / 2) : pet.x, y: 0 } : scenePoint(e);
     const { x, y } = p;
     if (msayFor) hideSay(!(story && !pressed && outside() && (muffleAt(p.x, p.y) || {}).id === "elder"));
@@ -2374,7 +2651,7 @@ export function habitat() {
     // straight through it, "even with the creature standing in front of it"), and so does the farm's pen (the farm page).
     if (dressFeedOn() && (pressed || onBody(x, y)) && !keyMuffle && !(inRoom() && !pressed && tapIn(x, y) === "door")
       && !(inYard() && !pressed && tapYard(x, y) === "door") && !(inFarm() && !pressed && feature("farm_page") && inPen(x, y, ...fieldSize(game)))) {
-      openActs(pressed);
+      openActs(pressed || (byKey && rugOn()));
       return;
     }
     // On the farm, the field comes first: a tap in it (or a near miss) is for its nearest spot, whatever wanders or
@@ -2479,7 +2756,7 @@ export function habitat() {
       if (w.kind === "up") { if (isEgg()) useThing("coveout"); else walkTo({ x: COVE_IN.x, y: COVE_WALK.y0 }, "use:coveout"); return; }
       if (w.kind === "gate") { if (isEgg()) leaveByGate(); else walkTo(GATE.spot, "use:covegate"); return; }
       if (w.kind === "lighthouse") { useThing("lighthouse"); return; }
-      if (w.kind === "stall") { if (isEgg()) useThing("covestall"); else walkTo(STALL_FRONT, "use:covestall"); return; } // (prototype "cove_life": your catches)
+      if (w.kind === "stall") { if (isEgg()) useThing("covestall"); else walkTo(stallFront(), "use:covestall"); return; } // (prototype "cove_life": your catches)
       if (!isEgg()) walkTo(clampToFloor({ x, y }, COVE_WALK));
       return;
     }
@@ -2503,20 +2780,20 @@ export function habitat() {
       return;
     }
     // The room (prototype "habitat_room"): a tap on the floor walks it there, on the door takes it out; on it, a pet.
-    if (inRoom() && !pressed && tapIn(x, y) === "door") { sfx("tick"); goThrough("yard"); return; } // (even with the creature in front of it)
+    if (inRoom() && !pressed && tapIn(x, y) === "door") { sfx("tick"); leaveRoom(); return; } // (even with the creature in front of it)
     if (inRoom() && !pressed && !onCreature(x, y)) {
       // the trophy cabinet (prototype "trophy_shelf"): it walks over to it, and the badge case opens
-      if (roomShelf().length && onShelf(game, x - (SHELF_AT.x - SHELF_MID), y - (SHELF_AT.y - SHELF.foot))) {
+      if (roomShelf().length && (BUR ? onPiece("trophy_shelf", SHELF_AT, x, y) : onShelf(game, x - (SHELF_AT.x - SHELF_MID), y - (SHELF_AT.y - SHELF.foot)))) {
         if (isEgg()) go("badges"); else walkTo({ x: SHELF_AT.x, y: ROOM.walk.y0 + (SHELF_AT.y - SHELF.foot) }, "use:shelf");
         return;
       }
       // the aquarium: it walks over and watches the fish, then your basket opens
-      if (roomTank().length && Math.abs(x - TANK_IN.x) < 18 && y < TANK_IN.y + 3 && y > TANK_IN.y - 30 - tankLift()) {
+      if (roomTank().length && (BUR ? onPiece("tank", TANK_IN, x, y) : Math.abs(x - TANK_IN.x) < 18 && y < TANK_IN.y + 3 && y > TANK_IN.y - 30 - tankLift())) {
         if (isEgg()) go("basket"); else walkTo({ x: TANK_IN.x, y: TANK_IN.y + 8 }, "use:tank");
         return;
       }
       // the dresser (prototype "market"): it walks over, and My things opens
-      if (roomDresser().length && Math.abs(x - DRESSER.x) < 14 && y < DRESSER.y + 3 && y > DRESSER.y - 30) {
+      if (roomDresser().length && (BUR ? onPiece("dresser", DRESSER, x, y) : Math.abs(x - DRESSER.x) < 14 && y < DRESSER.y + 3 && y > DRESSER.y - 30)) {
         if (isEgg()) { if (dressFeedOn()) dressSheet(); else go("mine"); } else walkTo({ x: DRESSER.x, y: DRESSER.y + 8 }, "use:dresser");
         return;
       }
@@ -2552,7 +2829,7 @@ export function habitat() {
       sayWord();
       showAbout();
     }
-    else if (outside() && Math.abs(x - MAILBOX.x) < 10 && y > MAILBOX.y - 26 && y < MAILBOX.y + 4) { // the mailbox
+    else if (outside() && Math.abs(x - MAILBOX.x) < 10 && y > MAILBOX.y - (BUR ? 45 : 26) && y < MAILBOX.y + 4) { // the mailbox
       if (isEgg()) useThing("mail"); else walkTo({ x: MAILBOX.x + 12, y: MAILBOX.y + 6 }, "use:mail");
     }
     else if (inYard() && trophyOn() && trophyAt(x, y)) { // the trophy fish's post: it walks over and the card opens
@@ -2568,11 +2845,22 @@ export function habitat() {
     else if (outside() && !isEgg()) walkTo(clampToFloor({ x, y }, YARD_WALK_NOW())); // anywhere else outside: it walks there
   });
 
+  /** The first egg breaks open in the room (prototype first_egg): the hatching every egg has, where it stands. */
+  function hatchNow() {
+    pet.x = ROOM.egg.x; pet.y = ROOM.egg.y; pet.dir = 1; pet.wait = 6; pet.path = []; pet.after = null;
+    paintHud();
+    sfx("jackpot");
+    if (calm()) return;
+    bursts.push({ id: "hatch", x: pet.x, y: pet.y - 16, t: 0 });
+    cheer("jackpot");
+  }
+
   const stop = onGame((result) => {
     if (result.type === "sync") { Object.assign(shown, wallet(game)); paintCounters(); paintHud(); return; } // a newer save arrived from another device
     paintHud();
     for (const id of result.badges || []) badgeToast(id);
     if (result.stage === "grown") toast(t("Your creature is fully grown! It left you a new egg and {0} coins.", FULLY_GROWN_COINS)).prepend(h(icon("egg")), " ");
+    if (result.stage === "hatchling" && firstEgg && firstEgg.active()) return; // (prototype first_egg: it hatches when it is seen, hatchNow)
     if (result.stage) {
       const x = result.stage === "hatchling" ? W / 2 : pet.x;
       bursts.push({ id: { hatchling: "hatch", grown: "evolve" }[result.stage] || "levelup", x, y: HABITAT.ground - 30, t: 0 });
@@ -2587,6 +2875,7 @@ export function habitat() {
 
   function dispose() {
     disposed = true;
+    if (firstEgg) firstEgg.dispose();
     document.removeEventListener("keydown", onKeyDown);
     document.removeEventListener("keyup", onKeyUp);
     window.removeEventListener("blur", keysLetGo);
@@ -2604,6 +2893,7 @@ export function habitat() {
     store.set(`${SEEN_KEY}.ring`, { day: game.day.key, frac: goalRing(game).frac });
     stop();
   }
+  firstEgg = mountFirstEgg({ el, hud: $(".habitat-hud"), hatch: hatchNow, repaint: () => { firstEgg = null; paintCounters(); paintHud(); } });
   paintCounters();
   paintHud();
   // What came in while the card was away flies in once it is on screen.

@@ -20,6 +20,7 @@
 // page about a controller once one of its buttons has been pressed.
 
 import { api, hideMenu, saveSettings, showMenu } from "./app.js";
+import { stopTyping } from "./micturn.js";
 import {
   ACTIONS, actionFor, actionOf, cleanSetting, firstPressed, fullMap, inputName, nearest, newPressState, padKind,
   heldNow, isController, newTrust, pairName, pressesFrom, readInputs, settle, shortOf, standardize, STICK_AS_DPAD, trustNow,
@@ -27,7 +28,6 @@ import {
 import { screenLayer } from "./padscreens.js";
 import { icon } from "./icons.js";
 import { openSelectSheet } from "./components/selectsheet.js";
-import { stopTyping } from "./micturn.js";
 
 const SCROLL_SPEED = 1400;  // pixels a second, a stick pushed all the way
 const CAPTURE_MS = 8000;
@@ -511,8 +511,8 @@ function popupMove(dir) {
 }
 function popupScroll(dir) {
   const b = bubbleEl();
-  // (whichever scrolls: the whole popup now, its heading and buttons staying put; a popup styled otherwise, its text)
-  const body = b && ([b, b.querySelector(".wb-body")].find((x) => x && x.scrollHeight > x.clientHeight + 1) || b);
+  // (whichever scrolls: the popup's upper part, its buttons staying put; a popup styled otherwise, all of it or its text)
+  const body = b && ([b.querySelector(".wb-main"), b, b.querySelector(".wb-body")].find((x) => x && x.scrollHeight > x.clientHeight + 1) || b);
   if (body) body.scrollBy({ top: dir * 0.6 * (body.clientHeight || 200), behavior: "smooth" });
 }
 
@@ -574,12 +574,14 @@ function visible(el, offscreen = false) {
 /** Where the highlight can go now: the box on top, else the review cards, else the page. */
 /** Is `el` a game's page with the reviewer docked in it (game/reviewplay.js)? */
 function dockedIn(el) { return el.classList.contains("live-wrap") && !!el.querySelector(".rv.rv-docked"); }
+/** The creature's rug while it lies open (game/habitat.js): the highlight stays among its things, B rolls it up. */
+const rugOut = () => document.querySelector(".hab-acts.rug:not([hidden])");
 /** Where the highlight moves: the box on top, else the reviewer (docked: the whole game page, its buttons too). */
 const padRoot = () => {
   const box = overlay();
   if (box) return box;
   const rv = document.querySelector(".rv");
-  return rv ? (rv.classList.contains("rv-docked") && rv.closest(".live-wrap")) || rv : document;
+  return rv ? (rv.classList.contains("rv-docked") && rv.closest(".live-wrap")) || rv : rugOut() || document;
 };
 
 /** A radio or tick box drawn as its label (Settings → Theme, the transcription choices): the label is what is pressed. */
@@ -776,6 +778,12 @@ export function closeTopBox() {
   const box = overlay();
   if (stopTyping(box)) return true; // (a notes box is listening, notes_mic: that first, then what it is in)
   if (box) { closeBox(box); return true; }
+  // (prototype cancel_card: an attack's card or question is up: back is its Cancel, and the battle goes on; the card's own
+  // settings, open over it, go first)
+  const cancel = Array.from(document.querySelectorAll(".live-wrap .card-cancel")).find((el) => visible(el, false));
+  const settings = cancel && document.querySelector(".live-wrap .rv-docked .rv-settings:not([hidden])");
+  if (settings) { settings.hidden = true; return true; }
+  if (cancel) { cancel.click(); return true; }
   // a live battle (game/livebattle-ui.js) covers the page: back is its X, which asks "Leave the battle?" first
   // (else the page under the battle would change, unseen, while the fight went on)
   const exit = document.querySelector(".live-wrap .lb-exit");
@@ -789,6 +797,8 @@ function back() {
   const box = overlay();
   if (stopTyping(box)) return;
   if (box) { closeBox(box); return; }
+  const rug = rugOut();
+  if (rug) { rug.dispatchEvent(new Event("rugclose")); return; }
   const top = topArea();
   const screen = top || screenLayer(SCREEN_TOOLS);
   if (screen && typeof screen.handlers.back === "function" && screen.handlers.back()) return;

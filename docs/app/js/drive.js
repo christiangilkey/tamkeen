@@ -271,9 +271,12 @@ export const myDrive = {
 };
 
 // ---------- gzip (the format the desktop writes) ----------
-export async function gunzipJson(buf) {
+export async function gunzipText(buf) {
   const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
-  return JSON.parse(await new Response(stream).text());
+  return new Response(stream).text();
+}
+export async function gunzipJson(buf) {
+  return JSON.parse(await gunzipText(buf));
 }
 export async function gzipJson(obj) {
   const stream = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream("gzip"));

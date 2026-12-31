@@ -20,7 +20,7 @@ import { needsDictionaries } from "../lexicon/words.js";
 import { openModal } from "./modal.js";
 import { fitQuestion, steady } from "./steady.js";
 import { reviewAutoplay } from "../pages/review.js";
-import { QUIZ_SECONDS, courseLexemes, doneKey, forgetKeys, knownIn, knownRows, markItems, needed, passed, pastReadings, quizFor, toConvert,
+import { QUIZ_SECONDS, courseLexemes, doneKey, forgetKeys, knownIn, knownRows, markItems, inTurns, needed, passed, quizFor, readingSteps, toConvert,
   rowKey } from "../courseknowndata.js";
 
 export { PASS_SHARE, QUIZ_SECONDS, QUIZ_SIZE, needed, passed, quizFor } from "../courseknowndata.js";
@@ -28,18 +28,24 @@ export { PASS_SHARE, QUIZ_SECONDS, QUIZ_SIZE, needed, passed, quizFor } from "..
 // A course's words read as dictionary words (courseLexemes, and what earlier versions marked: pastReadings), kept:
 // they don't change, and the list is counted again after every tap. By the words' list, the dictionaries, the dialect.
 const read = new WeakMap(), NONE = [];
-function readingsOf(words, lang, dicts, dialect, size) {
+/** Where they are kept: [the Map, the key in it]. */
+function placeOf(words, lang, dicts, dialect, size) {
   if (!dicts || !dicts.length) dicts = NONE; // (a language with nothing to download: a new [] each time)
   let byDicts = read.get(words);
   if (!byDicts) read.set(words, (byDicts = new WeakMap()));
   const at = `${lang}|${dialect || ""}|${size}`;
   let mine = byDicts.get(dicts);
   if (!mine) byDicts.set(dicts, (mine = new Map()));
-  if (!mine.has(at)) {
-    const lex = courseLexemes(words, lang, dicts, dialect);
-    mine.set(at, { lex, past: lex ? pastReadings(words, lang, dicts, dialect, size, lex) : new Map() });
-  }
-  return mine.get(at);
+  return [mine, at];
+}
+/** Without a long stop: the page goes on in between. Asked for twice at a time, they are read once. */
+const coming = new WeakMap();
+async function readingsOf(words, lang, dicts, dialect, size) {
+  const [mine, at] = placeOf(words, lang, dicts, dialect, size);
+  if (mine.has(at)) return mine.get(at);
+  let now = coming.get(mine); if (!now) coming.set(mine, (now = new Map()));
+  if (!now.has(at)) now.set(at, inTurns(readingSteps(words, lang, dicts || NONE, dialect, size)).then((r) => { mine.set(at, r); return r; }).finally(() => now.delete(at)));
+  return now.get(at);
 }
 
 /** Which of `words` (all of course `id`'s, "ar", "ar-lev": {n, word}) are known, each by its own row mark
@@ -60,7 +66,7 @@ export async function knownOf(words, lang, course = null, id = lang) {
  * skipped it: the owner's ticks were gone (2026-11-30). A row whose mark was taken off since (`removed`: its tombstone)
  * is never ticked again. Null when that can't be told yet (Arabic's dictionaries not downloaded: it waits for them). */
 async function migrate(words, lang, course, id, rows, removed) {
-  const { lex, past } = readingsOf(words, lang, (await dictionaries(lang)) || [], course && course.dialect, (course && course.unit) || 50);
+  const { lex, past } = await readingsOf(words, lang, (await dictionaries(lang)) || [], course && course.dialect, (course && course.unit) || 50);
   if (!lex) return null;
   const keys = [...lex.flat().map((l) => l.key), ...[...past.values()].flat(2)];
   // (only marks made before the first conversion: since then a word seen in a text is not a Known tick)
@@ -90,7 +96,7 @@ export async function setKnown(words, lang, on = true, course = null, id = lang)
   if (on) { await markLexemes(markItems(words, lex, id)); return true; }
   // Not known any more: the row's mark, and its dictionary words unless a row still known has them.
   const all = (course && course.words) || words;
-  const { lex: lexAll, past } = readingsOf(all, lang, dicts || [], course && course.dialect, (course && course.unit) || 50);
+  const { lex: lexAll, past } = await readingsOf(all, lang, dicts || [], course && course.dialect, (course && course.unit) || 50);
   const seen = await seenKeys(all.map((w) => rowKey(id, w.n)));
   await forgetLexemes(forgetKeys(words, all, lexAll, past, seen, id));
   return true;

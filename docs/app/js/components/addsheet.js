@@ -59,9 +59,10 @@ export const WAY_FOR_KIND = {
  * Open the sheet. `pickFile("video" | "audio")` starts choosing a file of your own, and
  * `addAudiobookFiles(files)` adds chosen files as one audiobook (the Library handles the upload and
  * shows its progress). `start` (a WAYS key) opens straight on that way, with "All the ways to add" to
- * go back to the list; a way with no step of its own (a file, Reels, a web page) is gone straight to.
+ * go back to the list; `only`: just these ways (a door's, prototype content_doors), and `link(form, opened)` puts a box
+ * for a YouTube link above them; a way with no step of its own (a file, Reels, a web page) is gone straight to.
  */
-export function openAddSheet({ pickFile, addAudiobookFiles, start = "" }) {
+export function openAddSheet({ pickFile, addAudiobookFiles, start = "", only = null, link = null }) {
   if (start === "video" || start === "audio") { pickFile(start); return; } // still inside the tap
   if (GO_TO[start] || TAB_GO_TO[start]) { location.hash = GO_TO[start] || TAB_GO_TO[start]; return; }
   const sheet = openModal({ title: "Add to your library" });
@@ -73,8 +74,14 @@ export function openAddSheet({ pickFile, addAudiobookFiles, start = "" }) {
   function list() {
     sheet.setTitle("Add to your library");
     body.innerHTML = "";
+    if (link) {
+      const form = h(`<form class="yt-link" novalidate><input type="url" placeholder="Paste a YouTube link" aria-label="Paste a YouTube link" autocomplete="off" spellcheck="false" dir="ltr" enterkeyhint="go">
+        <button type="submit">Open</button><p class="yt-link-bad" role="alert" hidden></p></form>`);
+      link(form, () => sheet.close());
+      body.append(form);
+    }
     const box = h(`<div class="add-ways"></div>`);
-    for (const w of WAYS) {
+    for (const w of only ? WAYS.filter((x) => only.includes(x.key)) : WAYS) {
       if (w.key === "netflix" && !feature("movies_tv")) continue; // (Movies/TV hidden but in prototype mode: "movies_tv")
       const b = h(`<button type="button" class="add-way" data-way="${w.key}">
         <span class="aw-ico">${icon(w.icon, 24)}</span>

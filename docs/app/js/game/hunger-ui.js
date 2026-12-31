@@ -4,8 +4,8 @@
 
 import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
-import { FOODS, beastById } from "./data.js";
-import { describe } from "./genome.js";
+import { FOODS } from "./data.js";
+import { kindOrName } from "./beastnames.js";
 import { HUNGRY_STRENGTH, feed, foodFor, isHungry } from "./idle.js";
 import { icon } from "./render.js";
 import { saveGame, sfx } from "./game.js";
@@ -15,7 +15,7 @@ import { sheet } from "./info.js";
 export const HUNGRY_PERCENT = Math.round((1 - HUNGRY_STRENGTH) * 100);
 
 /** A creature's name, or what it is when it has none ("Selkie"). */
-const nameOf = (c) => c.name || beastById(describe(c).beast).name;
+const nameOf = kindOrName; // (prototype "creature_names_new": beastnames.js)
 
 /** The creature's favourite food (what its hungry sign shows it thinking of). */
 export const wantedFood = (c) => FOODS.find((f) => f.loves === c.type) || FOODS[0];

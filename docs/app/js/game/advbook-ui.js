@@ -16,6 +16,8 @@ import { icon as lineIcon } from "../icons.js";
 import { sheet } from "./info.js";
 import { cardOf as cardOfItem, itemById, relicById, iconOf, TIERS } from "./advitems.js";
 import { bookPages, cleanBook } from "./advbook.js";
+import { hintPage } from "./bosshints-ui.js"; // (prototype boss_hints)
+import { CHAINS, inPlay as chainsInPlay } from "./advcombo.js";
 
 const cardOf = (id) => cardOfItem(id, { cards: feature("adv_cards") }); // (the card fights' own lines for Glyph chalk, the jar)
 
@@ -46,6 +48,8 @@ const STYLE = `
   color: var(--surface); font-family: var(--fun-font); font-size: var(--fs-12); font-weight: 700; }
 .ab-pic.big .ab-stand { font-size: var(--fs-16); }
 .ab-pic.unknown .ab-stand { background: var(--surface-2); color: var(--ink-2); }
+.ab-chain { padding-block: var(--s-4); }
+.ab-chain b { font-family: var(--fun-font); }
 .ab-pic.seen img:not(.ab-frame) { opacity: .45; filter: grayscale(.6); }
 `;
 function addStyle() {
@@ -119,6 +123,24 @@ export function itemCard(id, { fresh = false, state = "found" } = {}) {
 
 const TIER_HEAD = { relic: "Relics" };
 
+/** (prototype adv_combos) The chain effects found, under the items: each one's name and what it does, a "?" for the
+ * rest, and the one rule to try. */
+function chainPage(body, book) {
+  const ids = chainsInPlay(), has = book.chains || {};
+  const head = h(`<div class="ab-tierhead"><span dir="auto"></span><small dir="auto"></small></div>`);
+  head.querySelector("span").textContent = t("Chain effects");
+  head.querySelector("small").textContent = t("{0} of {1}", ids.filter((id) => has[id]).length, ids.length);
+  const tip = h(`<div class="ab-per" dir="auto"></div>`);
+  tip.textContent = t("Leave something behind with one move, then set it off with another.");
+  body.append(head, tip);
+  for (const id of ids) {
+    const row = h(`<div class="ab-text ab-chain" dir="auto"><b></b> <span></span></div>`);
+    row.querySelector("b").textContent = has[id] ? t(CHAINS[id].name) : "?";
+    row.querySelector("span").textContent = has[id] ? t(CHAINS[id].line) : t("Not found yet");
+    body.append(row);
+  }
+}
+
 /** The Item book sheet. `game` is the game save (its `adventure` holds the book). `back`: the name of the screen it
  * was opened from ("Battle"); then the book opens on top of that screen instead of in its place, and a back button
  * like the Battle screen's own (owner's bug, 2026-12-14: "no back button in the item book menu") closes the book and
@@ -172,6 +194,8 @@ export function openItemBook(game, { back = null } = {}) {
     }
     body.append(head, grid);
   }
+  if (feature("adv_combos")) chainPage(body, book);
+  if (feature("boss_hints")) hintPage(body, game);
   if (first) show(...first);
   else { const p = h(`<p class="ab-sub" dir="auto"></p>`); p.textContent = t("Items you find on an Adventure run are kept here, with a line of their story."); slot.append(p); }
   return close;

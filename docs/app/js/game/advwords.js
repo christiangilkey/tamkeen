@@ -24,6 +24,8 @@ export const DOOR_WORDS = {
   archive:  ["word", "كلمة", "palabra", "mot", "parola", "palavra", "paraula", "Wort", "слово", "salita", "pulong", "کلمه", "शब्द", "말", "言葉", "词", "คำ", "verbum"],
   market:   ["song", "أغنية", "canción", "chanson", "canzone", "canção", "cançó", "Lied", "песня", "awit", "kanta", "آواز", "गाना", "노래", "歌", "歌", "เพลง", "carmen"],
   steps:    ["snow", "ثلج", "nieve", "neige", "neve", "neve", "neu", "Schnee", "снег", "niyebe", "niyebe", "برف", "बर्फ़", "눈", "雪", "雪", "หิมะ", "nix"],
+  pass:     ["mountain", "جبل", "montaña", "montagne", "montagna", "montanha", "muntanya", "Berg", "гора", "bundok", "bukid", "کوه", "पहाड़", "산", "山", "山", "ภูเขา", "mons"],
+  wells:    ["gold", "ذهب", "oro", "or", "oro", "ouro", "or", "Gold", "золото", "ginto", "bulawan", "طلا", "सोना", "금", "金", "黄金", "ทอง", "aurum"],
 };
 
 /** A road's door: its name in the language being learned (`word`) and what it means in the app's language

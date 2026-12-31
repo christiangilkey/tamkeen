@@ -7,6 +7,7 @@
 // beginner's three creatures can beat a veteran's twelve. In "Unlimited" battles a creature's
 // numbers grow with how many words its owner knows (knownScale).
 
+import { sharedWear } from "./halo.js";
 import { BASE_STATS, MOVES, TERRAIN, TYPE_IDS, V2_ATTACKS, aimOf, fitMoves, matchup, moveById } from "./data.js";
 import { feature } from "../prototype.js";
 import { describe, newGenome, rng, stageOf } from "./genome.js";
@@ -100,7 +101,7 @@ export function publicProfile(state, rule, now = new Date()) {
   const team = ruleTeam(state, rule).slice(0, teamSize(rule)).map((i) => {
     const g = state.roster[i];
     return { seed: g.seed, type: g.type, growth: Math.round(g.growth * 1000) / 1000,
-             variant: g.variant || null, partnerHue: g.partnerHue, name: (g.name || "").slice(0, 20), equipped: g.equipped || {},
+             variant: g.variant || null, partnerHue: g.partnerHue, name: (g.name || "").slice(0, 20), equipped: sharedWear(g),
              loadout: loadout(state, g, rule), known: Math.max(0, Math.round(state.known || 0)),
              cards: Math.max(0, Math.round(Number(state.cards) || 0)) }; // cards saved: live battles' all-time mode (livebattle.cardScale)
   });
@@ -112,7 +113,7 @@ export function publicProfile(state, rule, now = new Date()) {
            xp_day: dayKey(now), xp_today: state.day.key === dayKey(now) ? Math.max(0, Math.round(state.day.xp || 0)) : 0,
            showcase: fav ? { seed: fav.seed, type: fav.type, growth: Math.round(fav.growth * 1000) / 1000,
                              variant: fav.variant || null, partnerHue: fav.partnerHue, show: fav.show || null,
-                             name: (fav.name || "").slice(0, 20), equipped: fav.equipped || {} } : null }; // worn items too: friends see it as on Home
+                             name: (fav.name || "").slice(0, 20), equipped: sharedWear(fav) } : null }; // worn items too: friends see it as on Home
 }
 
 /** A friend's XP for "today". Days start at each player's own midnight, so a number counts while
@@ -135,6 +136,7 @@ export function showcaseGenome(profile) {
   made.show = g.show; // (an "adult" from a device on an older version is dropped: there are none now)
   if (g.partnerHue !== undefined) made.partnerHue = g.partnerHue;
   made.name = g.name;
+  if (g.halo) Object.assign(made, { cw: 1, halo: g.halo });
   made.equipped = g.equipped || {}; // (only real items, each in its own slot: remote.js cleanEquipped)
   return made;
 }

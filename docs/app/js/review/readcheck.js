@@ -11,9 +11,12 @@
 //   1. words that need reading practice (missed NEED_RUN times in a row; cleared after CLEAR_RUN right in a row);
 //   2. words the learner tapped in the player, a reader, a book or a class item while already having a card for them
 //      (they didn't know it there), the oldest tap first;
-//   3. words remembered for a long time (a wait of LONG_KNOWN_DAYS days or more), the longest unchecked first.
+//   3. words remembered for a long time (a wait of LONG_KNOWN_DAYS days or more), the longest unchecked first;
+//   4. every other word they know (remembered last time, first answered before today), the longest wait first: a learner
+//      whose cards are all young gets their share too (Chris, 2026-12-29: "I haven't gotten the 30%" in an entire run).
 // The sentence, in this order: where they met the word (the line they tapped it in, kept from the first tap), the
-// card's own sentence, then one the learner's AI writes (fetched ahead and kept: readcheckview.js).
+// card's own sentence, then a real one found on this device or one the learner's AI writes (both ahead of time and kept:
+// sentencehunt.js, readcheckview.js).
 //
 // How often: the reviewer's settings, Off / A few (one after every 15 cards) / More (one after every 6); A few unless
 // changed. (Prototype reading_share: a percentage the learner chooses instead; reading_schedule: a memory record of
@@ -56,7 +59,7 @@ export const checkDue = (answered, raw) => every(raw) > 0 && answered >= every(r
 export const bare = (text, lang) => (ARABIC_SCRIPT.has(lang) ? String(text || "").replace(MARKS, "") : String(text || ""));
 
 // ---------- the store ----------
-/** {words: {uid: rec}}. rec: s (sentence with ⟦ ⟧ round the word), src ("tap" or "ai"), tap (time of a tap not yet
+/** {words: {uid: rec}}. rec: s (sentence with ⟦ ⟧ round the word), src ("tap", "ai", or "found": sentencehunt.js), tap (time of a tap not yet
  * checked), taps, n (checks), ok (right), run (right in a row, or minus missed in a row), need, at (last check),
  * touched (last change), r (its reading record, prototype reading_schedule: every answer, readsched.js). */
 export const emptyStore = () => ({ words: {} });
@@ -71,7 +74,7 @@ export function readStore(raw) {
     if (!r || typeof r !== "object") continue;
     const num = (x) => (Number.isFinite(x) ? x : 0);
     const rec = { taps: num(r.taps), n: num(r.n), ok: num(r.ok), run: num(r.run), need: r.need === true, at: num(r.at), touched: num(r.touched) };
-    if (typeof r.s === "string" && r.s && r.s.length <= 600) { rec.s = r.s; rec.src = r.src === "ai" ? "ai" : "tap"; }
+    if (typeof r.s === "string" && r.s && r.s.length <= 600) { rec.s = r.s; rec.src = ["ai", "found"].includes(r.src) ? r.src : "tap"; }
     if (Number.isFinite(r.tap) && r.tap > 0) rec.tap = r.tap;
     if (typeof r.tr === "string" && r.tr.length <= 600) rec.tr = r.tr;
     const answers = (Array.isArray(r.r) ? r.r : []).filter((e) => Array.isArray(e) && e.length === 3 && e.every(Number.isFinite));
@@ -113,6 +116,17 @@ export function noteAiSentence(store, uid, sentence, translation = "", now = Dat
   if (rec.s && rec.src === "tap") return store;
   rec.s = String(sentence).slice(0, 600);
   rec.src = "ai";
+  rec.tr = String(translation || "").slice(0, 600);
+  rec.touched = now;
+  return store;
+}
+
+/** A real sentence found on this device for a word that has none (sentencehunt.js); one it has already stays. */
+export function noteFound(store, uid, sentence, translation = "", now = Date.now()) {
+  const rec = recOf(store, String(uid));
+  if (rec.s) return store;
+  rec.s = String(sentence).slice(0, 600);
+  rec.src = "found";
   rec.tr = String(translation || "").slice(0, 600);
   rec.touched = now;
   return store;
@@ -166,7 +180,7 @@ export function tapSentence(tokens, i, j = i, lang = "") {
 export function sentenceFor(v, rec) {
   if (rec && rec.s) {
     const p = litParts(rec.s, v.text);
-    if (p.marks.length) return { text: p.text, marks: p.marks, translation: rec.src === "ai" ? rec.tr || "" : "", src: rec.src };
+    if (p.marks.length) return { text: p.text, marks: p.marks, translation: rec.src !== "tap" ? rec.tr || "" : "", src: rec.src };
   }
   const own = String((v && v.sentence) || "");
   if (stripMarks(own).trim()) {
@@ -178,16 +192,19 @@ export function sentenceFor(v, rec) {
 
 // ---------- which word ----------
 const longKnown = (c) => Boolean(c && c.known && !c.learning && c.ivl >= LONG_KNOWN_DAYS);
+/** Known, though not for long: never a word still being learned, nor one first seen today. */
+const youngKnown = (c, today) => Boolean(c && c.known && !c.learning && !(c.first >= today));
 
 /**
- * The words that could be checked now, best first: [{word, reason}] with reason "need", "tap" or "known". `words`:
+ * The words that could be checked now, best first: [{word, reason}] with reason "need", "tap", "known" or "young". `words`:
  * the cards to choose from; `cards`: their memory states (deck.js states); `skip`: uids not to take (checked this
  * session). Only words with a sentence (sentenceFor) unless `withoutSentence` (the AI is asked for one ahead).
  * `plan` (prototype reading_schedule: readsched.js readingPlan): words with a reading record come first, reason "due",
  * the most overdue for reading first, and only when they are due, or were looked up again since; the rest as above.
+ * `today`: the learner's day (readsched.js readingDay); without it the last group, "young", is left out.
  */
-export function candidates({ words, cards, store, now = Date.now(), skip = new Set(), withoutSentence = false, plan = null }) {
-  const due = [], need = [], tap = [], known = [];
+export function candidates({ words, cards, store, now = Date.now(), skip = new Set(), withoutSentence = false, plan = null, today = null }) {
+  const due = [], need = [], tap = [], known = [], young = [];
   for (const v of words || []) {
     if (!v || v.deleted || !String(v.text || "").trim()) continue;
     const uid = uidOf(v);
@@ -201,18 +218,22 @@ export function candidates({ words, cards, store, now = Date.now(), skip = new S
     else if (reading) { if (c && c.known) tap.push({ word: v, reason: "tap", key: rec.tap }); }
     else if (rec && rec.need) need.push({ word: v, reason: "need", key: rec.at });
     else if (rec && rec.tap && c && c.known) tap.push({ word: v, reason: "tap", key: rec.tap });
-    else if (longKnown(c) && (!rec || now - rec.at >= RECHECK_DAYS * DAY_MS)) known.push({ word: v, reason: "known", key: rec ? rec.at : 0, s: c.ivl });
+    else if (rec && now - rec.at < RECHECK_DAYS * DAY_MS) continue; // (checked lately: it rests)
+    else if (longKnown(c)) known.push({ word: v, reason: "known", key: rec ? rec.at : 0, s: c.ivl });
+    else if (today !== null && youngKnown(c, today)) young.push({ word: v, reason: "young", key: rec ? rec.at : 0, s: c.ivl });
   }
   due.sort((a, b) => (a.key - b.key) || (a.s - b.s));
   need.sort((a, b) => a.key - b.key);
   tap.sort((a, b) => a.key - b.key);
   known.sort((a, b) => (a.key - b.key) || (b.s - a.s));
-  return [...due, ...need, ...tap, ...known].map(({ word, reason }) => ({ word, reason }));
+  young.sort((a, b) => (b.s - a.s) || (a.key - b.key));
+  return [...due, ...need, ...tap, ...known, ...young].map(({ word, reason }) => ({ word, reason }));
 }
 
 /** The next word to check, or null. */
 export function pickCheck(opts) {
-  return candidates(opts)[0] || null;
+  // (its sentence looked for one word at a time, best first: finding it for thousands would hold a fight up)
+  return candidates({ ...opts, withoutSentence: true }).find(({ word }) => opts.withoutSentence || sentenceFor(word, opts.store.words[uidOf(word)])) || null;
 }
 
 /** "Reading practice": the words that need it (with a sentence), the most missed first, at most PRACTICE_MAX. */
@@ -233,6 +254,10 @@ export function saveStore(store) {
 /** The reviewer's setting on this device. */
 export function readingLevel() {
   try { const v = localStorage.getItem(LEVEL_KEY); return level(v === null ? DEFAULT_LEVEL : JSON.parse(v)); } catch { return DEFAULT_LEVEL; }
+}
+/** The same as the learner set it themselves, or null when they never did. */
+export function chosenLevel() {
+  try { const v = JSON.parse(localStorage.getItem(LEVEL_KEY)); return level(v) === v ? v : null; } catch { return null; }
 }
 export function setReadingLevel(raw) {
   try { localStorage.setItem(LEVEL_KEY, JSON.stringify(level(raw))); } catch { /* storage unavailable */ }

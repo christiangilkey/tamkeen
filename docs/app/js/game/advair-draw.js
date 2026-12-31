@@ -8,6 +8,8 @@
 // Art (game/adventure-areas-art-brief.md, "Air"): adventure/fx/<id>.png; until a picture exists, a plain shape in the
 // game's palette in the same place.
 import { AREAS, openSea } from "./advareas.js";
+import { airOn } from "./advlight.js";
+import { onStairs } from "./advstairs.js";
 
 const TILE = 16;
 const C = { ink: "#2e222f", gold: "#f9c22b", orange: "#fb6b1d", amber: "#e6904e", pale: "#c7dcd0", grey: "#9babb2", stone: "#625565",
@@ -15,6 +17,7 @@ const C = { ink: "#2e222f", gold: "#f9c22b", orange: "#fb6b1d", amber: "#e6904e"
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
 /** A steady number in [0, 1) for mote `i` (the same every frame). */
 const hash = (i) => { const s = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+export const FAR_GLOW = { s: 2.6, a: 0.16, r: 70 }; // (the far storm: how long, how bright at most, how wide in px)
 const FRAME = 120; // ms a frame, as the other fx strips
 /** How fast a gull's shadow glides north up the screen, px a second (about 8 s across a phone's view). */
 export const GULL_SPEED = 65;
@@ -26,7 +29,8 @@ function anchors(map) {
   const tiles = map.advTiles || map.tiles || [];
   for (const p of map.props || []) {
     const x = (p.x + (p.w || 1) / 2) * TILE, y = (p.y + 1) * TILE;
-    if (p.id === "lamp_post" || p.adv === "hook_lantern") out.lamps.push({ x, y: y - 40 });
+    if (p.id === "hook_lantern") out.lamps.push({ x: x + (p.flip ? -4 : 4), y: y - 19 }); // (its own picture: the lantern hangs low, to one side)
+    else if (p.id === "lamp_post" || p.adv === "hook_lantern") out.lamps.push({ x, y: y - 40 });
     else if (/crystal/.test(p.id) || p.adv === "singing_crystal" || p.adv === "geode" || p.adv === "glow_thread") out.crystals.push({ x, y: y - 20 });
     else if (p.adv === "word_jar" || p.adv === "jar_stack") out.jars.push({ x, y: y - 24 });
   }
@@ -53,9 +57,10 @@ function anchors(map) {
 }
 
 /** The drawing helpers for one battle screen: `ctx` its canvas (in world pixels), `want(file)` its picture loader. */
-export function airDrawer({ ctx, want, map }) {
+export function airDrawer({ ctx, want, map, look = null }) {
   const area = map && AREAS[map.area];
-  const air = area && !area.built ? area.air || [] : []; // (Willow falls: adventure-draw's own)
+  const all = area && !area.built ? area.air || [] : []; // (Willow falls: adventure-draw's own)
+  const air = look ? all.filter((id) => airOn(map.area, id, look)) : all; // (prototype adv_light: the air that is weather, only in a look with that weather)
   const fx = (n) => want(`adventure/fx/${n}.png`);
   const ART = { spray: "spray", gull_shadow: "gull_shadow", lamp_glow: "lamp_glow", lantern_swing: "lamp_glow", embers: "embers",
     heat_shimmer: "heat_shimmer", steam_column: "steam_column", mist: "mist", drips: "drips", crystal_glint: "crystal_glint",
@@ -173,15 +178,15 @@ export function airDrawer({ ctx, want, map }) {
         else glow(p.x, p.y, 28, C.grey, 0.16);
       }
     },
-    flash(v, t, f, calm) { // the far storm: a faint sky flash every 11 s or so (never with reduce motion)
-      if (calm) return;
-      const k = t % 11.3;
-      if (k < 0.12 || (k > 0.22 && k < 0.3)) { ctx.fillStyle = rgba(C.foam, 0.08); ctx.fillRect(v.x, v.y, v.w, v.h); }
+    flash(v, t, f, calm) { // the far storm: every 11 s or so a cloud past the picture's top edge glows, once, slowly up and down (the owner: never a flash of the whole picture; none with reduce motion)
+      const k = (t % 11.3) / FAR_GLOW.s, a = calm || k >= 1 ? 0 : FAR_GLOW.a * Math.sin(Math.PI * k) ** 2;
+      if (a > 0.005) glow(v.x + (0.2 + 0.6 * hash(Math.floor(t / 11.3) + 500)) * v.w, v.y, Math.min(FAR_GLOW.r, v.h * 0.3), C.foam, a);
     },
     drips(v, t, f) {
       const img = fx("drips");
       for (let i = 0; i < 8; i++) {
         const p = { x: v.x + hash(i + 300) * v.w, y: v.y + hash(i + 400) * v.h };
+        if (map.flights && onStairs(map.flights, p.x, p.y)) continue; // (prototype walk_stairs: under their own roof)
         const k = ((t / 1.6 + hash(i)) % 1);
         if (img) cell(img, Math.floor(k * 4), 8, 16, p.x - 4, p.y - 12);
         else dot(p.x, p.y - 12 + k * 12, C.sky, 0.7, k > 0.85 ? 2 : 1);
@@ -249,6 +254,12 @@ export function airDrawer({ ctx, want, map }) {
       });
     },
     snowfall(v, t, f, calm) {
+      const sheet = map.area === "pass" ? fx("pass_snow") : null; // (High pass's own wind-driven snow, prototype adv_level_art: a tiling sheet, slanting one way)
+      if (sheet) {
+        const x0 = Math.floor((v.x + t * 46) / 64) * 64 - t * 46, y0 = Math.floor((v.y - t * 30) / 64) * 64 + t * 30;
+        for (let y = y0; y < v.y + v.h; y += 64) for (let x = x0; x < v.x + v.w; x += 64) cell(sheet, f, 64, 64, x, y, 0.8);
+        return;
+      }
       for (let i = 0; i < (calm ? 20 : 40); i++) { const p = drift(v, i + 160, t, 4, 18, 8); dot(p.x, p.y, C.foam, 0.8, i % 3 ? 1 : 2); }
     },
   };

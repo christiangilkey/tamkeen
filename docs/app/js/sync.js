@@ -21,6 +21,7 @@ import { cleanSetting as cleanController, settingWins as controllerWins } from "
 import { cleanGoals, cleanSetting as cleanGoal, mergeGoals, settingWins as goalWins } from "./review/goalsetting.js";
 import { cleanKeys, keysFromSettings, takeKeys } from "./aikeys.js";
 import { keepVoice } from "./cardvoice.js";
+import { mergeNotes, storeNotes } from "./lexicon/grammarrecord.js";
 import { pictureFile, pictureOf } from "./cardpicture.js";
 import { cleanPayload, learningPayload, takeLearning } from "./learnlist.js";
 import { setStudyLanguage } from "./languages.js";
@@ -42,6 +43,14 @@ function publish(patch) {
 // ---------- merge ----------
 const newer = (r, l) => (r.updated_at || 0) > (l.updated_at || 0);
 
+
+/** Grammar facts typed here that the newer copy lacks are kept, and go back to the other device (engine.py keep_typed). */
+function keepTyped(r, l) {
+  if (!l.grammar || r.grammar === undefined || r.grammar === null) return r;
+  const joined = mergeNotes(r.grammar, l.grammar);
+  return joined === storeNotes(r.grammar) || joined === r.grammar ? r
+    : { ...r, grammar: joined, updated_at: Math.round(((r.updated_at || 0) + 0.001) * 1e6) / 1e6 };
+}
 
 export function merge(remote) {
   let changed = 0;
@@ -79,8 +88,10 @@ export function merge(remote) {
     if (newer(r, l)) {
       // A device with an older version sends no translation or memo; keep the ones already known.
       // A card's voice is never taken away by a copy without one (keepVoice).
-      vocab.set(r.uid, { ...keepVoice(r, l), translation: r.translation ?? l.translation ?? "", memo: r.memo ?? l.memo ?? "",
+      const typed = keepTyped(keepVoice(r, l), l);
+      vocab.set(r.uid, { ...typed, translation: r.translation ?? l.translation ?? "", memo: r.memo ?? l.memo ?? "",
                          important: r.important ?? l.important ?? 0,  // (an older app's copy has no important mark)
+                         grammar: typed.grammar ?? l.grammar ?? "",  // (nor grammar notes)
                          picture: r.picture ?? l.picture ?? "",  // (nor a picture: the one known here is kept)
                          language: r.language || l.language || null });
       changed++;
@@ -279,7 +290,7 @@ export function snapshot() {
     episodes: lib.episodes.filter((e) => live.has(e.feed_uid)).sort(byUid),
     // Words saved before translations (or memos, or card voices) were kept have none; the desktop writes those as "".
     vocab: lib.vocab.map((v) => ({ ...v, translation: v.translation || "", memo: v.memo || "", voice: v.voice || "", important: v.important ? 1 : 0,
-                                   picture: v.picture || "" })).sort(byUid),
+                                   picture: v.picture || "", grammar: v.grammar || "" })).sort(byUid),
     folders: [...(lib.folders || [])].sort(byUid),
     definitions: [...lib.definitions].sort((a, b) => (a.key < b.key ? -1 : 1)),
     lexemes: [...(lib.lexemes || [])].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)),

@@ -99,10 +99,52 @@ export function resolve(mine, theirs) {
   // (A copy saved before the clocks has a history nobody knows: no other copy can be shown to have seen it all,
   // so it is combined, never replaced. A web app whose storage was wiped starts a new egg with a clock of its own.)
   const known = (s) => Object.keys(obj(s.clock) || {}).length > 0;
-  if (o === "after" && known(mine)) return { keep: "theirs", state: theirs };
-  if (o === "before" && known(theirs)) return { keep: "mine", state: mine };
+  if (o === "after" && known(mine)) return newer(theirs, mine, "theirs");
+  if (o === "before" && known(theirs)) return newer(mine, theirs, "mine");
   if (o === "same" && num(theirs.updated_at) === num(mine.updated_at)) return { keep: "mine", state: mine };
   return { keep: "merged", state: combine(mine, theirs) };
+}
+
+/** The copy that has seen everything (`kept`) replaces the other. But a device still running a version from before
+ * v1.0.0 doesn't know the newest things a creature or a player can have: when it combines two copies, or writes the
+ * Item book, it leaves them out, and its copy is the newer one all the same. These only ever come, never go, so they
+ * are put back from the other copy (`which` when there is nothing to put back). */
+function newer(kept, other, which) {
+  const extra = missing(kept, other);
+  if (!extra) return { keep: which, state: kept };
+  const state = { ...clone(kept), ...extra };
+  state.clock = { ...state.clock, [UNCLAIMED]: num(obj(state.clock) && state.clock[UNCLAIMED]) + 1 }; // (newer than both, so each side takes it)
+  state.updated_at = Math.max(num(kept.updated_at), num(other.updated_at));
+  return { keep: "merged", state };
+}
+/** What `other` has that an older version leaves out and `kept` lacks, as the fields to put in, or null. */
+function missing(kept, other) {
+  const out = {};
+  // (a creature's win over the Word Collector and its letters: halo.js. Letters taken off are "", never no field.)
+  const had = new Map(rosterOf(other).map((c) => [seedOf(c), c]));
+  let changed = false;
+  const roster = rosterOf(kept).map((c) => {
+    const o = seedOf(c) === null ? null : had.get(seedOf(c));
+    if (!o) return c;
+    const cw = num(o.cw) > 0 && !(num(c.cw) > 0), halo = typeof o.halo === "string" && typeof c.halo !== "string";
+    if (!cw && !halo) return c;
+    changed = true;
+    return { ...c, ...(cw ? { cw: o.cw } : {}), ...(halo ? { halo: o.halo } : {}) };
+  });
+  if (changed && Array.isArray(kept.roster)) out.roster = roster;
+  if (obj(other.cardBack) && !obj(kept.cardBack)) out.cardBack = other.cardBack; // (cardbacks.js)
+  // (the Item book, advbook.js: what was found is never unfound; an older version drops what it doesn't know)
+  const mine = obj(kept.adventure), theirs = obj(other.adventure);
+  if (theirs) {
+    const book = { ...(mine || {}) };
+    let more = false;
+    for (const k of ["items", "relics", "chains"]) {
+      const lost = Object.entries(obj(theirs[k]) || {}).filter(([id, n]) => num(n) > 0 && !(num((obj(book[k]) || {})[id]) > 0));
+      if (lost.length) { book[k] = { ...(obj(book[k]) || {}), ...Object.fromEntries(lost) }; more = true; }
+    }
+    if (more) out.adventure = book;
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 /** Do two games hold the same things (whatever their clocks, tallies and save times say)? */
@@ -309,9 +351,12 @@ export function combine(mine, theirs) {
     // (its last meal, idle.js hunger: the later of the two, whichever copy is kept)
     const fed = Math.max(num(c.fedAt), num(roster[i].fedAt));
     const tf = Math.max(num(c.tf), num(roster[i].tf)); // (talents.js: an egg's lowest roll, raised on either copy)
+    const wins = [num(c.cw), num(roster[i].cw)].filter((x) => x > 0), worn = [c, roster[i]].find((x) => typeof x.halo === "string"); // (halo.js: beaten the Word Collector on either copy, the earlier time; and its letters)
     if (num(c.growth) > num(roster[i].growth)) roster[i] = c;
     if (fed > 0) roster[i] = { ...roster[i], fedAt: fed };
     if (tf > 0) roster[i] = { ...roster[i], tf };
+    if (wins.length) roster[i] = { ...roster[i], cw: Math.min(...wins) };
+    if (worn && typeof roster[i].halo !== "string") roster[i] = { ...roster[i], halo: worn.halo };
   }
   if (roster.length) {
     const was = seedOf(rosterOf(a)[num(a.active)] || rosterOf(a)[0]);
@@ -336,11 +381,25 @@ export function combine(mine, theirs) {
   const sayA = obj(a.say), sayB = obj(b.say);
   if (sayB && (!sayA || num(sayB.at) > num(sayA.at))) out.say = sayB;
 
+  // The back of the battle cards (cardbacks.js `cardBack`): the one chosen later.
+  const backA = obj(a.cardBack), backB = obj(b.cardBack);
+  if (backB && (!backA || num(backB.at) > num(backA.at))) out.cardBack = backB;
+
   // Adventure's saved run (adventure.js cleanRun, saved at a Waystone; an ended run leaves {v: 1, over: true, at}): a run
   // isn't joined, the newer one is kept, so a run ended on one device doesn't come back from an older copy.
   const runOf = (v) => (obj(v) && v.v === 1 ? v : null);
   const runA = runOf(a.advRun), runB = runOf(b.advRun);
   if (runA || runB) out.advRun = !runA ? runB : !runB ? runA : num(runB.at) > num(runA.at) ? runB : runA;
+
+  // The Item book (advbook.js): what either copy has found, the higher count of each.
+  const bookA = obj(a.adventure), bookB = obj(b.adventure);
+  if (bookA && bookB) {
+    const book = { ...bookA };
+    for (const k of ["items", "relics", "chains"]) if (obj(bookA[k]) || obj(bookB[k])) book[k] = maxNumbers(bookA[k], bookB[k]);
+    for (const k of ["runs", "wins", "best", "at"]) if (k in bookA || k in bookB) book[k] = Math.max(num(bookA[k]), num(bookB[k]));
+    if (obj(bookA.seen) || obj(bookB.seen)) book.seen = { ...(obj(bookB.seen) || {}), ...(obj(bookA.seen) || {}) };
+    out.adventure = book;
+  } else if (bookB) out.adventure = bookB;
 
   // Things owned or earned once: kept from both.
   for (const k of ["owned", "attacks", "badges", "tags", "glyphSeen", "scenes", "trophySeen", "advFlags"]) out[k] = union(a[k], b[k]); // (scenes: intro.js, each plays once; trophySeen: the badge case, trophyshelf.js; advFlags: what Adventure runs did, for the Muffles' lines, advlore.js)

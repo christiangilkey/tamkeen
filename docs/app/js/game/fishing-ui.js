@@ -27,7 +27,7 @@ import { dayNumber as reviewDay } from "../review/fsrs.js";
 import { HABITAT, TYPES } from "./data.js";
 import { describe } from "./genome.js";
 import { dayNumber, markDue, pickQuestion } from "./rules.js";
-import { FRAME, actionPose, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage, sceneGate } from "./render.js";
+import { FRAME, actionPose, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, eggFile, icon, loadImage, sceneGate } from "./render.js";
 import { getGame, saveGame, sfx, trackStudy } from "./game.js";
 import { answerPart } from "./answersay.js";
 import { battleDictionary } from "./battle-ui.js";
@@ -35,12 +35,14 @@ import { DUE_LUCK, EPIC, GOLDEN_LUCK, TIERS, golden, isBoss } from "./loot.js";
 import { reveal } from "./reveal.js";
 import { RODS, SHADOWS, isGuardian } from "./fishdata.js";
 import { feature } from "../prototype.js";
+import { hatchFirst } from "./firstegg-ui.js";
 import {
   canFish, classify, upgradeReady, escape, escapedIn, fightLength, fishById, fishingOf, hook, kindOdds, land, luckOf, nextShadows, pickKind, pondById, pondNeed, pondShadows, pondWords,
   questionFor, record, roundOf, tierOfRoll, turnTaken, PONDS,
   REEL_LEN, UNTIL_TAPPED, catchHold, catchShow, reelLuck, reelPull, reelsFor,
 } from "./fishing.js";
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
+import { calmFinds } from "./calmfinds.js";
 import { BAITS, SPOTS, baitOffer, baitsOf, spotById, spotOffer, spotsOn } from "./fishspots.js";
 import { shownCues } from "./cue.js";
 import { listOf, markCue, openCueBox, ringsFor } from "./cue-ui.js";
@@ -50,6 +52,7 @@ import { PRACTICE_TOP_TIER, practiceTurn } from "./spotcheck.js";
 import { BOAT_ART, BOAT_DECK, BOAT_LINE, boatBob, boatOn, byBoat, tripAt, tripKind } from "./boat.js";
 import { boatLightsAt, drawBoat } from "./boat-ui.js";
 import { NIGHT_DARK, SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedAs, rainyOn, relightHex } from "./daylight.js";
+import { GROUND_LUM, nightLum, rimWatch } from "./darkrim.js";
 import { calm, drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { spotOf, spotWeather } from "./pondscenes.js";
 import { makeScene } from "./pondscene-ui.js";
@@ -140,6 +143,7 @@ function waterArt(pond, look = "night") {
  * Returns close().
  */
 export function openPond(opts = {}) {
+  if (hatchFirst()) return () => {}; // (prototype first_egg: the games wait for the first creature)
   const game = getGame();
   const F = fishingOf(game);
   const changed = opts.changed || (() => {});
@@ -193,6 +197,7 @@ export function openPond(opts = {}) {
   // (a frame is shown only once the spot, the dock and the creature are all in: render.js sceneGate; the owner's creature
   // stood on the water at Lantern Bay, the dock not loaded yet)
   const frameGate = sceneGate(canvas);
+  const rim = rimWatch(); // (a dark creature after dark or in the grotto: darkrim.js)
   let ctx = main; // (what is drawn on: the canvas, or `front` while the dock, boat and creature are drawn after dark)
   // After dark and on a rainy day the dock, the boat and the creature are drawn here first and shaded as the village
   // shades them, then laid on the scene (the fish shadows, the line, the bobber and a fish caught stay clear).
@@ -277,7 +282,7 @@ export function openPond(opts = {}) {
     for (const layer of HABITAT.layers) { art[layer] = null; loadImage(`habitat/${pond.scene}/${layer}.png`).then((img) => { if (!closed) art[layer] = img; }); }
   }
   loadScene();
-  if (isEgg) loadImage(`egg/${look.type}.png`).then((img) => (img ? dressEgg(img, look.equipped) : null)).then((pic) => { eggPic = pic; });
+  if (isEgg) loadImage(eggFile(look)).then((img) => (img ? dressEgg(img, look.equipped) : null)).then((pic) => { eggPic = pic; });
 
   // The right answer's word is said the moment a choice is made, as in battles (its own recording, else the card
   // voice). It plays on by itself: nothing waits for it, and the card closes as quickly as it always did. A new
@@ -446,17 +451,20 @@ export function openPond(opts = {}) {
     const wag = Math.sin(now / fast + s.phase);
     const head = Math.round(s.x + (s.dir * len) / 2);
     const cy = Math.round(s.y);
+    const NEW = scene && scene.look, bars = []; // (prototype "fish_new_look": a thin light rim round the shadows, pondwater.js)
+    const bar = (x, y, h) => { ctx.fillRect(x, y, 1, h); bars.push([x, y, h]); };
     const shape = (grow, colour) => {
       ctx.fillStyle = colour;
+      bars.length = 0;
       for (let i = 0; i < body; i++) {
         const u = (i + 0.5) / body;
         const half = Math.max(1, Math.round(((hgt + grow * 2) / 2) * Math.sqrt(Math.max(0, 1 - (2 * u - 0.9) ** 2 * 0.9))));
-        ctx.fillRect(head - s.dir * i - (s.dir > 0 ? 1 : 0), cy - half, 1, half * 2);
+        bar(head - s.dir * i - (s.dir > 0 ? 1 : 0), cy - half, half * 2);
       }
       for (let j = 0; j < tail; j++) {
         const half = Math.max(1, Math.round(((j + 1) / tail) * (hgt * 0.45 + grow)));
         const off = Math.round(wag * ((j + 1) / tail) * 1.6);
-        ctx.fillRect(head - s.dir * (body + j) - (s.dir > 0 ? 1 : 0), cy - half + off, 1, half * 2);
+        bar(head - s.dir * (body + j) - (s.dir > 0 ? 1 : 0), cy - half + off, half * 2);
       }
     };
     const guard = guardShow && isGuardian(s.sp);
@@ -467,6 +475,7 @@ export function openPond(opts = {}) {
     }
     ctx.globalAlpha = s.alpha * 0.72;
     shape(0, "#02040f");
+    if (NEW) NEW.seen(bars, s.alpha);
     if (guard) { // (little lights over a guardian's shadow)
       ctx.fillStyle = pond.water[3];
       for (let i = 0; i < 4; i++) {
@@ -645,7 +654,7 @@ export function openPond(opts = {}) {
     const lv = lightLevelNow(now), lit = lv !== "off"; // (the old backdrops lit too: the owner, 2026-11-30, "all the lighting effects should be present during the mini games")
     litNow = lit;
     if (scene) { // (prototype "pond_rework": the spot's own ground and water; unlit devices get the village's flat shade)
-      scene.draw(ctx, now, { night: gloom > 0, calm: still });
+      scene.draw(ctx, now, { night: gloom > 0, calm: still, rain });
       if (!lit && gloom > 0) nightShade(ctx, 0, 0, W, H, gloom);
       if (!lit && rain) rainShade(ctx, 0, 0, W, H);
       if (!lit) glows(ctx, scene.spot.lights.map(([x, y, r, a]) => [x, y, r, a]), gloom); // (lighting off: the spot's lamps, windows and lighthouse as the village's plain warm glow, as the old backdrops' were)
@@ -662,7 +671,7 @@ export function openPond(opts = {}) {
     // glints: short light dashes drifting on the water, fewer far away
     const gold = golden(game) > 0;
     ctx.fillStyle = gold ? "#ffd75c" : scene ? pond.water[3] : relightHex(pond.water[3], mix.t < 0.5 ? mix.from : mix.to);
-    for (let i = 0; i < (gold ? 52 : 34); i++) {
+    for (let i = 0; i < (gold ? 52 : scene && scene.look ? 0 : 34); i++) { // (the new water has its own glints; the golden hour's stay)
       const y = WATER_Y + 3 + ((i * 37) % (H - WATER_Y - 5));
       const drift = (now / (60 + (i % 5) * 22) + i * 53) % (W + 40);
       const on = Math.sin(now / 420 + i * 1.7) > 0.1;
@@ -672,6 +681,7 @@ export function openPond(opts = {}) {
     }
     ctx.globalAlpha = 1;
     for (const s of sc.shadows) drawShadow(s, now);
+    if (scene && scene.look) scene.look.rims(ctx);
     // rings on the water
     for (const r of sc.rings) {
       ctx.globalAlpha = clamp(r.life, 0, 1) * 0.6;
@@ -730,7 +740,7 @@ export function openPond(opts = {}) {
         ctx.save();
         ctx.translate(stand.x + lean, stand.y - hop);
         if (boat) ctx.scale(K, K);
-        drawLiving(ctx, frame, look, now);
+        drawLiving(ctx, frame, look, now, rim(nightLum(GROUND_LUM.grass, gloom / NIGHT_DARK), now));
         ctx.restore();
       }
     }
@@ -749,6 +759,7 @@ export function openPond(opts = {}) {
     if (lit) lightScene([...(scene ? scene.spot.lights : (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a])), ...lights, ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55, FEET_Y]])], hour, gloom, rain, now, still, lv);
     else glows(ctx, lights, gloom);
     if (!lit && !aboard()) glows(ctx, [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55]], gloom); // (the dock's lamp post, warm as the village's)
+    if (scene && scene.look && !trip) scene.moon(ctx, nightShare(hour), (g) => { if (art.dock) g.drawImage(art.dock, DOCK[0], DOCK[1]); return !!art.dock; }); // (the new water after dark)
     // the line and the bobber
     if (sc.mode === "cast" && sc.bob) {
       const q = clamp((p - 0.36) / 0.5, 0, 1);
@@ -763,6 +774,7 @@ export function openPond(opts = {}) {
       const taut = sc.mode !== "wait";
       const dip = taut ? 5 : nib ? 2 : Math.round(Math.sin(now / 500) * 0.6);
       const bx = sc.bob.x + (taut && tg ? Math.sin(now / 90 + tg.phase) * 3 : 0);
+      if (scene && scene.look) scene.look.float(ctx, bx, sc.bob.y, now, { still, taut });
       drawLine(tip, [bx, sc.bob.y - 3 + Math.max(0, dip)], taut ? 0 : 5);
       drawBobber(bx, sc.bob.y, dip);
       // a fish that takes more than one reel: its reels over the bobber, gold for each one done (no words needed)
@@ -975,7 +987,7 @@ export function openPond(opts = {}) {
       if (!q) { answered(sh.uid, true); await away(sh, ""); return; } // (a word that can't be asked after all: it has had its turn)
       const a = await askCard(q, t("A bite!"));
       if (closed) return;
-      const r = record(game, { uid: q.uid, correct: a.correct, ms: a.ms, due: sh.due, extra: sh.extra, luck: sh.luck });
+      const r = record(game, { uid: q.uid, correct: a.correct, due: sh.due, extra: sh.extra, luck: sh.luck });
       saveGame();
       tell(r.review);
       answered(q.uid, a.correct);
@@ -1002,7 +1014,7 @@ export function openPond(opts = {}) {
           setMode("card");
           const na = await askCard(next.q, need - i === 1 ? t("Hold on! One more") : t("Hold on! {0} more", need - i));
           if (closed) return;
-          const nr = record(game, { uid: next.q.uid, correct: na.correct, ms: na.ms, due: next.due, extra: next.extra, luck: next.luck });
+          const nr = record(game, { uid: next.q.uid, correct: na.correct, due: next.due, extra: next.extra, luck: next.luck });
           saveGame();
           tell(nr.review);
           answered(next.q.uid, na.correct);
@@ -1037,13 +1049,13 @@ export function openPond(opts = {}) {
         await wait(700);
         if (closed) return;
       }
-      const whole = guard || got.fish.t >= EPIC;
+      const whole = guard || got.fish.t >= EPIC, told = feature("calm_finds"); // (calm_finds: the card under the pond says the catch, showCatch; nothing lies over it)
       // (a big one takes the whole pond, bar and all: on a phone the scene alone is too small for it)
-      const shown = reveal($(whole ? ".fish" : ".fish-stage"), { ...(roll && roll.rolled ? roll : {}), rolled: true, tier: got.fish.t, reward: null },
+      const shown = told ? null : reveal($(whole ? ".fish" : ".fish-stage"), { ...(roll && roll.rolled ? roll : {}), rolled: true, tier: got.fish.t, reward: null },
         { art: fishTile(got.fish.sp, got.fish.t), title: guard ? t("Pond guardian: {0}", t(fish.name)) : t(fish.name), text: [got.fish.cm.toLocaleString(), "cm"].join(" "), top: 10,
           ...(guard ? { mode: "show" } : {}) });
       lootOpen = shown;
-      await shown.landed;
+      if (shown) await shown.landed;
       fishSprite(got.fish.sp, got.fish.t).then((s) => { if (sc.fish) sc.fish.sprite = s; }); // (now in its tier's colours)
       if (whole) await shown; // (a big one holds the scene until it is tapped away)
       lootOpen = null;
@@ -1255,7 +1267,9 @@ export function openPond(opts = {}) {
       const what = got.newKind ? t("New fish!") : got.longest ? t("Your longest yet") : got.newTier ? t("New in your Fishdex") : "";
       const told = { art: fishTile(sp, tier), title: guard ? t("Pond guardian: {0}", t(fish.name)) : t(fish.name),
         text: [[got.fish.cm.toLocaleString(), "cm"].join(" "), what].filter(Boolean).join(" · "), top: 10, mode: "show" };
-      if (show === "whole") {
+      if (feature("calm_finds")) { // (said small beside the cards, never over the pond, and nothing waits for it: calmfinds.js; again in the list at the end)
+        calmFinds($(".fish-stage")).got({ tier, name: told.title, sub: told.text, news: what, make: () => fishTile(sp, tier) });
+      } else if (show === "whole") {
         if (rp.quiet) await rp.quiet(); // (a spot check being answered is finished first: the fish is held up meanwhile)
         if (closed) return null;
         const shown = reveal(wrap, { rolled: true, tier, reward: null }, { ...told, hold: UNTIL_TAPPED });
@@ -1488,6 +1502,7 @@ export function openPond(opts = {}) {
   let raf = 0;
   let last = performance.now();
   let hudAt = 0;
+  let stood = 0; // since when the pond waits (0: it doesn't)
   let lastTs = -1e9;
   function loop(ts) {
     if (closed) return;
@@ -1495,9 +1510,12 @@ export function openPond(opts = {}) {
     if (ts != null) { if (ts - lastTs < FRAME_MIN_MS) return; lastTs = ts; } // (60 a second at most: a 120 Hz screen draws every other frame, lighting.js)
     drew();
     const now = performance.now();
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const at = rp && rp.time ? rp.time(now, busy || !!trip || sc.mode === "cast" || !frameGate.settled) : now; // (it waits under the end screen of the cards, once its pictures are there: reviewplay.js)
+    if (stood && at === now && sc.t0 <= stood) sc.t0 += now - stood; // (the line goes on where it was)
+    const dt = at < now ? 0 : Math.min(0.1, (now - last) / 1000);
+    stood = at < now ? at : 0;
     last = now;
-    try { paintCardTimer(); tick(dt, now); } catch (err) { if (!loop.failed) { loop.failed = true; console.error("Pond frame failed:", err); } }
+    try { paintCardTimer(); tick(dt, at); if (stood) framePrev = 0; } catch (err) { if (!loop.failed) { loop.failed = true; console.error("Pond frame failed:", err); } }
     if (now - hudAt > 1000) { hudAt = now; if (golden(game) || !$(".fish-golden").hidden) paintHud(); }
   }
 
@@ -1507,7 +1525,7 @@ export function openPond(opts = {}) {
     if (card && !card.done) {
       const c = card;
       c.done = true;
-      record(game, { uid: c.q.uid, correct: false, ms: performance.now() - c.shownAt, due: true, extra: false, luck: 1 });
+      record(game, { uid: c.q.uid, correct: false, due: true, extra: false, luck: 1 });
       turnTaken(game, c.q.uid, false);
       saveGame();
     }
@@ -1540,7 +1558,7 @@ export function openPond(opts = {}) {
     saved = w.all.length;
     flashDue = w.flashDue;
     dict = d;
-    if (!canFish(game, vocab)) { gate(); return; }
+    if (!canFish(game, vocab) && !feature("practice_cards")) { gate(); return; } // (practice_cards: the cards' own end screen says how to go on, with any number of words)
     $(".fish-gate").hidden = true;
     refresh(true);
     const e = escapedIn(game, pondId);

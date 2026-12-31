@@ -8,7 +8,9 @@ import { t } from "../i18n.js";
 import { TYPES } from "./data.js";
 import { fighters } from "./battle.js";
 import { generateMap } from "./battlemap.js";
-import { GYM_COUNT, LEADERS, gymProgress, gymSetup, leaderElement, leaderTitle, leaderTeam, leaderScale } from "./gyms.js";
+import { GYM_COUNT, LEADERS, gymProgress, gymSetup, leaderElement, leaderTitle, leaderScale } from "./gyms.js";
+import { leaderTeamMeet } from "./movemeet.js";
+import { giftRow } from "./movegift-ui.js";
 import { feature } from "../prototype.js";
 import { getGame, saveGame } from "./game.js";
 import { feedFirst } from "./hunger-ui.js";
@@ -22,7 +24,12 @@ import { gymEntry, gymPath, nextGym, teamOf } from "./battlescreen.js";
 const STATUS = { beaten: "Beaten", open: "Next", locked: "Locked" };
 /** Each leader's team as genomes, made once (gyms.leaderTeam searches for a seed that draws as each beast). */
 const teams = new Map();
-const teamOfLeader = (leader) => { if (!teams.has(leader.id)) teams.set(leader.id, leaderTeam(leader)); return teams.get(leader.id); };
+// (prototype "move_meet": one champion's creatures use attacks that move, movemeet.js; kept apart, so switching it shows the right team at once)
+const teamOfLeader = (leader) => {
+  const meet = feature("move_meet"), key = meet ? `${leader.id}+` : leader.id;
+  if (!teams.has(key)) teams.set(key, leaderTeamMeet(leader, meet));
+  return teams.get(key);
+};
 
 /** A leader's first creature, for a picture of it (the new Battle screen's Champions row). */
 export const leaderPortrait = (leader, size = 48) => portrait(teamOfLeader(leader)[0], size);
@@ -36,6 +43,8 @@ export function gymsBlock(game, vocab, close) {
   const path = h(`<div class="badge-case bt-path"></div>`);
   for (const p of gymPath(game)) path.append(gymSlot(game, p, vocab, close));
   b.append(path);
+  const gift = giftRow(game, { save: saveGame }); // (prototype "move_meet": the free attack for a first win, movegift-ui.js)
+  if (gift) b.append(gift);
   const next = nextGym(game);
   if (next >= 0) {
     const leader = LEADERS[next];
@@ -114,7 +123,7 @@ export async function fightLeader(leader, vocab, close = () => document.querySel
   const champion = !!(buffs && buffs.champion > 0);
   if (champion) { buffs.champion--; game.farm.at = Math.floor(Date.now() / 1000); saveGame(); }
   const mine = fighters(game, team.map((i) => game.roster[i]), { fed: new Date(), vsGame: true, champion }); // (talents count against the game)
-  const theirs = fighters(null, leaderTeam(leader), { scale: leaderScale(leader, feature("battle_moves_v2")) });
+  const theirs = fighters(null, leaderTeamMeet(leader, feature("move_meet")), { scale: leaderScale(leader, feature("battle_moves_v2")) });
   const map = generateMap((Math.random() * 2 ** 32) >>> 0, leader.theme ? { theme: leader.theme } : {});
   // In an all-time battle the leader is as strong as the player's cards make the player: the words are harder, the fight as even as ever.
   runLiveBattle({ ...gymSetup(leader), mine, theirs, map, cards: { me: vocab.length, foe: vocab.length }, again: () => openGyms() }, vocab);
