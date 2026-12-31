@@ -32,7 +32,7 @@ export const KINDS = {
 // in its back wall and shut but for the moment the creature goes out, the hall's is in the front wall below the view,
 // so a patch of sun from either made no sense (the owner, 2026-11-30: "The light being let in from the door in the
 // cottage doesn't make any sense"). What a door lets in is in the room's own light (`open`).
-const WARM = { rgb: [255, 150, 62], soft: 0.62, wide: 1.25 }; // (the burrow's small lights: on its dark red wood a paler one left a grey rim)
+const WARM = { rgb: [255, 172, 88], soft: 0.62, wide: 1.25 }; // (the burrow's small lights: on its dark wood a paler one left a grey rim)
 export const PLACES = {
   // the cottage (room.js: 320 x 144; the hearth's fire is room.py FIRE_BOX, 36 x 32 at 28, 52)
   room: {
@@ -47,6 +47,7 @@ export const PLACES = {
   // the cottage as a burrow (burrow.js): the stove, the hanging lamps, a faint shine from the mushrooms, the round window's four panes
   burrow: {
     open: 0.5,
+    air: [1.06, 0.9, 0.86], pane: { x: 152.5, y: 51, r: 27 }, // (the room's air a touch warmer, so that its dark brown never looks green; not what is seen through the glass)
     lights: [
       { kind: "fire", x: 201, y: 85, gy: 106 },
       { kind: "lamp", x: 101, y: 37, ...WARM }, { kind: "lamp", x: 227, y: 44, ...WARM },
