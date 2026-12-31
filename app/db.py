@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -221,11 +222,31 @@ def init_db(path: Path | None = None) -> None:
         try:
             conn.executescript(SCHEMA)
             _migrate(conn)
+            _keep_game_before(conn)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             conn.commit()
         finally:
             conn.close()
         _initialized.add(path)
+
+
+# The creature game as it was before v1.0.0 first wrote anything, kept once ("Find an older game" offers it, as on the
+# phones: mobile/src/js/store.js GAME_BEFORE). Never sent to the page with the settings. A game that can't be read is
+# kept as it is under the second name.
+GAME_BEFORE, GAME_UNREAD = "game_before_v1", "game_unread"
+
+
+def _keep_game_before(conn: sqlite3.Connection) -> None:
+    row = conn.execute("SELECT value FROM settings WHERE key = 'game_state'").fetchone()
+    if row is None or row[0] in (None, "", "null"):
+        return
+    try:
+        game = json.loads(row[0])
+    except (TypeError, ValueError):
+        game = None
+    good = isinstance(game, dict) and (isinstance(game.get("roster"), list) or isinstance(game.get("creature"), dict))
+    conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES(?, ?)",
+                 (GAME_BEFORE if good else GAME_UNREAD, json.dumps({"at": time.time(), "game": game if good else row[0]}, ensure_ascii=False)))
 
 
 # --- migrations ----------------------------------------------------------------------------
@@ -582,11 +603,22 @@ def get_settings() -> dict[str, Any]:
         rows = conn.execute("SELECT key, value FROM settings").fetchall()
     out = dict(DEFAULT_SETTINGS)
     for r in rows:
+        if r["key"] in (GAME_BEFORE, GAME_UNREAD):
+            continue
         try:
             out[r["key"]] = json.loads(r["value"])
         except json.JSONDecodeError:
+            if r["key"] == "game_state":  # (the page then says so and stores nothing over it: web/js/game/game.js openSaved)
+                out["game_state"] = {"unread": True}
             continue
     return out
+
+
+def game_before() -> dict[str, Any] | None:
+    """{"at", "game"}: the copy _keep_game_before made, or None."""
+    with session() as conn:
+        row = conn.execute("SELECT value FROM settings WHERE key = ?", (GAME_BEFORE,)).fetchone()
+    return json.loads(row[0]) if row else None
 
 
 def get_setting(key: str) -> Any:

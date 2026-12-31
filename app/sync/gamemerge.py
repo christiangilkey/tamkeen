@@ -105,12 +105,59 @@ def resolve(mine: Any, theirs: Any) -> tuple[str, Any]:
         return bool(_obj(s.get("clock")))
 
     if o == "after" and known(mine):
-        return "theirs", theirs
+        return _newer(theirs, mine, "theirs")
     if o == "before" and known(theirs):
-        return "mine", mine
+        return _newer(mine, theirs, "mine")
     if o == "same" and _num(theirs.get("updated_at")) == _num(mine.get("updated_at")):
         return "mine", mine
     return "merged", combine(mine, theirs)
+
+
+def _newer(kept: dict[str, Any], other: dict[str, Any], which: str) -> tuple[str, Any]:
+    """The copy that has seen everything replaces the other, with what a version from before v1.0.0 leaves out put back
+    from the other copy (web/js/game/merge.js newer, read its note)."""
+    extra = _missing(kept, other)
+    if not extra:
+        return which, kept
+    state = {**copy.deepcopy(kept), **copy.deepcopy(extra)}
+    clock = _obj(state.get("clock")) or {}
+    state["clock"] = {**clock, UNCLAIMED: _clean(_num(clock.get(UNCLAIMED)) + 1)}
+    state["updated_at"] = max(_num(kept.get("updated_at")), _num(other.get("updated_at")))
+    return "merged", state
+
+
+def _missing(kept: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    had = {_seed(c): c for c in _roster(other)}
+    changed = False
+    roster = []
+    for c in _roster(kept):
+        o = had.get(_seed(c)) if _seed(c) is not None else None
+        add: dict[str, Any] = {}
+        if o is not None:
+            if _num(o.get("cw")) > 0 and not _num(c.get("cw")) > 0:
+                add["cw"] = o["cw"]
+            if isinstance(o.get("halo"), str) and not isinstance(c.get("halo"), str):
+                add["halo"] = o["halo"]
+        changed = changed or bool(add)
+        roster.append({**c, **add} if add else c)
+    if changed and isinstance(kept.get("roster"), list):
+        out["roster"] = roster
+    if _obj(other.get("cardBack")) is not None and _obj(kept.get("cardBack")) is None:
+        out["cardBack"] = other["cardBack"]
+    theirs = _obj(other.get("adventure"))
+    if theirs is not None:
+        book = dict(_obj(kept.get("adventure")) or {})
+        more = False
+        for k in ("items", "relics", "chains"):
+            mine_k = _obj(book.get(k)) or {}
+            lost = {i: n for i, n in (_obj(theirs.get(k)) or {}).items() if _num(n) > 0 and not _num(mine_k.get(i)) > 0}
+            if lost:
+                book[k] = {**mine_k, **lost}
+                more = True
+        if more:
+            out["adventure"] = book
+    return out
 
 
 def _roster(s: dict[str, Any]) -> list[dict[str, Any]]:
@@ -393,6 +440,22 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
     run_a, run_b = run_of(a.get("advRun")), run_of(b.get("advRun"))
     if run_a is not None or run_b is not None:
         out["advRun"] = run_b if run_a is None else run_a if run_b is None else run_b if _num(run_b.get("at")) > _num(run_a.get("at")) else run_a
+
+    # The Item book (web/js/game/advbook.js): what either copy has found, the higher count of each.
+    book_a, book_b = _obj(a.get("adventure")), _obj(b.get("adventure"))
+    if book_a is not None and book_b is not None:
+        book = dict(book_a)
+        for k in ("items", "relics", "chains"):
+            if _obj(book_a.get(k)) is not None or _obj(book_b.get(k)) is not None:
+                book[k] = _max_numbers(book_a.get(k), book_b.get(k))
+        for k in ("runs", "wins", "best", "at"):
+            if k in book_a or k in book_b:
+                book[k] = _clean(max(_num(book_a.get(k)), _num(book_b.get(k))))
+        if _obj(book_a.get("seen")) is not None or _obj(book_b.get("seen")) is not None:
+            book["seen"] = {**(_obj(book_b.get("seen")) or {}), **(_obj(book_a.get("seen")) or {})}
+        out["adventure"] = book
+    elif book_b is not None:
+        out["adventure"] = book_b
 
     for k in ("owned", "attacks", "badges", "tags", "glyphSeen", "scenes", "advFlags"):  # (scenes: intro.js, each plays once; advFlags: advlore.js)
         out[k] = _union(a.get(k), b.get(k))

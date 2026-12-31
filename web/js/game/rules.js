@@ -13,7 +13,7 @@ import { beastOf, bodyHue, featCount, formOf, isGrown, newGenome, rng, stageOf, 
 import { hideAnswer } from "../review/deck.js";
 import { feature } from "../prototype.js";
 import { LIST_FILLS, CARD_FILLS, eggFirst, fillEgg } from "./firstegg.js"; // (its rules; the two files use each other only inside functions)
-import { BADGES, CATALOG, FEATS, SHOP_MOVES, TYPES, VARIANTS, WEEKLY_RULES, canWear, eggCanWear, featVariant, itemById, prizeOf } from "./data.js";
+import { BADGES, CATALOG, FEATS, SHOP_MOVES, TYPES, VARIANTS, WEEKLY_RULES, canWear, eggCanWear, featVariant, grewWings, itemById, prizeOf } from "./data.js";
 import { LEADERS } from "./gyms.js";
 import { cleanName, isType } from "./remote.js";
 import { cleanLoot } from "./loot.js";
@@ -192,11 +192,15 @@ export function normalize(state) {
   if (!["last100", "unlimited", "due", "folder"].includes(s.battleMode)) s.battleMode = "last100";
   if ("aim" in s && !(s.aim && typeof s.aim === "object" && AIM_STYLES.includes(s.aim.style))) delete s.aim; // (aimStyle)
   // Wings put on a creature with wings of its own (before it was refused) go back in the bag. (A shirt on a creature
-  // whose new look has no place for one stays saved as it is: it just doesn't show.)
+  // whose new look has no place for one, or a cape on one whose new look has grown wings (the Firefly), stays saved as
+  // it is: it just doesn't show.)
   for (const g of s.roster) {
     const on = g && g.equipped;
     if (!on || typeof on !== "object") continue;
-    for (const [slot, id] of Object.entries(on)) if (!["", "shirt"].includes(wearProblem(g, itemById(id)))) delete on[slot];
+    for (const [slot, id] of Object.entries(on)) {
+      const why = wearProblem(g, itemById(id));
+      if (why && why !== "shirt" && !(why === "wings" && grewWings(beastOf(g).id))) delete on[slot];
+    }
   }
   if (typeof s.battleFolder !== "string" || s.battleFolder.length > 64) s.battleFolder = "";
   s.battleFolders = pickList(Array.isArray(s.battleFolders) ? s.battleFolders : []); // (strings of up to 64, each once)

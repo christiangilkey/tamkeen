@@ -1,0 +1,3 @@
+e5c30fb0	No se pudo leer tu partida guardada
+d4504107	Se conserva tal como está y no se escribe nada encima. Hasta que se pueda leer, lo que hagas en el juego no se guarda. Tus palabras y tarjetas están a salvo.
+e0ad69b5	{0}, guardada en este dispositivo antes de la actualización

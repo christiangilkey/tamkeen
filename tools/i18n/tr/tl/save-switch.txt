@@ -1,0 +1,3 @@
+e5c30fb0	Hindi mabasa ang na-save mong laro
+d4504107	Nananatili ito kung ano ito, at walang isinusulat sa ibabaw nito. Hangga't hindi ito nababasa, hindi nase-save ang ginagawa mo sa laro. Ligtas ang mga salita at flashcard mo.
+e0ad69b5	{0}, itinago sa device na ito bago ang update
