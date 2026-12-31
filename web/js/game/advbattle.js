@@ -2793,7 +2793,7 @@ export function step(a, dt) {
   if (a.home) { a.endAt = 0; a.time += h; LB.step(inst, h); if (HM.homeTick(a, h, events)) end(a, true, events); return events; } // (prototype last_ending)
   if (a.ending) { a.time += h; LB.step(inst, h); if (EN.tick(a, h, events, { leaveS: LEAVE_S, line: "Words always find their way home... but I collect faster.", brighten: (o) => { if (a.hazard) HZ.brighten(a.hazard, o); } })) endingOver(a, events); return events; } // (prototype last_ending: the world stands still for it)
   if (a.ride) { LB.step(inst, h); WR.drive(a, h); return events; } // (prototype road_fork: up the road on the wagon, nothing else moves)
-  if (a.sign) WA.tick(a, h, events, !!fightOn(a)); // (before the cards: its clock runs on while one is open)
+  if (a.sign) WA.tick(a, h, events, fightOn(a)); // (before the cards)
   if (inst.quiz && inst.quiz.card) return events; // (the card fights: while a card is open the clock, foes, hazards and marks all stand still)
   if (a.place && PL.tick(a, h, events, placeApi(a))) return events; // (prototype adv_boss_places: on the way in, or climbing out, the world stands still)
   a.time += h;
