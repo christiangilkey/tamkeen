@@ -797,14 +797,14 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   const deck = fill === "deep_water" ? "bridge" : fill === "black_water" ? "boardwalk" : null; // (over water the road is planks)
   const hx = x0 + (bank ? 6 : hill ? 9 : 2 + inland); // (`bank`: one comes out of a bank of earth, well on land, not at the strip's very end; `inland`: so many tiles from it)
   if (inland) ways[0][0] = hx + 1;
-  if (hill) { ways[0][0] = hx; for (const [dy, l, r] of HILL) for (let x = hx + l; x <= hx + r; x++) p.taken.add((my - 2 + dy) * cols + x); }
-  if (bay) for (let y = 1; y <= my - 3; y++) for (let x = x0 - 1; x <= hx + 6 - (y > my - 5 ? 1 : 0); x++) p.set(x, y, fill); // (`bay`: open water behind what one comes out of)
+  if (hill) { ways[0][0] = hx; for (const [dy, l, r] of HILL) for (let x = hx + l; x <= hx + r; x++) p.taken.add((my - 3 + dy) * cols + x); }
+  if (bay) for (let y = 1; y <= my - 4; y++) for (let x = x0 - 1; x <= hx + 6 - (y > my - 5 ? 1 : 0); x++) p.set(x, y, fill); // (`bay`: open water behind what one comes out of)
   if (bank) { ways[0][0] = bank.brook ? hx + 2 : hx; [[-1, 2], [-3, 3], [-4, 4], [-4, 5], [-3, 5]].forEach(([l, r], k) => { for (let x = hx + l; x <= hx + r; x++) p.set(x, my - 6 + k, WALL, under); }); if (bank.brook) for (let x = x0 - 1; x <= hx; x++) p.set(x, my - 1, bank.brook, under); }
   const fire = hill ? [cx - 1, my - 4] : bank ? [cx - 7, my - 4] : bay ? [cx - 6, my - 4] : [cx - 9, my - 4], shop = [hill ? cx + 5 : cx - 1, my - 4], chests = [[cx - 14, my + 4], [cx - 11, my + 5], [cx - 8, my + 4], [cx - 5, my + 5], bank || inland || hill ? [cx - 2, my + 4] : [cx - 14, my - 4]];
   p.ways = ways;
   p.road = (forks) => { // (laid once it is known how many roads there are)
-    const lines = on ? [ways[0]] : [ways[0], ...forks.map(([fx, fy]) => [cx + 5, my, fx, fy])]; if (bay || hill) lines.push([hx, my - 2, hx, my]); // (its planks run on into the road)
-    for (let y = 1; y < rows - 1; y++) for (let x = x0; x <= x1; x++) if (p.at(x, y) !== fill && near(x, y, lines) < 1.35 && !(bay && x <= hx && y !== my - 2 && y !== my - 1 && !(x === hx && y === my)) && !(bay && y < my - 2 && x < hx + 5)) p.set(x, y, path, under); // (`bay`: its end goes back in steps, or its outermost planks would lie across)
+    const lines = on ? [ways[0]] : [ways[0], ...forks.map(([fx, fy]) => [cx + 5, my, fx, fy])]; if (bay || hill) lines.push([hx, my - (hill ? 3 : 2), hx, my]); // (its planks run on into the road)
+    for (let y = 1; y < rows - 1; y++) for (let x = x0; x <= x1; x++) if (p.at(x, y) !== fill && near(x, y, lines) < 1.35 && !(bay && y === my - 2 && x !== hx) && !(bay && x <= hx && y !== my - 2 && y !== my - 1 && !(x === hx && y === my)) && !(bay && y < my - 2 && x < hx + 5)) p.set(x, y, path, under); // (`bay`: its end goes back in steps, or its outermost planks would lie across)
     if (on) for (const x of WR.laneCols(bx)) for (let y = 0; y <= my; y++) p.set(x, y, deck && y <= WR.LANE.mouth ? deck : path, deck && y <= WR.LANE.mouth ? null : under);
   };
   if (fill === WALL) for (let i = 0; i < p.adv.length; i++) if (p.adv[i] === fill) p.under[i] = under; // (the ground runs on under the rocks' ragged edge)
@@ -822,7 +822,7 @@ function road(cols, rows, rand, { fill, rim = null, ground, path, under, stands,
   close(p, hx + 3, my);
   if (rim) for (const i of p.adv.map((g, k) => (g === ground && [1, -1, cols, -cols].some((d) => p.adv[k + d] === fill) ? k : -1)).filter((k) => k >= 0)) if (!p.taken.has(i)) p.adv[i] = rim;
   const P = ([x, y]) => px(x, y);
-  return { p, ...(on ? { beyond: WR.beyond({ bx, cols, ground, path, under, deck, rim }), shut: WR.tilesOf(bx) } : {}), land: bank ? px(hx, my) : hill ? px(hx, my - 1) : bay ? px(hx + 1, my - 1) : px(hx + 3, my), /* (on the arch's own planks: all of it is seen) */ fire: P(fire), shop: P(shop), chests: chests.map(P), ...(hill ? { solid: HILL } : {}), hole: bank || hill ? { x: hx * T + 8, y: (my - 1) * T - 5 } : px(hx, bay ? my - 2 : my),
+  return { p, ...(on ? { beyond: WR.beyond({ bx, cols, ground, path, under, deck, rim }), shut: WR.tilesOf(bx) } : {}), land: bank ? px(hx, my) : hill ? px(hx, my - 2) : bay ? px(hx + 1, my - 1) : px(hx + 3, my), /* (on the arch's own planks: all of it is seen) */ fire: P(fire), shop: P(shop), chests: chests.map(P), ...(hill ? { solid: HILL } : {}), hole: bank || hill ? { x: hx * T + 8, y: (my - (hill ? 2 : 1)) * T - 5 } : px(hx, bay ? my - 2 : my),
     forks: [spots.one, spots.two, spots.three, spots.four].map((l) => l.map(P)), lay: (n) => p.road(n === 4 ? spots.four : n === 3 ? spots.three : n === 2 ? spots.two : spots.one) };
 }
 
