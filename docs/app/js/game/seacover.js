@@ -10,6 +10,7 @@
 // Nothing is seen half made. The edge never goes on into a stretch whose water, or whose ground under it, isn't ready: on a
 // slow phone it waits there. And the cover stays till the ground under it has turned to water for good.
 import { T, PIECE } from "./softground.js";
+import { KEPT } from "./newwater.js";
 import { measure, onLine } from "./bossplace-tide.js";
 
 export const SEA = {
@@ -61,7 +62,7 @@ export function seaCover(d) {
   }
   /** Which of its spots are land in the ground as it is laid now and sea afterwards: only there is foam, and wet sand (the island's own sand stays as it is). */
   function dryOf(e) { const w = d.world(); if (e.dryOf !== w) { e.dryOf = w; e.dry = d.dry(e.x0, e.y0, e.w, e.h); const stays = d.dry(e.x0, e.y0, e.w, e.h, q.world); for (let i = 0; i < stays.length; i++) if (stays[i]) e.dry[i] = 0; } return e.dry; }
-  const sheet = (was, w, h) => { if (was && was.w >= w && was.h >= h) return was; const c = canvas(PIECE, PIECE), g = c.getContext("2d"), im = new ImageData(PIECE, PIECE); return { c, g, im, px: new Uint32Array(im.data.buffer), w: PIECE, h: PIECE }; };
+  const sheet = (was, w, h) => { if (was && was.w >= w && was.h >= h) return was; const c = canvas(PIECE, PIECE), g = c.getContext("2d", KEPT), im = new ImageData(PIECE, PIECE); return { c, g, im, px: new Uint32Array(im.data.buffer), w: PIECE, h: PIECE }; };
   /** One piece the edge runs through now: its water where the sea lies, and the foam and the wet sand along it. */
   function part(ctx, e, pic, when, front, closing) {
     mask = sheet(mask, e.w, e.h); over = sheet(over, e.w, e.h); const dry = dryOf(e), M = mask.px, O = over.px; M.fill(0); O.fill(0);
@@ -71,7 +72,7 @@ export function seaCover(d) {
     }
     const put = (s) => { s.g.globalCompositeOperation = "source-over"; s.g.putImageData(s.im, 0, 0); };
     put(over); ctx.drawImage(over.c, 0, 0, e.w, e.h, e.x0, e.y0, e.w, e.h); if (!pic) return;
-    const lie = holes[marks.length] || (holes[marks.length] = canvas(PIECE, PIECE)), lg = lie.getContext("2d"); put(mask); lg.clearRect(0, 0, PIECE, PIECE); lg.drawImage(mask.c, 0, 0); marks.push({ e, lie });
+    const lie = holes[marks.length] || (holes[marks.length] = canvas(PIECE, PIECE)), lg = lie.getContext("2d", KEPT); put(mask); lg.clearRect(0, 0, PIECE, PIECE); lg.drawImage(mask.c, 0, 0); marks.push({ e, lie });
     mask.g.globalCompositeOperation = "source-in"; mask.g.drawImage(pic.c, 0, 0, pic.w, pic.h, pic.x - e.x0, pic.y - e.y0, pic.w, pic.h);
     ctx.drawImage(mask.c, 0, 0, e.w, e.h, e.x0, e.y0, e.w, e.h);
     for (let o = 0; o < O.length; o++) if (O[o] === WET) O[o] = 0; // (the foam lies on the water too)
@@ -119,7 +120,7 @@ export function seaCover(d) {
     for (const { e, lie } of marks) {
       g.globalCompositeOperation = "destination-out"; if (lie) g.drawImage(lie, 0, 0, e.w, e.h, e.x0, e.y0, e.w, e.h); else g.fillRect(e.x0, e.y0, e.w, e.h);
       g.globalCompositeOperation = "source-over"; if (!e.water) continue; if (!lie) { d.show.glow(g, [e.water], 1); continue; }
-      moon = moon || canvas(PIECE, PIECE); const c = moon.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.clearRect(0, 0, PIECE, PIECE); c.setTransform(1, 0, 0, 1, -e.x0, -e.y0); d.show.glow(c, [e.water], 1); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "destination-in"; c.drawImage(lie, 0, 0);
+      moon = moon || canvas(PIECE, PIECE); const c = moon.getContext("2d", KEPT); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.clearRect(0, 0, PIECE, PIECE); c.setTransform(1, 0, 0, 1, -e.x0, -e.y0); d.show.glow(c, [e.water], 1); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "destination-in"; c.drawImage(lie, 0, 0);
       g.drawImage(moon, 0, 0, e.w, e.h, e.x0, e.y0, e.w, e.h);
     }
   }
