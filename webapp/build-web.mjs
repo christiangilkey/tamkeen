@@ -43,9 +43,30 @@ cpSync(www, out, { recursive: true, filter: (src) => !/dev-reel-\d+\.mp4$|dev-se
 // likely the service worker or its copies on that phone), the page lets go of them after 20 s: the worker is taken
 // off and this build's copies of the code thrown away (the pictures, course audio and the learner's own data stay),
 // then the page loads again from the network. Once per tab; a second stuck start shows a "Try again" button.
+// The first opening after a release (found on the way to v1.0.0, 2026-12-30): the page is the new one, but the last
+// release's service worker still hands out its kept copies of the code. A new file that needs something new from a kept
+// old one can't start (a SyntaxError about the import), and the page stood still for those 20 s. Such an error now has
+// the page load again as soon as this release's worker has taken charge (it does so by itself, sw.js); if it hasn't
+// after 8 s, the rescue comes then instead of at 20 s.
 const BOOT_RESCUE = `(function () {
-  var KEY = "tk-boot-rescue";
-  setTimeout(function () {
+  var KEY = "tk-boot-rescue", sw = navigator.serviceWorker, taken = false, mixed = false, left = false;
+  var booting = function () { var v = document.getElementById("view"); return !v || !!v.querySelector(".boot-mark"); };
+  var again = function () {
+    if (left || !booting()) return;
+    left = true;
+    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    location.reload();
+  };
+  if (sw && sw.addEventListener) sw.addEventListener("controllerchange", function () { taken = true; if (mixed) again(); });
+  addEventListener("error", function (e) {
+    if (mixed || !/SyntaxError/.test(String(e.message) + (e.error && e.error.name)) || !booting()) return;
+    try { if (sessionStorage.getItem(KEY) === "1") return; } catch (x) { return; }
+    mixed = true;
+    if (taken) again(); else setTimeout(rescue, 8000);
+  });
+  setTimeout(rescue, 20000);
+  function rescue() {
+    if (left) return;
     // (no #view yet: the page itself is still held up, by a style file that never arrives, which is stuck too)
     var view = document.getElementById("view");
     var mark = view ? view.querySelector(".boot-mark") : document.body;
@@ -71,10 +92,11 @@ const BOOT_RESCUE = `(function () {
       }));
     } catch (e) {}
     var gone = false;
+    left = true;
     var go = function () { if (!gone) { gone = true; location.reload(); } };
     Promise.all(jobs).then(go, go);
     setTimeout(go, 4000);
-  }, 20000);
+  }
 })();`;
 const index = join(out, "index.html");
 let html = readFileSync(index, "utf8");
