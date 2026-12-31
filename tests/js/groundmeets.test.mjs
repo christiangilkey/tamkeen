@@ -2,21 +2,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { inflateSync } from "node:zlib";
+import { pngPixels } from "./pngpixels.mjs";
 import * as BM from "../../web/js/game/battlemap.js";
 import * as GM from "../../web/js/game/groundmeets.js";
 import * as SG from "../../web/js/game/softground.js";
 
 const src = (f) => readFileSync(new URL(`../../web/js/${f}`, import.meta.url), "utf8"), art = (f) => new URL(`../../web/game-art/${f}`, import.meta.url);
-/** A PNG's pixels (8 bits a channel, no interlace: all the game's). */
-function png(url) {
-  const b = readFileSync(url); let at = 8, w = 0, h = 0, type = 0, pal = null, tr = null; const parts = [];
-  while (at < b.length) { const n = b.readUInt32BE(at), t = b.toString("latin1", at + 4, at + 8), d = b.subarray(at + 8, at + 8 + n); if (t === "IHDR") { w = d.readUInt32BE(0); h = d.readUInt32BE(4); type = d[9]; assert.equal(d[8], 8); } else if (t === "PLTE") pal = d; else if (t === "tRNS") tr = d; else if (t === "IDAT") parts.push(d); at += 12 + n; }
-  const bpp = { 0: 1, 2: 3, 3: 1, 6: 4 }[type], raw = inflateSync(Buffer.concat(parts)), S = w * bpp, px = Buffer.alloc(S * h), out = new Uint8ClampedArray(w * h * 4);
-  for (let y = 0; y < h; y++) { const f = raw[y * (S + 1)]; for (let x = 0; x < S; x++) { const a = x >= bpp ? px[y * S + x - bpp] : 0, u = y ? px[(y - 1) * S + x] : 0, c = x >= bpp && y ? px[(y - 1) * S + x - bpp] : 0, p = a + u - c, pa = Math.abs(p - a), pb = Math.abs(p - u), pc = Math.abs(p - c); px[y * S + x] = raw[y * (S + 1) + 1 + x] + [0, a, u, (a + u) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? u : c][f]; } }
-  for (let i = 0; i < w * h; i++) { const q = i * bpp; if (type === 3) out.set([pal[px[q] * 3], pal[px[q] * 3 + 1], pal[px[q] * 3 + 2], tr && px[q] < tr.length ? tr[px[q]] : 255], i * 4); else out.set([px[q], px[q + 1], px[q + 2], type === 6 ? px[q + 3] : 255], i * 4); }
-  return { width: w, height: h, data: out };
-}
+/** A PNG's pixels. */
+function png(url) { const { w, h, px } = pngPixels(readFileSync(url)); return { width: w, height: h, data: new Uint8ClampedArray(px) }; }
 const COLS = 16, ROWS = 10;
 /** A field of `a` with a patch of `b` in its middle. */
 function field(a, b) {

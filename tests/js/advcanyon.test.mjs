@@ -4,7 +4,7 @@
 // advbattle.js (layCanyon, openDoor, pitsTick). No screen code is read here.
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { inflateSync } from "node:zlib";
+import { pngPixels } from "./pngpixels.mjs";
 import assert from "node:assert/strict";
 import * as CN from "../../web/js/game/advcanyon.js";
 import * as CD from "../../web/js/game/advcanyon-draw.js";
@@ -123,29 +123,7 @@ test("the valley's six grounds are drawn as themselves: paler patches over the e
 
 /** A PNG's alpha at a pixel (8-bit RGBA, RGB, or a palette with its see-through entries: the art chat saves both
  *  kinds; the reader in room.test.mjs, with the palette added). */
-function pngAlpha(url) {
-  const buf = readFileSync(url);
-  let pos = 8, w = 0, h = 0, type = 0, clear = null;
-  const idat = [];
-  while (pos < buf.length) {
-    const len = buf.readUInt32BE(pos), kind = buf.toString("ascii", pos + 4, pos + 8), data = buf.subarray(pos + 8, pos + 8 + len);
-    if (kind === "IHDR") { w = data.readUInt32BE(0); h = data.readUInt32BE(4); type = data[9]; assert.equal(data[8], 8, "8 bits a channel"); }
-    else if (kind === "tRNS") clear = data; // (a palette's alpha, entry by entry; entries past its end are solid)
-    else if (kind === "IDAT") idat.push(data);
-    pos += 12 + len;
-  }
-  const ch = type === 6 ? 4 : type === 3 ? 1 : 3, raw = inflateSync(Buffer.concat(idat)), stride = w * ch, rows = [], prev = new Uint8Array(stride);
-  for (let y = 0; y < h; y++) {
-    const row = new Uint8Array(stride), f = raw[y * (stride + 1)];
-    for (let x = 0; x < stride; x++) {
-      const v = raw[y * (stride + 1) + 1 + x], a = x >= ch ? row[x - ch] : 0, b = prev[x], c = x >= ch ? prev[x - ch] : 0;
-      const q = a + b - c, pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c);
-      row[x] = (v + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]) & 255;
-    }
-    rows.push(row); prev.set(row);
-  }
-  return { width: w, height: h, alpha: (x, y) => (ch === 4 ? rows[y][x * 4 + 3] : ch === 1 && clear && rows[y][x] < clear.length ? clear[rows[y][x]] : 255) };
-}
+function pngAlpha(url) { const { w, h, px } = pngPixels(readFileSync(url)); return { width: w, height: h, alpha: (x, y) => px[(y * w + x) * 4 + 3] }; }
 
 test("the paler earth, the rock and the sand are laid through their corner sheets: an edge is an edge tile, never a whole square", () => {
   // (the owner saw square, blurry-edged paler patches, 2026-12-24: that picture came from a branch cut before the
