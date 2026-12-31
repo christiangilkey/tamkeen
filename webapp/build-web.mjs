@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { artList, codeList } from "./artlist.mjs";
 import { minifyBuild } from "./minify.mjs";
-import { preloadPlan } from "./modgraph.mjs";
+import { lateGame, preloadPlan } from "./modgraph.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -146,10 +146,12 @@ const build = `${version}-${Date.now().toString(36)}`;
 // (its code is webapp/sw.js; __BUILD__ there becomes this build's name, so each build is a new service worker, and
 // "__ART__" the list of this build's pictures and fonts with their fingerprints, artlist.mjs: a kept copy that is this
 // build's picture is shown straight away, with no wait for the network; "__CODE__" the same for its code, styles and words;
-// "__WARM__" the code files the first visit loads anyway, from the preload plan, which the worker keeps once the game shows)
+// "__WARM__" the code files the first visit loads anyway, from the preload plan, and the game's
+// files opened later (modgraph.mjs lateGame), which the worker keeps once the game shows)
+const warm = new Set(["js/app.js", ...plan.start, ...Object.values(plan.pages).flat()]);
 writeFileSync(join(out, "sw.js"), readFileSync(join(here, "sw.js"), "utf8").replaceAll("__BUILD__", build)
   .replace('"__ART__"', () => JSON.stringify(artList(out))).replace('"__CODE__"', () => JSON.stringify(KEPT_CODE ? codeList(out) : ""))
-  .replace('"__WARM__"', () => JSON.stringify([...new Set(["js/app.js", ...plan.start, ...Object.values(plan.pages).flat()])])));
+  .replace('"__WARM__"', () => JSON.stringify([...warm, ...lateGame(out, warm)])));
 console.log(`Built the web app in ${out} (version ${version}, go-between server ${proxy || "NOT SET YET"})`);
 
 // 5. The browser extension "Tamkeen for Netflix" (extension/), which the web app's Netflix section links

@@ -1,10 +1,11 @@
 // The web app asks for a screen's files all at once (webapp/modgraph.mjs, the performance pass 2026-12-04).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { closure, lazyPages, preloadPlan, staticImports } from "../../webapp/modgraph.mjs";
+import { dirname, join, posix } from "node:path";
+import { fileURLToPath } from "node:url";
+import { closure, lateGame, lateImports, lazyPages, preloadPlan, staticImports } from "../../webapp/modgraph.mjs";
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
 
@@ -69,10 +70,48 @@ test("the web build writes the plan into the page, and the app asks for a page's
   assert.ok(build.indexOf("preloadPlan(out)") < build.indexOf('"__CODE__"'), "planned on the files the service worker lists");
   // (the service worker keeps these once the game shows: Chrome may serve preloaded files from its memory without
   // asking the worker, and a file never kept made the next visit check it with the server, webapp/sw.js keepAllCode)
-  assert.ok(build.includes(`.replace('"__WARM__"', () => JSON.stringify([...new Set(["js/app.js", ...plan.start, ...Object.values(plan.pages).flat()])])))`));
+  assert.ok(build.includes(`const warm = new Set(["js/app.js", ...plan.start, ...Object.values(plan.pages).flat()]);`));
+  assert.ok(build.includes(`.replace('"__WARM__"', () => JSON.stringify([...warm, ...lateGame(out, warm)]))`), "and the game's files opened later");
   assert.equal(read("webapp/sw.js").split('"__WARM__"').length, 2);
   const app = read("mobile/src/js/app.js");
   assert.match(app, /preloadPage\(page\);\n\s+const mod = await importAgain\(PAGES\[page\]\);/);
   assert.match(app, /for \(const \[page, load\] of Object\.entries\(PAGES\)\) \{\n(\s+\/\/.*\n)*\s+await onScreen\(\);\n\s+preloadPage\(page\);/);
   assert.match(app, /window\.__tkPages && window\.__tkPages\[page\]/, "the phones' apps have no list: nothing changes there");
+});
+
+test("every game file opened later is kept ahead, so the game opens offline straight after an update", () => {
+  const root = site({
+    "js/game/g.js": `// import("./not-this.js")\nconst a = () => import("./late.js"), b = () => import("../review/here.js"), c = () => import("./gone.js");`,
+    "js/game/late.js": `import "./helper.js";`, "js/game/helper.js": "", "js/game/not-this.js": "",
+    "js/review/here.js": `import "./deep.js"; import "../known.js";`, "js/review/deep.js": "", "js/known.js": "",
+  });
+  try {
+    assert.deepEqual(lateImports(root, "js/game/g.js"), ["js/game/late.js", "js/review/here.js"], "a comment and a file that isn't there left out");
+    assert.deepEqual(lateGame(root, new Set(["js/game/g.js", "js/known.js"])).sort(),
+      ["js/game/helper.js", "js/game/late.js", "js/game/not-this.js", "js/review/deep.js", "js/review/here.js"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the real game: no import() in js/game is missing from what the service worker keeps", () => {
+  const web = fileURLToPath(new URL("../../web", import.meta.url));
+  const plan = preloadPlan(web);
+  const warm = new Set(["js/app.js", ...plan.start, ...Object.values(plan.pages).flat()]);
+  for (const f of lateGame(web, warm)) warm.add(f);
+  const files = readdirSync(join(web, "js", "game"), { recursive: true }).map((f) => String(f).replaceAll("\\", "/")).filter((f) => f.endsWith(".js"));
+  let seen = 0;
+  for (const f of files) {
+    const src = read(`web/js/game/${f}`).replace(/^\s*(?:\/\/|\/?\*)[^\n]*/gm, "");
+    for (const m of src.matchAll(/\bimport\(([^)]*)\)/g)) {
+      const name = /^\s*["'](\.{1,2}\/[^"']+)["']\s*$/.exec(m[1]);
+      assert.ok(name, `js/game/${f}: import(${m[1]}) isn't a plain file name, so the build can't tell what to keep`);
+      const to = posix.normalize(posix.join("js/game", posix.dirname(f), name[1]));
+      if (to === "js/version.js") continue; // (made by the build, which asks for it at the start: START_TOO)
+      assert.ok(warm.has(to), `${to} (js/game/${f}) isn't kept: it would be missing offline after an update`);
+      seen++;
+    }
+  }
+  assert.ok(seen > 20, `${seen} looked at`);
+  for (const f of ["advdoors-ui", "roadfork-ui", "changewords", "quests-ui", "raidlive", "partylive", "tavern"]) assert.ok(warm.has(`js/game/${f}.js`), f);
 });
