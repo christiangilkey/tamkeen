@@ -25,7 +25,7 @@ import { creatureBadges, eggTalentLine, livingStage, talentCard, talentRows } fr
 import { livelyList, livingPlace } from "./creatures-lively.js";
 import { kindName, kindOrName, nameStory, namesNew } from "./beastnames.js";
 import { legendOf } from "./beastlegends.js";
-import { inSkin, lettersPlace, outOfSkin, skinOff } from "./halo-ui.js";
+import { inSkin, lettersPlace, outOfSkin, skinOff, skinOption, skinPut } from "./halo-ui.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const STAGE_NAME = { egg: "Egg", hatchling: "Hatchling", juvenile: "Juvenile" };
@@ -112,7 +112,7 @@ function entry(body, game, changed, g, back) {
   body.append(...movesBlocks(game, g, () => { repaint(); publishSoon(); }, toShop));
   const looks = lookBlock(game, g, i, repaint);
   if (looks) body.append(looks);
-  const letters = lettersPlace(g, repaint); // (the freed letters: halo.js)
+  const letters = lettersPlace(g, repaint); // (the freed letters: halo.js; the skin is among the colourings)
   if (letters) { const place = h(`<section class="gs-block"></section>`); place.append(letters); body.append(place); }
   body.append(raisedBlock(g));
 }
@@ -290,19 +290,22 @@ function raisedBlock(g) {
 /** Its look: a younger look it has grown through, and (a juvenile) a special colouring, each shown as a picture. */
 function lookBlock(game, g, i, repaint) {
   const reached = STAGES.filter((s) => s.id !== "egg" && s.from <= g.growth);
-  if (reached.length < 2) return null; // a hatchling has only the one look
+  const skin = skinOption(g), young = reached.length < 2; // (a hatchling has only the one look; the skin for beating the Word Collector it may wear)
+  if (young && !skin) return null;
   const latest = reached[reached.length - 1].id;
   const block = h(`<div class="gs-block"><div class="gs-label">Look</div><div class="cr-looks"></div>
     <div class="gs-label">Special colouring</div><div class="cr-looks"></div></div>`);
   const [looks, colours] = block.querySelectorAll(".cr-looks");
-  for (const s of reached) {
+  if (young) { looks.previousElementSibling.remove(); looks.remove(); }
+  else for (const s of reached) {
     const show = s.id === latest ? null : s.id;
     looks.append(lookTile({ ...g, show }, STAGE_NAME[s.id], formOf(g).id === s.id, () => { reshape(game, i, { show }); repaint(); }));
   }
   // (a Collector's skin won and not chosen yet: open to a tap, which takes it, rules.reshape)
-  for (const o of [{ id: null, name: "None", open: true }, ...variantOptions(game, g).map((x) => (x.choose ? { ...x, open: true } : x))]) {
-    const tile = lookTile({ ...outOfSkin(g), show: null, variant: o.id }, o.name, (g.variant || null) === o.id && !inSkin(g),
-      o.open ? () => { skinOff(g); reshape(game, i, { variant: o.id }); repaint(); } : () => lockedColouring(g, o));
+  for (const o of [{ id: null, name: "None", open: true }, ...(young ? [] : variantOptions(game, g).map((x) => (x.choose ? { ...x, open: true } : x))), ...(skin ? [skin] : [])]) {
+    const put = o.skin ? () => skinPut(g) : () => { skinOff(g); reshape(game, i, { variant: o.id }); };
+    const tile = lookTile(lookOf(g, o), o.name, o.skin ? o.on : (g.variant || null) === o.id && !inSkin(g),
+      o.open ? () => { put(); repaint(); } : () => lockedColouring(g, o));
     if (!o.open) {
       tile.classList.add("locked");
       // The lock goes under the name, not over the picture (it covered the hat); beside it, for a colouring earned by
@@ -313,11 +316,14 @@ function lookBlock(game, g, i, repaint) {
     }
     colours.append(tile);
   }
-  if (formOf(g).id !== "juvenile") block.append(h(`<p class="small muted mv-rule">Colourings show on the Juvenile look.</p>`));
+  if (!young && formOf(g).id !== "juvenile" && !inSkin(g)) block.append(h(`<p class="small muted mv-rule">Colourings show on the Juvenile look.</p>`));
   // (a long name, "Raidgeschmiedet", gets smaller with its row instead of breaking inside the word)
   for (const row of [looks, colours]) keepWordsWhole(row, () => [...row.querySelectorAll(".cr-look-name")]);
   return block;
 }
+
+/** `g` in colouring `o`, for its picture. */
+const lookOf = (g, o) => o.look || { ...outOfSkin(g), show: null, variant: o.id };
 
 function lookTile(look, name, on, pick) {
   const b = h(`<button type="button" class="cr-look${on ? " on" : ""}"><span class="cr-look-pic"></span><span class="cr-look-name"></span></button>`);
@@ -331,8 +337,8 @@ function lookTile(look, name, on, pick) {
 /** A colouring not earned yet: what it looks like, and how to earn it (and, earned by a feat, how far it has got). */
 function lockedColouring(g, o) {
   const prize = prizeOf(o.id); // (a colouring earned by a feat comes with a thing to wear)
-  const why = prize ? `${t(o.why)}. ${t("It comes with {0}.", t(prize.name))}` : o.why;
-  infoBox(o.name, portrait({ ...outOfSkin(g), show: null, variant: o.id }, 176), why, false,
+  const why = prize ? `${t(o.why)}. ${t("It comes with {0}.", t(prize.name))}` : o.line ? o.line : o.why;
+  infoBox(o.name, portrait(lookOf(g, o), 176), why, false,
     o.progress ? `${t("Not earned yet")} · ${progressText(o)}` : "Not earned yet");
 }
 
