@@ -33,7 +33,7 @@ export function drawWay(ctx, want, s, at, win, { now = 0, calm = false, box = nu
   const k = (held.k = turnTo(Math.atan2(s.to.y - at.y, s.to.x - at.x), held.k)), p = edgeAt((k * Math.PI * 2) / DIRS, win, { box, others }), dx = Math.sign(Math.round(Math.cos((k * Math.PI) / 4) * 2)), dy = Math.sign(Math.round(Math.sin((k * Math.PI) / 4) * 2)), bob = calm ? 0 : Math.floor(now / 420) % 2;
   ctx.save(); ctx.imageSmoothingEnabled = false;
   const mx = Math.round(p.x - dx * 4), my = Math.round(p.y - dy * 4), far = 16;
-  const rim = calm ? 0.6 : 0.45 + 0.3 * Math.sin(now / 480);
+  const rim = calm ? 0.8 : 0.75 + 0.2 * Math.sin(now / 480);
   ctx.globalAlpha = rim; ctx.fillStyle = ROUND.rim; round(ctx, mx, my, ROUND.r);
   ctx.globalAlpha = ROUND.see; ctx.fillStyle = ROUND.dark; round(ctx, mx, my, ROUND.r - 1); ctx.globalAlpha = SEEN;
   if (s.out) ctx.drawImage(star, mx - 8, my - 8, 16, 16); else put(ctx, sheet, s.mark, mx, my, MARKS.big);
