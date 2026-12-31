@@ -57,6 +57,7 @@ const SHARED = [
   "js/vowelmarks.js",
   "js/game",
   "game-art",
+  "screenshots/notes", // (the release notes' pictures: web/screenshots/README.md)
   "js/components/langpicker.js",
   "js/definer.js",
   "js/defsource.js",

@@ -7,7 +7,7 @@
 //              swipe. It comes once, never again by itself.
 //   the page   "See what's new": the scene wide on top, the first three lines big with a picture, the rest as a list.
 //              Afterwards it is found in Settings, Changelog (components/changelog.js).
-// Pictures and styles are loaded only when one of the two shows (game-art/notes, css/notescard.css).
+// Pictures and styles are loaded only when one of the two shows (screenshots/notes, game-art/notes, css/notescard.css).
 
 import { h } from "./app.js";
 import { icon } from "./icons.js";
@@ -27,7 +27,8 @@ const LOOKS = {
   "1.0.0": { line: "12 bosses, a rebuilt combat system and a mountain of new textures.", pics: ["main", "combat", "textures"] },
 };
 const SCENE = "scene", BOSS = "boss"; // (the ground of the Ifrit's ring in Ember Springs, and he himself: 8 frames of 128)
-const art = (name) => new URL(`../game-art/notes/${name}.webp`, import.meta.url).href;
+// (he is drawn art, in game-art; the others are screenshots of the running game, with its light: web/screenshots/README.md)
+const art = (name) => new URL(name === BOSS ? "../game-art/notes/boss.png" : `../screenshots/notes/${name}.webp`, import.meta.url).href;
 const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The last touch, key or scroll: the page's lower edge moves when the card comes or goes, and no tap may land on something else for it.

@@ -9,7 +9,7 @@ const KEEP_ART = "tamkeen-keep-art";
 const ART_WAIT_MS = 4000; // a picture the network hasn't brought by then comes from the kept copy, if there is one
 const RETRY_GAP_MS = 500; // a request that failed outright is sent once more after this long (on a new connection)
 const SCOPE = new URL("./", location).pathname;
-const isArt = (url) => /^(game-art|icons|fonts)\//.test(url.pathname.slice(SCOPE.length));
+const isArt = (url) => /^(game-art|screenshots|icons|fonts)\//.test(url.pathname.slice(SCOPE.length));
 // This build's pictures and fonts, each with a fingerprint of its bytes (webapp/artlist.mjs; build-web.mjs writes it in
 // in place of the placeholder below). A kept copy with this build's fingerprint is this build's very picture: it is shown at once, with no
 // wait for the network (the owner, 2026-11-30: the game's places "sometimes load in very slowly"; every picture used to
@@ -122,7 +122,7 @@ async function keepAllArt() {
   try { if (await (await caches.open(CACHE)).match(done)) return; } catch { /* look */ }
   for (const req of await cache.keys()) {
     const rel = new URL(req.url).pathname.slice(SCOPE.length);
-    if (/^(game-art|icons|fonts)\//.test(rel) && !ART[rel]) await cache.delete(req);
+    if (/^(game-art|screenshots|icons|fonts)\//.test(rel) && !ART[rel]) await cache.delete(req);
   }
   const todo = [];
   for (const [rel, want] of Object.entries(ART)) {

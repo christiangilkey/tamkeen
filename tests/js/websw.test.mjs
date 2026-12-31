@@ -130,7 +130,8 @@ test("the build lists every picture with the fingerprint the service worker work
   const list = artList(fileURLToPath(new URL("../../web/", import.meta.url)));
   assert.ok(Object.keys(list).length > 1000, "the game's art");
   assert.match(list["game-art/fish/dock.png"], /^[0-9a-f]{12}$/);
-  assert.ok(Object.keys(list).every((k) => /^(game-art|icons|fonts)\//.test(k)));
+  assert.ok(Object.keys(list).every((k) => /^(game-art|screenshots|icons|fonts)\//.test(k)));
+  for (const f of ["screenshots/notes/scene.webp", "screenshots/notes/main.webp", "screenshots/notes/combat.webp", "screenshots/notes/textures.webp", "game-art/notes/boss.png"]) assert.match(list[f], /^[0-9a-f]{12}$/, f); // (the release notes' pictures)
   assert.equal(SOURCE.split('"__ART__"').length, 2, "the placeholder once only (the build replaces the first)");
   assert.ok(readFileSync(new URL("../../webapp/build-web.mjs", import.meta.url), "utf8").includes(`.replace('"__ART__"', () => JSON.stringify(artList(out)))`));
 });

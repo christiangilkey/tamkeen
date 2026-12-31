@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
-export const ART_DIRS = ["game-art", "icons", "fonts"];
+export const ART_DIRS = ["game-art", "screenshots", "icons", "fonts"];
 
 /** SHA-1 of `bytes`, its first 12 hex digits (the service worker works out the same: sw.js fingerprint()). */
 export const fingerprint = (bytes) => createHash("sha1").update(bytes).digest("hex").slice(0, 12);
@@ -13,7 +13,7 @@ export const fingerprint = (bytes) => createHash("sha1").update(bytes).digest("h
 /** The page's own code, styles and words (sw.js "__CODE__": served from a copy that is this build's, no round trip). */
 export const CODE_DIRS = ["js", "css", "i18n"];
 
-/** {"game-art/egg/spark.png": "<fingerprint>", ...} for every file under `root`'s game-art/, icons/ and fonts/
+/** {"game-art/egg/spark.png": "<fingerprint>", ...} for every file under `root`'s game-art/, screenshots/, icons/ and fonts/
  * (or under `dirs`). */
 export function artList(root, dirs = ART_DIRS) {
   const out = {};

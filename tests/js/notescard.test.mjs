@@ -28,7 +28,7 @@ test("it comes at a calm moment, once, and goes by itself", () => {
 
 test("its pictures and styles come only when it shows, and every version of the app carries them", () => {
   for (const page of ["web/index.html", "mobile/src/index.html"]) assert.ok(!read(page).includes("notescard"), page);
-  for (const f of ["scene", "boss", "main", "combat", "textures"]) assert.ok(existsSync(new URL(`../../web/game-art/notes/${f}.webp`, import.meta.url)), f);
+  for (const f of ["game-art/notes/boss.png", ...["scene", "main", "combat", "textures"].map((n) => `screenshots/notes/${n}.webp`)]) assert.ok(existsSync(new URL(`../../web/${f}`, import.meta.url)), f);
   const build = read("mobile/scripts/build-www.mjs");
   assert.ok(build.includes('"js/notescard.js"') && build.includes('"css/notescard.css"'));
 });
