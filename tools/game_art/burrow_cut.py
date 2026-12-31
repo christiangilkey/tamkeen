@@ -84,13 +84,13 @@ def with_grain(im, was, streaks):
     return Image.fromarray(out).copy()
 
 
-def brown(im):
+def brown(im, to=BROWN):
     px = im.load()
     for y in range(im.height):
         for x in range(im.width):
             r, g, b, a = px[x, y]
-            if a and (r, g, b) in BROWN:
-                px[x, y] = (*BROWN[r, g, b], a)
+            if a and (r, g, b) in to:
+                px[x, y] = (*to[r, g, b], a)
     return im
 
 
@@ -161,6 +161,10 @@ def brown_door(strip, shell, streaks):
     return out
 
 
+# The oak floor was mostly orange and looked redder than the brown room: pale oak boards, their grain and seams in the room's lighter wood.
+OAK = {(0xCD, 0x68, 0x3D): (0xAB, 0x94, 0x7A), (0x9E, 0x45, 0x39): (0x85, 0x53, 0x41), (0x6E, 0x27, 0x27): (0x4C, 0x3E, 0x24), (0xE6, 0x90, 0x4E): (0xD4, 0xAC, 0x6A)}
+
+
 def main(final):
     final = Path(final)
     house = final / "house"
@@ -183,6 +187,8 @@ def main(final):
         im = shell if name == "shell" else Image.open(f).convert("RGBA")
         if name.startswith("door_"):
             im = same_mushrooms(brown_door(im, drawn, streaks), shell)
+        elif name == "floor_oak":
+            im = brown(im, OAK)
         elif name in WOOD:
             im = brown(im)
         im.save(OUT / f"{name}.png", optimize=True)
