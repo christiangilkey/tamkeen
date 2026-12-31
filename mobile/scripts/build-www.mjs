@@ -22,7 +22,7 @@ const SHARED = [
   "css/convprompt.css",
   "css/picturereview.css",
   "css/gamelook.css",
-  "css/notescard.css", // ("What's new" after an update, prototype notes_card: loaded when it shows)
+  "css/notescard.css", // (the release notes card after an update, notes_card: loaded when it shows)
   "css/stone.css", // (the battles' stone and bronze look, prototype battle_stone)
   "fonts",
   "anki-card",

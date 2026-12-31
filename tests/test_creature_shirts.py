@@ -69,6 +69,6 @@ def test_a_look_s_shirts_in_the_game_are_what_the_tool_makes():
     anims = look.all()
     made = shirts.Shirts(look)
     for name, px in made.sheets(anims, anim.trim_box(anims)).items():
-        game = np.array(Image.open(shirts.ROOT / "web/game-art/creature/beast/new/bunny/hatchling" / f"{name}_fit_shirt.png"))
+        game = np.array(Image.open(shirts.ROOT / "web/game-art/creature/beast/new/bunny/hatchling" / f"{name}_fit_shirt.png").convert("RGBA")) # (the files are palette PNGs now, the pixels the same)
         assert (game == px).all(), name
     assert made.lost == 0
