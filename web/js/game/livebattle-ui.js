@@ -104,6 +104,7 @@ import { backsOn, wornBack } from "./cardbacks.js";
 import { formOf } from "./battleform.js";
 import { FILE as STONE_FILE, endWall, stoneLook } from "./stonelook.js";
 import { ART as STONE_PX } from "./stonelayout.js";
+import { typingIn } from "./jumpkey.js";
 import { jumpHint, walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
@@ -3996,6 +3997,7 @@ export function runLiveBattle(setup, vocab) {
   }
   const onKey = (e) => {
     if (closed || document.querySelector(".modal-back")) return;
+    if (e.key !== "Escape" && typingIn(e.target)) return; // (letters in a card's notes are letters: J and K went missing there, 2026-12-31)
     if (bigMap && !e.repeat && !b.over && bigMap.key(e)) { e.preventDefault(); return; }
     if (STEER_KEYS[e.code]) {
       setDevice("keys");
