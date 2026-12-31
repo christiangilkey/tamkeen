@@ -147,7 +147,7 @@ wait({ "adventure/things": "junk_wall_shut junk_wall_1 junk_wall_2 junk_wall_3 j
 /** The Mumbler's hall (PixelLab, 2026-12-31): the wall with the grate in five stages, the whole wet floor, the water in its basins and the light on it. */
 wait({ "adventure/things": "river_drain river_drain_water names_wall_shut names_wall_1 names_wall_2 names_wall_3 names_wall_open names_foot names_foot_2 names_falls names_spill_left names_spill_right names_river names_ground names_basins names_shine", "battle/terrain": "prop_mossy_column_1 prop_mossy_column_2 prop_mossy_column_3" }, ["mumbler_hall"]);
 /** The Nasnas's shore (PixelLab, 2026-12-31): the broken arch in five stages, the dead trees over its joins, the whole island. */
-wait({ "adventure/things": "wood_wall_shut wood_wall_1 wood_wall_2 wood_wall_3 wood_wall_open wood_ground" }, ["silat_hall"]);
+wait({ "adventure/things": "wood_wall_shut wood_wall_1 wood_wall_2 wood_wall_3 wood_wall_open wood_ground willow_gate" }, ["silat_hall"]);
 wait({ "adventure/things": "marsh_gate marsh_wall_shut marsh_wall_open marsh_light_1 marsh_light_2 marsh_light_3 marsh_snag marsh_planks marsh_ground marsh_ground_1 marsh_ground_2 marsh_ground_3 marsh_ground_open marsh_stone_1 marsh_stone_2 marsh_stone_3 marsh_stone_4 marsh_stone_5 marsh_stone_6 marsh_stone_7 marsh_stone_8 marsh_stone_9 marsh_stone_10 marsh_stone_11" }, ["nasnas_hall"]);
 /** The Lost Steps' portal (PixelLab, 2026-12-30). */
 wait({ "adventure/things": "portal_arch portal_mist portal_shut portal_steps portal_wall_left portal_wall_right" }, ["adv_boss_places"]);

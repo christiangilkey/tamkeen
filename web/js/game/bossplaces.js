@@ -276,7 +276,7 @@ Object.assign(PLACES, {
     enter: "voice", hail: 2.6,
     arena: { room: "wrong_clearing", rows: 44, name: "The wrong clearing", hour: 6.6, air: false, still: { silat: "you", t: 0, now: 0, steps: [], knows: false, burst: null }, stir: unmasks },
     out: { look: "true_path", say: "The wood lets go. This is the real way out.", button: "Walk out of the wood", dark: "#165a4c" },
-    hall: { arena: { look: "silat_wood" }, out: { exit: "wood", solid: null, stair: "The wood lets go. This is the real way out.", climb: "Walk out of the wood", dark: "#d5e04b" } }, // (prototype silat_hall: her clearing as one drawn place, the ring of roots in its far side)
+    hall: { arena: { look: "silat_wood" }, out: { exit: "wood", solid: null, stair: "The wood lets go. This is the real way out.", climb: "Walk out of the wood", dark: "#d5e04b" }, road: { room: "willow_road", from: "willow_gate" } }, // (prototype silat_hall: her clearing as one drawn place, the ring of roots in its far side)
     road: { room: "brook_road", rows: 24, from: "willows", solid: [[-2, -2], [-1, -2], [1, -2], [2, -2]], name: "The brook path", hour: 10.5, say: "The real wood again. Two ways on.", sayOne: "The real wood again. The path goes on." },
   },
   // The mines' own map book, and the room it is rubbing out: at first the middle is bare paper, then more of it goes (`rubs`:
@@ -761,6 +761,8 @@ export const ROOMS = {
   outcrop_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "dungeon_wall", ground: "red_earth", path: "court_flags", under: null, hill: HILLS.outcrop, stands: ["red_boulder", "sage_brush", "hoodoo", "red_rock_low", "dry_brush", "carved_post", "red_rock_big"], most: 10, even: 4 }),
   /** Along the brook under the falls: moss and willows, water on every side. */
   brook_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "deep_water", rim: "shallows", ground: "moss_grass", path: "dirt", under: null, stands: ["tree_willow", "stump_mossy", "bush_flower", "tree_round", "boulder_mossy", "bush", "tree_willow"], most: 14 }),
+  /** The same, out of the ring of roots between two willows. */
+  willow_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: "deep_water", rim: "shallows", ground: "moss_grass", path: "dirt", under: null, hill: HILLS.willow, stands: ["tree_willow", "stump_mossy", "bush_flower", "tree_round", "boulder_mossy", "bush", "tree_willow"], most: 14 }),
   /** Outside the mine: the bank its carts are tipped on. */
   tip_road: (cols, rows, rand, on) => road(cols, rows, rand, { on, fill: WALL, ground: "grass", path: "timber_floor", under: ["grass"], stands: ["ore_heap", "mine_cart", "crag", "winch", "ore_heap", "hook_lantern", "bent_pine"], most: 16 }),
   /** Down the crater's outside in the evening: ash between black rocks. */
@@ -794,6 +796,7 @@ export const HILLS = {
   ruin: { up: 5, land: 2, solid: [[-3, -4, 4], [-2, -5, 4], [-1, -6, 5], [0, -6, 6], [1, -5, -2], [1, 2, 6], [2, -4, -3], [2, 3, 4]] }, // (one comes out over its rubble)
   outcrop: { up: 4, land: 2, solid: [[-4, -4, 5], [-3, -4, 5], [-2, -5, 6], [-1, -5, 7], [0, -5, 7], [1, -4, -3], [1, 2, 6], [2, 2, 6], [3, 4, 4]] }, // (before both leaves of its door, never through one)
   drain: { up: 5, land: 2, solid: [[-4, -4, 3], [-3, -5, 5], [-2, -6, 5], [-1, -5, 6], [0, -5, 7], [1, -4, -3], [1, 2, 8], [2, 2, 8], [3, 5, 7]] },
+  willow: { up: 5, land: 2, solid: [[-4, -4, 5], [-3, -5, 5], [-2, -5, 5], [-1, -4, 4], [0, -4, 4], [1, -5, -2], [1, 2, 4], [2, -5, -2], [2, 2, 5], [3, -4, -2], [3, 2, 3]] }, // (the path runs in between its roots)
   cleft: { up: 3, land: 1, solid: [[-5, -3, 4], [-4, -5, 5], [-3, -5, 6], [-2, -5, 8], [-1, -4, 8], [0, -4, 7]] },
 };
 /** A road out: a shelf of `ground` in the middle of `fill`, a way of `path` from where one arrives, past a fire and a flat place

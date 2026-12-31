@@ -1,10 +1,10 @@
-// The outsides that are one drawing each (switches geode_hall, nasnas_hall, static_hall, testigo_hall, mumbler_hall, ice_stairs): one gets away from them on every seed, and
+// The outsides that are one drawing each (switches geode_hall, nasnas_hall, static_hall, testigo_hall, mumbler_hall, ice_stairs, silat_hall): one gets away from them on every seed, and
 // behind the crystal hill's top one can walk, through its rock never.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HILLS, ROOMS } from "../../web/js/game/bossplaces.js";
 const seeded = (n) => () => { n = (n * 1103515245 + 12345) & 0x7fffffff; return n / 0x7fffffff; };
-for (const id of ["cleft_road", "marsh_gate_road", "ruin_road", "outcrop_road", "drain_road", "ice_road"]) test(`${id}: from the arrival to every road, the fire, the shop and the chests`, () => {
+for (const id of ["cleft_road", "marsh_gate_road", "ruin_road", "outcrop_road", "drain_road", "ice_road", "willow_road"]) test(`${id}: from the arrival to every road, the fire, the shop and the chests`, () => {
   let n = 0, behind = 0;
   for (let seed = 1; seed < 25; seed++) for (const on of [false, true]) {
     const cols = 60, r = ROOMS[id](cols, 24, seeded(seed), on), { p } = r, hx = Math.floor(r.hole.x / 16), hy = Math.floor(r.hole.y / 16), rock = new Set((r.solid || []).flatMap(([dy, a, b]) => Array.from({ length: b - a + 1 }, (_, k) => (hy + dy) * cols + hx + a + k)));

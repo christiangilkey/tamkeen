@@ -50,6 +50,7 @@ export const LOOK_ART = {
   outcrop: { file: "adventure/things/court_outcrop.png", w: 256, h: 176, n: 1, foot: [111, 115] }, // (prototype testigo_hall)
   river_drain: { file: "adventure/things/river_drain.png", w: 256, h: 176, n: 1, foot: [108, 104] }, // (prototype mumbler_hall)
   river_drain_water: { file: "adventure/things/river_drain_water.png", w: 256, h: 176, n: 1, foot: [108, 104] },
+  willow_gate: { file: "adventure/things/willow_gate.png", w: 256, h: 176, n: 1, foot: [126, 112] }, // (prototype silat_hall)
   ice_cleft: { file: "adventure/things/pass_cleft.png", w: 256, h: 176, n: 1, foot: [107, 143] }, // (prototype ice_stairs)
   water_gate: { file: "adventure/things/marsh_gate.png", w: 160, h: 128, n: 1, foot: [81, 120] }, // (prototype nasnas_hall: the same arch from its other side, planks through it)
   crater: { file: "adventure/things/crater.png", w: 128, h: 96, n: 1, foot: [64, 95] },
@@ -461,11 +462,12 @@ export const FROMS = {
   court_door(g, t, now, want) { oldDoor(g, t.x, R(t.y) + 8, true, want); },
   lamp(g, t, now, want) { const x = R(t.x), y = R(t.y) + 8; pic(g, "lamp", x, y, now, want, 0); if (!still()) for (let i = 0; i < 3; i++) { const k = (now / 2600 + i / 3) % 1; puff(g, x + SPOUT.x + Math.sin(k * 5 + i) * 5, y + SPOUT.y - 6 - k * 34, 3 + k * 6, SMOKEHI, 0.4 * (1 - k)); } },
   arch(g, t, now, want) { const x = R(t.x), y = R(t.y); pic(g, "arch", x, y, now, want); wisps(g, x, y + 3, now, 3, 40, 8, 0.2); },
-  /** One drawing each: the crystal hillside, the wall behind Static's yard, the carved door in the red rock, the cleft in the ice. */
+  /** One drawing each: the crystal hillside, the wall behind Static's yard, the carved door in the red rock, the cleft in the ice, the willows' ring of roots. */
   hill: whole("hill", [0, -17, 18, 20], "234, 173, 237", "77, 155, 230"),
   ruin: whole("ruin", [6, -19, 18, 26], "251, 185, 84", "230, 144, 78"),
   outcrop: whole("outcrop", [4, -12, 9, 30], "251, 185, 84", "205, 104, 61"),
   ice_cleft: whole("ice_cleft", [5, -34, 15, 40], "143, 211, 255", "77, 155, 230"),
+  willow_gate: whole("willow_gate", [-3, -38, 32, 34], "251, 185, 84", "212, 172, 106"),
   /** The drain over the river: what still trickles out of it is clear, a few lights run down it. */
   river_drain(g, t, now, want) {
     const x = R(t.x), y = R(t.y); if (!pic(g, "river_drain", x, y, now, want)) return; pic(g, "river_drain_water", x, y, now, want);
