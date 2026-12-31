@@ -12,7 +12,7 @@ const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(v
 // (1.0.0: the New Year update, the owner's number and the owner's words, 2026-12-29; the first three and their order, 2026-12-30)
 notes("1.0.0",
   "A fully built true main game with 12 unique bosses all with different mechanics, 8 mini bosses, and tons of new enemies.",
-  "Completely rebuilt combat system. (Some more fun features with this being worked on)",
+  "Completely rebuilt combat system. (More fun features building on this being worked on)",
   "A mountain of new textures. (Many more being worked on and will release soon)",
   "Updated creature designs based on the folklore they come from (info on each one inside of a creature's card).",
   "Much more aesthetically pleasing Content tab.",

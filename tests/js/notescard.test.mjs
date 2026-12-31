@@ -43,6 +43,6 @@ test("1.0.0's first three lines are Chris's, whole, and their pictures stand bes
   assert.deepEqual(linesOf("1.0.0"), whatsNew("0.99.11", "1.0.0"), "opened from the Changelog: this version's lines only");
   const l = whatsNew("0.99.11", "1.0.0");
   assert.equal(l[0], "A fully built true main game with 12 unique bosses all with different mechanics, 8 mini bosses, and tons of new enemies.");
-  assert.equal(l[1], "Completely rebuilt combat system. (Some more fun features with this being worked on)");
+  assert.equal(l[1], "Completely rebuilt combat system. (More fun features building on this being worked on)");
   assert.equal(l[2], "A mountain of new textures. (Many more being worked on and will release soon)");
 });

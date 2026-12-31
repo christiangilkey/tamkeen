@@ -14,8 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v1.0.0 — 2026-12-30
+
 - **New:** A fully built true main game with 12 unique bosses all with different mechanics, 8 mini bosses, and tons of new enemies.
-- **New:** Completely rebuilt combat system. (Some more fun features with this being worked on)
+- **New:** Completely rebuilt combat system. (More fun features building on this being worked on)
 - **New:** A mountain of new textures. (Many more being worked on and will release soon)
 - **Improved:** Updated creature designs based on the folklore they come from (info on each one inside of a creature's card).
 - **Improved:** Much more aesthetically pleasing Content tab.
