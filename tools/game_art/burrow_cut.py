@@ -24,10 +24,7 @@ def main(final):
     lay.update({f.stem: f for f in sorted((house / "floors").glob("floor_*.png"))})
     OUT.mkdir(parents=True, exist_ok=True)
     for name, f in lay.items():
-        im = Image.open(f).convert("RGBA")
-        if name.startswith("floor_"):
-            im.paste((0, 0, 0, 0), (0, 0, im.width, 100))  # (a few loose pixels by the stove and the door: a floor begins below y 100)
-        im.save(OUT / f"{name}.png", optimize=True)
+        Image.open(f).convert("RGBA").save(OUT / f"{name}.png", optimize=True)
 
 
 if __name__ == "__main__":

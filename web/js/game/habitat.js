@@ -1801,7 +1801,7 @@ export function habitat() {
       }
       if (leaf) ctx.drawImage(leaf, ROOM.door.x0 + (kl ? kl.dx : 0), ROOM.door.y0);
       if (kl) {
-        drawKnock(ctx, yimg("intro/knock.png"), kl, ROOM.door);
+        if (!BUR) drawKnock(ctx, yimg("intro/knock.png"), kl, ROOM.door); // (the burrow's door shakes in its own drawn frames)
         const n = kl.round * 3 + kl.knock;
         if (kl.start && kl.round < KNOCK_SOUNDS && n !== knockSounded && !appAway()) { knockSounded = n; sfx("knock"); }
       }
