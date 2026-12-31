@@ -137,7 +137,7 @@ test("in the dark the other foes and the loose letters carry a small light, only
   assert.match(ui, /lights: \(v, share\) => \{\n\s+const adv = v && v\.adv, me = v && v\.me, out = \[\];\n\s+if \(!adv \|\| !me\) return out;/);
   const body = ui.slice(ui.indexOf("lights: (v, share) => {")), gate = body.indexOf("if (!look) return out;"), firsts = body.slice(0, gate);
   assert.ok(gate > 0 && gate < body.indexOf("f.id !== adv.engaged") && gate < body.indexOf("adv.drops"), "foes and letters: only with a look");
-  assert.equal(firsts.split("out.push(").length, 4); assert.match(firsts, /out\.push\(\.\.\.hintLights\(adv\.hint, performance\.now\(\), share\)\);/); // (and the light on what a boss hint points to, prototype boss_hints: no hint, no light)
+  assert.equal(firsts.split("out.push(").length, 5); assert.match(firsts, /if \(a\.ways\) out\.push\(\.\.\.nightLight\(a, share\)\);/, "and Siraj's lantern, prototype muffle_ways: without it no light"); assert.match(firsts, /out\.push\(\.\.\.hintLights\(adv\.hint, performance\.now\(\), share\)\);/); // (and the light on what a boss hint points to, prototype boss_hints: no hint, no light)
   assert.match(firsts, /f\.show && \(f\.show\.halves \|\| f\.show\.storm\)\) out\.push/);
   assert.match(firsts, /if \(!f\.leaving && f\.show && f\.show\.storm\) for \(const r of f\.show\.rods \|\| \[\]\) if \(r\.state === "up" && close\(r\)\) out\.push/); // (and his rods' own sparks)
   assert.match(ui, /if \(!f\.hidden && !f\.leaving && f\.id !== adv\.engaged && close\(f\)\) out\.push\(\[Math\.round\(f\.x\), Math\.round\(f\.y\) - 10, 28, 0\.42 \* share,/);

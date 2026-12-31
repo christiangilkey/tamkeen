@@ -16,8 +16,9 @@ export const NEW_YEAR = [
   "adv_collector_room", "adv_mini_art", "adv_boss_ideas", "adv_fair_warnings", "adv_echo_bat", "adv_boss_places",
   "adv_geode_look", "adv_looks", "adv_soft_ground", "adv_ground_calm", "adv_new_water", "magic_shield", "new_ground",
   "adv_new_props", "fish_new_look", "raid_boss_art", "raid_fx", "raid_elements", "adv_resume", "raid_fair",
-  "lantern_path", "run_end", "reward_skin", "boss_hints", "shot_looks", "grammar_notes",
+  "lantern_path", "burrow", "run_end", "reward_skin", "boss_hints", "shot_looks", "grammar_notes",
   "adv_leviathan_island", "hill_stairs", "ice_stairs", "lava_stairs", "road_fork", "tide_walk", "walk_in_ways", "way_arrow", "last_ending", "collector_forms", "grand_ways", "mumbler_hall", "testigo_hall", "lamp_hall",
+  "geode_hall", "static_hall", "nasnas_hall", "silat_hall",
 ];
 export const ON = Object.fromEntries(Object.entries(PROTOTYPES).map(([id, f]) => [id, f.released === true]));
 for (const id of NEW_YEAR) PROTOTYPES[id].released = false;

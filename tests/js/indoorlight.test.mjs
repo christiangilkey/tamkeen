@@ -107,7 +107,7 @@ test("no patch of sun from a door (the owner, 2026-11-30: \"The light being let 
 test("the sun's patch lies on the floor under the creature, cast from the window's panes (the owner, 2026-11-30)", () => {
   // "the creature is walking in front of the light while the light is coming from the window but the light is shown in front of the creature"
   const hab = src("game/habitat.js"), tav = src("game/tavern.js"), ui = src("game/indoor-ui.js");
-  const floor = hab.indexOf("else floorLight(ctx, { place: \"room\""), pieces = hab.indexOf("const pieces = inRoom() ? furniture() : [];");
+  const floor = hab.indexOf("else floorLight(ctx, { place: ROOM.place || \"room\""), pieces = hab.indexOf("const pieces = inRoom() ? furniture() : [];");
   assert.ok(floor > 0 && pieces > floor, "on the floor before the furniture and the creature");
   assert.ok(tav.indexOf("floorLight(ctx, { place: \"tavern\"") < tav.indexOf("const things = [...PROPS.map("), "the tavern: before its tables and creatures");
   const lit = ui.slice(ui.indexOf("export function indoorLight("));

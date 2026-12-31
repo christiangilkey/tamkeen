@@ -40500,23 +40500,13 @@
   "f": "web/js/game/halo-ui.js"
  },
  {
-  "id": "1a051102",
-  "k": "Freed letters",
-  "f": "web/js/game/halo-ui.js"
- },
- {
   "id": "73f2bff4",
   "k": "Beat the Word Collector with this creature.",
   "f": "web/js/game/halo-ui.js"
  },
  {
-  "id": "596f1df1",
-  "k": "Tap to take it off",
-  "f": "web/js/game/halo-ui.js"
- },
- {
-  "id": "eb1fe5e2",
-  "k": "Tap to put it on",
+  "id": "1a051102",
+  "k": "Freed letters",
   "f": "web/js/game/halo-ui.js"
  },
  {

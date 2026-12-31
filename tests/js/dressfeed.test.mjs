@@ -58,13 +58,20 @@ test("a colouring not earned yet opens a popup in the sheet's own look with how 
   assert.match(ui, /if \(!o\.open\) \{ lockedColouring\(c, o\); return; \}/);
   assert.match(ui, /reshape\(game, index, \{ variant: o\.id \}\);/, "an earned one: one tap, as before");
   assert.match(ui, /const \{ body, close \} = sheet\(title, "nav_wardrobe", \{ over: true \}\);/, "over the Dress up sheet, the same panel");
-  assert.match(ui, /portrait\(\{ \.\.\.c, show: null, variant: o\.id \}, 144\)/, "it on this creature, big");
-  assert.ok(ui.includes("textContent: `${t(o.why)}.`"), "the game's own rule (data.VARIANTS how, through rules.variantOptions)");
+  assert.ok(ui.includes("portrait(o.look || { ...outOfSkin(c), show: null, variant: o.id }, 144)"), "it on this creature, big");
+  assert.ok(ui.includes("textContent: o.line ? o.line : `${t(o.why)}.`"), "the game's own rule (data.VARIANTS how, through rules.variantOptions)");
   assert.match(ui, /bar\.querySelector\("span"\)\.textContent = progressText\(o\);/, "how far it has got, for a feat");
   assert.match(ui, /const prize = prizeOf\(o\.id\);/, "and the thing to wear that comes with it");
   assert.doesNotMatch(ui, /toast\(t\(o\.why\)\)/, "no fleeting toast any more");
   assert.match(ui, /cant \? \(\) => cantWear\(c, it, cant\)/, "a thing it can't wear says why the same way");
   assert.match(css, /\.df-pop \{ width: min\(380px, 100%\); \}/);
+});
+
+test("the skin for beating the Word Collector is a tile among the colourings, in Dress up and on the creature's page (Chris, 2026-12-30)", () => {
+  const read = (f) => readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8"), page = read("creatures.js"), own = read("halo-ui.js");
+  for (const src of [ui, page]) { assert.match(src, /const skin = skinOption\((c|g)\)/); assert.ok(src.includes("...(skin ? [skin] : [])]) {"), "the last tile of the same grid"); }
+  assert.match(own, /export function lettersPlace[^\n]*\n  if \(!feature\("run_end"\) \|\| asSkin\(\)/, "no row of its own any more");
+  assert.match(own, /open: hasHalo\(c\), on: inSkin\(c\)/, "earned by each creature, stored as before");
 });
 
 test("the boxes are the game's raised pixel buttons", () => {
