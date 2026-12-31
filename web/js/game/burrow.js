@@ -51,7 +51,7 @@ export const FILES = { room: "burrow/shell.png", doorOpening: "burrow/door_open.
 
 // ---------- the door ----------
 /** The strips' frames are 64 x 64, cut to the round frame; where they go in the room, over the shell. */
-export const DOOR_ART = { w: 64, x: 215, y: 52, open: 5, knock: 8 };
+export const DOOR_ART = { w: 64, x: 215, y: 51, open: 5, knock: 8 };
 const DOOR_FRAME = 60; // ms a frame
 export const DOOR_MS = DOOR_FRAME * DOOR_ART.open; // from shut to open
 /** How far open the door is (0 shut .. 5 open), `dt` s on; with less movement it is simply open or shut. */
