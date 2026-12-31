@@ -164,7 +164,7 @@ def test_check_needs_what_the_desktop_uses():
 def test_release_installs_and_checks_the_lgpl_wheel_before_bundling():
     release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "  av:\n    uses: ./.github/workflows/av-lgpl.yml" in release
-    assert "needs: [test, av]" in release
+    assert "needs: [test, test-js, av]" in release
     swap = release.index("pip install --force-reinstall --no-deps av-lgpl/*.whl")
     assert release.index("pip install -r requirements-dev.txt", release.index("  build:")) < swap
     assert swap < release.index("python tools/av-lgpl/check.py") < release.index("pyinstaller packaging/app.spec")
