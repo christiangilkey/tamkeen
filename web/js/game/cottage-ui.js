@@ -19,7 +19,7 @@ import { amount, art as artTag, block, grid, tile } from "./screenparts.js";
 import { shelfHeight, shelfTiers } from "./trophyshelf.js";
 import { STYLE, flicker } from "./indoorlight.js";
 import { CHAPTER_GIFTS, DECORATE_HIDDEN, FIXED, HANG_Y, LIMITS, PIECES, SNAP, STYLES, WHY, baseId, buy, canPlace, copies, cottageOf, countsOf, footprint,
-  fixedAt, freeSpotFor, hasStyle, inTray, isCottage, pieceById, place, placeFixed, putAway, setStyle, snap, styleById } from "./cottage.js";
+  freeSpotFor, hasStyle, inTray, isCottage, pieceById, place, placeFixed, putAway, setStyle, snap, styleById } from "./cottage.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 export const decorOn = () => feature("cottage_decor") && feature("habitat_room");
@@ -41,15 +41,18 @@ function oldImg(id) {
 /** True while a picture the room has asked for is still on its way (the habitat holds its frame till then). */
 export const artWaiting = () => Object.values(IMG).includes(null) || Object.values(OLD).includes(null);
 
+let hearth = { x: 46, y: 74 };
+/** Where the room's fire is (the burrow's stove: prototype "burrow"). */
+export function hearthAt(x, y) { if (hearth.x !== x || hearth.y !== y) { hearth = { x, y }; lit.clear(); } }
 /** room.py's light, for a pixel at (x, y) of a new floor, wall or piece: its dim() and the hearth's glow() (the same
  * numbers), so what is new is lit as the room around it is. */
 export function lightPixel(r, g, b, x, y) {
-  const hx = 46, hy = 74;
+  const { x: hx, y: hy } = hearth;
   const far = Math.min(1, Math.hypot(x - hx, (y - hy) * 1.4) / 300);
   let k = 0.86 - 0.3 * far - (y < 15 ? 0.12 : 0) - Math.max(0, (y - 128) / 16) * 0.08;
   if ((x + y) % 2 && far > 0.6) k -= 0.03;
   let c = [Math.min(255, Math.round(r * k)), Math.min(255, Math.round(g * k * 0.9)), Math.min(255, Math.round(b * k * 0.76))];
-  for (const [cx, cy, rad, st, col] of [[46, 74, 120, 0.42, [255, 160, 80]], [46, 80, 40, 0.35, [255, 190, 110]]]) {
+  for (const [cx, cy, rad, st, col] of [[hx, hy, 120, 0.42, [255, 160, 80]], [hx, hy + 6, 40, 0.35, [255, 190, 110]]]) {
     const d = Math.hypot(x - cx, (y - cy) * 1.2);
     if (d >= rad) continue;
     let a = st * (1 - d / rad) ** 1.6;
@@ -119,7 +122,7 @@ export function fixedSpot(game, id, def) {
     if (!decorOn()) return def;
     const h = editing && editing.held;
     if (h && h.fix === id) return h;
-    return fixedAt(game, id) || def;
+    return cottageOf(game).fixed[id] || def;
   };
   return { get x() { return now().x; }, get y() { return now().y; } };
 }
@@ -144,6 +147,14 @@ export function drawRoom(ctx, game) {
     drawAt(ctx, baseId(p.u), p.x, p.y, p.f);
   }
   return true;
+}
+/** What lies flat or hangs, for a room that has its own floor and walls (the burrow): `y0`, the first row a rug may reach. */
+export function drawFlat(ctx, game, y0) {
+  if (!decorOn()) return;
+  for (const p of cottageOf(game).pieces) {
+    const k = pieceById(baseId(p.u));
+    if (k.kind !== "floor" && p.u !== heldU()) drawAt(ctx, baseId(p.u), p.x, k.kind === "rug" ? Math.max(p.y, y0 + k.h) : p.y, p.f);
+  }
 }
 function drawAt(ctx, id, x, y, f, alpha = 1) {
   const p = pieceById(id);

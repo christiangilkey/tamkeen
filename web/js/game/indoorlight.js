@@ -43,6 +43,16 @@ export const PLACES = {
     // (its glass: four panes between the thick bars, room.png; the floor meets the back wall at row 84)
     windows: [{ x0: 119, y0: 22, x1: 195, y1: 57, floorLine: 84, panes: [[119, 22, 154, 36], [158, 22, 195, 36], [119, 40, 154, 57], [158, 40, 195, 57]] }],
   },
+  // the cottage as a burrow (burrow.js): the stove, the hanging lamps, a faint shine from the mushrooms, the round window's four panes
+  burrow: {
+    open: 0.5,
+    lights: [
+      { kind: "fire", x: 201, y: 85, gy: 106 },
+      { kind: "lamp", x: 58, y: 38 }, { kind: "lamp", x: 101, y: 37 }, { kind: "lamp", x: 227, y: 44 },
+      ...[[27, 81], [63, 84], [121, 85], [252, 36], [268, 57], [262, 97], [302, 89]].map(([x, y]) => ({ kind: "candle", x, y })),
+    ],
+    windows: [{ x0: 144, y0: 36, x1: 181, y1: 71, floorLine: 98, panes: [[148, 38, 160, 50], [165, 38, 177, 50], [146, 55, 160, 67], [165, 55, 179, 67]] }],
+  },
   // the championship hall (hall.js: 20 x 9 tiles of 16; braziers 16 x 32 standing on their foot tile, the fire at the top)
   hall: {
     open: 0.12, // (no windows: only the open door at the bottom)
