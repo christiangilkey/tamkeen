@@ -32,6 +32,7 @@ export const WITNESS_TUNE = {
   restS: 2.6,                         // from its last word to its rest
   lights: 2.4,                        // how long after one stone the next lights up
   stuckS: 3.6, armS: 1.5,             // how long its hand stays in the ground; how long before the other arm strikes again
+  afterS: 1,                          // ...and at least this long after a card on it was put away unanswered
   discOut: 1.1, discBack: 0.9,        // the disc: how long before it turns, and its warning on the way back
 };
 /** What one limb turned to stone means, under Jump (Chris, 2026-12-30: "it's not really clear to me what it did"): by how many
@@ -161,11 +162,11 @@ export const BOSS_TICK = {
     v.pose = null; f.rising = false;
     if (v.heard && T - v.heard.at > 1.4) v.heard = null;
     if (s.due && T >= s.due.at) strike(ctx);
-    if (f.worn) { s.disc = null; v.disc = true; letGo(ctx); v.pose = "down"; v.limb = LIMB_ORDER.find((l) => !v.still.includes(l)) || "fl"; return true; } // (worn down, adv_finishers: nothing of its attack goes on)
+    if (f.worn) { s.disc = null; v.disc = true; if (!reading(a, s)) letGo(ctx); v.pose = "down"; v.limb = LIMB_ORDER.find((l) => !v.still.includes(l)) || "fl"; return true; } // (worn down, adv_finishers: nothing of its attack goes on)
     for (const t of a.things) if (t.of === f.id && t.lit && !t.heard) { hear(ctx, t); if (f.leave) return true; }
     // a limb folds by itself as its health goes (with finishing moves: as each of its breaks is struck through)
     const share = f.hp / Math.max(1, f.max), due = a.finish ? f.brk || 0 : W.folds.filter((b) => share <= b).length;
-    if (v.still.length < Math.min(4, due) && !(s.foldAt > T)) { fold(ctx); s.foldAt = T + (due >= 4 ? 0.3 : 0.8); }
+    if (v.still.length < Math.min(4, due) && !(s.foldAt > T) && !reading(a, s)) { fold(ctx); s.foldAt = T + (due >= 4 ? 0.3 : 0.8); }
     if (a.finish) f.brk = Math.max(f.brk || 0, v.still.length); // (a limb read away is a break it no longer has)
     const k = v.still.length;
     if (k >= 4) return bow(ctx);
@@ -184,11 +185,15 @@ export const BOSS_TICK = {
         if (t) { t.secret = false; t.at = T; if (!s.told) { s.told = true; if (!a.met.has("stone_witness")) answer(a, api, "The old words light up. Each one you read turns a limb to stone!", "", { taught: "stone_witness" }); } }
       }
     } else for (const t of a.things) if (t.slab && t.of === f.id && !t.heard) t.secret = true;
+    if (reading(a, s)) s.stuck.until = Math.max(s.stuck.until, T + W.afterS); // (its time doesn't run while the card is open)
     if (s.stuck && T >= s.stuck.until && !s.due) letGo(ctx); // (read there: it stays till the word has struck it)
     if (T < (s.hearing || 0)) { v.pose = "listen"; return true; }
     return false;
   },
 };
+/** The words on its hand are being read right now (their card is open), or just were: the hand waits. Without this it went after
+ * `stuckS`, and an answer that took longer was thrown away; with one arm left the fight couldn't be won (Chris, 2026-12-30). */
+function reading(a, s) { const id = s.stuck && s.stuck.thing; return !!id && ((!!a.seal && a.seal.thing === id) || a.things.some((t) => t.id === id && t.lit && !t.heard)); }
 /** Its hand comes out of the ground again, and the writing with it. */
 function letGo({ a, f }) { const s = mem(f); if (s.stuck) drop(a, s.stuck.thing); s.stuck = null; show(f).stuck = null; }
 /** One limb folds up against the pillar and is stone again: `limb`, or the next in order. */
