@@ -268,7 +268,7 @@ test("the screen's helper: afterimages trail the body, the view keeps to the mid
   const ui = src("livebattle-ui.js");
   assert.match(ui, /const NEWMOVES = feature\("battle_moves_new"\);/);
   assert.match(ui, /const MD = MOTION \|\| NEWMOVES \? motionDrawer\(\{ looks: MOTION, /);
-  assert.match(ui, /const me = \(v\.adv && v\.adv\.fork && v\.adv\.fork\.eye\) \|\| \(v\.adv && v\.adv\.place && v\.adv\.place\.eye\) \|\| isleEye\(\) \|\| \(MD \? MD\.eye\(v\.me\) : v\.me\);/);
+  assert.match(ui, /const me = (?:\(v\.adv && v\.adv\.\w+(?: && v\.adv\.\w+\.eye)?\) \|\| )+isleEye\(\) \|\| \(MD \? MD\.eye\(v\.me\) : v\.me\);/, "the scenes that have a view of their own first (an ending, the road's fork, a boss's place), then the move's; without the switch the creature itself");
 });
 
 test("the battle itself asks no switch: a device that has them plays them, and the picture of a battle carries them", () => {

@@ -80,7 +80,7 @@ test("switch off: the screen is as it was (no pop-up made, the cards' own count 
   // the drawer keeps the picture's place only with the switch on
   assert.match(UI, /spot: feature\("adv_progress"\) \}\)\)/);
   assert.match(DRAW, /if \(spot\) lay = adv && adv\.seal && ctx\.getTransform \? ctx\.getTransform\(\) : null;/);
-  assert.match(DRAW, /export function advDrawer\(\{ ctx, want, bossFrame, twin = null, foes = null, spot = false \}\)/);
+  assert.match(DRAW, /export function advDrawer\(\{ ctx, want, bossFrame, twin = null, foes = null, spot = false, lumAt = \(\) => 0 \}\)/);
   // the old line under the arena is still written, word for word; only the pop-up's own class on the page hides it
   assert.ok(UI.includes('const text = s.got >= s.need ? "" : kind === "waystone" ? PUI.word(a, "count", s.got, s.need) || t("Waystone: {0} of {1} flashcards", s.got, s.need) : CHUI.progress(kind, s.got, s.need);'));
   assert.ok(UI.includes('speak(kind === "waystone" ? (near.cards === 1 ? t("The shield is up: answer a flashcard to wake the Waystone.") : t("The shield is up: answer {0} flashcards to wake the Waystone.", near.cards)) : CHUI.shieldLine(near), 2600);'));
