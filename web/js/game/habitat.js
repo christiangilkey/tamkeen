@@ -1505,8 +1505,15 @@ export function habitat() {
     if (!outside()) showAbout();
   }
   function openActs(byKey = false) {
-    if (rugOn()) { openRug(byKey); return; }
-    acts.classList.remove("rug");
+    if (rugOn()) {
+      try { openRug(byKey); return; }
+      catch (e) { rug = null; setTimeout(() => { throw e; }); } // (no rug to lay the words on: the plain boxes, never the words alone; the fault is still recorded)
+    }
+    openBoxes(byKey);
+  }
+  /** The three plain boxes beside the creature. Also in the rug's stead when it can't be laid or its pictures don't come. */
+  function openBoxes(byKey) {
+    acts.classList.remove("rug", "waiting");
     acts.replaceChildren();
     for (const a of actionsFor(game.creature)) {
       const b = h(`<button type="button" class="hab-act" role="menuitem">${icon(a.pic, 16)}<span></span></button>`);
@@ -1544,7 +1551,7 @@ export function habitat() {
   if (rugOn() && document.fonts) document.fonts.load(`14px "Pixelify Sans"`, ["Feed", "Dress up", "Pat"].map((w) => t(w)).join("")).catch(() => {});
   function openRug(byKey) {
     acts.replaceChildren();
-    acts.classList.add("rug");
+    acts.classList.add("rug", "waiting"); // (rug, things and words show together, once it is laid and all its pictures are here: rugTick)
     const type = game.creature.type, list = actionsFor(game.creature);
     const buttons = list.map((a, i) => {
       const b = h(`<button type="button" class="hab-thing" role="menuitem"><span></span></button>`);
@@ -1584,11 +1591,10 @@ export function habitat() {
       field: { x: 0, w: outside() ? cameraAt(1e6) + W : W }, floor: { y: top, h: H - (inRoom() ? 0 : 1) - top }, cam: cam(), W, cells,
       faces: outside() ? folkHere().map((f) => ({ x: f.x - 9, y: f.y - 28, w: 18, h: 17 })) : [] });
     const place = ask(fits ? RUG_H : RUG_H + TWO_LINES);
-    rug = { ...place, at, shown: null, lit: null, pressed: false, asked: performance.now(), opened: null, closing: 0, from: 1 };
+    rug = { ...place, at, shown: null, lit: null, pressed: false, byKey, asked: performance.now(), opened: null, closing: 0, from: 1 };
     rug.things.forEach((g, i) => { g.art = thingArt(list[i].id, type); });
     rug.files = ["rug/rug.png", "rug/roll.png", "rug/diamond.png", ...rug.things.map((g) => g.art)];
     for (const f of rug.files) loadImage(f);
-    acts.classList.add("waiting"); // (rug, things and words show together, once all its pictures are here: rugTick)
     const pc = (v, of) => `${(v / of) * 100}%`;
     buttons.forEach((b, i) => {
       const o = tapBox(rug.things[i], rug.word), under = o.y + o.h - rug.rect.y - wordEnd(rug.rect.h, rug.word, rug.foot);
@@ -1621,7 +1627,11 @@ export function habitat() {
   function rugTick(now) {
     if (!rug) return;
     if (rug.closing && (calm() || now - rug.closing >= CLOSE_MS)) { rug = null; return; }
-    if (rug.opened === null && (now - rug.asked > 1500 || rug.files.every((f) => /ready|missing/.test(artState(f))))) { rug.opened = now; acts.classList.remove("waiting"); }
+    if (rug.opened === null) {
+      const stand = rug.files.map((f) => artState(f));
+      if (stand.every((s) => s === "ready")) { rug.opened = now; acts.classList.remove("waiting"); }
+      else if (stand.includes("missing") || now - rug.asked > 1500) { const key = rug.byKey; rug = null; openBoxes(key); return; } // (a picture isn't to be had: the boxes, never words on no rug)
+    }
     if (!rug.closing && rug.opened !== null && !rug.settled) {
       const open = openness(rug, now, calm()), px = canvas.clientWidth ? canvas.clientWidth / W : 1;
       rug.things.forEach((g, i) => { acts.children[i].firstElementChild.style.transform = open < 1 ? `translateX(${slide(rug, g, open) * px}px)` : ""; });

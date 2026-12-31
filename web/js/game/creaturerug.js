@@ -19,6 +19,7 @@
 export const RUG_ART = ["rug", "diamond", "roll", "hat", "mitten", "bowl_ember", "bowl_tide", "bowl_grove", "bowl_spark", "bowl_stone", "bowl_dusk"].map((n) => `rug/${n}.png`);
 export const OPEN_MS = 200, CLOSE_MS = 150;
 export const RUG_H = 48;       // how deep it lies on the ground
+const LEAST_H = 26;            // ...and never shallower than this
 export const TWO_LINES = 8;    // ...this much deeper when a word takes two lines
 const FROM = 0.7;              // how far open it is when it first shows: wide enough for everything on it
 /** Where a thing stands on a rug `h` deep, from its back edge: clear of the word (`word` deep) along the near edge. */
@@ -46,11 +47,17 @@ const meets = (a, b, slack = 0) => a.x < b.x + b.w - slack && a.x + a.w > b.x + 
  * `field` {x, w}: all the ground there is, `floor` {y, h}: from where to where a rug may lie; `cam`: the field's x at the window's
  * left side now, `W` the window's width. `cells`: points of ground nobody walks on (water, walls, the foot of a tree), `faces`: the
  * villagers': of the places the creature can have among the things, the one that covers the fewest.
+ * There is always a place: on a floor shallower than the rug (the burrow's: 45 deep) the rug is made less deep, and if even that isn't
+ * enough it lies as near as it can, whole in the window. Never none.
  * Returns {rect: {x, y, w, h}, word, wide, foot, mid, things: [{x, y, w, rect}] in the order of the entries, cam}.
  */
 export function placeRug({ at, body = 48, count = 3, wide: least = 50, words = () => 16, h = RUG_H, rtl = false, field, floor, cam = field.x, W = field.w, cells = [], faces = [] }) {
-  const n = count + 1, wide = Math.max(least, body), word = words(wide), w = rugWidth(n * wide), side = (w - n * wide) / 2, foot = footOf(h, word), deep = Math.max(h, wordEnd(h, word));
-  const x0 = field.x + 2, x1 = field.x + field.w - 2 - w, y0 = Math.max(floor.y, TALL - foot), y1 = floor.y + floor.h - deep; // (its things whole in the window)
+  const n = count + 1, room = CAP * 2 + Math.floor((Math.min(W, field.w) - 4 - CAP * 2) / 8) * 8 - PAD * 2; // (the widest its places may be together: all of it in the window)
+  const wide = Math.max(8, Math.min(Math.max(least, body), 2 * Math.floor(room / n / 2))), word = words(wide), w = rugWidth(n * wide), side = (w - n * wide) / 2;
+  h = Math.max(LEAST_H, Math.min(h, Math.floor(floor.h)));
+  const foot = footOf(h, word), deep = Math.max(h, wordEnd(h, word));
+  at = { x: Number.isFinite(at.x) ? at.x : cam + W / 2, y: Number.isFinite(at.y) ? at.y : floor.y + floor.h / 2 };
+  const x0 = field.x + 2, x1 = field.x + field.w - 2 - w, y1 = Math.max(0, floor.y + floor.h - deep), y0 = Math.min(y1, Math.max(floor.y, TALL - foot)); // (its things whole in the window)
   const look = (x) => { // (the camera moves only as far as it must)
     const lo = Math.max(x + w + 2, at.x + body / 2) - W, hi = Math.min(x - 2, at.x - body / 2);
     return Math.max(field.x, Math.min(field.x + field.w - W, lo > hi ? x + w / 2 - W / 2 : Math.max(lo, Math.min(hi, cam))));
@@ -59,8 +66,9 @@ export function placeRug({ at, body = 48, count = 3, wide: least = 50, words = (
   const exact = Math.max(y0, Math.min(y1, at.y - foot));
   for (let k = 0; k < n; k++) {
     const own = at.x - side - wide * (k + 0.5), x = Math.max(x0, Math.min(x1, own)), mids = middles(x + side, n, wide);
-    for (let y = exact - 12; y <= exact + 12; y += 4) { // (the creature on the things' line, or a few steps off it where the ground is better)
-      if (y < y0 || y > y1) continue;
+    for (let step = -12; step <= 12; step += 4) { // (the creature on the things' line, or a few steps off it where the ground is better)
+      const y = exact + step;
+      if (step && (y < y0 || y > y1)) continue; // (its own line is always tried)
       const r = { x, y, w, h }, hid = cells.filter((p) => p.x > x + 3 && p.x < x + w - 3 && p.y > y + 2 && p.y < y + h - 2).length;
       const seen = faces.filter((f) => mids.some((m, i) => i !== k && meets({ x: m - 19, y: y + foot - TALL, w: 38, h: TALL }, f, 1))).length;
       const cost = Math.abs(x - own) * 3 + Math.abs(y + foot - at.y) * 2 + Math.abs(k - (n - 1) / 2) * 6 + hid * 0.6 + seen * 25 + Math.abs(look(x) - cam) * 0.1;
