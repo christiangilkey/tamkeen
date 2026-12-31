@@ -14,14 +14,14 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **New:** A fully built true main game with 12 unique bosses all with different mechanics, 8 mini bosses, and tons of new enemies.
+- **New:** Completely rebuilt combat system. (Some more fun features with this being worked on)
+- **New:** A mountain of new textures. (Many more being worked on and will release soon)
 - **Improved:** Updated creature designs based on the folklore they come from (info on each one inside of a creature's card).
 - **Improved:** Much more aesthetically pleasing Content tab.
-- **New:** Completely rebuilt combat system.
 - **Improved:** Grammar notes on cards fill in automatically and are significantly better (old cards can have these added in groups).
 - **New:** Popup includes an Ask AI section for when you want further clarification (requires API key).
-- **New:** A true fully built main game with 12 unique bosses all with different mechanics, 8 mini bosses, and tons of new enemies.
 - **New:** All 10 zones completely remade and 2 new zones added.
-- **New:** A mountain of new textures.
 - **Improved:** Rebuilt the keep playing screen for when you run out of cards.
 - **Improved:** Various menu design fixes.
 - **Improved:** Conversations tab has had a huge overhaul (worth trying out, it's insane).

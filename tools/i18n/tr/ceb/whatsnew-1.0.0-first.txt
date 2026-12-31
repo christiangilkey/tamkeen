@@ -1,0 +1,4 @@
+# (What's new in 1.0.0: its first three lines, 2026-12-30)
+79ce9f1e Usa ka tinuod ug kompleto nga main game nga naay 12 ka talagsaong boss nga lahi-lahi ang paagi, 8 ka mini boss, ug daghan kaayong bag-ong kaaway.
+424c1d56 Gitukod og usab ang tibuok sistema sa away. (Naa pay dugang makalingaw nga feature niini nga gihimo pa)
+d9b2e652 Usa ka bungtod sa bag-ong mga texture. (Daghan pa ang gihimo ug ipagawas sa dili madugay)

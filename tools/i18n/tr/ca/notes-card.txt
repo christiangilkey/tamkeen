@@ -1,0 +1,4 @@
+979503a0 12 caps, un sistema de combat refet i una muntanya de textures noves.
+1a0509aa Mira les novetats
+2d5a40af Novetats de Tamkeen {0}
+ba453f0e També és nou
