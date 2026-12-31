@@ -1,5 +1,4 @@
-"""The burrow (prototype "burrow", web/js/game/burrow.js): lays the artist's pieces into web/game-art/burrow. Nothing is drawn or
-changed here. Run it again whenever a new piece comes:
+"""The burrow (prototype "burrow", web/js/game/burrow.js): lays the artist's pieces into web/game-art/burrow. Nothing is drawn here. Run it again whenever a new piece comes:
 
     python tools/game_art/burrow_cut.py <the artist's FINAL folder>
 """
@@ -25,7 +24,10 @@ def main(final):
     lay.update({f.stem: f for f in sorted((house / "floors").glob("floor_*.png"))})
     OUT.mkdir(parents=True, exist_ok=True)
     for name, f in lay.items():
-        Image.open(f).convert("RGBA").save(OUT / f"{name}.png", optimize=True)
+        im = Image.open(f).convert("RGBA")
+        if name.startswith("floor_"):
+            im.paste((0, 0, 0, 0), (0, 0, im.width, 100))  # (a few loose pixels by the stove and the door: a floor begins below y 100)
+        im.save(OUT / f"{name}.png", optimize=True)
 
 
 if __name__ == "__main__":
