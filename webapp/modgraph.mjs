@@ -3,7 +3,7 @@
 // the browser asks for a screen's files all at once (modulepreload) instead of one import level at a time: a page's
 // files are found only as the files that import them arrive, and the game's first screen was 14 levels deep, each a
 // round trip to the server (170 ms on a phone's 4G, 560 ms on a slow one).
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, normalize, sep } from "node:path";
 
 const slash = (p) => p.split(sep).join("/");
@@ -63,3 +63,21 @@ export function preloadPlan(root, app = "js/app.js") {
   return { start: [...too, ...startAll.filter((f) => f !== app)], pages };
 }
 
+/** The files a module fetches later (import("./x.js")), as paths under root. */
+export function lateImports(root, rel) {
+  const src = readFileSync(join(root, rel), "utf8").replace(/^\s*(?:\/\/|\/?\*)[^\n]*/gm, "");
+  const files = [...src.matchAll(/\bimport\(\s*["'](\.{1,2}\/[^"']+)["']\s*\)/g)].map((m) => slash(normalize(join(dirname(rel), m[1]))));
+  return [...new Set(files)].filter((f) => !f.startsWith("..") && existsSync(join(root, f)));
+}
+
+/** The game's files no page asks for at once (Adventure's doors and wagon, quests, raids...), and what the game's files
+ * fetch later from elsewhere, beyond `known`. The service worker keeps them ahead too (build-web.mjs "__WARM__"): fetched
+ * only when first opened, they were missing without a connection after every update, and Adventure didn't open at all. */
+export function lateGame(root, known = new Set(), dir = "js/game") {
+  const seen = new Set(known), out = [];
+  const game = readdirSync(join(root, dir), { recursive: true }).map((f) => `${dir}/${slash(String(f))}`).filter((f) => f.endsWith(".js")).sort();
+  for (const f of [...game, ...game.flatMap((g) => lateImports(root, g))]) {
+    for (const d of closure(root, f, seen)) { seen.add(d); out.push(d); }
+  }
+  return out;
+}
