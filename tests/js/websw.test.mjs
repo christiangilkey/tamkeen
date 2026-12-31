@@ -20,7 +20,7 @@ test("the build script uses this file, and gives each build its own name", () =>
 
 /** A service worker of build `name` on a stand-in browser: `net(url)` answers each request (a Response, or throws).
  * `art`: this build's list of pictures and their fingerprints (build-web.mjs writes it in for "__ART__"). */
-function worker(name, { net, caches = new Map(), waitMs = 60, art = null, code: codeList = null, warm = null } = {}) {
+function worker(name, { net, caches = new Map(), waitMs = 60, art = null, code: codeList = null, warm = null, net4 = { effectiveType: "4g", type: "wifi" } } = {}) {
   const handlers = {};
   const storage = {
     async open(key) { if (!caches.has(key)) caches.set(key, new Map()); const c = caches.get(key);
@@ -37,7 +37,7 @@ function worker(name, { net, caches = new Map(), waitMs = 60, art = null, code: 
   };
   const asked = [], modes = [];
   const context = {
-    self: { addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting() {}, clients: { claim: async () => {} } },
+    self: { navigator: net4 ? { connection: net4 } : {}, addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting() {}, clients: { claim: async () => {} } },
     location: new URL(`${ORIGIN}/sw.js`),
     caches: storage,
     fetch: async (req) => { asked.push(req.url); modes.push(req.cache); return net(req.url); },
@@ -345,4 +345,37 @@ test("with no list of the build's code, the kept code copies are let go, and cod
   assert.equal(sw.asked.length, 1);
   await settle();
   assert.ok(!caches.has("tamkeen-keep-code"), "and none kept again");
+});
+
+// ---------- the big update's art, 2026-12-31: fights and Adventure are 18 of 22 MB, most players are on phones ----------
+const BIG = () => { const art = { "game-art/icon/a.png": PRINT, "fonts/f.woff2": PRINT }; for (const d of ["boss", "adventure", "battle"]) for (let i = 0; i < 4; i++) art[`game-art/${d}/${i}.png`] = PRINT; return art; };
+const heavy = () => new Response(new Uint8Array([137, 80, 78, 71]), { status: 200, headers: { "Content-Type": "image/png", "Content-Length": "1000000" } });
+const pictures = (sw) => sw.asked.map((u) => u.replace(`${ORIGIN}/`, ""));
+
+test("keep-art on Wi-Fi: everything, the fights' and Adventure's pictures last", async () => {
+  const sw = worker("1", { net: heavy, art: BIG() });
+  await sw.message({ tamkeen: "keep-art" });
+  const got = pictures(sw); assert.equal(got.length, 14); assert.deepEqual(got.slice(0, 2).sort(), ["fonts/f.woff2", "game-art/icon/a.png"]);
+  assert.deepEqual(got.slice(2).map((f) => f.split("/")[1]), ["battle", "adventure", "boss"].flatMap((d) => Array(4).fill(d)));
+});
+for (const [name, net4] of [["on mobile data", { type: "cellular", effectiveType: "4g" }], ["where the browser doesn't say (iPhones)", null]]) test(`keep-art ${name}: the first pictures at once, the others a little each day until all are kept`, async () => {
+  const caches = new Map(), art = BIG(), make = (o = {}) => worker("1", { net: heavy, caches, art, net4, ...o }), sw = make();
+  await sw.message({ tamkeen: "keep-art" });
+  const one = pictures(sw); assert.ok(one.includes("game-art/icon/a.png") && one.includes("fonts/f.woff2")); assert.ok(one.length >= 5 && one.length <= 8, `${one.length}: about 3 MB of the others`);
+  const again = make(); await again.message({ tamkeen: "keep-art" }); assert.equal(again.asked.length, 0, "no more today");
+  await again.get("/game-art/boss/3.png"); await settle(); assert.equal(again.asked.length, 1, "what a fight shows comes at once");
+  const off = make({ net: offline }); assert.equal((await off.get("/game-art/boss/3.png")).status, 200, "and is there offline from then on"); assert.equal(off.asked.length, 0);
+  let days = 1; const day = `${ORIGIN}/__later-art-today__`, keep = caches.get("tamkeen-keep-art");
+  for (; days < 9 && Object.keys(art).some((f) => !keep.has(`${ORIGIN}/${f}`)); days++) { keep.set(day, new Response(JSON.stringify({ day: "2026-01-01", bytes: 9e9 }))); await make().message({ tamkeen: "keep-art" }); }
+  assert.ok(days > 1 && days < 6, `all of it within days: ${days}`);
+});
+test("keep-art when the browser saves data: only the first pictures; back on Wi-Fi: the rest", async () => {
+  const caches = new Map(), art = BIG(), sw = worker("1", { net: heavy, caches, art, net4: { type: "cellular", saveData: true } });
+  await sw.message({ tamkeen: "keep-art" }); assert.equal(sw.asked.length, 2);
+  const home = worker("1", { net: heavy, caches, art }); await home.message({ tamkeen: "keep-art" }); assert.equal(home.asked.length, 12);
+});
+test("an update on mobile data keeps the old build's pictures working offline", async () => {
+  const caches = new Map([["tamkeen-keep-art", new Map([[`${ORIGIN}/game-art/battle/0.png`, new Response("old", { status: 200, headers: { "x-tamkeen-art": "000000000000" } })]])]]);
+  const sw = worker("2", { net: heavy, caches, art: { "game-art/battle/0.png": PRINT }, net4: { type: "cellular", saveData: true } }); await sw.message({ tamkeen: "keep-art" });
+  const off = worker("2", { net: offline, caches, art: { "game-art/battle/0.png": PRINT } }); assert.equal(await (await off.get("/game-art/battle/0.png")).text(), "old");
 });
